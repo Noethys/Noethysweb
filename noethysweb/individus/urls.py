@@ -61,8 +61,8 @@ urlpatterns = [
     path('individus/inscriptions_modifier/selection_activite', inscriptions_modifier.Selection_activite.as_view(), name='inscriptions_modifier'),
     path('individus/inscriptions_modifier/liste/<int:idactivite>', inscriptions_modifier.Liste.as_view(), name='inscriptions_modifier_liste'),
 
-    path('individus/inscriptions_changer_groupe/selection_activite', inscriptions_changer_groupe.Selection_activite.as_view(), name='inscriptions_changer_groupe'),
-    path('individus/inscriptions_changer_groupe/liste/<int:idactivite>', inscriptions_changer_groupe.Liste.as_view(), name='inscriptions_changer_groupe_liste'),
+    path('individus/inscriptions_changer_groupe', inscriptions_changer_groupe.View.as_view(), name='inscriptions_changer_groupe'),
+    path('individus/inscriptions_changer_groupe/liste/<int:idactivite>', inscriptions_changer_groupe.Ancienne_liste, name='inscriptions_changer_groupe_liste'),
 
     path('individus/inscriptions_saisir_lot/selection_activite', inscriptions_saisir_lot.Selection_activite.as_view(), name='inscriptions_saisir_lot'),
     path('individus/inscriptions_saisir_lot/liste/<int:idactivite>', inscriptions_saisir_lot.Liste.as_view(), name='inscriptions_saisir_lot_liste'),
@@ -211,7 +211,10 @@ urlpatterns = [
     path('individus/inscriptions_modifier', secure_ajax(inscriptions_modifier.Appliquer), name='ajax_inscriptions_modifier'),
     path('individus/liste_titulaires_helios/generer_tiers_solidaires', secure_ajax(liste_titulaires_helios.Generer_tiers_solidaires), name='ajax_liste_titulaires_helios_generer_tiers_solidaires'),
     path('individus/effacer_familles_effacer', secure_ajax(effacer_familles.Effacer), name='ajax_effacer_familles'),
-    path('individus/inscriptions_changer_groupe', secure_ajax(inscriptions_changer_groupe.Appliquer), name='ajax_inscriptions_changer_groupe'),
+    path('individus/inscriptions_changer_groupe/infos', secure_ajax(inscriptions_changer_groupe.Get_infos_activite), name='ajax_inscriptions_changer_groupe_infos'),
+    path('individus/inscriptions_changer_groupe/apercu', secure_ajax(inscriptions_changer_groupe.Get_apercu), name='ajax_inscriptions_changer_groupe_apercu'),
+    path('individus/inscriptions_changer_groupe/appliquer', secure_ajax(inscriptions_changer_groupe.Appliquer), name='ajax_inscriptions_changer_groupe'),
+    path('individus/inscriptions_changer_groupe/annuler', secure_ajax(inscriptions_changer_groupe.Annuler), name='ajax_inscriptions_changer_groupe_annuler'),
     path('individus/liste_pieces_manquantes_email', secure_ajax(liste_pieces_manquantes.Envoi_emails), name='ajax_liste_pieces_manquantes_emails'),
     path('individus/imprimer_liste_inscrits/generer_pdf', secure_ajax(imprimer_liste_inscrits.Generer_pdf), name='ajax_imprimer_liste_inscrits_generer_pdf'),
     path('individus/imprimer_liste_inscrits/exporter_xlsx', secure_ajax(imprimer_liste_inscrits.Exporter_xlsx), name='ajax_imprimer_liste_inscrits_exporter_xlsx'),

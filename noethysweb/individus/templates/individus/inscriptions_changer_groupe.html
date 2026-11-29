@@ -1,87 +1,669 @@
-{% extends "core/box_in_page.html" %}
-{% load crispy_forms_tags %}
+{% extends "core/page.html" %}
 {% load static %}
-{% load embed %}
 
-
-{% block scripts %}
+{% block styles %}
     {{ block.super }}
-    <script type="text/javascript" src="{% static 'lib/jquery-serialize-object/jquery.serialize-object.min.js' %}"></script>
-{% endblock scripts %}
+    {{ form_activite.media.css }}
+    <style>
+        /* Étapes (même présentation que l'assistant de saisie d'inscriptions par lot) */
+        .cgl_etapes {display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none}
+        .cgl_etapes button {display: flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1px solid #dee2e6; border-radius: 999px; background: #ffffff; color: #495057; font-size: 13.5px}
+        .cgl_etapes button:disabled {cursor: default; opacity: .75}
+        .cgl_etapes button .numero {display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: #e9ecef; font-size: 12px; font-weight: 700}
+        .cgl_etapes button.active {border-color: var(--couleur-principale, #3c8dbc); background: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 12%, #fff); color: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 62%, #000); font-weight: 600}
+        .cgl_etapes button.active .numero {background: var(--couleur-principale, #3c8dbc); color: #ffffff}
+        .cgl_etapes button.valide .numero {background: #28a745; color: #ffffff}
+        .cgl_etape {display: none}
+        .cgl_etape.active {display: block}
+        .cgl_etape h4 {margin-bottom: 4px; font-size: 17px; font-weight: 600}
+        .cgl_etape .cgl_intro {margin-bottom: 16px; color: #6c757d}
+        .cgl_label {display: block; margin-bottom: 6px; font-weight: 600}
+        .cgl_champ {max-width: 560px; margin-bottom: 18px}
+        .cgl_pastilles {display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px}
+        .cgl_pastille {display: inline-block; padding: 2px 9px; border-radius: 4px; background: #f1f3f5; color: #495057; font-size: 13px}
+
+        /* Groupes */
+        .cgl_groupes {display: flex; flex-wrap: wrap; align-items: stretch; gap: 16px; margin-bottom: 18px}
+        .cgl_cadre {flex: 1 1 300px; max-width: 400px; margin: 0; border: 1px solid #dee2e6; border-radius: 6px; padding: 12px 16px 14px}
+        .cgl_cadre legend {font-size: 15px; font-weight: 600; width: auto; padding: 0 4px; margin: 0}
+        .cgl_cadre.destination {border: 2px solid var(--couleur-principale, #3c8dbc); background: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 4%, #fff)}
+        .cgl_cadre label {display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-weight: normal}
+        .cgl_cadre label .cgl_pastille {margin-left: auto}
+        .cgl_fleche {display: flex; align-items: center; color: var(--couleur-principale, #3c8dbc); font-size: 26px}
+        .cgl_schema {display: flex; flex-wrap: wrap; font-size: 13px; border-radius: 4px; overflow: hidden; max-width: 640px}
+        .cgl_schema > div {flex: 1 1 220px; padding: 8px 10px}
+        .cgl_schema .avant {background: #e9ecef; color: #495057}
+        .cgl_schema .apres {background: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 12%, #fff); color: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 62%, #000); border-left: 3px solid var(--couleur-principale, #3c8dbc)}
+
+        /* Jauges */
+        .cgl_jauge {display: flex; flex-direction: column; gap: 3px; min-width: 200px; font-size: 13px}
+        .cgl_barre_bas .cgl_jauge {flex: 0 1 300px}
+        .cgl_table td.nowrap {white-space: nowrap}
+        .cgl_tous {display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px}
+        .cgl_jauge .fond {display: block; height: 6px; background: #e9ecef; border-radius: 3px}
+        .cgl_jauge .barre {display: block; height: 6px; background: var(--couleur-principale, #3c8dbc); border-radius: 3px}
+        .cgl_jauge.depassement {color: #8a4b00; font-weight: 600}
+        .cgl_jauge.depassement .barre {background: #e8590c}
+
+        /* Liste */
+        .cgl_barre_outils {display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; padding: 10px 12px; background: #f8f9fa; border-radius: 4px; margin-bottom: 10px}
+        .cgl_barre_outils label {margin: 0; font-weight: normal; display: flex; gap: 6px; align-items: center}
+        .cgl_table td, .cgl_table th {vertical-align: middle; font-size: 14px}
+        .cgl_table tr.bloque td {color: #6c757d; background: #f8f9fa}
+        .cgl_table tr.decoche td:not(:first-child) {opacity: .6}
+        .cgl_badge {display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 12.5px; margin: 1px 2px 1px 0}
+        .cgl_badge.alerte {background: #fff3cd; color: #6b4e00}
+        .cgl_badge.erreur {background: #fdecea; color: #8a1c13}
+        .cgl_badge.info {background: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 12%, #fff); color: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 62%, #000)}
+        .cgl_badge.neutre {background: #e9ecef; color: #495057}
+
+        /* Vérification et compte rendu */
+        .cgl_kpis {display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 18px}
+        .cgl_kpi {background: #f8f9fa; border-radius: 4px; padding: 10px 12px}
+        .cgl_kpi .libelle {font-size: 13px; color: #6c757d}
+        .cgl_kpi .valeur {font-weight: 700; font-size: 20px}
+        .cgl_kpi .detail {font-size: 13px; color: #6c757d}
+        .cgl_kpi.attention {background: #fff8e6}
+        .cgl_kpi.attention .detail {color: #6b4e00}
+        .cgl_decision {margin: 0 0 12px; border: 1px solid #ffe08a; background: #fffbea; border-radius: 4px; padding: 10px 14px; max-width: 900px}
+        .cgl_decision legend {font-size: 15px; font-weight: 600; width: auto; padding: 0 4px; margin: 0; color: #6b4e00}
+        .cgl_decision label {display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; font-weight: normal}
+        .cgl_liste_actions {list-style: none; padding: 0; margin: 0}
+        .cgl_liste_actions li {padding: 2px 0}
+        .cgl_liste_actions li i {color: #28a745; width: 18px}
+        .cgl_option {align-self: flex-start; margin: 0; border: 2px solid var(--couleur-principale, #3c8dbc); background: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 4%, #fff); border-radius: 4px; padding: 10px 14px}
+        .cgl_option legend {font-size: 15px; font-weight: 600; width: auto; padding: 0 4px; margin: 0}
+        .cgl_avertissement {background: #fff3cd; border: 1px solid #ffe08a; border-radius: 4px; padding: 6px 10px; color: #6b4e00; font-size: 14px}
+        .cgl_succes {display: flex; gap: 16px; align-items: center; margin-bottom: 18px}
+        .cgl_succes i {font-size: 40px; color: #28a745}
+
+        /* Barre du bas */
+        .cgl_barre_bas {position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 20px; background: #ffffff; border-top: 1px solid #dee2e6; box-shadow: 0 -2px 6px rgba(0,0,0,.06)}
+        .cgl_barre_bas .cgl_espace {flex-grow: 1}
+
+        .dark-mode .cgl_etapes button, .dark-mode .cgl_barre_bas, .dark-mode .cgl_cadre {background: #343a40; color: #e9ecef; border-color: #6c757d}
+        .dark-mode .cgl_etapes button.active, .dark-mode .cgl_cadre.destination, .dark-mode .cgl_option {background: #2f3a43; color: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 55%, #fff); border-color: var(--couleur-principale, #3c8dbc)}
+        .dark-mode .cgl_etapes button .numero {background: #495057; color: #e9ecef}
+        .dark-mode .cgl_etapes button.active .numero {background: var(--couleur-principale, #3c8dbc); color: #ffffff}
+        .dark-mode .cgl_etapes button.valide .numero {background: #28a745; color: #ffffff}
+        .dark-mode .cgl_pastille, .dark-mode .cgl_kpi, .dark-mode .cgl_badge.neutre, .dark-mode .cgl_barre_outils, .dark-mode .cgl_table tr.bloque td, .dark-mode .cgl_schema .avant {background: #3a4047; color: #ced4da}
+        .dark-mode .cgl_badge.info, .dark-mode .cgl_schema .apres {background: #2f3a43; color: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 55%, #fff)}
+        .dark-mode .cgl_avertissement, .dark-mode .cgl_badge.alerte, .dark-mode .cgl_kpi.attention, .dark-mode .cgl_decision {background: #4d3d12; color: #ffe08a; border-color: #6b5518}
+        .dark-mode .cgl_decision legend {color: #ffe08a}
+        .dark-mode .cgl_kpi .libelle, .dark-mode .cgl_kpi .detail {color: #adb5bd}
+    </style>
+{% endblock styles %}
 
 {% block contenu_page %}
-    <div class="row">
 
-        <div class="col-md-12 col-sm-12 col-xs-12">
-            {% embed 'core/box.html' %}
-                {% block box_titre %}{{ box_titre }}{% endblock %}
-                {% block box_introduction %}{{ box_introduction|safe }}{% endblock %}
-                {% block box_contenu %}
+    {% csrf_token %}
 
-                    {# Boutons de commandes #}
-                    <div class="buttonHolder mb-3">
-                        <button class="btn btn-primary" onclick="appliquer()" title="Appliquer les modifications"><i class='fa fa-bolt margin-r-5'></i>Appliquer les modifications</button>
-                        <a class="btn btn-danger" href="{% url 'individus_toc' %}"><i class='fa fa-ban margin-r-5'></i>Annuler</a>
-                    </div>
+    {% if lot_precedent %}
+        <div class="alert alert-light border d-flex flex-wrap align-items-center" id="cgl_bandeau_lot" style="gap: 10px;">
+            <span class="flex-grow-1"><i class="fa fa-info-circle margin-r-5" aria-hidden="true"></i>Vous pouvez encore annuler le dernier changement de groupe que vous avez effectué.</span>
+            <button type="button" class="btn btn-outline-danger btn-sm cgl_annuler_lot">Annuler le dernier changement</button>
+        </div>
+    {% endif %}
 
-                    {# Options #}
-                    {% crispy form_options %}
-
-                    {# Liste des inscriptions existantes #}
-                    {% embed 'core/crud/liste.html' %}
-                    {% endembed %}
-
-                {% endblock box_contenu %}
-                {% block box_conclusion %}{{ box_conclusion }}{% endblock %}
-            {% endembed %}
+    <div class="card card-default" id="cgl_assistant">
+        <div class="card-header">
+            <ol class="cgl_etapes" aria-label="Étapes du changement de groupe">
+                <li><button type="button" data-etape="1" class="active" aria-current="step"><span class="numero">1</span>Changement</button></li>
+                <li><button type="button" data-etape="2" disabled><span class="numero">2</span>Individus</button></li>
+                <li><button type="button" data-etape="3" disabled><span class="numero">3</span>Vérification</button></li>
+            </ol>
         </div>
 
-        {# Insertion des modals #}
-        {% include 'core/modal_pdf.html' %}
+        <div class="card-body">
 
-        <script>
+            {# ---------- Étape 1 : Changement ---------- #}
+            <section class="cgl_etape active" data-etape="1" aria-labelledby="cgl_titre_1">
+                <h4 id="cgl_titre_1">Quel changement de groupe voulez-vous effectuer ?</h4>
+                <p class="cgl_intro">Par exemple lors du passage dans la tranche d'âge supérieure. Vous choisirez les individus concernés à l'étape suivante.</p>
 
-            // Application
-            function appliquer() {
-                bootbox.dialog({
-                    title: "Confirmation",
-                    message: "Confirmez-vous l'application des modifications ?<br><font color='red'>Attention, cette action est irréversible !</font>",
-                    buttons: {
-                        ok: {
-                            label: "<i class='fa fa-check'></i> Valider",
-                            className: 'btn-primary',
-                            callback: function(){
-                                $.ajax({
-                                    type: "POST",
-                                    url: "{% url 'ajax_inscriptions_changer_groupe' %}",
-                                    data: {
-                                        form_options: JSON.stringify($("#options_inscription").serializeObject()),
-                                        inscriptions_cochees: JSON.stringify(get_coches()),
-                                        idactivite: {{ idactivite }},
-                                        csrfmiddlewaretoken: '{{ csrf_token }}',
-                                    },
-                                    datatype: "json",
-                                    success: function(data){
-                                        toastr.success("Les modifications ont été appliquées avec succès");
-                                        var table = $('.datatable').DataTable()
-                                        table.ajax.reload();
-                                    },
-                                    error: function(data) {
-                                        toastr.error(data.responseJSON.erreur);
-                                    }
-                                })
-                            }
-                        },
-                        cancel: {
-                            label: "<i class='fa fa-ban'></i> Annuler",
-                            className: 'btn-danger',
-                        }
-                    }
-                });
-            };
+                <div class="cgl_champ">
+                    <label class="cgl_label" for="cgl_activite">Activité</label>
+                    {{ form_activite.activite }}
+                    <div class="cgl_pastilles" id="cgl_resume_activite" aria-live="polite"></div>
+                </div>
 
-        </script>
+                <div class="cgl_champ" style="width: 220px;">
+                    <label class="cgl_label" for="cgl_date">Date d'application</label>
+                    <input type="date" class="form-control" id="cgl_date" value="{{ date_jour }}" aria-describedby="cgl_aide_date">
+                    <small class="form-text text-muted" id="cgl_aide_date">Début des nouvelles inscriptions</small>
+                </div>
 
+                <div class="cgl_groupes" id="cgl_bloc_groupes" style="display: none;">
+                    <fieldset class="cgl_cadre">
+                        <legend>Groupe(s) d'origine</legend>
+                        <div id="cgl_origines"></div>
+                    </fieldset>
+                    <div class="cgl_fleche" aria-hidden="true"><i class="fa fa-long-arrow-right"></i></div>
+                    <fieldset class="cgl_cadre destination">
+                        <legend><label for="cgl_destination" style="margin: 0; font-weight: 600;">Nouveau groupe</label></legend>
+                        <select class="form-control" id="cgl_destination"></select>
+                        <div class="cgl_jauge mt-3" id="cgl_jauge_destination" aria-live="polite"></div>
+                    </fieldset>
+                </div>
+
+                <div id="cgl_bloc_schema" style="display: none;">
+                    <span class="cgl_label">Ce qui va se passer pour chaque individu</span>
+                    <div class="cgl_schema" id="cgl_schema"></div>
+                    <small class="form-text text-muted" style="max-width: 640px;">Mêmes famille, catégorie de tarif et options. Les consommations et les mémos à partir de la date d'application suivent l'individu dans le nouveau groupe.</small>
+                </div>
+            </section>
+
+            {# ---------- Étape 2 : Individus ---------- #}
+            <section class="cgl_etape" data-etape="2" aria-labelledby="cgl_titre_2">
+                <div class="d-flex flex-wrap align-items-start" style="gap: 10px;">
+                    <div class="flex-grow-1">
+                        <h4 id="cgl_titre_2">Quels individus changent de groupe ?</h4>
+                        <p class="cgl_intro mb-2" id="cgl_intro_2"></p>
+                    </div>
+                    <div id="cgl_badges" aria-live="polite"></div>
+                </div>
+                <div class="cgl_barre_outils">
+                    <input type="search" class="form-control form-control-sm" id="cgl_filtre" placeholder="Filtrer la liste..." style="width: 220px;" aria-label="Filtrer la liste">
+                    <span class="d-flex align-items-center flex-wrap" style="gap: 6px;">Cocher les individus de
+                        <input type="number" min="0" max="120" class="form-control form-control-sm" id="cgl_age_min" style="width: 70px;" aria-label="Âge minimum"> ans et plus au <span id="cgl_date_age"></span>
+                        <button type="button" class="btn btn-default btn-sm" id="cgl_cocher_age">Cocher</button></span>
+                    <span class="flex-grow-1"></span>
+                    <label><input type="checkbox" id="cgl_uniquement_verifier"> Uniquement « à vérifier »</label>
+                    <label><input type="checkbox" id="cgl_afficher_bloques" checked> Afficher les non modifiables</label>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover cgl_table mb-2">
+                        <thead>
+                            <tr>
+                                <th scope="col" style="width: 34px;"><input type="checkbox" id="cgl_tout_cocher" aria-label="Cocher ou décocher les individus affichés"></th>
+                                <th scope="col">Individu</th>
+                                <th scope="col">Famille</th>
+                                <th scope="col">Né(e) le</th>
+                                <th scope="col" id="cgl_entete_age">Âge</th>
+                                <th scope="col" class="cgl_col_groupe">Groupe actuel</th>
+                                <th scope="col">Inscrit depuis</th>
+                                <th scope="col" class="text-right">Consos à transférer</th>
+                                <th scope="col">Contrôle</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cgl_corps"></tbody>
+                    </table>
+                </div>
+                <p class="text-muted mb-0" id="cgl_info_liste" style="font-size: 14px;"></p>
+            </section>
+
+            {# ---------- Étape 3 : Vérification ---------- #}
+            <section class="cgl_etape" data-etape="3" aria-labelledby="cgl_titre_3">
+                <h4 id="cgl_titre_3">Tout est prêt : vérifiez une dernière fois</h4>
+                <p class="cgl_intro">Rien n'est encore enregistré. Le changement sera appliqué au clic sur « Appliquer le changement de groupe ».</p>
+                <div class="cgl_kpis" id="cgl_kpis"></div>
+                <div id="cgl_decisions"></div>
+                <div class="d-flex flex-wrap" style="gap: 24px;">
+                    <div style="flex: 1 1 380px;">
+                        <h5 style="font-size: 15px; font-weight: 600;">Ce qui sera fait</h5>
+                        <ul class="cgl_liste_actions" id="cgl_actions"></ul>
+                    </div>
+                    <fieldset class="cgl_option" style="flex: 1 1 380px;">
+                        <legend>Prestations</legend>
+                        <label style="display: flex; align-items: baseline; gap: 8px; font-weight: 600; margin: 0;"><input type="checkbox" id="cgl_recalculer" checked> Recalculer les prestations des consommations transférées</label>
+                        <p class="mb-0 mt-1" style="margin-left: 22px; font-size: 14px;" id="cgl_info_recalcul"></p>
+                        <p class="cgl_avertissement mb-0 mt-2" style="margin-left: 22px; display: none;" id="cgl_info_facturees"></p>
+                        <p class="cgl_avertissement mb-0 mt-2" style="margin-left: 22px; display: none;" id="cgl_info_sans_recalcul">Les prestations existantes seront conservées telles quelles, même si les tarifs du nouveau groupe sont différents.</p>
+                    </fieldset>
+                </div>
+            </section>
+
+            {# ---------- Compte rendu ---------- #}
+            <section class="cgl_etape" data-etape="4" aria-labelledby="cgl_titre_4" tabindex="-1">
+                <div id="cgl_compte_rendu"></div>
+            </section>
+        </div>
+
+        <div class="cgl_barre_bas" id="cgl_barre_bas">
+            <a href="{% url 'individus_toc' %}" class="btn btn-link text-secondary" id="cgl_bouton_annuler">Annuler</a>
+            <button type="button" class="btn btn-default" id="cgl_bouton_precedent" style="display: none;"><i class="fa fa-arrow-left margin-r-5" aria-hidden="true"></i>Précédent</button>
+            <div class="cgl_jauge" id="cgl_jauge_bas" aria-live="polite" style="display: none;"></div>
+            <span class="cgl_espace"></span>
+            <span id="cgl_compteur_bas" aria-live="polite"></span>
+            <button type="button" class="btn btn-primary" id="cgl_bouton_suivant">Suivant : Individus<i class="fa fa-arrow-right ml-2" aria-hidden="true"></i></button>
+            <button type="button" class="btn btn-success" id="cgl_bouton_appliquer" style="display: none;"><i class="fa fa-bolt margin-r-5" aria-hidden="true"></i><span>Appliquer le changement de groupe</span></button>
+        </div>
     </div>
 
 {% endblock contenu_page %}
+
+{% block scripts %}
+    {{ block.super }}
+    {{ form_activite.media.js }}
+    <script>
+        $(document).ready(function () {
+            var URLS = {
+                infos: "{% url 'ajax_inscriptions_changer_groupe_infos' %}",
+                apercu: "{% url 'ajax_inscriptions_changer_groupe_apercu' %}",
+                appliquer: "{% url 'ajax_inscriptions_changer_groupe' %}",
+                annuler: "{% url 'ajax_inscriptions_changer_groupe_annuler' %}",
+                nouveau: "{% url 'inscriptions_changer_groupe' %}"
+            };
+            var TITRES_ETAPES = {1: "Changement", 2: "Individus", 3: "Vérification"};
+            var LIBELLES_STATUTS = {attente: "En attente", refus: "Refusée"};
+
+            var csrftoken = $("[name=csrfmiddlewaretoken]").val();
+            $.ajaxSetup({beforeSend: function (xhr, settings) {if (!/^(GET|HEAD|OPTIONS|TRACE)$/.test(settings.type) && !this.crossDomain) {xhr.setRequestHeader("X-CSRFToken", csrftoken)}}});
+
+            var initialisation = true;
+            var etat = {etape: 1, etape_max: 1, activite: null, apercu: null, cle_apercu: null, coches: {}, decisions: {}};
+
+            // ---------------------------------------- Outils ----------------------------------------
+
+            function Echapper(texte) {
+                return $("<div>").text(texte === null || texte === undefined ? "" : String(texte)).html();
+            }
+            function Normaliser(texte) {
+                return String(texte || "").normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[\s\-']+/g, " ").trim().toUpperCase();
+            }
+            function Date_fr(iso) {
+                if (!iso) {return ""}
+                var morceaux = iso.split("-");
+                return morceaux[2] + "/" + morceaux[1] + "/" + morceaux[0];
+            }
+            function Veille(iso) {
+                var morceaux = iso.split("-"), date = new Date(+morceaux[0], +morceaux[1] - 1, +morceaux[2] - 1);
+                return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
+            }
+            function Pluriel(nbre, singulier, pluriel) {
+                return nbre + " " + (nbre > 1 ? (pluriel || singulier + "s") : singulier);
+            }
+            function Erreur_ajax(data) {
+                var message = (data && data.responseJSON && data.responseJSON.erreur) || "Une erreur s'est produite. Veuillez réessayer.";
+                toastr.error(message);
+                return message;
+            }
+            function Poster(url, donnees) {
+                return $.ajax({type: "POST", url: url, data: donnees, dataType: "json"});
+            }
+            function Get_groupe(id) {
+                return (etat.activite ? etat.activite.groupes : []).find(function (g) {return g.id === id}) || null;
+            }
+            function Jauge(nom, inscrits, max, court) {
+                if (!max) {return "<span>" + Echapper(nom) + " : <b>" + Pluriel(inscrits, "inscrit") + "</b>" + (court ? "" : " (pas de limite de places)") + "</span>"}
+                var depassement = inscrits > max, pourcentage = Math.min(100, Math.round(inscrits * 100 / max));
+                return "<span>" + Echapper(nom) + " : <b>" + inscrits + " / " + max + (court ? "" : " places") + "</b>" + (depassement ? " – " + (inscrits - max) + " en trop" : (inscrits === max ? " – complet" : "")) + "</span>" +
+                       "<span class='fond'><span class='barre' style='width: " + pourcentage + "%;'></span></span>";
+            }
+
+            // ---------------------------------------- Paramètres ----------------------------------------
+
+            function Get_origines() {
+                return $(".cgl_origine:checked").map(function () {return parseInt(this.value)}).get();
+            }
+            function Parametres() {
+                return {
+                    idactivite: etat.activite ? etat.activite.id : null,
+                    date_application: $("#cgl_date").val(),
+                    groupes_origine: Get_origines(),
+                    groupe_destination: parseInt($("#cgl_destination").val()) || null,
+                    recalculer_prestations: $("#cgl_recalculer").is(":checked")
+                };
+            }
+            function Cle_apercu() {
+                var p = Parametres();
+                return JSON.stringify([p.idactivite, p.date_application, p.groupes_origine, p.groupe_destination]);
+            }
+            function Noms_origines() {
+                return Get_origines().map(function (id) {return Get_groupe(id).nom}).join(", ");
+            }
+
+            // ---------------------------------------- Étape 1 : Changement ----------------------------------------
+
+            function Charger_activite() {
+                var idactivite = $("#cgl_activite").val();
+                if (!idactivite || !$("#cgl_date").val()) {
+                    etat.activite = null;
+                    $("#cgl_resume_activite").empty();
+                    $("#cgl_bloc_groupes, #cgl_bloc_schema").hide();
+                    return;
+                }
+                var origines = Get_origines(), destination = $("#cgl_destination").val();
+                Poster(URLS.infos, {idactivite: idactivite, date_application: $("#cgl_date").val()}).done(function (data) {
+                    var meme_activite = etat.activite && etat.activite.id === data.activite.id;
+                    etat.activite = data.activite;
+                    var a = data.activite;
+                    $("#cgl_resume_activite").html(
+                        (a.date_debut ? "<span class='cgl_pastille'>Du " + Date_fr(a.date_debut) + (a.date_fin ? " au " + Date_fr(a.date_fin) : "") + "</span>" : "") +
+                        "<span class='cgl_pastille'>" + Pluriel(a.groupes.length, "groupe") + "</span>" +
+                        "<span class='cgl_pastille'>" + Pluriel(a.inscrits, "inscrit") + " au " + Date_fr($("#cgl_date").val()) + "</span>");
+                    if (a.groupes.length < 2) {
+                        $("#cgl_bloc_groupes, #cgl_bloc_schema").hide();
+                        toastr.warning("Cette activité doit comporter au moins deux groupes");
+                        return;
+                    }
+                    $("#cgl_origines").html(a.groupes.map(function (g) {
+                        var coche = meme_activite ? origines.indexOf(g.id) !== -1 : false;
+                        return "<label><input type='checkbox' class='cgl_origine' value='" + g.id + "'" + (coche ? " checked" : "") + "> " + Echapper(g.nom) +
+                               " <span class='cgl_pastille' title='Inscriptions non terminées au " + Date_fr($("#cgl_date").val()) + "'>" + g.a_modifier + "</span></label>";
+                    }).join(""));
+                    $("#cgl_destination").html("<option value=''>----------</option>" + a.groupes.map(function (g) {
+                        return "<option value='" + g.id + "'" + (meme_activite && String(g.id) === destination ? " selected" : "") + ">" + Echapper(g.nom) + "</option>";
+                    }).join(""));
+                    $("#cgl_bloc_groupes, #cgl_bloc_schema").show();
+                    Maj_etape_1();
+                }).fail(Erreur_ajax);
+            }
+
+            function Maj_etape_1() {
+                var destination = Get_groupe(parseInt($("#cgl_destination").val()));
+                var date = $("#cgl_date").val();
+                // Le nouveau groupe ne peut pas être aussi un groupe d'origine
+                $(".cgl_origine").each(function () {
+                    var interdit = destination && parseInt(this.value) === destination.id;
+                    if (interdit) {this.checked = false}
+                    $(this).prop("disabled", interdit).closest("label").toggleClass("text-muted", interdit);
+                });
+                $("#cgl_jauge_destination").html(destination ? Jauge("Places occupées au " + Date_fr(date), destination.inscrits, destination.max) : "");
+                var origines = Noms_origines() || "groupe d'origine";
+                $("#cgl_schema").html(date ?
+                    "<div class='avant'>Inscription actuelle – <b>" + Echapper(origines) + "</b><br>clôturée au " + Date_fr(Veille(date)) + "</div>" +
+                    "<div class='apres'>Nouvelle inscription – <b>" + Echapper(destination ? destination.nom : "nouveau groupe") + "</b><br>à partir du " + Date_fr(date) + "</div>" : "");
+            }
+
+            $("#cgl_activite").on("change", Charger_activite);
+            $("#cgl_date").on("change", Charger_activite);
+            $("#cgl_destination").on("change", Maj_etape_1);
+            $("#cgl_origines").on("change", ".cgl_origine", Maj_etape_1);
+
+            // ---------------------------------------- Étape 2 : Individus ----------------------------------------
+
+            function Charger_apercu() {
+                var cle = Cle_apercu();
+                if (cle === etat.cle_apercu && etat.apercu) {return $.Deferred().resolve().promise()}
+                return Poster(URLS.apercu, {parametres: JSON.stringify(Parametres())}).done(function (data) {
+                    etat.apercu = data;
+                    etat.cle_apercu = cle;
+                    etat.coches = {};
+                    etat.decisions = {};
+                    var date = $("#cgl_date").val();
+                    $("#cgl_titre_2").text("Quels individus passent en " + data.destination.nom + " ?");
+                    $("#cgl_intro_2").text("Inscriptions en " + Noms_origines() + " à l'activité " + etat.activite.nom + ". Cochez les individus qui changent de groupe le " + Date_fr(date) + ".");
+                    $("#cgl_entete_age").text("Âge au " + Date_fr(date));
+                    $("#cgl_date_age").text(Date_fr(date));
+                    $("#cgl_filtre").val("");
+                    Dessiner_liste();
+                }).fail(Erreur_ajax);
+            }
+
+            function Badge_controle(ligne) {
+                if (ligne.blocage) {return "<span class='cgl_badge erreur'>" + Echapper(ligne.blocage) + "</span>"}
+                var html = "";
+                if (ligne.nbre_fermees) {
+                    html += "<span class='cgl_badge alerte' title='" + Echapper(ligne.dates_fermees.join(", ")) + "'>" + Pluriel(ligne.dates_fermees.length, "date fermée", "dates fermées") + " dans le nouveau groupe</span>";
+                }
+                if (LIBELLES_STATUTS[ligne.statut]) {html += "<span class='cgl_badge neutre'>" + LIBELLES_STATUTS[ligne.statut] + "</span>"}
+                return html || "<span class='cgl_badge neutre'>Prêt</span>";
+            }
+
+            function Lignes_visibles() {
+                var filtre = Normaliser($("#cgl_filtre").val()), verifier = $("#cgl_uniquement_verifier").is(":checked"), bloques = $("#cgl_afficher_bloques").is(":checked");
+                return etat.apercu.lignes.filter(function (ligne) {
+                    if (!bloques && ligne.blocage) {return false}
+                    if (verifier && !ligne.blocage && !ligne.nbre_fermees) {return false}
+                    return !filtre || Normaliser(ligne.nom + " " + ligne.nom_famille).indexOf(filtre) !== -1;
+                });
+            }
+
+            function Dessiner_liste() {
+                var lignes = Lignes_visibles(), plusieurs_origines = Get_origines().length > 1;
+                $("#cgl_corps").html(lignes.length ? lignes.map(function (ligne) {
+                    var coche = !!etat.coches[ligne.id];
+                    return "<tr class='" + (ligne.blocage ? "bloque" : (coche ? "" : "decoche")) + "'>" +
+                        "<td><input type='checkbox' class='cgl_coche' data-id='" + ligne.id + "'" + (coche ? " checked" : "") + (ligne.blocage ? " disabled" : "") + " aria-label='Sélectionner " + Echapper(ligne.nom) + "'></td>" +
+                        "<td class='font-weight-bold'>" + Echapper(ligne.nom) + "</td>" +
+                        "<td>" + Echapper(ligne.nom_famille) + "</td>" +
+                        "<td class='nowrap'>" + Date_fr(ligne.date_naiss) + "</td>" +
+                        "<td>" + (ligne.age === null ? "" : ligne.age + " ans") + "</td>" +
+                        (plusieurs_origines ? "<td>" + Echapper(ligne.nom_groupe) + "</td>" : "") +
+                        "<td class='nowrap'>" + Date_fr(ligne.date_debut) + "</td>" +
+                        "<td class='text-right'>" + (ligne.blocage ? "–" : ligne.nbre_conso) + "</td>" +
+                        "<td>" + Badge_controle(ligne) + "</td></tr>";
+                }).join("") : "<tr><td colspan='9' class='text-center text-muted py-3'>Aucune inscription à afficher</td></tr>");
+                $(".cgl_col_groupe").toggle(plusieurs_origines);
+                var modifiables = lignes.filter(function (l) {return !l.blocage});
+                $("#cgl_tout_cocher").prop("checked", modifiables.length > 0 && modifiables.every(function (l) {return etat.coches[l.id]}));
+                $("#cgl_info_liste").text(Pluriel(etat.apercu.lignes.length, "inscription") + " en " + Noms_origines() + " non terminée" + (etat.apercu.lignes.length > 1 ? "s" : "") + " au " + Date_fr($("#cgl_date").val()) +
+                                          (lignes.length !== etat.apercu.lignes.length ? " · " + lignes.length + " affichée" + (lignes.length > 1 ? "s" : "") : ""));
+                Maj_compteurs();
+            }
+
+            function Lignes_cochees() {
+                return etat.apercu ? etat.apercu.lignes.filter(function (l) {return etat.coches[l.id] && !l.blocage}) : [];
+            }
+            function Lignes_retenues() {
+                return Lignes_cochees().filter(function (l) {return !l.nbre_fermees || etat.decisions[l.id] === "supprimer"});
+            }
+
+            function Maj_compteurs() {
+                var lignes = etat.apercu.lignes, cochees = Lignes_cochees();
+                var a_verifier = lignes.filter(function (l) {return !l.blocage && l.nbre_fermees}).length, bloques = lignes.filter(function (l) {return l.blocage}).length;
+                $("#cgl_badges").html("<span class='cgl_badge info'>" + Pluriel(cochees.length, "coché") + "</span>" +
+                    (a_verifier ? "<span class='cgl_badge alerte'>" + a_verifier + " à vérifier</span>" : "") +
+                    (bloques ? "<span class='cgl_badge erreur'>" + bloques + " non modifiable" + (bloques > 1 ? "s" : "") + "</span>" : ""));
+                Maj_barre_bas();
+            }
+
+            function Maj_barre_bas() {
+                if (!etat.apercu || etat.etape < 2 || etat.etape > 3) {$("#cgl_jauge_bas").hide(); $("#cgl_compteur_bas").empty(); return}
+                var lignes = etat.etape === 3 ? Lignes_retenues() : Lignes_cochees(), d = etat.apercu.destination;
+                var validees = lignes.filter(function (l) {return l.statut === "ok"}).length;
+                var conso = lignes.reduce(function (total, l) {return total + l.nbre_conso - (l.nbre_fermees && etat.decisions[l.id] === "supprimer" ? l.nbre_fermees : 0)}, 0);
+                $("#cgl_jauge_bas").html(Jauge(d.nom, d.inscrits + validees, d.max, true)).toggleClass("depassement", !!d.max && d.inscrits + validees > d.max).show();
+                $("#cgl_compteur_bas").html("<b style='font-size: 18px;'>" + lignes.length + "</b> individu" + (lignes.length > 1 ? "s" : "") + " · <b>" + conso + "</b> consommation" + (conso > 1 ? "s" : ""));
+            }
+
+            $("#cgl_corps").on("change", ".cgl_coche", function () {
+                etat.coches[$(this).data("id")] = this.checked;
+                $(this).closest("tr").toggleClass("decoche", !this.checked);
+                Dessiner_liste();
+            });
+            $("#cgl_tout_cocher").on("change", function () {
+                var coche = this.checked;
+                Lignes_visibles().forEach(function (l) {if (!l.blocage) {etat.coches[l.id] = coche}});
+                Dessiner_liste();
+            });
+            $("#cgl_cocher_age").on("click", function () {
+                var age_min = parseInt($("#cgl_age_min").val());
+                if (isNaN(age_min)) {toastr.error("Saisissez un âge"); return}
+                var nbre = 0;
+                etat.apercu.lignes.forEach(function (l) {
+                    if (!l.blocage && l.age !== null && l.age >= age_min && !etat.coches[l.id]) {etat.coches[l.id] = true; nbre++}
+                });
+                toastr.info(nbre ? Pluriel(nbre, "individu coché", "individus cochés") + " en plus" : "Aucun autre individu de cet âge");
+                Dessiner_liste();
+            });
+            $("#cgl_filtre").on("input", Dessiner_liste);
+            $("#cgl_uniquement_verifier, #cgl_afficher_bloques").on("change", Dessiner_liste);
+
+            // ---------------------------------------- Étape 3 : Vérification ----------------------------------------
+
+            function Dessiner_verification() {
+                var date = $("#cgl_date").val(), d = etat.apercu.destination;
+                var a_decider = Lignes_cochees().filter(function (l) {return l.nbre_fermees});
+                var tous = a_decider.length > 1 ? "<div class='cgl_tous'><span class='font-weight-bold'>" + a_decider.length + " individus ont des consommations sur des dates fermées dans le nouveau groupe.</span> Pour tous :" +
+                    "<button type='button' class='btn btn-default btn-sm cgl_choix_tous' data-choix='exclure'>Les laisser dans leur groupe</button>" +
+                    "<button type='button' class='btn btn-default btn-sm cgl_choix_tous' data-choix='supprimer'>Les changer de groupe et supprimer ces consommations</button></div>" : "";
+                $("#cgl_decisions").html(tous + a_decider.map(function (l) {
+                    var supprimer = etat.decisions[l.id] === "supprimer";
+                    return "<fieldset class='cgl_decision'><legend>À traiter : " + Echapper(l.nom) + "</legend>" +
+                        "<p class='mb-2' style='font-size: 14px;'>Le groupe " + Echapper(d.nom) + " est fermé " + (l.dates_fermees.length > 1 ? "les " : "le ") + Echapper(l.dates_fermees.join(", ")) + " pour des unités réservées ce" + (l.dates_fermees.length > 1 ? "s jours-là" : " jour-là") + ".</p>" +
+                        "<label><input type='radio' name='cgl_decision_" + l.id + "' value='exclure' data-id='" + l.id + "' class='cgl_choix'" + (supprimer ? "" : " checked") + "> Ne pas changer " + Echapper(l.nom) + " de groupe <span class='text-muted' style='font-size: 13px;'>(reste en " + Echapper(l.nom_groupe) + ")</span></label>" +
+                        "<label><input type='radio' name='cgl_decision_" + l.id + "' value='supprimer' data-id='" + l.id + "' class='cgl_choix'" + (supprimer ? " checked" : "") + "> Changer de groupe et supprimer " + (l.nbre_fermees > 1 ? "ses " + l.nbre_fermees + " consommations" : "sa consommation") + " sur ces dates</label></fieldset>";
+                }).join(""));
+
+                var retenues = Lignes_retenues();
+                var validees = retenues.filter(function (l) {return l.statut === "ok"}).length;
+                var supprimees = retenues.reduce(function (t, l) {return t + (l.nbre_fermees || 0)}, 0);
+                var conso = retenues.reduce(function (t, l) {return t + l.nbre_conso}, 0) - supprimees;
+                var facturees = retenues.reduce(function (t, l) {return t + l.nbre_facturees}, 0);
+                var apres = d.inscrits + validees, depassement = !!d.max && apres > d.max;
+                var origines = Array.from(new Set(retenues.map(function (l) {return l.nom_groupe}))).join(", ") || Noms_origines();
+                function Kpi(libelle, valeur, detail, attention) {
+                    return "<div class='cgl_kpi" + (attention ? " attention" : "") + "'><div class='libelle'>" + libelle + "</div><div class='valeur'>" + valeur + "</div><div class='detail'>" + detail + "</div></div>";
+                }
+                $("#cgl_kpis").html(
+                    Kpi("Inscriptions clôturées", retenues.length, Echapper(origines) + ", au " + Date_fr(Veille(date))) +
+                    Kpi("Nouvelles inscriptions", retenues.length, Echapper(d.nom) + ", dès le " + Date_fr(date)) +
+                    Kpi("Consommations transférées", conso, "à partir du " + Date_fr(date)) +
+                    Kpi("Places en " + Echapper(d.nom), d.max ? apres + " / " + d.max : apres, !d.max ? "pas de limite" : (depassement ? Pluriel(apres - d.max, "place") + " en trop" : Pluriel(d.max - apres, "place restante", "places restantes")), depassement || (d.max && apres === d.max)));
+
+                var recalculer = $("#cgl_recalculer").is(":checked");
+                var actions = [
+                    "Clôture de " + Pluriel(retenues.length, "inscription") + " en " + Echapper(origines) + " au " + Date_fr(Veille(date)),
+                    "Création de " + Pluriel(retenues.length, "inscription") + " en " + Echapper(d.nom) + " au " + Date_fr(date),
+                    "Transfert de " + Pluriel(conso, "consommation") + " dans le nouveau groupe"];
+                if (supprimees) {actions.push("Suppression de " + Pluriel(supprimees, "consommation") + " sur des dates fermées dans le nouveau groupe")}
+                if (recalculer && conso - facturees > 0) {actions.push("Recalcul des prestations de " + Pluriel(conso - facturees, "consommation"))}
+                actions.push("Famille, catégorie de tarif et options d'inscription conservées");
+                $("#cgl_actions").html(actions.map(function (a) {return "<li><i class='fa fa-check' aria-hidden='true'></i>" + a + "</li>"}).join(""));
+
+                $("#cgl_info_recalcul").text("Avec les tarifs du groupe " + d.nom + ", à partir du " + Date_fr(date) + ".");
+                $("#cgl_info_facturees").toggle(recalculer && facturees > 0).text(facturees > 1 ? facturees + " consommations sont déjà facturées : leurs prestations ne seront pas modifiées." : "1 consommation est déjà facturée : sa prestation ne sera pas modifiée.");
+                $("#cgl_info_sans_recalcul").toggle(!recalculer);
+                $("#cgl_bouton_appliquer").prop("disabled", !retenues.length);
+                Maj_barre_bas();
+            }
+
+            $("#cgl_decisions").on("change", ".cgl_choix", function () {
+                etat.decisions[$(this).data("id")] = this.value;
+                Dessiner_verification();
+            });
+            $("#cgl_decisions").on("click", ".cgl_choix_tous", function () {
+                var choix = $(this).data("choix");
+                Lignes_cochees().forEach(function (l) {if (l.nbre_fermees) {etat.decisions[l.id] = choix}});
+                Dessiner_verification();
+            });
+            $("#cgl_recalculer").on("change", Dessiner_verification);
+
+            // ---------------------------------------- Navigation ----------------------------------------
+
+            function Valider_etape(etape) {
+                if (etape === 1) {
+                    if (!etat.activite) {toastr.error("Veuillez sélectionner une activité"); return false}
+                    if (!$("#cgl_date").val()) {toastr.error("Veuillez renseigner la date d'application"); return false}
+                    if (!Get_origines().length) {toastr.error("Cochez au moins un groupe d'origine"); return false}
+                    if (!$("#cgl_destination").val()) {toastr.error("Sélectionnez le nouveau groupe"); return false}
+                }
+                if (etape === 2 && !Lignes_cochees().length) {toastr.error("Cochez au moins un individu"); return false}
+                return true;
+            }
+
+            function Aller_etape(etape) {
+                etat.etape = etape;
+                etat.etape_max = Math.max(etat.etape_max, etape);
+                $(".cgl_etape").removeClass("active").filter("[data-etape='" + etape + "']").addClass("active");
+                $(".cgl_etapes button").each(function () {
+                    var numero = parseInt($(this).data("etape"));
+                    $(this).toggleClass("active", numero === etape).toggleClass("valide", numero < etape || (etape === 4))
+                           .prop("disabled", etape === 4 || numero > etat.etape_max).attr("aria-current", numero === etape ? "step" : null);
+                    $(this).find(".numero").html(numero < etape || etape === 4 ? "<i class='fa fa-check' aria-hidden='true'></i>" : numero);
+                });
+                $("#cgl_bouton_precedent").toggle(etape > 1 && etape < 4);
+                $("#cgl_bouton_suivant").toggle(etape < 3).html(etape < 3 ? "Suivant : " + TITRES_ETAPES[etape + 1] + "<i class='fa fa-arrow-right ml-2' aria-hidden='true'></i>" : "");
+                $("#cgl_bouton_appliquer").toggle(etape === 3);
+                $("#cgl_barre_bas").toggle(etape < 4);
+                if (etape === 3) {Dessiner_verification()}
+                Maj_barre_bas();
+                if (!initialisation) {window.scrollTo(0, $("#cgl_assistant").offset().top - 70)}
+            }
+
+            $("#cgl_bouton_suivant").on("click", function () {
+                if (!Valider_etape(etat.etape)) {return}
+                if (etat.etape === 1) {
+                    var $bouton = $(this).prop("disabled", true);
+                    Charger_apercu().done(function () {Aller_etape(2)}).always(function () {$bouton.prop("disabled", false)});
+                } else {
+                    Aller_etape(etat.etape + 1);
+                }
+            });
+            $("#cgl_bouton_precedent").on("click", function () {Aller_etape(etat.etape - 1)});
+            $(".cgl_etapes").on("click", "button", function () {
+                var etape = parseInt($(this).data("etape"));
+                if (etape === etat.etape) {return}
+                if (etape > etat.etape) {
+                    for (var e = etat.etape; e < etape; e++) {if (!Valider_etape(e)) {return}}
+                    if (etat.etape === 1 && Cle_apercu() !== etat.cle_apercu) {toastr.info("Le changement a été modifié : vérifiez d'abord la nouvelle liste"); Charger_apercu().done(function () {Aller_etape(2)}); return}
+                }
+                Aller_etape(etape);
+            });
+
+            // ---------------------------------------- Application ----------------------------------------
+
+            $("#cgl_bouton_appliquer").on("click", function () {
+                var lignes = Lignes_cochees().map(function (l) {return {id: l.id, dates_fermees: etat.decisions[l.id] === "supprimer" ? "supprimer" : "exclure"}});
+                var $bouton = $(this).prop("disabled", true);
+                $bouton.find("span").text("Application en cours...");
+                Poster(URLS.appliquer, {parametres: JSON.stringify(Parametres()), lignes: JSON.stringify(lignes)}).done(function (data) {
+                    Dessiner_compte_rendu(data);
+                    $("#cgl_bandeau_lot").remove();
+                    Aller_etape(4);
+                }).fail(Erreur_ajax).always(function () {
+                    $bouton.prop("disabled", false).find("span").text("Appliquer le changement de groupe");
+                });
+            });
+
+            function Dessiner_compte_rendu(data) {
+                var html = "<div class='cgl_succes'><i class='fa fa-check-circle' aria-hidden='true'></i><div>" +
+                    "<h4 class='mb-0'>" + (data.nbre > 1 ? data.nbre + " individus sont passés" : "1 individu est passé") + " en " + Echapper(data.destination) + "</h4>" +
+                    "<p class='text-muted mb-0'>" + Echapper(data.activite.nom) + ", à partir du " + data.date_application + "</p></div></div>";
+                var actions = [
+                    [true, Pluriel(data.nbre, "inscription clôturée", "inscriptions clôturées") + " en " + Echapper(data.origines.join(", ")) + " au " + data.date_cloture],
+                    [true, Pluriel(data.nbre, "inscription créée", "inscriptions créées") + " en " + Echapper(data.destination)],
+                    [true, Pluriel(data.nbre_conso, "consommation transférée", "consommations transférées") + (data.nbre_memos ? " et " + Pluriel(data.nbre_memos, "mémo") : "")]];
+                if (data.nbre_supprimees) {actions.push([true, Pluriel(data.nbre_supprimees, "consommation supprimée", "consommations supprimées") + " sur des dates fermées"])}
+                if (data.recalcul) {actions.push([true, "Prestations recalculées pour " + Pluriel(data.nbre_recalculees, "consommation") + (data.nbre_facturees ? " (" + data.nbre_facturees + " déjà facturée" + (data.nbre_facturees > 1 ? "s" : "") + " laissée" + (data.nbre_facturees > 1 ? "s" : "") + " inchangée" + (data.nbre_facturees > 1 ? "s" : "") + ")" : "")])}
+                else {actions.push([false, "Prestations non recalculées"])}
+                data.exclus.forEach(function (x) {actions.push([false, Echapper(x.nom) + " laissé(e) en " + Echapper(x.groupe)])});
+                html += "<ul class='cgl_liste_actions mb-3'>" + actions.map(function (a) {
+                    return "<li>" + (a[0] ? "<i class='fa fa-check' aria-hidden='true'></i>" : "<i class='fa fa-minus text-muted' aria-hidden='true' style='color: #6c757d;'></i>") + a[1] + "</li>";
+                }).join("") + "</ul>";
+                if (data.places && data.places.max && data.places.apres > data.places.max) {
+                    html += "<p class='cgl_avertissement' style='max-width: 900px;'>Le groupe " + Echapper(data.destination) + " compte maintenant " + data.places.apres + " inscrits pour " + data.places.max + " places.</p>";
+                }
+                if (data.erreurs.length) {
+                    html += "<h5 style='font-size: 15px; font-weight: 600;'>À traiter</h5><div class='table-responsive'><table class='table table-sm' style='max-width: 900px;'><tbody>" + data.erreurs.map(function (x) {
+                        return "<tr><td class='font-weight-bold'>" + Echapper(x.nom) + "</td><td>" + Echapper(x.message) + "</td></tr>";
+                    }).join("") + "</tbody></table></div>";
+                }
+                html += "<div class='d-flex flex-wrap align-items-center pt-3 border-top' style='gap: 10px;'>" +
+                        "<a class='btn btn-primary' href='" + Echapper(data.url_liste) + "'><i class='fa fa-list margin-r-5' aria-hidden='true'></i>Voir les inscrits de l'activité</a>" +
+                        "<a class='btn btn-default' href='" + URLS.nouveau + "?activite=" + data.activite.id + "'>Nouveau changement de groupe</a><span class='flex-grow-1'></span>" +
+                        "<button type='button' class='btn btn-outline-danger cgl_annuler_lot'>Annuler ce changement</button></div>" +
+                        "<p class='text-muted mt-2 mb-0' style='font-size: 13px;'>« Annuler ce changement » rouvre les inscriptions d'origine et y remet les consommations" + (data.recalcul ? ", puis recalcule leurs prestations" : "") +
+                        ", tant que rien n'a été modifié ou facturé depuis" + (data.nbre_supprimees ? " (les consommations supprimées ne sont pas restaurées)" : "") + ". Possible jusqu'au prochain changement ou à la déconnexion.</p>";
+                $("#cgl_compte_rendu").html(html);
+            }
+
+            $(document).on("click", ".cgl_annuler_lot", function () {
+                bootbox.dialog({
+                    title: "Annuler le changement de groupe",
+                    message: "Confirmez-vous l'annulation du dernier changement de groupe ? Les inscriptions d'origine seront rouvertes et les nouvelles inscriptions supprimées.",
+                    buttons: {
+                        ok: {label: "<i class='fa fa-check'></i> Annuler le changement", className: "btn-danger", callback: function () {
+                            Poster(URLS.annuler, {}).done(function (data) {
+                                toastr.success("Changement annulé : " + Pluriel(data.nbre, "inscription rouverte", "inscriptions rouvertes"));
+                                data.erreurs.forEach(function (x) {toastr.warning(x.nom + " : " + x.message)});
+                                $("#cgl_bandeau_lot").remove();
+                                $(".cgl_annuler_lot").prop("disabled", true).text("Changement annulé");
+                                if (etat.etape < 4) {etat.cle_apercu = null; Charger_activite()}
+                            }).fail(Erreur_ajax);
+                        }},
+                        cancel: {label: "<i class='fa fa-ban'></i> Retour", className: "btn-default"}
+                    }
+                });
+            });
+
+            // ---------------------------------------- Initialisation ----------------------------------------
+
+            Aller_etape(1);
+            initialisation = false;
+            if ($("#cgl_activite").val()) {Charger_activite()}
+        });
+    </script>
+{% endblock scripts %}
