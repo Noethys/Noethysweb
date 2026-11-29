@@ -6,6 +6,7 @@
 from decimal import Decimal
 from core.utils import utils_dates
 from django.utils.html import format_html
+from django.utils.safestring import mark_safe
 from django.urls import reverse_lazy, reverse
 
 
@@ -122,11 +123,11 @@ class ColonneAction:
         if image == "imprimer": image = "fa-file-pdf-o"
         if image == "ouvrir": image = "fa-folder-open-o"
         if image == "famille": image = "fa-users"
-        bouton = """<a type='button' class='btn btn-default btn-sm' href='%s' title='%s'><i class="fa %s"></i></a>""" % (url, title, image)
+        bouton = format_html("""<a type='button' class='btn btn-default btn-sm' href='{}' title='{}'><i class="fa {}"></i></a>""", url, title, image)
         self.liste_boutons.append(bouton)
 
     def Render(self):
-        return format_html("&nbsp;".join(self.liste_boutons))
+        return mark_safe("&nbsp;".join(self.liste_boutons))
 
     def __str__(self):
         return self.Render()

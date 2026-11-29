@@ -4,6 +4,7 @@
 
 import json
 from django.utils.html import format_html, conditional_escape
+from django.utils.safestring import mark_safe
 from django.urls import reverse_lazy, reverse
 from django.views import View
 from django.http import JsonResponse
@@ -101,7 +102,8 @@ class MyDatatable(Datatable):
         return data
 
     def Create_boutons_actions(self, liste_boutons=[]):
-        return format_html("&nbsp;".join(liste_boutons))
+        # Les boutons sont déjà du HTML construit (et échappé) par Create_bouton : simple assemblage
+        return mark_safe("&nbsp;".join(liste_boutons))
 
     def Create_bouton_imprimer(self, url=None, title="Imprimer"):
         return self.Create_bouton(url=url, title=title, icone="fa-file-pdf-o")
@@ -119,7 +121,8 @@ class MyDatatable(Datatable):
         return self.Create_bouton(url=url, title=title, icone="fa-copy")
 
     def Create_bouton(self, url=None, title="", icone="fa-copy", args=""):
-        return """<a type='button' class='btn btn-default btn-xs' href='%s' title='%s' %s><i class="fa fa-fw %s"></i></a>""" % (url, title, args, icone)
+        """ url, title et icone sont échappés. args contient des attributs HTML supplémentaires écrits dans le code (ex : target="_blank") """
+        return format_html("""<a type='button' class='btn btn-default btn-xs' href='{}' title='{}' {}><i class="fa fa-fw {}"></i></a>""", url, title, mark_safe(args), icone)
 
     def Get_actions_standard(self, instance, *args, **kwargs):
         view = kwargs["view"]
