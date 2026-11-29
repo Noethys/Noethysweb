@@ -14,7 +14,8 @@ from django.contrib import messages
 from core.models import Individu, Inscription, PortailPeriode, Vacance, Ferie, Activite, JOURS_COMPLETS_SEMAINE, AdresseMail, ModeleEmail, Mail, Destinataire, Rattachement, Unite
 from core.utils import utils_portail, utils_dates
 from outils.utils import utils_email
-from consommations.views.grille import Get_periode, Get_generic_data, Save_grille, Preparer_dict_donnees_reservations
+from consommations.views.grille import Get_periode, Get_generic_data, Save_grille, Preparer_dict_donnees_reservations, GrilleObsolete, MESSAGE_GRILLE_OBSOLETE
+from django.db import IntegrityError
 from consommations.forms.grille_forfaits import Formulaire as form_forfaits
 from portail.forms.appliquer_semaine_type import Formulaire as form_appliquer_semaine_type
 from portail.templatetags.planning import is_ajout_allowed
@@ -49,7 +50,11 @@ class View(CustomView, TemplateView):
         """ Sauvegarde de la grille """
         # Contrôle des données envoyées par le navigateur et recalcul de la facturation côté serveur
         donnees = utils_securite_grille.Securiser_donnees_save(request, json.loads(self.request.POST.get("donnees", "{}")), self.Get_data_planning())
-        resultat = Save_grille(request=request, donnees=donnees, proteger_conso_fantomes=True)
+        try:
+            resultat = Save_grille(request=request, donnees=donnees, proteger_conso_fantomes=True)
+        except (GrilleObsolete, IntegrityError):
+            messages.add_message(request, messages.ERROR, "Le planning a été modifié entre-temps. Veuillez recommencer votre saisie.")
+            return HttpResponseRedirect(reverse_lazy("portail_planning", kwargs=self.kwargs))
 
         # Ventilation auto si besoin
         if utils_portail.Get_parametre(code="reservations_ventilation_auto") and utils_ventilation.GetAnomaliesVentilation(idfamille=self.request.user.famille.pk):

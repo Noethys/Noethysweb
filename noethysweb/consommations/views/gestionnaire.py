@@ -18,7 +18,8 @@ from consommations.forms.grille_selection_date import Formulaire as form_selecti
 from consommations.forms.grille_ajouter_individu import Formulaire as form_ajouter_individu
 from consommations.forms.grille_options import Formulaire as form_options
 from consommations.forms.grille_forfaits import Formulaire as form_forfaits
-from consommations.views.grille import Get_periode, Get_generic_data, Save_grille
+from consommations.views.grille import Get_periode, Get_generic_data, Save_grille, GrilleObsolete, MESSAGE_GRILLE_OBSOLETE
+from django.db import IntegrityError
 
 
 class View(CustomView, TemplateView):
@@ -38,7 +39,11 @@ class View(CustomView, TemplateView):
             return render(request, self.template_name, context)
 
         # Si requête de sauvegarde
-        Save_grille(request=request, donnees=json.loads(self.request.POST.get("donnees")))
+        try:
+            Save_grille(request=request, donnees=json.loads(self.request.POST.get("donnees")))
+        except (GrilleObsolete, IntegrityError):
+            messages.add_message(request, messages.ERROR, MESSAGE_GRILLE_OBSOLETE)
+            return HttpResponseRedirect(request.get_full_path())
         return HttpResponseRedirect(reverse_lazy("consommations_toc"))
 
     def get_context_data(self, **kwargs):

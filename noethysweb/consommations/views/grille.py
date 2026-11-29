@@ -11,7 +11,7 @@ from django.http import JsonResponse
 from django.utils.safestring import mark_safe
 from django.template.context_processors import csrf
 from django.db.models import Q, Count, prefetch_related_objects
-from django.db import connection
+from django.db import connection, transaction, IntegrityError
 from django.core import serializers
 from django.core.serializers.json import DjangoJSONEncoder
 from django.conf import settings
@@ -564,6 +564,16 @@ def Get_generic_data(data={}):
     return data
 
 
+class GrilleObsolete(Exception):
+    """ Les données de la grille ne sont plus à jour : une prestation référencée par une consommation
+    n'existe plus dans la base (supprimée entre-temps par une autre session) """
+    pass
+
+
+MESSAGE_GRILLE_OBSOLETE = "Les consommations ont été modifiées entre-temps par un autre utilisateur. La page va être rechargée, veuillez recommencer votre saisie."
+
+
+@transaction.atomic
 def Save_grille(request=None, donnees={}, proteger_conso_fantomes=False):
     """ proteger_conso_fantomes : si True (portail), une prestation encore utilisée par une consommation
     ni supprimée ni réaffectée n'est pas supprimée (au lieu de supprimer la consommation) """
@@ -649,6 +659,23 @@ def Save_grille(request=None, donnees={}, proteger_conso_fantomes=False):
     # ---------------------------------- CONSOMMATIONS -------------------------------------
 
     dict_unites = {unite.pk: unite for unite in Unite.objects.all()}
+
+    # Contrôle que les prestations associées aux consommations à enregistrer existent toujours dans la base
+    # (elles ont pu être supprimées par une autre session depuis le chargement de la grille)
+    ids_prestations = set()
+    for consommations in donnees["consommations"].values():
+        for dict_conso in consommations:
+            if "-" in str(dict_conso["pk"]) or dict_conso.get("dirty"):
+                idprestation = dict_idprestation.get(dict_conso["prestation"], dict_conso["prestation"])
+                if idprestation not in (None, ""):
+                    ids_prestations.add(idprestation)
+    if ids_prestations:
+        ids_numeriques = {int(idprestation) for idprestation in ids_prestations if "-" not in str(idprestation)}
+        ids_existants = set(Prestation.objects.filter(pk__in=ids_numeriques).values_list("pk", flat=True))
+        ids_manquants = [idprestation for idprestation in ids_prestations if "-" in str(idprestation) or int(idprestation) not in ids_existants]
+        if ids_manquants:
+            logger.warning("Enregistrement de la grille annulé : prestations introuvables " + str(ids_manquants))
+            raise GrilleObsolete("Prestations introuvables : %s" % ids_manquants)
 
     # Analyse et préparation des consommations
     liste_ajouts = []
@@ -887,7 +914,12 @@ def Facturer(request=None):
                 "memos": [],
             },
         }
-        resultat = Save_grille(request=request, donnees=donnees_save)
+        try:
+            resultat = Save_grille(request=request, donnees=donnees_save)
+        except (GrilleObsolete, IntegrityError) as erreur:
+            # L'enregistrement est entièrement annulé (transaction) : la grille doit être rechargée
+            logger.warning("Facturation en mode pointeuse annulée : %s" % erreur)
+            return JsonResponse({"grille_obsolete": True, "message": MESSAGE_GRILLE_OBSOLETE}, status=409)
         dict_idprestation = resultat["dict_idprestation"]
         dict_idconso = resultat["dict_idconso"]
         donnees_retour["modifications_idconso"] = dict_idconso

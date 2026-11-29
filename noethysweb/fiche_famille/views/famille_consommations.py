@@ -14,7 +14,8 @@ from django.shortcuts import render
 from core.utils import utils_parametres
 from core.models import Inscription, Activite, JOURS_COMPLETS_SEMAINE
 from core.views.base import CustomView
-from consommations.views.grille import Get_periode, Get_generic_data, Save_grille
+from consommations.views.grille import Get_periode, Get_generic_data, Save_grille, GrilleObsolete, MESSAGE_GRILLE_OBSOLETE
+from django.db import IntegrityError
 from consommations.forms.grille_traitement_lot import Formulaire as form_traitement_lot
 from consommations.forms.appliquer_semaine_type import Formulaire as form_appliquer_semaine_type
 from consommations.forms.grille_forfaits import Formulaire as form_forfaits
@@ -45,7 +46,11 @@ class Modifier(Onglet, TemplateView):
             return render(request, self.template_name, context)
 
         # Si requête de sauvegarde
-        Save_grille(request=request, donnees=json.loads(self.request.POST.get("donnees")))
+        try:
+            Save_grille(request=request, donnees=json.loads(self.request.POST.get("donnees")))
+        except (GrilleObsolete, IntegrityError):
+            messages.add_message(request, messages.ERROR, MESSAGE_GRILLE_OBSOLETE)
+            return HttpResponseRedirect(request.get_full_path())
         return HttpResponseRedirect(reverse_lazy("famille_resume", args=(self.kwargs['idfamille'],)))
 
     def get_context_data(self, **kwargs):

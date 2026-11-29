@@ -2137,6 +2137,12 @@ function ajax_facturer(cases_touchees_temp) {
             if (mode === "portail" || mode === "pointeuse") {
                 box.modal("hide");
             };
+            // Grille obsolète (prestation supprimée entre-temps par une autre session) : rechargement de la page
+            if (data.status === 409 && data.responseJSON && data.responseJSON.grille_obsolete) {
+                afficher_loader_facturation(false);
+                toastr.error(data.responseJSON.message);
+                setTimeout(function() {window.location.reload()}, 3000);
+            };
         }
     });
 };
