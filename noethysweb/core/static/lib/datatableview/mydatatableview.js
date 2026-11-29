@@ -252,6 +252,26 @@ function nw_bouton_vide(icone, texte, action) {
     return bouton;
 }
 
+/* Recharge la page en conservant les paramètres : si la page affiche des résultats obtenus par POST
+   (formulaire de paramètres des listes personnalisées), le formulaire est resoumis au lieu d'un reload
+   qui déclencherait l'avertissement de renvoi du navigateur. */
+function nw_recharger_page() {
+    var formulaire = (typeof nw_page_postee !== "undefined" && nw_page_postee) ? document.getElementById("form_parametres") : null;
+    if (formulaire) {HTMLFormElement.prototype.submit.call(formulaire)} else {window.location.reload()};
+}
+
+/* Suppression d'une pastille de filtre sans perdre les paramètres de la page */
+function nw_supprimer_filtre(formulaire) {
+    if (typeof nw_page_postee === "undefined" || !nw_page_postee || !document.getElementById("form_parametres")) {return true};
+    fetch(formulaire.action, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: {"X-CSRFToken": nw_get_csrf()},
+        redirect: "manual",
+    }).then(nw_recharger_page, nw_recharger_page);
+    return false;
+}
+
 function nw_retirer_filtres(bouton) {
     var formulaires = document.querySelectorAll("#nw_filtres_liste .nw-chip form");
     bouton.disabled = true;
@@ -263,7 +283,7 @@ function nw_retirer_filtres(bouton) {
             redirect: "manual",
         });
     });
-    Promise.all(requetes).then(function () {window.location.reload()}, function () {window.location.reload()});
+    Promise.all(requetes).then(nw_recharger_page, nw_recharger_page);
 }
 
 function nw_afficher_liste_vide(api) {
@@ -909,7 +929,7 @@ function nw_reinitialiser_affichage() {
         url: url_reinitialiser_liste,
         data: {view: nom_view},
         datatype: "json",
-        success: function () {window.location.reload()},
+        success: function () {nw_recharger_page()},
         error: function () {toastr.error("L'affichage n'a pas pu être rétabli.")}
     });
 }

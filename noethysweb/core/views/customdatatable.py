@@ -34,12 +34,22 @@ class CustomDatatable():
                     condition = filtre["condition"]
                     criteres = filtre["criteres"]
 
-                    if champ in dict_colonnes:
-                        colonne = dict_colonnes[champ]
+                    if champ not in dict_colonnes:
+                        continue
+                    colonne = dict_colonnes[champ]
 
-                        # Valeur à étudier
-                        valeur = ligne[colonne.index]
+                    # Valeur à étudier
+                    valeur = ligne[colonne.index]
 
+                    # Conditions sur valeur vide
+                    if condition in ("EST_VIDE", "EST_NUL"):
+                        if valeur not in (None, ""): valide = False
+                        continue
+                    if condition in ("EST_PAS_VIDE", "EST_PAS_NUL"):
+                        if valeur in (None, ""): valide = False
+                        continue
+
+                    try:
                         # Conversion
                         if colonne.classe == "DecimalField":
                             try:
@@ -57,11 +67,22 @@ class CustomDatatable():
                             criteres = [int(critere) for critere in criteres]
 
                         if colonne.classe == "DateField":
-                            valeur = utils_dates.ConvertDateENGtoDate(valeur)
+                            # Les lignes contiennent généralement des dates au format français (jj/mm/aaaa)
+                            if isinstance(valeur, str) and "/" in valeur:
+                                valeur = utils_dates.ConvertDateFRtoDate(valeur)
+                            else:
+                                valeur = utils_dates.ConvertDateENGtoDate(valeur or None)
                             criteres = [utils_dates.ConvertDateENGtoDate(critere) for critere in criteres]
+                            if valeur is None:
+                                valide = False
+                                continue
 
                         if colonne.classe == "BooleanField":
-                            valeur = True if valeur in (True, "True") else False
+                            valeur = True if valeur in (True, "True", "Oui", "oui") else False
+
+                        if colonne.classe in ("CharField", ""):
+                            valeur = str(valeur or "").lower()
+                            criteres = [str(critere or "").lower() for critere in criteres]
 
                         # Comparaison
                         if condition == "EGAL" and not valeur == criteres[0]: valide = False
@@ -71,10 +92,13 @@ class CustomDatatable():
                         if condition == "SUPERIEUR_EGAL" and not valeur >= criteres[0]: valide = False
                         if condition == "INFERIEUR_EGAL" and not valeur <= criteres[0]: valide = False
                         if condition == "CONTIENT" and criteres[0] not in valeur: valide = False
-                        if condition == "NE_CONTIENT_PAS" and criteres[0] not in valeur: valide = False
+                        if condition == "NE_CONTIENT_PAS" and criteres[0] in valeur: valide = False
                         if condition == "COMPRIS" and not (criteres[0] <= valeur <= criteres[1]): valide = False
                         if condition == "VRAI" and not valeur == True: valide = False
                         if condition == "FAUX" and not valeur == False: valide = False
+                    except (TypeError, ValueError, IndexError, ArithmeticError):
+                        # Valeur ou critère non comparable : la ligne est exclue plutôt que de provoquer une erreur 500
+                        valide = False
 
                 if valide:
                     lignes_temp.append(ligne)

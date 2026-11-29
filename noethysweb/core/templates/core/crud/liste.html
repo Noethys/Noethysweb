@@ -40,7 +40,7 @@
                 <button type="button" class="nw-chip-label" onclick="modifier_filtrer({{ filtre.idfiltre }})" aria-label="Modifier le filtre : {{ filtre.label_filtre }}">
                     <i class="fa fa-filter" aria-hidden="true"></i><span>{{ filtre.label_filtre }}</span>
                 </button>
-                <form method="post" action="{% url 'ajax_supprimer_filtre_liste' idfiltre=filtre.idfiltre %}">
+                <form method="post" action="{% url 'ajax_supprimer_filtre_liste' idfiltre=filtre.idfiltre %}" onsubmit="return nw_supprimer_filtre(this)">
                     {% csrf_token %}
                     <button type="submit" class="nw-chip-suppr" aria-label="Supprimer le filtre : {{ filtre.label_filtre }}" title="Supprimer ce filtre"><i class="fa fa-times" aria-hidden="true"></i></button>
                 </form>
@@ -118,6 +118,8 @@
         });
     };
 
+    var nw_page_postee = {% if request.method == "POST" %}true{% else %}false{% endif %};
+
     function valider_ajout_filtre () {
         var nom_champ = $('#id_champ').val();
         var valeurs = {
@@ -150,7 +152,7 @@
             },
             datatype: "json",
             success: function(data){
-                location.reload();
+                nw_recharger_page();
             },
             error: function(data) {
                 toastr.error(data.responseJSON.erreur);

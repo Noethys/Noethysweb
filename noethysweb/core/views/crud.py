@@ -3,7 +3,7 @@
 #  Noethysweb, application de gestion multi-activités.
 #  Distribué sous licence GNU GPL.
 
-import logging, json, decimal
+import logging, json, decimal, copy
 from operator import attrgetter
 logger = logging.getLogger(__name__)
 import dateutil.parser
@@ -43,7 +43,7 @@ class Liste_commun():
         condition = Q(structure__in=self.request.user.structures.all()) | Q(structure__isnull=True)
         return condition
 
-    def Get_filtres(self, mode=None):
+    def Get_filtres(self, mode=None, filtres=None):
         # Importe la liste des filtres
         if not hasattr(self, "filtres_liste"):
             nom_liste = str(self)[1:str(self).find(" object ")]
@@ -57,7 +57,7 @@ class Liste_commun():
         # Conversion en filtre Q
         if mode == "Q":
             conditions = Q()
-            for filtre in self.filtres_liste:
+            for filtre in (self.filtres_liste if filtres is None else filtres):
                 champ = filtre["champ"]
                 criteres = filtre.get("criteres", [])
 
@@ -92,7 +92,10 @@ class Liste_commun():
                 if filtre["champ"].startswith("iquestion") or filtre["champ"].startswith("fquestion"):
                     type_champ, champ = champ.split(":")
                     reponses = QuestionnaireReponse.objects.select_related("question").filter(question_id=int(type_champ[9:]))
-                    dict_reponses = {getattr(reponse, champ + "_id"): reponse.Get_reponse_for_ctrl() for reponse in reponses}
+                    # L'identifiant est lu sur la réponse selon le type de question (et non selon le nom du champ de la liste,
+                    # qui peut être "pk", "idfamille", "inscription__famille"...)
+                    attribut_reponse = "famille_id" if type_champ.startswith("fquestion") else "individu_id"
+                    dict_reponses = {getattr(reponse, attribut_reponse): reponse.Get_reponse_for_ctrl() for reponse in reponses}
                     resultats = [id for id, reponse in dict_reponses.items() if self.appliquer_condition(valeur=reponse, criteres=criteres, filtre=filtre)]
                     conditions &= Q(**{champ + "__in": resultats})
                     filtre["condition"] = ""
@@ -263,6 +266,16 @@ class Liste_commun():
             return conditions
         else:
             return self.filtres_liste
+
+    def Get_filtres_custom(self):
+        """ Pour les CustomListe : renvoie (conditions Q des filtres spéciaux, filtres de colonnes).
+        Les filtres spéciaux (fpresent:, fscolarise:, fadherent:, iquestion...) ne correspondent à aucune colonne
+        et doivent être appliqués en SQL, les autres sont appliqués sur les lignes par CustomDatatable. """
+        filtres = self.Get_filtres()
+        filtres_speciaux = [copy.deepcopy(filtre) for filtre in filtres if ":" in filtre["champ"]]
+        filtres_colonnes = [filtre for filtre in filtres if ":" not in filtre["champ"]]
+        conditions = self.Get_filtres(mode="Q", filtres=filtres_speciaux) if filtres_speciaux else Q()
+        return conditions, filtres_colonnes
 
     def appliquer_condition(self, valeur=None, criteres=[], filtre=None):
         """ Sert aux filtres spéciaux date de naissance, âge et questionnaire """

@@ -57,6 +57,7 @@ class Liste(Page, crud.CustomListe):
 
     def Get_customdatatable(self, parametres={}):
         lignes = []
+        conditions_filtres, filtres_colonnes = self.Get_filtres_custom()
 
         if parametres:
             # Récupération des paramètres
@@ -92,6 +93,11 @@ class Liste(Page, crud.CustomListe):
             if parametres["familles"] == "TOUTES":
                 liste_familles = Famille.objects.filter(etat__isnull=True)
 
+            # Application des filtres de liste spéciaux (inscrit/présent, scolarisé, adhérent...)
+            if conditions_filtres:
+                idfamilles_filtrees = set(Famille.objects.filter(conditions_filtres).values_list("pk", flat=True))
+                liste_familles = [famille for famille in liste_familles if famille.pk in idfamilles_filtrees]
+
             # Importation des quotients
             dict_quotients = {quotient.famille_id: quotient for quotient in Quotient.objects.filter(date_debut__lte=date_situation, date_fin__gte=date_situation, type_quotient=type_quotient)}
 
@@ -114,4 +120,4 @@ class Liste(Page, crud.CustomListe):
                         " ".join(boutons),
                     ])
 
-        return CustomDatatable(colonnes=self.colonnes, lignes=lignes, filtres=self.Get_filtres())
+        return CustomDatatable(colonnes=self.colonnes, lignes=lignes, filtres=filtres_colonnes)
