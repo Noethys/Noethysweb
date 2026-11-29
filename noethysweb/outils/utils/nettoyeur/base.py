@@ -44,7 +44,8 @@ def Formate_nombre(nombre=0):
 def Get_chemin_local(fieldfile=None):
     """ Renvoie le chemin local d'un fichier ou None si le stockage est distant """
     try:
-        return fieldfile.storage.path(fieldfile.name)
+        # Les anciens noms des documents joints commencent par "/" (ex : "/temp/xxx.pdf")
+        return fieldfile.storage.path(fieldfile.name.lstrip("/"))
     except Exception:
         return None
 

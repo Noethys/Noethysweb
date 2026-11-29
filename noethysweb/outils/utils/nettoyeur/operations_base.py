@@ -32,6 +32,31 @@ def Supprimer_par_lots(queryset=None, taille=5000):
     return total
 
 
+def Get_compteur_fichiers_documents():
+    """ Renvoie le nombre de documents joints utilisant chaque fichier (une seule requête pour toute la purge) """
+    from collections import Counter
+    from core.models import DocumentJoint
+    return Counter((nom or "").lstrip("/") for nom in DocumentJoint.objects.exclude(fichier__isnull=True).exclude(fichier="").values_list("fichier", flat=True).iterator())
+
+
+def Supprimer_document_joint(document=None, compteur_fichiers=None):
+    """ Supprime un document joint et son fichier, sauf si le fichier est aussi utilisé par un autre document joint
+    (l'éditeur d'emails express copie le même fichier pour chaque destinataire).
+    compteur_fichiers : résultat de Get_compteur_fichiers_documents(), mis à jour au fil des suppressions """
+    if compteur_fichiers is None:
+        compteur_fichiers = Get_compteur_fichiers_documents()
+    nom = (document.fichier.name or "").lstrip("/")
+    if nom:
+        fichier_partage = compteur_fichiers[nom] > 1
+        compteur_fichiers[nom] -= 1
+        if fichier_partage:
+            nom = None
+    # Les anciens noms commencent par "/" (ex : "/temp/xxx.pdf"), ce que refuse le stockage de Django (SuspiciousFileOperation) :
+    # le nom est corrigé avant la suppression du fichier par django-cleanup (ou vidé si le fichier doit être conservé)
+    document.fichier.name = nom or None
+    document.delete()
+
+
 # ------------------------------------------------------------------------------------------------
 # Historique
 # ------------------------------------------------------------------------------------------------
@@ -152,6 +177,7 @@ class Purger_emails_sms(Operation):
     def Executer(self, date_limite=None, exclusions=set(), request=None):
         from core.models import Mail, Destinataire, SMS
         resultat = Resultat_execution()
+        compteur_fichiers = None
         for mail in self.Get_mails(date_limite):
             if "mail:%d" % mail.pk in exclusions:
                 resultat.nbre_exclus += 1
@@ -164,7 +190,9 @@ class Purger_emails_sms(Operation):
                         continue
                     for document in destinataire.documents.all():
                         if not Destinataire.objects.filter(documents=document).exclude(pk=destinataire.pk).exists():
-                            document.delete()
+                            if compteur_fichiers is None:
+                                compteur_fichiers = Get_compteur_fichiers_documents()
+                            Supprimer_document_joint(document, compteur_fichiers=compteur_fichiers)
                     destinataire.delete()
                 for piece in mail.pieces_jointes.all():
                     if not Mail.objects.filter(pieces_jointes=piece).exclude(pk=mail.pk).exists():

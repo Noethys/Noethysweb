@@ -3139,6 +3139,14 @@ class DocumentJoint(models.Model):
     def __str__(self):
         return "Document joint ID%d" % self.iddocument
 
+    def save(self, *args, **kwargs):
+        # Les noms de fichiers générés par les impressions commencent par "/" (ex : "/temp/xxx.pdf"), ce que refuse le stockage
+        # de Django lors de la suppression du fichier (SuspiciousFileOperation). Uniquement à la création : sur une modification,
+        # django-cleanup considérerait le fichier comme remplacé et tenterait de le supprimer.
+        if self._state.adding and self.fichier and self.fichier.name.startswith("/"):
+            self.fichier.name = self.fichier.name.lstrip("/")
+        super(DocumentJoint, self).save(*args, **kwargs)
+
 
 class Destinataire(models.Model):
     iddestinataire = models.AutoField(verbose_name="ID", db_column='IDdestinataire', primary_key=True)
