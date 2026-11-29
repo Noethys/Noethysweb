@@ -10,6 +10,8 @@ from django.http import HttpResponse, HttpResponseRedirect
 from django.template import Template, RequestContext
 from django.db.models import Q
 from django.contrib import messages
+from django.middleware.csrf import get_token
+from django.utils.html import format_html
 from core.views.mydatatableview import MyDatatable, columns, helpers
 from core.views import crud
 from core.models import Inscription, Prestation, Groupe, CategorieTarif, Consommation, Ouverture
@@ -17,6 +19,7 @@ from core.utils import utils_dates
 from fiche_individu.forms.individu_inscriptions import Formulaire
 from fiche_individu.views.individu import Onglet
 from individus.utils import utils_forfaits
+from individus.utils import utils_inscriptions_changer_individu
 
 
 def Get_groupes(request):
@@ -126,7 +129,22 @@ class Liste(Page, crud.Liste):
         context = super(Liste, self).get_context_data(**kwargs)
         context['impression_introduction'] = ""
         context['impression_conclusion'] = ""
+        context['bandeau_liste'] = self.Get_bandeau_changement()
         return context
+
+    def Get_bandeau_changement(self):
+        """ Bandeau du dernier changement de groupe ou de catégorie de tarif, avec le bouton d'annulation """
+        lot = utils_inscriptions_changer_individu.Get_lot(self.request, self.Get_idindividu(), self.Get_idfamille())
+        if not lot or not self.request.user.has_perm("core.individu_inscriptions_modifier"):
+            return ""
+        return format_html(
+            "<div class='alert alert-light border d-flex flex-wrap align-items-center' role='status' style='gap: 10px;'>"
+            "<i class='fa fa-check-circle fa-lg text-success' aria-hidden='true'></i><span style='flex: 1 1 320px;'><b>{}</b> {}</span>"
+            "<form method='post' action='{}' class='m-0'><input type='hidden' name='csrfmiddlewaretoken' value='{}'>"
+            "<button type='submit' class='btn btn-sm btn-outline-danger'><i class='fa fa-undo margin-r-5' aria-hidden='true'></i>Annuler ce changement</button></form></div>",
+            lot["message"]["titre"], lot["message"]["detail"],
+            reverse("individu_inscriptions_changer_annuler", kwargs={"idfamille": self.Get_idfamille(), "idindividu": self.Get_idindividu()}),
+            get_token(self.request))
 
     class datatable_class(MyDatatable):
         filtres = ["idinscription", 'date_debut', 'date_fin', 'activite', 'groupe', 'categorie_tarif', 'statut']
@@ -155,6 +173,16 @@ class Liste(Page, crud.Liste):
             else:
                 return "<i class='fa fa-check-circle-o text-green'></i> Valide"
 
+        def Get_nbre_choix(self, instance, mode):
+            """ Nombre d'autres groupes ou catégories de tarif de l'activité (mémorisé par activité) """
+            if not hasattr(self, "_nbre_choix"):
+                self._nbre_choix = {}
+            cle = (instance.activite_id, mode)
+            if cle not in self._nbre_choix:
+                modele = Groupe if mode == "groupe" else CategorieTarif
+                self._nbre_choix[cle] = modele.objects.filter(activite_id=instance.activite_id).count() - 1
+            return self._nbre_choix[cle]
+
         def Get_actions_speciales(self, instance, *args, **kwargs):
             """ Inclut l'idindividu dans les boutons d'actions """
             view = kwargs["view"]
@@ -164,10 +192,13 @@ class Liste(Page, crud.Liste):
             kwargs["pk"] = instance.pk
             if instance.activite.structure in view.request.user.structures.all():
                 # Affiche les boutons d'action si l'utilisateur est associé à l'activité
-                html = [
-                    self.Create_bouton_modifier(url=reverse(view.url_modifier, kwargs=kwargs)),
-                    self.Create_bouton_supprimer(url=reverse(view.url_supprimer, kwargs=kwargs)),
-                ]
+                html = [self.Create_bouton_modifier(url=reverse(view.url_modifier, kwargs=kwargs))]
+                # Changer de groupe ou de catégorie de tarif à partir d'une date (proposés dans le menu de la ligne)
+                for mode, icone in (("groupe", "fa-exchange"), ("categorie", "fa-tag")):
+                    if utils_inscriptions_changer_individu.Is_modifiable(instance, mode, nbre_choix=self.Get_nbre_choix(instance, mode)):
+                        url = reverse("individu_inscriptions_changer", kwargs={"idfamille": kwargs["idfamille"], "idindividu": kwargs["idindividu"], "pk": instance.pk, "mode": mode})
+                        html.append(self.Create_bouton(url=url, title=utils_inscriptions_changer_individu.MODES[mode]["titre"], icone=icone))
+                html.append(self.Create_bouton_supprimer(url=reverse(view.url_supprimer, kwargs=kwargs)))
             else:
                 # Afficher que l'accès est interdit
                 html = ["<span class='text-red'><i class='fa fa-minus-circle margin-r-5' title='Accès non autorisé'></i>Accès interdit</span>",]

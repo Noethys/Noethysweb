@@ -1,0 +1,216 @@
+{% extends "fiche_individu/individu.html" %}
+{% load static %}
+{% load embed %}
+
+{% block styles %}
+    {{ block.super }}
+    <style>
+        .cif_label {display: block; margin-bottom: 6px; font-weight: 600}
+        .cif_pastilles {display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px}
+        .cif_pastille {display: inline-block; padding: 2px 9px; border-radius: 4px; background: #f1f3f5; color: #495057; font-size: 13px}
+        .cif_pastille.principale {background: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 12%, #fff); color: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 62%, #000); font-weight: 600}
+        .cif_ligne {display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; margin-bottom: 20px}
+        .cif_cadre {flex: 1 1 300px; max-width: 440px; border: 2px solid var(--couleur-principale, #3c8dbc); border-radius: 6px; padding: 12px 14px; background: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 4%, #fff)}
+        .cif_jauge {display: flex; flex-direction: column; gap: 3px; font-size: 13px; margin-top: 10px}
+        .cif_jauge .fond {display: block; height: 6px; background: #e9ecef; border-radius: 3px}
+        .cif_jauge .barre {display: block; height: 6px; background: var(--couleur-principale, #3c8dbc); border-radius: 3px}
+        .cif_jauge.depassement {color: #8a4b00; font-weight: 600}
+        .cif_jauge.depassement .barre {background: #e8590c}
+        .cif_schema {display: flex; flex-wrap: wrap; font-size: 13px; border-radius: 4px; overflow: hidden; max-width: 720px; margin-bottom: 10px}
+        .cif_schema > div {flex: 1 1 240px; padding: 8px 10px}
+        .cif_schema .avant {background: #e9ecef; color: #495057}
+        .cif_schema .apres {background: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 12%, #fff); color: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 62%, #000); border-left: 3px solid var(--couleur-principale, #3c8dbc)}
+        .cif_actions {list-style: none; padding: 0; margin: 0 0 18px}
+        .cif_actions li {padding: 2px 0}
+        .cif_actions li i {color: #28a745; width: 18px}
+        .cif_alerte {max-width: 720px; margin-bottom: 18px; padding: 12px 14px; background: #fffbea; border: 1px solid #ffe08a; border-radius: 4px; color: #6b4e00; font-size: 14px}
+        .cif_alerte.erreur {background: #fdecea; border-color: #f5c2c0; color: #8a1c13}
+        .cif_option {max-width: 720px; margin: 0; border: 2px solid var(--couleur-principale, #3c8dbc); background: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 4%, #fff); border-radius: 4px; padding: 10px 14px}
+        .cif_option legend {font-size: 15px; font-weight: 600; width: auto; padding: 0 4px; margin: 0}
+        .cif_avertissement {background: #fff3cd; border-radius: 4px; padding: 6px 8px; color: #6b4e00; font-size: 14px}
+        .dark-mode .cif_pastille {background: #3a4047; color: #ced4da}
+        .dark-mode .cif_pastille.principale, .dark-mode .cif_schema .apres, .dark-mode .cif_cadre, .dark-mode .cif_option {background: #2f3a43; color: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 55%, #fff)}
+        .dark-mode .cif_schema .avant {background: #3a4047; color: #ced4da}
+        .dark-mode .cif_alerte, .dark-mode .cif_avertissement {background: #4d3d12; color: #ffe08a; border-color: #6b5518}
+    </style>
+{% endblock styles %}
+
+{% block detail_individu %}
+    <div class="col-md-9">
+        {% embed 'core/box.html' %}
+            {% block box_theme %}card-outline card-lightblue{% endblock %}
+            {% block box_titre %}{{ box_titre }}{% endblock %}
+            {% block box_contenu %}
+                {% csrf_token %}
+                <p>
+                    {% if mode == "groupe" %}
+                        Clôturez l'inscription actuelle et poursuivez-la dans un autre groupe à partir d'une date. Les consommations à partir de cette date suivent l'individu dans le nouveau groupe.
+                    {% else %}
+                        Clôturez l'inscription actuelle et poursuivez-la avec une autre catégorie de tarif à partir d'une date, par exemple après un déménagement. Les consommations à partir de cette date sont rattachées à la nouvelle inscription.
+                    {% endif %}
+                </p>
+
+                <span class="cif_label">Inscription actuelle</span>
+                <div class="cif_pastilles">
+                    <span class="cif_pastille principale">{{ inscription.activite.nom }}</span>
+                    <span class="cif_pastille">{{ inscription.groupe.nom }}</span>
+                    <span class="cif_pastille">Catégorie {{ inscription.categorie_tarif.nom }}</span>
+                    <span class="cif_pastille">{% if date_fin_fr %}Du {{ date_debut_fr }} au {{ date_fin_fr }}{% else %}Depuis le {{ date_debut_fr }}{% endif %}</span>
+                    <span class="cif_pastille">{{ inscription.get_statut_display }}</span>
+                </div>
+
+                {% if not choix %}
+                    <div class="cif_alerte erreur">
+                        {% if mode == "groupe" %}Cette activité n'a pas d'autre groupe.{% else %}Cette activité n'a pas d'autre catégorie de tarif.{% endif %}
+                    </div>
+                {% else %}
+                    <div class="cif_ligne">
+                        <div style="width: 200px;">
+                            <label class="cif_label" for="cif_date">Date d'application</label>
+                            <input type="date" class="form-control" id="cif_date" value="{{ date_proposee }}" min="{{ date_min }}" {% if date_max %}max="{{ date_max }}"{% endif %} aria-describedby="cif_aide_date">
+                            <small class="form-text text-muted" id="cif_aide_date">Début de la nouvelle inscription</small>
+                        </div>
+                        <div class="cif_cadre">
+                            <label class="cif_label" for="cif_valeur">{{ infos_mode.nouveau }}</label>
+                            <select class="form-control" id="cif_valeur">
+                                {% if choix|length > 1 %}<option value="">----------</option>{% endif %}
+                                {% for item in choix %}<option value="{{ item.id }}">{{ item.nom }}</option>{% endfor %}
+                            </select>
+                            <div class="cif_jauge" id="cif_jauge" aria-live="polite" style="display: none;"></div>
+                        </div>
+                    </div>
+
+                    <div id="cif_resultat" style="display: none;" aria-live="polite">
+                        <span class="cif_label">Ce qui va se passer</span>
+                        <div class="cif_schema" id="cif_schema"></div>
+                        <ul class="cif_actions" id="cif_actions"></ul>
+                        <div class="cif_alerte erreur" id="cif_blocage" style="display: none;"></div>
+                        <div class="cif_alerte" id="cif_fermees" style="display: none;">
+                            <b class="d-block mb-1" id="cif_fermees_titre"></b>
+                            <span id="cif_fermees_texte"></span>
+                            <label class="d-flex mt-2 mb-0" style="gap: 8px; align-items: baseline; font-weight: normal; color: #212529;"><input type="checkbox" id="cif_supprimer_fermees"> <span id="cif_fermees_case"></span></label>
+                        </div>
+                        <fieldset class="cif_option" id="cif_bloc_prestations">
+                            <legend>Prestations</legend>
+                            <label class="d-flex mb-0" style="gap: 8px; align-items: baseline;"><input type="checkbox" id="cif_recalculer" checked> Recalculer les prestations des consommations transférées</label>
+                            <p class="mb-0 mt-1" style="margin-left: 22px; font-size: 14px;" id="cif_info_recalcul"></p>
+                            <p class="cif_avertissement mb-0 mt-2" style="margin-left: 22px; display: none;" id="cif_info_facturees"></p>
+                            <p class="cif_avertissement mb-0 mt-2" style="margin-left: 22px; display: none;" id="cif_info_sans_recalcul">Les prestations existantes seront conservées telles quelles, même si les tarifs sont différents.</p>
+                        </fieldset>
+                    </div>
+                {% endif %}
+            {% endblock box_contenu %}
+            {% block box_conclusion %}
+                <div class="d-flex flex-wrap align-items-center" style="gap: 12px;">
+                    <a href="{{ url_liste }}" class="btn btn-link text-secondary">Annuler</a>
+                    <span class="flex-grow-1"></span>
+                    {% if choix %}<button type="button" class="btn btn-success" id="cif_appliquer" disabled><i class="fa fa-bolt margin-r-5" aria-hidden="true"></i><span>{% if mode == "groupe" %}Appliquer le changement de groupe{% else %}Appliquer le changement de catégorie{% endif %}</span></button>{% endif %}
+                </div>
+            {% endblock box_conclusion %}
+        {% endembed %}
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    {{ block.super }}
+    {% if choix %}
+    <script>
+        $(document).ready(function () {
+            var MODE = "{{ mode }}";
+            var URLS = {analyser: "{% url 'ajax_individu_inscriptions_changer_analyser' %}", appliquer: "{% url 'ajax_individu_inscriptions_changer_appliquer' %}"};
+            var BASE = {idinscription: {{ inscription.pk }}, idindividu: {{ inscription.individu_id }}, idfamille: {{ inscription.famille_id }}, mode: MODE};
+            var analyse = null, requete = null;
+            var csrftoken = $("[name=csrfmiddlewaretoken]").val();
+            $.ajaxSetup({beforeSend: function (xhr, settings) {if (!/^(GET|HEAD|OPTIONS|TRACE)$/.test(settings.type) && !this.crossDomain) {xhr.setRequestHeader("X-CSRFToken", csrftoken)}}});
+
+            function Echapper(texte) {return $("<div>").text(texte === null || texte === undefined ? "" : String(texte)).html()}
+            function Pluriel(nbre, singulier, pluriel) {return nbre + " " + (nbre > 1 ? (pluriel || singulier + "s") : singulier)}
+            function Date_fr(iso) {if (!iso) {return ""} var m = iso.split("-"); return m[2] + "/" + m[1] + "/" + m[0]}
+            function Donnees() {return $.extend({}, BASE, {date_application: $("#cif_date").val(), valeur: $("#cif_valeur").val()})}
+
+            function Analyser() {
+                analyse = null;
+                Maj_bouton();
+                if (!$("#cif_date").val() || !$("#cif_valeur").val()) {$("#cif_resultat, #cif_jauge").hide(); return}
+                if (requete) {requete.abort()}
+                requete = $.ajax({type: "POST", url: URLS.analyser, data: Donnees(), dataType: "json"}).done(function (data) {
+                    analyse = data;
+                    Dessiner();
+                }).fail(function (xhr) {
+                    if (xhr.statusText === "abort") {return}
+                    $("#cif_resultat, #cif_jauge").hide();
+                    toastr.error((xhr.responseJSON && xhr.responseJSON.erreur) || "Une erreur s'est produite. Veuillez réessayer.");
+                });
+            }
+
+            function Dessiner() {
+                var a = analyse;
+                // Jauge des places (changement de groupe)
+                if (a.places) {
+                    var p = a.places, html;
+                    if (p.max) {
+                        var pourcentage = Math.min(100, Math.round(p.apres * 100 / p.max));
+                        html = "<div class='d-flex justify-content-between'><span>Places au " + Date_fr(a.date_application) + ", avec {{ inscription.individu.prenom|escapejs }}</span><b>" + p.apres + " / " + p.max + "</b></div>" +
+                               "<span class='fond'><span class='barre' style='width: " + pourcentage + "%;'></span></span>" + (p.apres > p.max ? "<span>" + Pluriel(p.apres - p.max, "place") + " en trop</span>" : "");
+                    } else {
+                        html = "<span>" + Pluriel(p.apres, "inscrit") + " au " + Date_fr(a.date_application) + " avec {{ inscription.individu.prenom|escapejs }} (pas de limite de places)</span>";
+                    }
+                    $("#cif_jauge").html(html).toggleClass("depassement", !!p.max && p.apres > p.max).show();
+                }
+                // Schéma et actions
+                $("#cif_schema").html("<div class='avant'>Inscription actuelle – <b>" + Echapper(a.valeur_actuelle) + "</b><br>clôturée au " + a.date_cloture + "</div>" +
+                                      "<div class='apres'>Nouvelle inscription – <b>" + Echapper(a.nouvelle_valeur) + "</b><br>à partir du " + Date_fr(a.date_application) + "</div>");
+                var nbre_transferees = a.nbre_conso - ($("#cif_supprimer_fermees").is(":checked") ? a.fermees.length : 0);
+                var actions = [a.nbre_conso ? Pluriel(nbre_transferees, "consommation transférée", "consommations transférées") + " (du " + a.date_min + " au " + a.date_max + ")" : "Aucune consommation à transférer"];
+                if (a.nbre_memos) {actions.push(Pluriel(a.nbre_memos, "mémo journalier transféré", "mémos journaliers transférés"))}
+                actions.push(MODE === "groupe" ? "Famille, catégorie de tarif et options conservées" : "Famille, groupe et options conservés");
+                $("#cif_actions").html(actions.map(function (x) {return "<li><i class='fa fa-check' aria-hidden='true'></i>" + Echapper(x) + "</li>"}).join(""));
+                // Contrôles
+                $("#cif_blocage").toggle(!!a.blocage).text(a.blocage || "");
+                if (a.fermees.length && !a.blocage) {
+                    var liste = a.fermees.map(function (f) {return f.date + " (" + f.unite + ")"}).join(", ");
+                    $("#cif_fermees_titre").text(Pluriel(a.fermees.length, "consommation sur une date fermée", "consommations sur des dates fermées"));
+                    $("#cif_fermees_texte").text("Le groupe " + a.nouvelle_valeur + " est fermé le" + (a.fermees.length > 1 ? "s " : " ") + liste + ". Choisissez une autre date d'application ou acceptez la suppression.");
+                    $("#cif_fermees_case").text(a.fermees.length > 1 ? "Supprimer ces " + a.fermees.length + " consommations et changer de groupe" : "Supprimer la consommation du " + a.fermees[0].date + " et changer de groupe");
+                    $("#cif_fermees").show();
+                } else {
+                    $("#cif_fermees").hide();
+                    $("#cif_supprimer_fermees").prop("checked", false);
+                }
+                // Prestations
+                var recalculer = $("#cif_recalculer").is(":checked");
+                $("#cif_bloc_prestations").toggle(a.nbre_conso > 0);
+                $("#cif_info_recalcul").text("Avec les tarifs " + (MODE === "groupe" ? "du groupe " : "de la catégorie ") + a.nouvelle_valeur + ".");
+                $("#cif_info_facturees").toggle(recalculer && a.nbre_facturees > 0).text(a.nbre_facturees > 1 ? a.nbre_facturees + " consommations sont déjà facturées : leurs prestations ne seront pas modifiées." : "1 consommation est déjà facturée : sa prestation ne sera pas modifiée.");
+                $("#cif_info_sans_recalcul").toggle(!recalculer);
+                $("#cif_resultat").show();
+                Maj_bouton();
+            }
+
+            function Maj_bouton() {
+                var ok = !!analyse && !analyse.blocage && (!analyse.fermees.length || $("#cif_supprimer_fermees").is(":checked"));
+                $("#cif_appliquer").prop("disabled", !ok);
+            }
+
+            $("#cif_date, #cif_valeur").on("change", Analyser);
+            $("#cif_supprimer_fermees, #cif_recalculer").on("change", function () {if (analyse) {Dessiner()}});
+
+            $("#cif_appliquer").on("click", function () {
+                var $bouton = $(this).prop("disabled", true);
+                var libelle = $bouton.find("span").text();
+                $bouton.find("span").text("Application en cours...");
+                $.ajax({type: "POST", url: URLS.appliquer, dataType: "json", data: $.extend(Donnees(), {
+                    supprimer_fermees: $("#cif_supprimer_fermees").is(":checked"), recalculer: $("#cif_recalculer").is(":checked")
+                })}).done(function (data) {
+                    window.location.href = data.url;
+                }).fail(function (xhr) {
+                    toastr.error((xhr.responseJSON && xhr.responseJSON.erreur) || "Une erreur s'est produite. Veuillez réessayer.");
+                    $bouton.prop("disabled", false).find("span").text(libelle);
+                });
+            });
+
+            Analyser();
+        });
+    </script>
+    {% endif %}
+{% endblock scripts %}

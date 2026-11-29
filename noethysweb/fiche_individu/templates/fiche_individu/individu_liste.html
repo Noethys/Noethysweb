@@ -19,6 +19,7 @@
             {% endblock %}
 
             {% block box_contenu %}
+                {% if bandeau_liste %}{{ bandeau_liste }}{% endif %}
                 {% embed 'core/crud/liste.html' %}
                 {% endembed %}
             {% endblock box_contenu %}

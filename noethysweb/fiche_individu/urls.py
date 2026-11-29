@@ -5,7 +5,7 @@
 
 from django.urls import include, path
 from core.decorators import secure_ajax
-from fiche_individu.views import individu, individu_identite, individu_coords, individu_questionnaire, individu_scolarite, individu_inscriptions, \
+from fiche_individu.views import individu, individu_identite, individu_coords, individu_questionnaire, individu_scolarite, individu_inscriptions, individu_inscriptions_changer, \
                                 individu_medical, individu_notes, individu_liens, individu_appliquer_forfait_date, individu_contacts, \
                                 individu_regimes_alimentaires, individu_assurances, individu_maladies, individu_transports, \
                                 individu_appliquer_forfait_date_choix
@@ -40,6 +40,8 @@ urlpatterns = [
     path('individus/individus/inscriptions/ajouter/<int:idfamille>/<int:idindividu>/<int:idactivite>/<int:idgroupe>', individu_inscriptions.Ajouter.as_view(), name='individu_inscriptions_ajouter'),
     path('individus/individus/inscriptions/modifier/<int:idfamille>/<int:idindividu>/<int:pk>', individu_inscriptions.Modifier.as_view(), name='individu_inscriptions_modifier'),
     path('individus/individus/inscriptions/supprimer/<int:idfamille>/<int:idindividu>/<int:pk>', individu_inscriptions.Supprimer.as_view(), name='individu_inscriptions_supprimer'),
+    path('individus/individus/inscriptions/changer/<int:idfamille>/<int:idindividu>/<int:pk>/<str:mode>', individu_inscriptions_changer.Changer.as_view(), name='individu_inscriptions_changer'),
+    path('individus/individus/inscriptions/changer/annuler/<int:idfamille>/<int:idindividu>', individu_inscriptions_changer.Annuler, name='individu_inscriptions_changer_annuler'),
     path('individus/individus/inscriptions/appliquer_forfait_date/<int:idfamille>/<int:idindividu>', individu_appliquer_forfait_date.View.as_view(), name='individu_appliquer_forfait_date'),
     path('individus/individus/inscriptions/appliquer_forfait_date_choix/<int:idfamille>/<int:idindividu>/<str:tarifs>', individu_appliquer_forfait_date_choix.View.as_view(), name='individu_appliquer_forfait_date_choix'),
 
@@ -89,6 +91,8 @@ urlpatterns = [
     path('individus/get_classes', secure_ajax(individu_scolarite.Get_classes), name='ajax_get_classes'),
     path('individus/get_niveaux', secure_ajax(individu_scolarite.Get_niveaux), name='ajax_get_niveaux'),
     path('individus/get_groupes', secure_ajax(individu_inscriptions.Get_groupes), name='ajax_get_groupes'),
+    path('individus/inscriptions/changer/analyser', secure_ajax(individu_inscriptions_changer.Analyser), name='ajax_individu_inscriptions_changer_analyser'),
+    path('individus/inscriptions/changer/appliquer', secure_ajax(individu_inscriptions_changer.Appliquer), name='ajax_individu_inscriptions_changer_appliquer'),
     path('individus/get_categories_tarifs', secure_ajax(individu_inscriptions.Get_categories_tarifs), name='ajax_get_categories_tarifs'),
     path('individus/select_medecin', secure_ajax(individu_medical.Select_medecin), name='ajax_select_medecin'),
     path('individus/deselect_medecin', secure_ajax(individu_medical.Deselect_medecin), name='ajax_deselect_medecin'),
