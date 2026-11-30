@@ -7,7 +7,7 @@ from django.contrib.auth import views as auth_views
 from core.views import login, accueil, accueil_configuration, recherche, base, profil_configuration, profil_utilisateur, change_password_utilisateur, select_avec_commandes_advanced, menu_favoris
 from core.forms import filtre_liste
 from core.decorators import secure_ajax
-from core.utils import utils_graphique_individus, utils_factures_impayees
+from core.utils import utils_graphique_individus, utils_factures_impayees, utils_quotients_manquants
 
 
 urlpatterns = [
@@ -42,6 +42,7 @@ urlpatterns = [
     path('core/graphique_individus_get_parametres', secure_ajax(utils_graphique_individus.Get_parametres), name='ajax_graphique_individus_get_parametres'),
     path('core/graphique_individus_set_parametres', secure_ajax(utils_graphique_individus.Set_parametres), name='ajax_graphique_individus_set_parametres'),
     path('core/factures_impayees_set_criteres', secure_ajax(utils_factures_impayees.Set_criteres), name='ajax_factures_impayees_set_criteres'),
+    path('core/quotients_manquants_set_criteres', secure_ajax(utils_quotients_manquants.Set_criteres), name='ajax_quotients_manquants_set_criteres'),
     path('core/select_avec_commandes_advanced', secure_ajax(select_avec_commandes_advanced.Modifier), name='ajax_select_avec_commandes_advanced'),
     path('core/purger_filtres_listes', secure_ajax(profil_utilisateur.Purger_filtres_listes), name='ajax_purger_filtres_listes'),
 
