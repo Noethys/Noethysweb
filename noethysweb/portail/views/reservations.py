@@ -8,7 +8,7 @@ logger = logging.getLogger(__name__)
 from django.db.models import Q
 from django.views.generic import TemplateView
 from django.utils.translation import gettext as _
-from core.models import Inscription, PortailPeriode
+from core.models import Inscription, PortailPeriode, Consommation
 from individus.utils import utils_familles
 from portail.views.base import CustomView
 from portail.utils import utils_approbations
@@ -34,6 +34,15 @@ class View(CustomView, TemplateView):
     def get_context_data(self, **kwargs):
         context = super(View, self).get_context_data(**kwargs)
         context['page_titre'] = _("Réservations")
+
+        # Réservations à régler (validation à réception du règlement)
+        from consommations.utils import utils_reservations_a_payer
+        if Consommation.objects.filter(inscription__famille=self.request.user.famille, etat="apayer").exists():
+            try:
+                utils_reservations_a_payer.Expirer(idfamilles=[self.request.user.famille.pk])
+            except Exception as err:
+                logger.exception("Réservations à payer : erreur pendant l'expiration : %s" % err)
+            context['reservations_a_payer'] = utils_reservations_a_payer.Get_infos_famille(famille=self.request.user.famille)
 
         # Vérifie que la famille est autorisée à faire des réservations
         if not self.request.user.famille.internet_reservations:

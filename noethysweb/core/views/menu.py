@@ -364,6 +364,7 @@ def GetMenuPrincipal(organisateur=None, user=None, force_permissions=False):
     menu_listes_etat.Add(code="liste_refus", titre="Liste des places refusées", icone="file-text-o")
     menu_listes_etat.Add(code="liste_absences", titre="Liste des absences", icone="file-text-o")
     menu_listes_etat.Add(code="liste_demandes", titre="Liste des demandes de réservations", icone="file-text-o")
+    menu_listes_etat.Add(code="liste_reservations_a_payer", titre="Liste des réservations à payer", icone="file-text-o")
     menu_listes_etat.Add(code="liste_durees", titre="Liste des durées", icone="file-text-o")
 
     # Restauration

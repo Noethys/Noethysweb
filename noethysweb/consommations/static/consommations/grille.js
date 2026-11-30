@@ -200,7 +200,7 @@ class Case_base {
         $.each(dict_cases, function(key, valeurs) {
             if (valeurs.date === self.date && valeurs.inscription === self.inscription) {
                 for (var conso of valeurs.consommations) {
-                    if (jQuery.inArray(conso.etat, ["reservation", "present", "attente", "demande"]) !== -1 && jQuery.inArray(valeurs.unite, unites_incompatibles) !== -1) {
+                    if (jQuery.inArray(conso.etat, ["reservation", "present", "attente", "demande", "apayer"]) !== -1 && jQuery.inArray(valeurs.unite, unites_incompatibles) !== -1) {
                         toastr.error("L'unité " + dict_unites[self.unite].nom + " est incompatible avec l'unité " + dict_unites[valeurs.unite].nom);
                         resultat = false;
                         return false;
@@ -221,7 +221,8 @@ class Case_base {
             if (activite_validation_type === "MANUELLE") {
                 var mode_saisie = "demande";
             } else {
-                var mode_saisie = "reservation";
+                // Validation à réception du règlement : la réservation reste à payer jusqu'au règlement
+                var mode_saisie = (activite_validation_type === "PAIEMENT") ? "apayer" : "reservation";
                 if (is_complet) {
                     toastr.warning("Attention, il n'y a plus de place sur cette date ! Une place a été réservée sur la liste d'attente.");
                     var mode_saisie = "attente";
@@ -472,6 +473,7 @@ class Case_base {
                 "attente":     "En attente",
                 "refus":       "Refusé",
                 "demande":     "Demande",
+                "apayer":      "À régler",
                 "absenti":     "Absent (injustifié)",
                 "absentj":     "Absent (justifié)",
             };
@@ -490,7 +492,7 @@ class Case_base {
             // Verrouillages
             if (conso.forfait === 2) {label += " — Non supprimable (forfait daté)";}
             if (conso.facture) {label += " — Facturé";}
-            if (mode === "portail" && conso.dels === "False" && conso.etat !== "demande") {
+            if (mode === "portail" && conso.dels === "False" && conso.etat !== "demande" && conso.etat !== "apayer") {
                 label += " — Suppression impossible : hors délai";
             }
 
@@ -533,7 +535,7 @@ class Case_standard extends Case_base {
 
     // MAJ de l'affichage du contenu de la case
     maj_affichage() {
-        $("#" + this.key).removeClass("reservation attente refus present absentj absenti demande");
+        $("#" + this.key).removeClass("reservation attente refus present absentj absenti demande apayer");
         $("#" + this.key + " .infos").html("");
         $("#" + this.key + " .groupe").html("");
         $("#" + this.key + " .icones").html("");
@@ -584,6 +586,7 @@ class Case_standard extends Case_base {
                 if (conso.etat === "present") {texte= "Présent"}
                 if (conso.etat === "refus") {texte= "Refus"}
                 if (conso.etat === "demande") {texte= "Demande"}
+                if (conso.etat === "apayer") {texte= "À régler"}
                 if ((conso.etat === "absenti") || (conso.etat === "absentj")) {texte= "Absent"}
                 if (dict_unites[this.unite].imposer_saisie_valeur && this.type_case === "horaire") {
                     texte += " (" + conso.heure_debut.substring(0,5).replace(":", "h") + "-" + conso.heure_fin.substring(0,5).replace(":", "h") + ")";
@@ -602,7 +605,8 @@ class Case_standard extends Case_base {
             if (conso.etat === "absentj") {texte_icones += " <i class='fa fa-times-circle-o text-green' title='Absence justifiée'></i>"};
             if (conso.forfait === 2) {texte_icones += " <i class='fa fa-lock text-red' title='Cette consommation est non supprimable car elle est associée à un forfait daté'></i>"};
             if (conso.facture) {texte_icones += " <i class='fa fa-file-text-o text-black-50' title='La prestation associée apparaît sur une facture' aria-hidden='true'></i>"};
-            if ((mode === "portail") && (conso.dels === "False") && (!(conso.etat === "demande"))) {texte_icones += " <i class='fa fa-lock text-red' title='Suppression impossible : Hors délai'></i>"};
+            if (conso.etat === "apayer") {texte_icones += " <i class='fa fa-hourglass-half' title='Réservation à régler" + (conso.expiration ? " avant le " + conso.expiration.substring(8,10) + "/" + conso.expiration.substring(5,7) + "/" + conso.expiration.substring(0,4) + " inclus" : "") + "'></i>"};
+            if ((mode === "portail") && (conso.dels === "False") && (!(conso.etat === "demande" || conso.etat === "apayer"))) {texte_icones += " <i class='fa fa-lock text-red' title='Suppression impossible : Hors délai'></i>"};
 
             // Pour les tests, affiche l'id de la prestation
             // $("#" + this.key + " .groupe").html(conso.prestation);
@@ -672,7 +676,7 @@ class Case_standard extends Case_base {
             };
 
             // Vérifie la compatibilité avec les autres unités
-            if ((etat === "reservation" || etat === "present" || etat === "demande") && this.check_compatilites_unites() === false) {return false};
+            if ((etat === "reservation" || etat === "present" || etat === "demande" || etat === "apayer") && this.check_compatilites_unites() === false) {return false};
 
             // Modifie l'état de la conso
             this.modifier_conso({etat: etat}, true);
@@ -736,7 +740,7 @@ class Case_standard extends Case_base {
                 afficher_erreur("Vous ne pouvez pas modifier ou supprimer une consommation refusée");
                 return true;
             }
-            if ((mode === "portail") && (conso.dels === "False") && (!(conso.etat === "demande"))) {
+            if ((mode === "portail") && (conso.dels === "False") && (!(conso.etat === "demande" || conso.etat === "apayer"))) {
                 afficher_erreur("Vous êtes hors délai pour supprimer cette réservation");
                 return true;
             }
@@ -1221,6 +1225,7 @@ class Conso {
         this.badgeage_fin = null;
         this.options = null;
         this.extra = null;
+        this.expiration = null;
         this.dirty = false;
         this.dels = null;
 
@@ -1475,7 +1480,7 @@ function maj_remplissage(date) {
         if (!(case_tableau.type_case === "evenement") && !(case_tableau.type_case === "multi")) {
             for (var conso of case_tableau.consommations) {
                 // Mémorise les places pour chaque conso
-                if (conso.etat === "reservation" || conso.etat === "present") {
+                if (conso.etat === "reservation" || conso.etat === "present" || conso.etat === "apayer") {
                     for (var idgroupe of [conso.groupe, 0]) {
                         var key = conso.date + "_" + conso.unite + "_" + idgroupe;
                         if (!(key in dict_places_prises)) {dict_places_prises[key] = 0};

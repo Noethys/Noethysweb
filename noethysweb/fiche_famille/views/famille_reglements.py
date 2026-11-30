@@ -263,6 +263,10 @@ class ClasseCommune(Page):
         # Recalcule le solde des factures associées
         utils_factures.Maj_solde_actuel(liste_idprestation=liste_ID_prestations + liste_IDtraitees)
 
+        # Confirmation des réservations à payer désormais réglées
+        from consommations.utils import utils_reservations_a_payer
+        utils_reservations_a_payer.Confirmer(idfamilles=[reglement.famille_id])
+
         return super().form_valid(form)
 
 

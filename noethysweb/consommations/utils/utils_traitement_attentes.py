@@ -11,6 +11,7 @@ from core.utils import utils_dates
 from outils.utils import utils_email
 from consommations.views.liste_attente import Get_resultats
 from consommations.utils.utils_grille_virtuelle import Grille_virtuelle
+from consommations.utils import utils_reservations_a_payer
 
 
 def Traiter_attentes(request=None, selections=None, test=False):
@@ -124,8 +125,12 @@ def Traiter_attentes(request=None, selections=None, test=False):
                     for dict_temp in liste_temp:
                         grille = Grille_virtuelle(request=request, idfamille=idfamille, idindividu=idindividu, idactivite=dict_temp["idactivite"], date_min=date, date_max=date)
                         logger.debug("Transformation des consommations : %s..." % str(dict_temp["consommations"]))
+                        # Validation à réception du règlement : la place attribuée reste à régler
+                        modifications = {"etat": "reservation"}
+                        if activite.validation_type == "PAIEMENT" and not utils_reservations_a_payer.Is_confirmation_directe(activite=activite, famille=Famille.objects.get(pk=idfamille)):
+                            modifications = {"etat": "apayer", "expiration": utils_reservations_a_payer.Calculer_echeance(activite=activite, dates=[date])}
                         for idconso in dict_temp["consommations"]:
-                            grille.Modifier(criteres={"idconso": idconso, "etat": "attente"}, modifications={"etat": "reservation"})
+                            grille.Modifier(criteres={"idconso": idconso, "etat": "attente"}, modifications=modifications)
                         if not test:
                             grille.Enregistrer()
 

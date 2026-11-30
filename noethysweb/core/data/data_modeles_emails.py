@@ -31,6 +31,9 @@ CATEGORIES = [
     ("portail_demande_location", "Portail - Demande d'une location"),
     ("portail_places_disponibles", "Portail - Attribution de places disponibles"),
     ("portail_confirmation_reservations", "Portail - Confirmation des réservations"),
+    ("portail_reservations_a_payer_rappel", "Portail - Rappel de réservations à régler"),
+    ("portail_reservations_a_payer_annulation", "Portail - Annulation de réservations non réglées"),
+    ("portail_reservations_a_payer_prolongation", "Portail - Prolongation de l'échéance de règlement"),
     ("portail_notification_message", "Portail - Notification d'un message"),
     ("location", "Location"),
     ("location_demande", "Demande de location"),
@@ -252,6 +255,25 @@ MOTSCLES = {
         ("{INDIVIDU_NOM_COMPLET}", "Nom complet de l'individu"),
         ("{INDIVIDU_NOM}", "Nom de famille de l'individu"),
         ("{INDIVIDU_PRENOM}", "Prénom de l'individu"),
+    ],
+
+    "portail_reservations_a_payer_rappel": [
+        ("{DETAIL_RESERVATIONS}", "Détail des réservations à régler"),
+        ("{MONTANT}", "Montant à régler"),
+        ("{DATE_ECHEANCE}", "Date d'échéance du règlement"),
+        ("{MODES_REGLEMENT}", "Modes de règlement acceptés"),
+    ],
+
+    "portail_reservations_a_payer_annulation": [
+        ("{DETAIL_RESERVATIONS}", "Détail des réservations annulées ou placées en liste d'attente"),
+        ("{TRAITEMENT}", "Traitement appliqué (annulées ou placées en liste d'attente)"),
+    ],
+
+    "portail_reservations_a_payer_prolongation": [
+        ("{DETAIL_RESERVATIONS}", "Détail des réservations à régler"),
+        ("{MONTANT}", "Montant à régler"),
+        ("{DATE_ECHEANCE}", "Nouvelle date d'échéance du règlement"),
+        ("{MODES_REGLEMENT}", "Modes de règlement acceptés"),
     ],
 
     "portail_confirmation_reservations": [

@@ -167,5 +167,44 @@
         "defaut": true,
         "structure": null
     }
+},
+{
+    "model": "core.modeleemail",
+    "pk": 14,
+    "fields": {
+        "categorie": "portail_reservations_a_payer_rappel",
+        "nom": "Rappel de réservations à régler",
+        "description": null,
+        "objet": "Rappel : réservations à régler",
+        "html": "<p>Bonjour,</p><p>Vos réservations suivantes sont en attente de règlement. Vous pouvez les régler jusqu'au {DATE_ECHEANCE} inclus :</p><p>{DETAIL_RESERVATIONS}</p><p>Montant à régler : <b>{MONTANT}</b></p><p>Modes de règlement acceptés : {MODES_REGLEMENT}</p><p>Sans règlement à cette date, ces réservations seront annulées et les places proposées à d'autres familles.</p><p>Vous pouvez consulter vos réservations sur le portail famille : {URL_PORTAIL}</p><p>Cordialement,</p><p>{ORGANISATEUR_NOM}</p>",
+        "defaut": true,
+        "structure": null
+    }
+},
+{
+    "model": "core.modeleemail",
+    "pk": 15,
+    "fields": {
+        "categorie": "portail_reservations_a_payer_annulation",
+        "nom": "Annulation de réservations non réglées",
+        "description": null,
+        "objet": "Vos réservations non réglées",
+        "html": "<p>Bonjour,</p><p>Faute de règlement à l'échéance, les réservations suivantes ont été {TRAITEMENT} :</p><p>{DETAIL_RESERVATIONS}</p><p>Vous pouvez effectuer de nouvelles réservations sur le portail famille : {URL_PORTAIL}</p><p>Cordialement,</p><p>{ORGANISATEUR_NOM}</p>",
+        "defaut": true,
+        "structure": null
+    }
+},
+{
+    "model": "core.modeleemail",
+    "pk": 16,
+    "fields": {
+        "categorie": "portail_reservations_a_payer_prolongation",
+        "nom": "Prolongation de l'échéance de règlement",
+        "description": null,
+        "objet": "Nouvelle échéance pour régler vos réservations",
+        "html": "<p>Bonjour,</p><p>L'échéance de règlement de vos réservations a été prolongée. Vous pouvez désormais les régler jusqu'au {DATE_ECHEANCE} inclus :</p><p>{DETAIL_RESERVATIONS}</p><p>Montant à régler : <b>{MONTANT}</b></p><p>Modes de règlement acceptés : {MODES_REGLEMENT}</p><p>Cordialement,</p><p>{ORGANISATEUR_NOM}</p>",
+        "defaut": true,
+        "structure": null
+    }
 }
 ]

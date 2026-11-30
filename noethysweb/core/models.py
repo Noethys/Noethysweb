@@ -159,6 +159,9 @@ LISTE_ETATS_CONSO = [
     ("demande", "Demande"),
 ]
 
+# États possibles d'une consommation (LISTE_ETATS_CONSO + états internes non proposés dans les tarifs et statistiques)
+LISTE_ETATS_CONSO_COMPLETE = LISTE_ETATS_CONSO + [("apayer", "À payer")]
+
 LISTE_CONTROLES_QUESTIONNAIRES = [
     {"code": "ligne_texte", "label":u"Ligne de texte", "image": "Texte_ligne.png", "filtre": "texte", "filtre_liste": "CharField"},
     {"code": "bloc_texte", "label":u"Bloc de texte multiligne", "image": "Texte_bloc.png", "options": {"hauteur":60}, "filtre": "texte", "filtre_liste": "CharField"},
@@ -1206,8 +1209,14 @@ class Activite(models.Model):
     reattribution_adresse_exp = models.ForeignKey(AdresseMail, verbose_name="Adresse d'expédition", blank=True, null=True, on_delete=models.PROTECT)
     reattribution_delai = models.IntegerField(verbose_name="Délai de réattribution", blank=True, null=True, choices=[(1, "1 jour"), (2, "2 jours"), (3, "3 jours"), (4, "4 jours"), (5, "5 jours"), (7, "1 semaine"), (14, "2 semaines")], default=2, help_text="Sélectionnez le nombre de jours jusqu'auquel il est possible de réattribuer des places.")
     reattribution_modele_email = models.ForeignKey("ModeleEmail", verbose_name="Modèle d'Email", blank=True, null=True, on_delete=models.PROTECT)
-    validation_type = models.CharField(verbose_name="Type de validation", max_length=100, choices=[("AUTOMATIQUE", "Automatique"), ("MANUELLE", "Manuelle")], default="AUTOMATIQUE")
+    validation_type = models.CharField(verbose_name="Type de validation", max_length=100, choices=[("AUTOMATIQUE", "Automatique"), ("MANUELLE", "Manuelle"), ("PAIEMENT", "À réception du règlement")], default="AUTOMATIQUE")
     validation_modele_email = models.ForeignKey("ModeleEmail", verbose_name="Modèle d'Email", blank=True, null=True, related_name="validation_modele_email", on_delete=models.PROTECT)
+    paiement_delai = models.PositiveSmallIntegerField(verbose_name="Délai de règlement", default=2, help_text="Nombre de jours laissés à la famille pour régler ses réservations (0 = avant la fin du jour même). L'échéance est avancée si besoin pour que les réservations non réglées soient traitées avant la première consommation : au plus tard la veille si le traitement quotidien a lieu en début de nuit, l'avant-veille s'il a lieu le soir.")
+    paiement_action = models.CharField(verbose_name="À l'échéance", max_length=50, choices=[("SUPPRIMER", "Supprimer les réservations et libérer les places"), ("ATTENTE", "Placer les réservations en liste d'attente")], default="SUPPRIMER", help_text="Traitement appliqué chaque nuit aux réservations qui ne sont pas réglées à l'échéance.")
+    paiement_modes = models.ManyToManyField(ModeReglement, verbose_name="Modes de règlement affichés", related_name="activite_paiement_modes", blank=True, help_text="Sélectionnez les modes de règlement acceptés, qui seront affichés aux familles sur le portail.")
+    paiement_texte = models.TextField(verbose_name="Texte complémentaire", blank=True, null=True, help_text="Texte affiché aux familles sous la liste des modes de règlement. Exemple : Vous pouvez régler à l'accueil de la mairie du lundi au vendredi de 9h à 12h.")
+    paiement_confirmer_prelevement = models.BooleanField(verbose_name="Confirmer directement les réservations des familles en prélèvement automatique", default=True, help_text="Les réservations des familles qui ont un mandat SEPA actif sont confirmées immédiatement, sans attendre de règlement.")
+    paiement_rappel = models.BooleanField(verbose_name="Envoyer un email de rappel avant l'échéance", default=True, help_text="Le rappel est envoyé par le traitement quotidien : le jour de l'échéance si ce traitement a lieu le matin, la veille s'il a lieu l'après-midi ou le soir. Le texte de cet email peut être modifié dans le menu Paramétrage > Modèles d'emails > Catégorie = Portail - Rappel de réservations à régler.")
 
     class Meta:
         db_table = 'activites'
@@ -2393,7 +2402,7 @@ class Consommation(models.Model):
     groupe = models.ForeignKey(Groupe, verbose_name="Groupe", blank=True, null=True, on_delete=models.PROTECT)
     heure_debut = models.TimeField(verbose_name="Heure de début", blank=True, null=True)
     heure_fin = models.TimeField(verbose_name="Heure de fin", blank=True, null=True)
-    etat = models.CharField(verbose_name="Etat", max_length=100, choices=LISTE_ETATS_CONSO, blank=True, null=True)
+    etat = models.CharField(verbose_name="Etat", max_length=100, choices=LISTE_ETATS_CONSO_COMPLETE, blank=True, null=True)
     # verrouillage = models.IntegerField(blank=True, null=True)
     date_saisie = models.DateTimeField(verbose_name="Date de saisie")
     # idutilisateur = models.IntegerField(db_column='IDutilisateur', blank=True, null=True)  # Field name made lowercase.
@@ -2408,6 +2417,7 @@ class Consommation(models.Model):
     badgeage_fin = models.DateTimeField(verbose_name="Badgeage fin", blank=True, null=True)
     options = models.CharField(verbose_name="Options", max_length=100, blank=True, null=True)
     extra = models.TextField(verbose_name="Extra", blank=True, null=True)
+    expiration = models.DateField(verbose_name="Échéance de règlement", blank=True, null=True, db_index=True)
 
     class Meta:
         db_table = 'consommations'

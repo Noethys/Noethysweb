@@ -65,6 +65,9 @@
         </div>
     {% endif %}
 
+    {# Réservations à régler (validation à réception du règlement) #}
+    {% include "portail/bandeau_reservations_a_payer.html" %}
+
     {# Texte d'introduction #}
     {% if parametres_portail.reservations_intro_planning %}
         <div class="div-intro" role="note" aria-label="{% trans "Information" %}">
@@ -128,7 +131,14 @@
                             <i class="fa fa-info-circle margin-r-5" aria-hidden="true"></i>Vos demandes de réservations devront être validées par l'administrateur du portail.
                         </div>
                     {% endif %}
-                
+
+                    {# Texte si validation à réception du règlement #}
+                    {% if data.periode_reservation.activite.validation_type == "PAIEMENT" %}
+                        <div class="d-print-none" style="margin-bottom: 10px;">
+                            <i class="fa fa-info-circle margin-r-5" aria-hidden="true"></i>{% trans "Vos réservations seront confirmées dès réception de votre règlement." %}
+                        </div>
+                    {% endif %}
+
                     {# Tableau de la grille #}
                     {% include "consommations/grille_tableau.html" %}
 
@@ -138,6 +148,9 @@
                             <ul class="list-unstyled">
                                 <li><i class="fa fa-square margin-r-5" style="color: #FF9E1E;"></i>{% trans "Réservation" %}</li>
                                 <li><i class="fa fa-square margin-r-5" style="color: #abcbff;"></i>{% trans "Attente" %}</li>
+                                {% if data.periode_reservation.activite.validation_type == "PAIEMENT" %}
+                                    <li><i class="fa fa-square margin-r-5" style="color: #FFC680;"></i>{% trans "À régler" %}</li>
+                                {% endif %}
                                 {% if not data.periode_reservation.activite.portail_masquer_capacite %}
                                     <li><i class="fa fa-square margin-r-5" style="color: rgba(227, 254, 219, 0.73);"></i>{% trans "Disponible" %}</li>
                                     <li><i class="fa fa-square margin-r-5" style="color: #FEFCDB;"></i>{% blocktrans %}Dernières places{% endblocktrans %}</li>

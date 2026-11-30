@@ -4,12 +4,12 @@
 #  Distribué sous licence GNU GPL.
 
 import datetime
-from core.models import LISTE_ETATS_CONSO
+from core.models import LISTE_ETATS_CONSO, LISTE_ETATS_CONSO_COMPLETE
 from dateutil import relativedelta, rrule, parser
 
 
 def Get_label_etat(etat="reservation"):
-    for code, label in LISTE_ETATS_CONSO:
+    for code, label in LISTE_ETATS_CONSO_COMPLETE:
         if code == etat:
             return label
     return ""

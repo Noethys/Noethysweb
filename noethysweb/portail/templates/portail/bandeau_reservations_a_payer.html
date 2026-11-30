@@ -1,0 +1,28 @@
+{% load i18n %}
+
+{# Bandeau des réservations à régler (validation à réception du règlement) #}
+{% if reservations_a_payer %}
+    <div class="alert alert-warning d-print-none" role="status" id="bandeau_reservations_a_payer">
+        <div class="d-flex flex-wrap align-items-center gap-3">
+            <i class="fa fa-calendar-times-o fa-lg" aria-hidden="true"></i>
+            <div class="flex-grow-1">
+                <p class="mb-1">
+                    <strong>
+                        {% blocktranslate count counter=reservations_a_payer.nbre %}1 réservation à régler{% plural %}{{ counter }} réservations à régler{% endblocktranslate %}
+                        {% if reservations_a_payer.echeance %}{% trans "avant le" %} {{ reservations_a_payer.echeance|date:"l j F" }} {% trans "inclus" %}{% endif %}
+                        ({{ reservations_a_payer.montant|floatformat:2 }} €)
+                    </strong>
+                </p>
+                <p class="mb-0">
+                    {% trans "Vos réservations seront confirmées automatiquement dès réception du règlement." %}
+                    {% if reservations_a_payer.attente %}{% trans "Sans règlement à cette date, elles seront placées en liste d'attente." %}{% else %}{% trans "Sans règlement à cette date, elles seront annulées." %}{% endif %}
+                    {% if reservations_a_payer.modes %}<br>{% trans "Modes de règlement acceptés" %} : {{ reservations_a_payer.modes|join:", " }}.{% endif %}
+                    {% for texte in reservations_a_payer.textes %}<br>{{ texte }}{% endfor %}
+                </p>
+            </div>
+            {% if parametres_portail.paiement_ligne_systeme and parametres_portail.facturation_afficher_page %}
+                <a class="btn btn-primary text-nowrap" href="{% url 'portail_facturation' %}"><i class="fa fa-credit-card me-1" aria-hidden="true"></i>{% trans "Payer en ligne" %}</a>
+            {% endif %}
+        </div>
+    </div>
+{% endif %}

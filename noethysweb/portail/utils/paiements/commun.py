@@ -237,3 +237,7 @@ def Enregistrement_reglement(paiement=None, compte=None, num_piece="", liste_ech
     # MAJ du solde des factures
     for facture in factures:
         facture.Maj_solde_actuel()
+
+    # Confirmation des réservations à payer désormais réglées
+    from consommations.utils import utils_reservations_a_payer
+    utils_reservations_a_payer.Confirmer(idfamilles=[paiement.famille_id])

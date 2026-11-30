@@ -64,12 +64,16 @@ class Formulaire(FormulaireBase, ModelForm):
                   "portail_inscriptions_age_date_specifique", "portail_inscriptions_non_eligibles",
                   "reattribution_auto", "reattribution_adresse_exp", "reattribution_delai", "reattribution_modele_email",
                   "validation_type", "validation_modele_email",
+                  "paiement_delai", "paiement_action", "paiement_modes", "paiement_texte", "paiement_confirmer_prelevement", "paiement_rappel",
                   ]
         widgets = {
             "portail_inscriptions_categories": forms.CheckboxSelectMultiple,
             "portail_inscriptions_age_date_specifique": DatePickerWidget(),
             "portail_inscriptions_age_min": forms.NumberInput(attrs={"min": 0, "max": 120, "placeholder": "Aucun"}),
             "portail_inscriptions_age_max": forms.NumberInput(attrs={"min": 0, "max": 120, "placeholder": "Aucun"}),
+            "paiement_delai": forms.NumberInput(attrs={"min": 0, "max": 60}),
+            "paiement_modes": forms.CheckboxSelectMultiple,
+            "paiement_texte": forms.Textarea(attrs={"rows": 2}),
         }
         help_texts = {
             "portail_inscriptions_categories": "Seuls les membres rattachés à la famille dans les catégories cochées pourront être sélectionnés. Aucune case cochée = pas de restriction.",
@@ -84,9 +88,9 @@ class Formulaire(FormulaireBase, ModelForm):
             "portail_inscriptions_imposer_pieces": "Cochez cette case si vous souhaitez que l'usager fournisse obligatoirement les pièces manquantes depuis le portail pour valider sa demande d'inscription.",
             "portail_afficher_dates_passees": "Vous pouvez sélectionner la période passée que l'usager pourra visualiser dans le planning des réservations sur le portail. Ces dates passées seront bien-sûr uniquement en mode lecture.",
             "portail_masquer_capacite": "Cochez cette case pour ne pas afficher, dans le planning du portail famille, les couleurs indiquant la capacité d'accueil (disponible, dernières places, complet) ni les mentions associées. Les cases resteront blanches.",
-            "reattribution_adresse_exp": "Sélectionnez l'adresse d'expédition d'emails qui sera utilisée pour envoyer des notifications par email aux familles (Réattributions de places ou validations manuelles de réservations).",
+            "reattribution_adresse_exp": "Sélectionnez l'adresse d'expédition d'emails qui sera utilisée pour envoyer des notifications par email aux familles (réattributions de places, validations manuelles de réservations, réservations à régler).",
             "reattribution_modele_email": "Sélectionnez le modèle d'email qui sera utilisé pour notifier les familles par email de la réattribution. Si aucun modèle n'est disponible, vous devez le créer dans le menu Paramétrage > Modèles d'emails > Catégorie = Attribution de places disponibles. N'oubliez pas de sélectionner également au bas de cette page l'adresse d'expédition souhaitée.",
-            "validation_type": "Sélectionnez Automatique pour que la réservation soit instantanée ou Manuelle pour effectuer vous-même la validation manuelle de chaque réservation.",
+            "validation_type": "Sélectionnez Automatique pour que la réservation soit instantanée, Manuelle pour effectuer vous-même la validation manuelle de chaque réservation ou À réception du règlement pour que la réservation ne soit confirmée qu'une fois réglée (en ligne ou par tout autre mode de règlement). Dans ce dernier cas, les réservations non réglées à l'échéance sont traitées chaque nuit. Pensez à activer la préfacturation sur les périodes de réservation pour permettre le paiement en ligne.",
             "validation_modele_email": "Sélectionnez le modèle d'email qui sera utilisé pour notifier les familles par email du traitement de la demande. Uniquement utile si la validation des réservations est manuelle. Si aucun modèle n'est disponible, vous devez le créer dans le menu Paramétrage > Modèles d'emails > Catégorie = Demande d'une réservation. N'oubliez pas de sélectionner également au bas de cette page l'adresse d'expédition souhaitée.",
         }
 
@@ -211,7 +215,19 @@ class Formulaire(FormulaireBase, ModelForm):
             ),
             Fieldset("Validation des réservations",
                 Field("validation_type"),
-                Field("validation_modele_email"),
+                Div(
+                    Field("validation_modele_email"),
+                    id="bloc_validation_manuelle"
+                ),
+                Div(
+                    Field("paiement_delai"),
+                    Field("paiement_action"),
+                    InlineCheckboxes("paiement_modes"),
+                    Field("paiement_texte"),
+                    Field("paiement_confirmer_prelevement"),
+                    Field("paiement_rappel"),
+                    id="bloc_validation_paiement"
+                ),
             ),
             Fieldset("Réattribution des places en attente",
                 Field("reattribution_auto"),
@@ -284,6 +300,15 @@ class Formulaire(FormulaireBase, ModelForm):
         else:
             self.cleaned_data["portail_reservations_limite_suppr"] = None
 
+        # Validation à réception du règlement : les familles doivent être informées par email (rappel, annulation)
+        if self.cleaned_data["validation_type"] == "PAIEMENT":
+            if self.cleaned_data["paiement_delai"] is None:
+                self.add_error("paiement_delai", "Vous devez saisir un délai de règlement")
+                return
+            if not self.cleaned_data["reattribution_adresse_exp"]:
+                self.add_error("reattribution_adresse_exp", "Vous devez sélectionner une adresse d'expédition d'emails pour informer les familles des réservations à régler")
+                return
+
         # Réattribution de places disponibles
         if self.cleaned_data["reattribution_auto"]:
             if not self.cleaned_data["reattribution_adresse_exp"]:
@@ -354,6 +379,16 @@ function On_change_age_date() {
 $(document).ready(function() {
     $('#id_portail_inscriptions_age_date').change(On_change_age_date);
     On_change_age_date.call($('#id_portail_inscriptions_age_date').get(0));
+});
+
+// Type de validation
+function On_change_validation_type() {
+    $('#bloc_validation_manuelle').toggle($(this).val() == 'MANUELLE');
+    $('#bloc_validation_paiement').toggle($(this).val() == 'PAIEMENT');
+}
+$(document).ready(function() {
+    $('#id_validation_type').change(On_change_validation_type);
+    On_change_validation_type.call($('#id_validation_type').get(0));
 });
 
 // Délai ajout

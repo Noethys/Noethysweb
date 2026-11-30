@@ -27,9 +27,9 @@ TAILLE_PAQUET = 10
 NBRE_MAX_DATES = 400
 NBRE_MAX_INSCRIPTIONS = 3000
 ETATS = dict(LISTE_ETATS_CONSO)
-ETATS_PLACES = ("reservation", "present")
+ETATS_PLACES = ("reservation", "present", "apayer")
 ETATS_POINTES = ("present", "absentj", "absenti")
-ETATS_ACTIFS = ("reservation", "present", "attente", "demande")
+ETATS_ACTIFS = ("reservation", "present", "attente", "demande", "apayer")
 TYPES_UNITES = dict(Unite.choix_type)
 
 STATUTS = {

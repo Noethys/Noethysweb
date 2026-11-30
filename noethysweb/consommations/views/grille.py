@@ -460,7 +460,7 @@ def Get_generic_data(data={}):
     # Importation des places prises
     # Optimisation : comptage regroupé directement dans la base (une ligne par date/unité/groupe/quantité/événement
     # au lieu d'une ligne par consommation des autres individus)
-    qs_places = Consommation.objects.filter(data["conditions_periodes"] & Q(activite=data['selection_activite']) & Q(etat__in=("reservation", "present", "attente"))).exclude(inscription__in=data["liste_inscriptions"])
+    qs_places = Consommation.objects.filter(data["conditions_periodes"] & Q(activite=data['selection_activite']) & Q(etat__in=("reservation", "present", "attente", "apayer"))).exclude(inscription__in=data["liste_inscriptions"])
     liste_places = list(qs_places.order_by().values('date', 'unite', 'groupe', 'quantite', 'evenement').annotate(nbre=Count('pk')))
     dict_places = {}
 
@@ -573,6 +573,19 @@ class GrilleObsolete(Exception):
 MESSAGE_GRILLE_OBSOLETE = "Les consommations ont été modifiées entre-temps par un autre utilisateur. La page va être rechargée, veuillez recommencer votre saisie."
 
 
+def Get_expiration(dict_conso={}):
+    """ Échéance de règlement d'une réservation à payer (date ou texte AAAA-MM-JJ) """
+    valeur = dict_conso.get("expiration", None)
+    if not valeur:
+        return None
+    if isinstance(valeur, datetime.date):
+        return valeur
+    try:
+        return datetime.date.fromisoformat(str(valeur)[:10])
+    except ValueError:
+        return None
+
+
 @transaction.atomic
 def Save_grille(request=None, donnees={}, proteger_conso_fantomes=False):
     """ proteger_conso_fantomes : si True (portail), une prestation encore utilisée par une consommation
@@ -677,6 +690,15 @@ def Save_grille(request=None, donnees={}, proteger_conso_fantomes=False):
             logger.warning("Enregistrement de la grille annulé : prestations introuvables " + str(ids_manquants))
             raise GrilleObsolete("Prestations introuvables : %s" % ids_manquants)
 
+    # Échéance par défaut des réservations à payer saisies dans la grille (délai de règlement de l'activité)
+    dict_activites_echeance = {}
+    def Get_echeance_defaut(idactivite, date):
+        from consommations.utils import utils_reservations_a_payer
+        if idactivite not in dict_activites_echeance:
+            dict_activites_echeance[idactivite] = Activite.objects.get(pk=idactivite)
+        date = date if isinstance(date, datetime.date) else datetime.date.fromisoformat(str(date)[:10])
+        return utils_reservations_a_payer.Calculer_echeance(activite=dict_activites_echeance[idactivite], dates=[date])
+
     # Analyse et préparation des consommations
     liste_ajouts = []
     dict_modifications = {}
@@ -694,6 +716,7 @@ def Save_grille(request=None, donnees={}, proteger_conso_fantomes=False):
                     etat=dict_conso["etat"], categorie_tarif_id=dict_conso["categorie_tarif"], prestation_id=dict_conso["prestation"], quantite=dict_conso["quantite"],
                     evenement_id=dict_conso["evenement"], badgeage_debut=dict_conso["badgeage_debut"], badgeage_fin=dict_conso["badgeage_fin"],
                     options=dict_conso.get("options", None), extra=dict_conso.get("extra", None), date_saisie=date_saisie,
+                    expiration=(Get_expiration(dict_conso) or Get_echeance_defaut(dict_conso["activite"], dict_conso["date"])) if dict_conso["etat"] == "apayer" else None,
                 ))
                 logger.debug("Consommation à ajouter : " + str(dict_conso))
                 label_conso = dict_conso["nom_evenement"] if "nom_evenement" in dict_conso else dict_unites[dict_conso["unite"]].nom
@@ -717,7 +740,7 @@ def Save_grille(request=None, donnees={}, proteger_conso_fantomes=False):
     # Optimisation : seules les consommations réellement modifiées sont enregistrées, et uniquement sur les champs
     # qui ont changé (la grille virtuelle marque toutes les consommations comme modifiées lors d'un recalcul)
     champs_conso = [("groupe", "groupe_id"), ("heure_debut", "heure_debut"), ("heure_fin", "heure_fin"), ("etat", "etat"), ("categorie_tarif", "categorie_tarif_id"),
-                    ("prestation", "prestation_id"), ("quantite", "quantite"), ("options", "options"), ("extra", "extra")]
+                    ("prestation", "prestation_id"), ("quantite", "quantite"), ("options", "options"), ("extra", "extra"), ("expiration", "expiration")]
     champs_modifies = set()
     nbre_modifications = 0
     liste_modifications = []
@@ -733,6 +756,11 @@ def Save_grille(request=None, donnees={}, proteger_conso_fantomes=False):
         conso.quantite = dict_modifications[conso.pk]["quantite"]
         conso.options = dict_modifications[conso.pk]["options"]
         conso.extra = dict_modifications[conso.pk]["extra"]
+        # Échéance de règlement : uniquement pour les réservations à payer (conservée si non transmise)
+        conso.expiration = (Get_expiration(dict_modifications[conso.pk]) if "expiration" in dict_modifications[conso.pk] else conso.expiration) if conso.etat == "apayer" else None
+        if conso.etat == "apayer" and not conso.expiration:
+            # Réservation passée à l'état À payer par l'utilisateur dans la grille : échéance selon le délai de l'activité
+            conso.expiration = Get_echeance_defaut(conso.activite_id, conso.date)
 
         if conso.prestation_id in dict_idprestation:
             conso.prestation_id = dict_idprestation[conso.prestation_id]
@@ -986,7 +1014,8 @@ class Facturation():
                 dictQuantites = {}
                 for conso in self.donnees["consommations"].get("%s_%s" % (case_tableau["date"], case_tableau["inscription"]), []):
                     if not conso["forfait"] and (conso["unite"] not in dictUnitesUtilisees or dictUnitesUtilisees[conso["unite"]] in (None, "attente", "refus", "demande")):
-                        dictUnitesUtilisees[conso["unite"]] = conso["etat"]
+                        # Une réservation à payer est facturée comme une réservation
+                        dictUnitesUtilisees[conso["unite"]] = "reservation" if conso["etat"] == "apayer" else conso["etat"]
                     dictQuantites[conso["unite"]] = conso["quantite"]
                     options = conso.get("options", None)
                     if options:
@@ -1698,7 +1727,7 @@ class Facturation():
         heure_max = None
         for conso in self.donnees["consommations"].get("%s_%s" % (case_tableau["date"], case_tableau["inscription"]), []):
             if conso["unite"] in combinaisons_unites:
-                if conso["etat"] in ("reservation", "present", "absenti"):
+                if conso["etat"] in ("reservation", "present", "absenti", "apayer"):
                     heure_debut = conso["heure_debut"]
                     heure_fin = conso["heure_fin"]
                     if heure_debut and heure_fin:

@@ -26,7 +26,7 @@ from consommations.forms.grille_questionnaire import Formulaire as Formulaire_qu
 from portail.templatetags.planning import is_suppression_allowed
 
 ETATS_POINTES = ("present", "absentj", "absenti")
-ETATS_PORTAIL = ("reservation", "attente", "demande")
+ETATS_PORTAIL = ("reservation", "attente", "demande", "apayer")
 
 
 def _int(valeur):
@@ -148,7 +148,7 @@ class Places():
         self.prises = {}
         self.capacites = {(r.date, r.unite_remplissage_id, r.groupe_id or 0): r.places for r in Remplissage.objects.filter(activite=activite, date__in=dates)}
         self.unites_remplissage = {unite.pk: [unite_conso.pk for unite_conso in unite.unites.all()] for unite in UniteRemplissage.objects.prefetch_related("unites").filter(activite=activite)}
-        conditions = Q(activite=activite, date__in=dates) & (Q(etat__in=("reservation", "present")) | (Q(etat="attente") & ~Q(inscription__in=inscriptions.keys())))
+        conditions = Q(activite=activite, date__in=dates) & (Q(etat__in=("reservation", "present", "apayer")) | (Q(etat="attente") & ~Q(inscription__in=inscriptions.keys())))
         for conso in Consommation.objects.filter(conditions).exclude(pk__in=suppressions_conso).values("date", "unite_id", "groupe_id", "quantite", "evenement_id"):
             self.Ajouter(date=conso["date"], idunite=conso["unite_id"], idgroupe=conso["groupe_id"], idevenement=conso["evenement_id"], quantite=conso["quantite"] or 1)
 
@@ -219,11 +219,11 @@ def Securiser_donnees_save(request, donnees, data):
     rejets = []
 
     # ------------------ Suppressions de consommations ------------------
-    # De la famille, non pointées, hors forfait, dans le délai de suppression (ou demande en attente de validation)
+    # De la famille, non pointées, hors forfait, dans le délai de suppression (ou demande en attente de validation, ou réservation non encore réglée)
     suppressions = donnees.get("suppressions") or {}
     liste_conso_suppr = []
     for conso in Consommation.objects.filter(pk__in=[_int(pk) for pk in suppressions.get("consommations", []) if _int(pk)], inscription__in=inscriptions.keys()):
-        if conso.etat not in ETATS_POINTES and not conso.forfait and (conso.etat == "demande" or is_suppression_allowed(conso.date, data)):
+        if conso.etat not in ETATS_POINTES and not conso.forfait and (conso.etat in ("demande", "apayer") or is_suppression_allowed(conso.date, data)):
             liste_conso_suppr.append(conso)
         else:
             rejets.append("suppression conso %d" % conso.pk)
@@ -258,6 +258,12 @@ def Securiser_donnees_save(request, donnees, data):
                                        dates={_date(c.get("date")) for k, c in liste_conso if not _int(c.get("pk")) and _int(c.get("evenement")) and _date(c.get("date"))},
                                        exclure_pks=suppressions_conso)
     limitations_depassees = []
+
+    # Validation à réception du règlement
+    confirmation_directe = False
+    if activite.validation_type == "PAIEMENT":
+        from consommations.utils import utils_reservations_a_payer
+        confirmation_directe = utils_reservations_a_payer.Is_confirmation_directe(activite=activite, famille=famille)
 
     mises_en_attente = []
     consommations = {}
@@ -311,14 +317,19 @@ def Securiser_donnees_save(request, donnees, data):
                     if message not in limitations_depassees:
                         limitations_depassees.append(message)
                     continue
+            if etat == "apayer" and activite.validation_type != "PAIEMENT":
+                etat = "reservation"
             if activite.validation_type == "MANUELLE":
                 etat = "demande"
-            elif etat == "reservation" and places.Is_complet(date=date, idunite=idunite, idgroupe=inscription.groupe_id, evenement=dict_evenements.get(idevenement)):
+            elif activite.validation_type == "PAIEMENT" and etat in ("reservation", "apayer"):
+                # Validation à réception du règlement (sauf familles en prélèvement automatique si l'option est cochée)
+                etat = "reservation" if confirmation_directe else "apayer"
+            if etat in ("reservation", "apayer") and places.Is_complet(date=date, idunite=idunite, idgroupe=inscription.groupe_id, evenement=dict_evenements.get(idevenement)):
                 # Plus de place : liste d'attente, comme le fait la grille dans le navigateur
                 rejets.append("conso %s %s placée en attente (complet)" % (date, idunite))
                 mises_en_attente.append({"date": str(date), "unite": idunite, "individu": inscription.individu_id})
                 etat = "attente"
-            if etat == "reservation":
+            if etat in ("reservation", "apayer"):
                 places.Ajouter(date=date, idunite=idunite, idgroupe=inscription.groupe_id, idevenement=idevenement, quantite=_int(conso.get("quantite")) or 1)
             dict_conso = {
                 "pk": str(uuid.uuid4()), "individu": inscription.individu_id, "inscription": inscription.pk, "activite": inscription.activite_id,
@@ -335,6 +346,13 @@ def Securiser_donnees_save(request, donnees, data):
         dict_conso["key_case"] = key_case
         cases_occupees.add((dict_conso["date"], dict_conso["inscription"], dict_conso["unite"], dict_conso["evenement"]))
         consommations.setdefault(key_case, []).append(dict_conso)
+
+    # Échéance de règlement des nouvelles réservations à payer (commune à toutes les réservations saisies ensemble)
+    nouvelles_apayer = [dict_conso for liste in consommations.values() for dict_conso in liste if dict_conso["etat"] == "apayer" and not _int(dict_conso["pk"])]
+    if nouvelles_apayer:
+        echeance = utils_reservations_a_payer.Calculer_echeance(activite=activite, dates=[_date(dict_conso["date"]) for dict_conso in nouvelles_apayer])
+        for dict_conso in nouvelles_apayer:
+            dict_conso["expiration"] = str(echeance)
 
     # Une conso supprimée ne peut pas être aussi dans la grille
     for key_case in list(consommations.keys()):

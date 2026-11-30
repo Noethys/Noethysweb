@@ -9,7 +9,7 @@ from parametrage.views import calendrier
 from consommations.forms import grille_forfaits
 from consommations.views import grille, gestionnaire, suivi_consommations, etat_global, synthese_consommations, liste_attente, liste_absences, edition_liste_conso, \
                                 pointeuse, liste_consommations, liste_repas, etat_nomin, liste_durees, consommations_traitement_lot, assistant_traitement_lot, evolution_reservations, \
-                                detail_consommations, liste_demandes, suivi_pointage, analyse_ia_frequentation, statistiques_consommations, frequentation_caf #, pointeuse_barcodes
+                                detail_consommations, liste_demandes, liste_reservations_a_payer, suivi_pointage, analyse_ia_frequentation, statistiques_consommations, frequentation_caf #, pointeuse_barcodes
 from core.decorators import secure_ajax
 
 
@@ -46,6 +46,7 @@ urlpatterns = [
     path('consommations/liste_repas', liste_repas.View.as_view(), name='liste_repas'),
     path('consommations/liste_durees', liste_durees.View.as_view(), name='liste_durees'),
     path('consommations/liste_demandes', liste_demandes.View.as_view(), name='liste_demandes'),
+    path('consommations/liste_reservations_a_payer', liste_reservations_a_payer.View.as_view(), name='liste_reservations_a_payer'),
     path('consommations/statistiques', statistiques_consommations.View.as_view(), name='statistiques_consommations'),
 
     # Analyse
@@ -82,6 +83,9 @@ urlpatterns = [
     path('consommations/attribution_manuelle', secure_ajax(liste_attente.Attribution_manuelle), name='liste_attente_attribution_manuelle'),
     path('consommations/liste_demandes/get_detail_demande', secure_ajax(liste_demandes.Get_detail_demande), name='ajax_liste_demandes_get_detail_demande'),
     path('consommations/liste_demandes/valider_demande', secure_ajax(liste_demandes.Valider_demande), name='ajax_liste_demandes_valider_demande'),
+    path('consommations/liste_reservations_a_payer/prolonger', secure_ajax(liste_reservations_a_payer.Prolonger), name='ajax_liste_reservations_a_payer_prolonger'),
+    path('consommations/liste_reservations_a_payer/rappel', secure_ajax(liste_reservations_a_payer.Envoyer_rappel), name='ajax_liste_reservations_a_payer_rappel'),
+    path('consommations/liste_reservations_a_payer/ventiler', secure_ajax(liste_reservations_a_payer.Ventiler), name='ajax_liste_reservations_a_payer_ventiler'),
     path('consommations/liste_attente/get_form_modifier_reservation', secure_ajax(liste_attente.Get_form_modifier_reservation), name='ajax_liste_attente_modifier_reservation'),
     path('consommations/liste_attente/valider_form_modifier_reservation', secure_ajax(liste_attente.Valider_form_modifier_reservation), name='ajax_liste_attente_valider_modifier_reservation'),
     path('consommations/liste_attente/exporter_excel', secure_ajax(liste_attente.Exporter_excel), name='ajax_liste_attente_exporter_excel'),

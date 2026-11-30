@@ -36,6 +36,10 @@ class Accueil(CustomView, TemplateView):
         context['nbre_reservations_attente'] = Consommation.objects.filter(inscription__famille=self.request.user.famille, etat="attente", date__gte=datetime.date.today()) \
                                                 .exclude(individu__in=self.request.user.famille.individus_masques.all()).count()
 
+        # Réservations à régler (validation à réception du règlement)
+        context['nbre_reservations_a_payer'] = Consommation.objects.filter(inscription__famille=self.request.user.famille, etat="apayer") \
+                                                .exclude(individu__in=self.request.user.famille.individus_masques.all()).count()
+
         # Approbations
         approbations_requises = utils_approbations.Get_approbations_requises(famille=self.request.user.famille)
         context['nbre_approbations_requises'] = approbations_requises["nbre_total"]

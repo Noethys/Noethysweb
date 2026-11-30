@@ -152,7 +152,7 @@ def Get_data(parametres={}, request=None):
                 dict_groupes[activite].append(Total())
 
     # Importation des places prises
-    liste_places = Consommation.objects.values('date', 'unite', 'groupe', 'quantite', 'evenement').annotate(nbre=Count('pk')).filter(conditions_periodes & Q(activite__in=liste_activites) & Q(etat__in=("reservation", "present")))
+    liste_places = Consommation.objects.values('date', 'unite', 'groupe', 'quantite', 'evenement').annotate(nbre=Count('pk')).filter(conditions_periodes & Q(activite__in=liste_activites) & Q(etat__in=("reservation", "present", "apayer")))
     dict_places = {}
     for p in liste_places:
         for idgroupe in [p["groupe"], 0]:

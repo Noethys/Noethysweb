@@ -11,8 +11,8 @@ from django.shortcuts import redirect
 from django.utils.translation import gettext as _
 from django.http import HttpResponseRedirect, JsonResponse, Http404
 from django.contrib import messages
-from core.models import Individu, Inscription, PortailPeriode, Vacance, Ferie, Activite, JOURS_COMPLETS_SEMAINE, AdresseMail, ModeleEmail, Mail, Destinataire, Rattachement, Unite
-from core.utils import utils_portail, utils_dates
+from core.models import Individu, Inscription, PortailPeriode, Vacance, Ferie, Activite, JOURS_COMPLETS_SEMAINE, AdresseMail, ModeleEmail, Mail, Destinataire, Rattachement, Unite, Consommation
+from core.utils import utils_portail, utils_dates, utils_texte
 from outils.utils import utils_email
 from consommations.views.grille import Get_periode, Get_generic_data, Save_grille, Preparer_dict_donnees_reservations, GrilleObsolete, MESSAGE_GRILLE_OBSOLETE
 from django.db import IntegrityError
@@ -24,6 +24,7 @@ from portail.utils import utils_securite_grille
 from portail.views.base import CustomView
 from portail.views.reservations import Is_blocage_impayes
 from reglements.utils import utils_ventilation
+from consommations.utils import utils_reservations_a_payer
 
 
 class View(CustomView, TemplateView):
@@ -40,6 +41,12 @@ class View(CustomView, TemplateView):
         activite = Activite.objects.prefetch_related("types_consentements").filter(pk=kwargs["idactivite"]).first()
         if not activite:
             raise Http404
+        # Validation à réception du règlement : traitement des réservations dont l'échéance est dépassée (si la tâche de nuit n'est pas encore passée)
+        if Consommation.objects.filter(inscription__famille=request.user.famille, activite=activite, etat="apayer").exists():
+            try:
+                utils_reservations_a_payer.Expirer(idfamilles=[request.user.famille.pk])
+            except Exception as err:
+                logger.exception("Réservations à payer : erreur pendant l'expiration au chargement du planning : %s" % err)
         approbations_requises = utils_approbations.Get_approbations_requises(famille=request.user.famille, activites=[activite,], idindividu=kwargs["idindividu"])
         if approbations_requises["nbre_total"] > 0:
             messages.add_message(request, messages.ERROR, "L'accès à ces réservations nécessite au moins une approbation. Veuillez valider les approbations en attente.")
@@ -59,6 +66,15 @@ class View(CustomView, TemplateView):
         # Ventilation auto si besoin
         if utils_portail.Get_parametre(code="reservations_ventilation_auto") and utils_ventilation.GetAnomaliesVentilation(idfamille=self.request.user.famille.pk):
             utils_ventilation.Ventilation_auto(IDfamille=self.request.user.famille.pk)
+
+        # Validation à réception du règlement : confirmation immédiate des réservations déjà réglées ou gratuites
+        activite = Activite.objects.filter(pk=donnees["activite"], validation_type="PAIEMENT").first() if donnees["activite"] else None
+        if activite:
+            utils_reservations_a_payer.Confirmer(idfamilles=[self.request.user.famille.pk])
+            infos = utils_reservations_a_payer.Get_infos_famille(famille=self.request.user.famille, activite=activite)
+            if infos and infos["echeance"]:
+                messages.add_message(request, messages.WARNING, _("Vos réservations sont enregistrées. Elles seront confirmées dès réception de votre règlement (%(montant)s), à effectuer avant le %(date)s inclus.") % {
+                    "montant": utils_texte.Formate_montant(infos["montant"]), "date": utils_dates.DateComplete(infos["echeance"])})
 
         # Envoi d'un mail de confirmation des modifications
         idadresse_exp = utils_portail.Get_parametre(code="reservations_adresse_exp")
@@ -122,6 +138,8 @@ class View(CustomView, TemplateView):
         context['data'] = self.Get_data_planning()
         context['reservations_mises_en_attente'] = self.request.session.pop("reservations_mises_en_attente", None)
         context['reservations_limitations_depassees'] = self.request.session.pop("reservations_limitations_depassees", None)
+        if Consommation.objects.filter(inscription__famille=self.request.user.famille, activite=context['data']["selection_activite"], etat="apayer").exists():
+            context['reservations_a_payer'] = utils_reservations_a_payer.Get_infos_famille(famille=self.request.user.famille, activite=context['data']["selection_activite"])
         if context['data']["tarifs_credits_exists"]:
             context['form_forfaits'] = form_forfaits(inscriptions=context['data']["liste_inscriptions"], is_portail=True)
         return context

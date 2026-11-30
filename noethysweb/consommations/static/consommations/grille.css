@@ -407,6 +407,10 @@
     background-size: 20px 20px;
     background-position: 50px 50px;
 }
+/* Réservation à payer (validation à réception du règlement) : orange hachuré */
+.apayer{
+    background: repeating-linear-gradient(45deg, #FFC680, #FFC680 6px, #FFB04D 6px, #FFB04D 12px) !important;
+}
 
 @media print{
     td.reservation {
@@ -415,6 +419,10 @@
     }
     td.attente {
         background-color: #abcbff !important;
+        -webkit-print-color-adjust: exact;
+    }
+    td.apayer {
+        background: #FFC680 !important;
         -webkit-print-color-adjust: exact;
     }
 }

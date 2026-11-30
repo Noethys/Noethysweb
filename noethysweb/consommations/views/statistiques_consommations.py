@@ -234,6 +234,7 @@ def Get_data(parametres={}):
     data["suivi"] = {
         "non_pointees": Total(base.filter(etat="reservation", date__lt=aujourdhui)),
         "demandes": Total(base.filter(etat="demande")),
+        "a_payer": Total(base.filter(etat="apayer")),
         "attente": Total(base.filter(etat="attente")),
         "sans_prestation": Total(base.filter(etat__in=("reservation", "present", "absenti"), date__lt=aujourdhui, prestation__isnull=True)),
     }

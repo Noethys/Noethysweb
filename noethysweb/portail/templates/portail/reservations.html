@@ -81,6 +81,9 @@
 
 {% block contenu_page %}
 
+    {# Réservations à régler (validation à réception du règlement) #}
+    {% include "portail/bandeau_reservations_a_payer.html" %}
+
     {# Texte d'introduction #}
     {% if parametres_portail.reservations_intro %}
         <div class="div-intro" role="note" aria-label="{% trans "Information" %}">

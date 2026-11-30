@@ -1,0 +1,308 @@
+{% extends "core/page.html" %}
+{% load static %}
+{% load embed %}
+
+{% block styles %}
+    {{ block.super }}
+    <style>
+        .rp_barre {display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px}
+        .rp_barre .rp_recherche {max-width: 260px}
+        .rp_compteurs {display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px}
+        .rp_compteurs .badge {font-size: 12.5px; font-weight: 500; padding: 6px 10px}
+        .rp_table td {vertical-align: middle}
+        .rp_table .rp_check {width: 34px; text-align: center}
+        .rp_table .badge {font-size: 12px; font-weight: 500}
+        .rp_detail {font-size: 12px; color: #6c757d}
+        .dark-mode .rp_detail {color: #adb5bd}
+    </style>
+{% endblock styles %}
+
+{% block contenu_page %}
+
+    <div class="row">
+        <div class="col-lg-3">
+
+            <!-- Paramètres -->
+            <div class="card card-default">
+                <div class="card-header with-border">
+                    <h3 class="card-title"><i class="fa fa-gear margin-r-5"></i> Paramètres</h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Réduire"><i class="fa fa-minus"></i></button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <form method="get" id="form_parametres">
+                        <button type="submit" class="btn btn-primary btn-block mb-3" title="Actualiser les résultats"><i class="fa fa-refresh margin-r-5"></i> Actualiser les résultats</button>
+                        <div class="form-group">
+                            <label for="id_activite">Activité</label>
+                            <select class="form-control" name="activite" id="id_activite">
+                                <option value="0">Toutes les activités</option>
+                                {% for activite in activites %}
+                                    <option value="{{ activite.pk }}" {% if activite.pk == idactivite %}selected{% endif %}>{{ activite.nom }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="col-lg-9">
+
+            <div class="card card-default">
+                <div class="card-header with-border">
+                    <h3 class="card-title"><i class="fa fa-caret-square-o-right margin-r-5"></i> Résultats</h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Réduire"><i class="fa fa-minus"></i></button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <p>{{ box_introduction|safe }}</p>
+
+                    {% if not activites %}
+                        <div class="callout callout-info mb-0"><p>Aucune activité n'utilise la validation <i>À réception du règlement</i>. Vous pouvez l'activer dans Paramétrage > Activités > Portail > Validation des réservations.</p></div>
+                    {% else %}
+
+                        {# Boutons de commandes #}
+                        <div class="rp_barre">
+                            <button type="button" class="btn btn-default" id="rp_prolonger" title="Prolonger l'échéance des lignes cochées"><i class="fa fa-calendar-plus-o margin-r-5"></i>Prolonger la sélection</button>
+                            <button type="button" class="btn btn-default" id="rp_rappel" title="Envoyer un email de rappel aux familles cochées"><i class="fa fa-send-o margin-r-5"></i>Envoyer un rappel</button>
+                            <button type="button" class="btn btn-default" id="rp_ventiler" title="Ventiler automatiquement les règlements non ventilés des familles cochées et confirmer les réservations réglées"><i class="fa fa-random margin-r-5"></i>Ventiler automatiquement</button>
+                            <input type="search" class="form-control rp_recherche ml-auto" id="rp_recherche" placeholder="Rechercher..." aria-label="Rechercher une famille ou une activité">
+                        </div>
+
+                        {# Compteurs #}
+                        <div class="rp_compteurs" aria-label="Synthèse">
+                            <span class="badge badge-danger">Expirent cette nuit : {{ resultats.aujourdhui.nbre }} famille{{ resultats.aujourdhui.nbre|pluralize }} · {{ resultats.aujourdhui.montant }}</span>
+                            <span class="badge badge-warning">Échéance sous 3 jours : {{ resultats.bientot.nbre }} famille{{ resultats.bientot.nbre|pluralize }} · {{ resultats.bientot.montant }}</span>
+                            <span class="badge badge-light">Total en attente : {{ resultats.total.nbre }} famille{{ resultats.total.nbre|pluralize }} · {{ resultats.total.montant }}</span>
+                        </div>
+
+                        {% if resultats.lignes %}
+                            <div class="table-responsive">
+                                <table class="table table-sm table-hover rp_table" id="rp_table">
+                                    <thead>
+                                        <tr>
+                                            <th class="rp_check"><input type="checkbox" id="rp_tout" title="Tout cocher" aria-label="Cocher toutes les lignes"></th>
+                                            <th>Famille</th>
+                                            <th>Activité</th>
+                                            <th class="text-center">Consos</th>
+                                            <th class="text-right">Montant</th>
+                                            <th>Crédit</th>
+                                            <th>Échéance</th>
+                                            <th class="text-right">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for ligne in resultats.lignes %}
+                                            <tr data-famille="{{ ligne.famille.pk }}" data-activite="{{ ligne.activite.pk }}" data-mail="{% if ligne.famille.mail %}1{% else %}0{% endif %}">
+                                                <td class="rp_check"><input type="checkbox" class="rp_case" aria-label="Cocher {{ ligne.famille.nom }}"></td>
+                                                <td>
+                                                    <a href="{% url 'famille_resume' idfamille=ligne.famille.pk %}">{{ ligne.famille.nom }}</a>
+                                                    <br><span class="rp_detail">{{ ligne.individus }}</span>
+                                                </td>
+                                                <td>{{ ligne.activite.nom }}</td>
+                                                <td class="text-center"><span title="{{ ligne.detail|striptags }}">{{ ligne.nbre_conso }}</span></td>
+                                                <td class="text-right text-nowrap">{{ ligne.montant|floatformat:2 }} €</td>
+                                                <td>{% if ligne.credit %}<span class="badge badge-success" title="Règlements de la famille non ventilés">{{ ligne.credit|floatformat:2 }} € non ventilé</span>{% else %}<span class="text-muted">—</span>{% endif %}</td>
+                                                <td><span class="badge badge-{{ ligne.classe_echeance }}">{{ ligne.label_echeance }}</span></td>
+                                                <td class="text-right text-nowrap">
+                                                    <div class="btn-group">
+                                                        <button type="button" class="btn btn-default btn-xs dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Ouvrir</button>
+                                                        <div class="dropdown-menu dropdown-menu-right">
+                                                            <a class="dropdown-item" href="{% url 'famille_resume' idfamille=ligne.famille.pk %}" target="_blank"><i class="fa fa-users fa-fw margin-r-5"></i>Fiche famille</a>
+                                                            <a class="dropdown-item" href="{% url 'famille_consommations' idfamille=ligne.famille.pk %}" target="_blank"><i class="fa fa-calendar fa-fw margin-r-5"></i>Grille des consommations</a>
+                                                            <a class="dropdown-item" href="{% url 'famille_reglements_ajouter' idfamille=ligne.famille.pk %}" target="_blank"><i class="fa fa-money fa-fw margin-r-5"></i>Saisir un règlement</a>
+                                                            <div class="dropdown-divider"></div>
+                                                            <a class="dropdown-item rp_action_ligne" href="#" data-action="prolonger"><i class="fa fa-calendar-plus-o fa-fw margin-r-5"></i>Prolonger l'échéance</a>
+                                                            <a class="dropdown-item rp_action_ligne" href="#" data-action="rappel"><i class="fa fa-send-o fa-fw margin-r-5"></i>Envoyer un rappel</a>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        {% else %}
+                            <div class="callout callout-success mb-0"><p><i class="fa fa-check margin-r-5"></i>Aucune réservation en attente de règlement.</p></div>
+                        {% endif %}
+
+                    {% endif %}
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    {# Modal Prolonger l'échéance #}
+    {% embed 'core/modal.html' %}
+        {% block modal_id %}modal_prolonger{% endblock %}
+        {% block modal_titre %}Prolonger l'échéance{% endblock %}
+        {% block modal_body %}
+            <p id="rp_prolonger_intro"></p>
+            <div class="form-group">
+                <label for="rp_nbre_jours">Prolonger de</label>
+                <div class="input-group" style="max-width: 180px;">
+                    <input type="number" class="form-control" id="rp_nbre_jours" value="3" min="1" max="60">
+                    <div class="input-group-append"><span class="input-group-text">jours</span></div>
+                </div>
+                <small class="form-text text-muted">L'échéance de chaque réservation reste plafonnée à la veille de la consommation.</small>
+            </div>
+            <div class="form-group">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="rp_notifier" checked aria-describedby="rp_notifier_aide">
+                    <label class="form-check-label" for="rp_notifier">Informer la famille par email</label>
+                </div>
+                <small class="form-text text-muted" id="rp_notifier_aide">L'email indique la nouvelle échéance, les réservations et le montant à régler. Les modèles d'emails se paramètrent dans le menu Paramétrage > Modèles d'emails > Catégorie = Portail - Prolongation de l'échéance de règlement.</small>
+            </div>
+            <div class="form-group" id="rp_bloc_modele_prolongation">
+                <label for="rp_idmodele_prolongation">Modèle d'email</label>
+                <select class="form-control" id="rp_idmodele_prolongation">
+                    {% for modele in modeles_prolongation %}
+                        <option value="{{ modele.pk }}" {% if modele.defaut %}selected{% endif %}>{{ modele.nom }}{% if modele.defaut %} (par défaut){% endif %}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="modal-footer pb-0 px-0 mt-3">
+                <button type="button" class="btn btn-primary" id="rp_valider_prolonger"><i class="fa fa-check margin-r-5"></i>Valider</button>
+                <button type="button" class="btn btn-danger" data-dismiss="modal"><i class="fa fa-ban margin-r-5"></i>Annuler</button>
+            </div>
+        {% endblock %}
+    {% endembed %}
+
+    {# Modal Envoyer un rappel #}
+    {% embed 'core/modal.html' %}
+        {% block modal_id %}modal_rappel{% endblock %}
+        {% block modal_titre %}Envoyer un rappel{% endblock %}
+        {% block modal_body %}
+            <p id="rp_rappel_intro"></p>
+            <div class="form-group">
+                <label for="rp_idmodele">Modèle d'email</label>
+                <select class="form-control" id="rp_idmodele">
+                    {% for modele in modeles_rappel %}
+                        <option value="{{ modele.pk }}" {% if modele.defaut %}selected{% endif %}>{{ modele.nom }}{% if modele.defaut %} (par défaut){% endif %}</option>
+                    {% endfor %}
+                </select>
+                <small class="form-text text-muted">Vous pouvez modifier ce modèle ou en créer d'autres dans le menu Paramétrage > Modèles d'emails > Catégorie = Portail - Rappel de réservations à régler.</small>
+            </div>
+            <div class="modal-footer pb-0 px-0 mt-3">
+                <button type="button" class="btn btn-primary" id="rp_valider_rappel"><i class="fa fa-send-o margin-r-5"></i>Envoyer</button>
+                <button type="button" class="btn btn-danger" data-dismiss="modal"><i class="fa fa-ban margin-r-5"></i>Annuler</button>
+            </div>
+        {% endblock %}
+    {% endembed %}
+
+    <script>
+        $(function() {
+            var lignes_action = [];
+
+            function Get_lignes_cochees() {
+                return $("#rp_table tbody tr").filter(function() {return $(this).find(".rp_case").prop("checked")}).map(function() {
+                    return {famille: $(this).data("famille"), activite: $(this).data("activite"), mail: $(this).data("mail")};
+                }).get();
+            }
+
+            function Envoyer(url, data, bouton) {
+                data.lignes = JSON.stringify(lignes_action);
+                data.csrfmiddlewaretoken = "{{ csrf_token }}";
+                if (bouton) {bouton.prop("disabled", true)};
+                $.ajax({
+                    type: "POST", url: url, data: data, datatype: "json",
+                    success: function(retour) {
+                        toastr.success(retour.message);
+                        setTimeout(function() {window.location.reload()}, 1200);
+                    },
+                    error: function(retour) {
+                        toastr.error(retour.responseJSON ? retour.responseJSON.erreur : "Une erreur s'est produite");
+                        if (bouton) {bouton.prop("disabled", false)};
+                    }
+                });
+            }
+
+            function Lancer(action, lignes) {
+                lignes_action = lignes;
+                if (!lignes_action.length) {
+                    toastr.error("Cochez au moins une ligne dans la liste");
+                    return;
+                }
+                var texte = lignes_action.length + " ligne" + (lignes_action.length > 1 ? "s" : "");
+                if (action === "prolonger") {
+                    $("#rp_prolonger_intro").text("Prolonger l'échéance de règlement pour " + texte + " :");
+                    $("#modal_prolonger").modal("show");
+                }
+                if (action === "rappel") {
+                    var familles = {}, sans_mail = {};
+                    $.each(lignes_action, function(i, ligne) {
+                        familles[ligne.famille] = true;
+                        if (!ligne.mail) {sans_mail[ligne.famille] = true};
+                    });
+                    var nbre_familles = Object.keys(familles).length, nbre_sans_mail = Object.keys(sans_mail).length;
+                    var intro = "Un email de rappel va être envoyé à " + nbre_familles + " famille" + (nbre_familles > 1 ? "s" : "") + ".";
+                    if (nbre_sans_mail) {intro += " " + nbre_sans_mail + " famille" + (nbre_sans_mail > 1 ? "s n'ont" : " n'a") + " pas d'adresse email et ne recevr" + (nbre_sans_mail > 1 ? "ont" : "a") + " pas ce rappel."};
+                    $("#rp_rappel_intro").text(intro);
+                    $("#modal_rappel").modal("show");
+                }
+                if (action === "ventiler") {
+                    Envoyer("{% url 'ajax_liste_reservations_a_payer_ventiler' %}", {}, $("#rp_ventiler"));
+                }
+            }
+
+            // Cocher / décocher tout
+            $("#rp_tout").on("change", function() {
+                $("#rp_table tbody tr:visible .rp_case").prop("checked", this.checked);
+            });
+
+            // Recherche
+            $("#rp_recherche").on("input", function() {
+                var texte = this.value.toLowerCase();
+                $("#rp_table tbody tr").each(function() {
+                    $(this).toggle($(this).text().toLowerCase().indexOf(texte) !== -1);
+                });
+            });
+
+            // Boutons de la barre
+            $("#rp_prolonger").on("click", function() {Lancer("prolonger", Get_lignes_cochees())});
+            $("#rp_rappel").on("click", function() {Lancer("rappel", Get_lignes_cochees())});
+            $("#rp_ventiler").on("click", function() {Lancer("ventiler", Get_lignes_cochees())});
+
+            // Actions d'une ligne
+            $(".rp_action_ligne").on("click", function(e) {
+                e.preventDefault();
+                var tr = $(this).closest("tr");
+                Lancer($(this).data("action"), [{famille: tr.data("famille"), activite: tr.data("activite")}]);
+            });
+
+            // Choix du modèle d'email uniquement si la famille est informée
+            $("#rp_notifier").on("change", function() {
+                $("#rp_bloc_modele_prolongation").toggle(this.checked);
+            });
+
+            // Confirmation de l'envoi du rappel
+            $("#rp_valider_rappel").on("click", function() {
+                if (!$("#rp_idmodele").val()) {
+                    toastr.error("Sélectionnez un modèle d'email");
+                    return;
+                }
+                Envoyer("{% url 'ajax_liste_reservations_a_payer_rappel' %}", {idmodele: $("#rp_idmodele").val()}, $(this));
+            });
+
+            // Validation de la prolongation
+            $("#rp_valider_prolonger").on("click", function() {
+                var nbre_jours = parseInt($("#rp_nbre_jours").val());
+                if (!(nbre_jours >= 1 && nbre_jours <= 60)) {
+                    toastr.error("Saisissez un nombre de jours entre 1 et 60");
+                    return;
+                }
+                var notifier = $("#rp_notifier").prop("checked");
+                if (notifier && !$("#rp_idmodele_prolongation").val()) {
+                    toastr.error("Sélectionnez un modèle d'email");
+                    return;
+                }
+                Envoyer("{% url 'ajax_liste_reservations_a_payer_prolonger' %}", {nbre_jours: nbre_jours, notifier: notifier, idmodele: notifier ? $("#rp_idmodele_prolongation").val() : ""}, $(this));
+            });
+        });
+    </script>
+
+{% endblock contenu_page %}

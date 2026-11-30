@@ -43,10 +43,19 @@ def Vider_rep_temp():
     Purge_mdp_expires()
     Purge_auto_historique()
     Maj_soldes_factures()
+    Traiter_reservations_a_payer()
     # Nettoyer répertoire desk dans storage
     from outils.utils import utils_export_desk
     desk = utils_export_desk.Desk()
     desk.Nettoyer_storage()
+
+def Traiter_reservations_a_payer():
+    logger.debug("%s : Lancement du traitement des réservations à payer..." % datetime.datetime.now())
+    try:
+        from consommations.utils import utils_reservations_a_payer
+        utils_reservations_a_payer.Traitement_nuit()
+    except Exception as err:
+        logger.exception("Erreur pendant le traitement des réservations à payer : %s" % err)
 
 def Corriger_anomalies():
     logger.debug("%s : Lancement de la correction automatique des anomalies..." % datetime.datetime.now())
