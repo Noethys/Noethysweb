@@ -32,9 +32,20 @@
 
             <div class="card card-widget widget-user-2 card-chips {% if individu.Get_sexe == "F" %}mauve{% else %}bleu{% endif %}">
 
-                {# Nom de l'individu #}
-                <div class="widget-user-header">
-                    <h3 class="widget-user-username">{{ individu.nom }} {% if individu.prenom %}{{ individu.prenom }}{% endif %}</h3>
+                {# Photo, nom et âge de l'individu #}
+                <div class="widget-user-header avec-photo">
+                    {% if individu.photo %}
+                        <a class="entete-photo photo-zoomable" href="#modal_photo_fiche" data-toggle="modal" title="Agrandir la photo" aria-label="Agrandir la photo">
+                            <img src="{{ individu.Get_photo }}" alt="Photo de {{ individu.prenom|default:'' }} {{ individu.nom }}">
+                            <span class="loupe-overlay" aria-hidden="true"><i class="fa fa-search-plus"></i></span>
+                        </a>
+                    {% else %}
+                        <img class="entete-photo" src="{{ individu.Get_photo }}" alt="Photo de {{ individu.prenom|default:'' }} {{ individu.nom }}">
+                    {% endif %}
+                    <div class="entete-texte">
+                        <h3 class="widget-user-username">{{ individu.nom }} {% if individu.prenom %}{{ individu.prenom }}{% endif %}</h3>
+                        {% with age=individu.Get_age %}{% if age is not None %}<p class="widget-user-desc">{{ age }} an{{ age|pluralize }}</p>{% endif %}{% endwith %}
+                    </div>
                 </div>
 
                 {# Menu de la fiche individuelle #}
@@ -48,15 +59,6 @@
                     </div>
                 </div>
             </div>
-
-            {# Photo (sauf sur le résumé, qui l'affiche déjà dans son en-tête) #}
-            {% if individu.photo and onglet_actif != "resume" %}
-                <div class="card card-informations d-none d-sm-block">
-                    <div class="card-body">
-                        {% if individu.photo %}<center><img class="img-fluid img-thumbnail rounded-circle" src="{{ MEDIA_URL }}{{ individu.photo }}"></center>{% endif %}
-                    </div>
-                </div>
-            {% endif %}
 
             {# Box Informations sur l'individu #}
             <div class="card card-informations d-none d-sm-block">
@@ -114,6 +116,11 @@
         {% endblock %}
 
     </div>
+
+    {# Agrandissement de la photo (bandeau et en-tête du résumé) #}
+    {% if individu.photo %}
+        {% include "core/widgets/modal_photo.html" with id_modal="modal_photo_fiche" titre=individu.Get_nom url_photo=individu.Get_photo %}
+    {% endif %}
 
 {% endblock contenu_page %}
 

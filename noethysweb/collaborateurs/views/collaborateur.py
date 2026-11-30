@@ -196,6 +196,29 @@ class Onglet(CustomView):
         context['liste_onglets'] = [dict_onglet for dict_onglet in self.liste_onglets if self.Onglet_autorise(dict_onglet["code"])]
         context['idcollaborateur'] = self.kwargs['idcollaborateur']
         context['collaborateur'] = Collaborateur.objects.get(pk=self.kwargs['idcollaborateur'])
+
+        # Contrat et ancienneté pour le bandeau et le cadre d'informations de la colonne gauche
+        try:
+            aujourdhui = datetime.date.today()
+            contrats = list(ContratCollaborateur.objects.select_related("type_contrat", "type_poste").filter(collaborateur=context['collaborateur']))
+            situation = Situation_contrat(contrats, aujourdhui)
+            context['situation_contrat'] = situation
+
+            # Nombre de jours avant la fin du contrat en cours ou avant le début du contrat à venir
+            contrat = situation["contrat"]
+            if situation["etat"] == "EN_COURS" and contrat.date_fin:
+                context['contrat_jours'] = (contrat.date_fin - aujourdhui).days
+            elif situation["etat"] == "A_VENIR":
+                context['contrat_jours'] = (contrat.date_debut - aujourdhui).days
+
+            # Ancienneté depuis le premier contrat commencé
+            debuts = [contrat.date_debut for contrat in contrats if contrat.date_debut <= aujourdhui]
+            if debuts:
+                debut = min(debuts)
+                mois = (aujourdhui.year - debut.year) * 12 + aujourdhui.month - debut.month - (1 if aujourdhui.day < debut.day else 0)
+                context['anciennete'] = {"date": debut, "texte": Texte_duree_mois(mois)}
+        except Exception:
+            logger.exception("Fiche collaborateur : contrat")
         return context
 
     def Onglet_autorise(self, code="", modification=False):

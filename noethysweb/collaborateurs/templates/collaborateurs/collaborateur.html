@@ -17,6 +17,25 @@
             background-color: {% if collaborateur.civilite == "MME" %}#FBEAF0{% else %}#E6F1FB{% endif %} !important;
             border: none;
         }
+
+        /* ============== Cadre d'informations (colonne gauche) ============== */
+        .carte-collab .card-body { padding: 12px; }
+        .carte-collab .carte-badges { display: flex; flex-wrap: wrap; gap: 4px; }
+        .carte-collab .carte-badge { font-size: 11px; line-height: 1.4; padding: 1px 8px; border-radius: 4px; color: #ffffff; background-color: var(--chips-bandeau); }
+        .carte-collab .carte-badge.fort { background-color: var(--chips-actif); }
+        .carte-collab .carte-badge.alerte { background-color: #c98a1e; }
+        .carte-collab .carte-badge.neutre { background-color: #888780; }
+        .carte-collab .carte-badge.groupe { background-color: #ffffff94; color: var(--chips-actif); box-shadow: inset 0 0 0 1px var(--chips-bandeau); }
+        .dark-mode .carte-collab .carte-badge.groupe { background-color: rgba(255, 255, 255, 0.08); color: #ffffff; }
+        .carte-collab .detail-valeur a { color: inherit; }
+        .carte-collab .carte-section { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 12px 0 0; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--chips-actif); }
+        .carte-collab .carte-section:first-child { margin-top: 0; }
+        .carte-collab .carte-section + .details-fiche { margin-top: 6px; }
+        .carte-collab .carte-section a { font-size: 11px; font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--chips-actif); }
+        .carte-collab .detail-item.alerte { background-color: #fbecd2; }
+        .carte-collab .detail-item.alerte i, .carte-collab .detail-item.alerte .detail-valeur { color: #8a5a08; }
+        .dark-mode .carte-collab .detail-item.alerte { background-color: rgba(201, 138, 30, 0.25); }
+        .dark-mode .carte-collab .detail-item.alerte i, .dark-mode .carte-collab .detail-item.alerte .detail-valeur { color: #ffc46b; }
     </style>
 
 {% endblock styles %}
@@ -32,9 +51,20 @@
 
             <div class="card card-widget widget-user-2 card-chips {% if collaborateur.civilite == "MME" %}mauve{% else %}bleu{% endif %}">
 
-                {# Nom de l'individu #}
-                <div class="widget-user-header">
-                    <h3 class="widget-user-username">{{ collaborateur.nom }} {{ collaborateur.prenom }}</h3>
+                {# Photo, nom et poste du collaborateur #}
+                <div class="widget-user-header avec-photo">
+                    {% if collaborateur.photo %}
+                        <a class="entete-photo photo-zoomable" href="#modal_photo_fiche" data-toggle="modal" title="Agrandir la photo" aria-label="Agrandir la photo">
+                            <img src="{{ collaborateur.Get_photo }}" alt="Photo de {{ collaborateur.prenom|default:'' }} {{ collaborateur.nom }}">
+                            <span class="loupe-overlay" aria-hidden="true"><i class="fa fa-search-plus"></i></span>
+                        </a>
+                    {% else %}
+                        <img class="entete-photo" src="{{ collaborateur.Get_photo }}" alt="Photo de {{ collaborateur.prenom|default:'' }} {{ collaborateur.nom }}">
+                    {% endif %}
+                    <div class="entete-texte">
+                        <h3 class="widget-user-username">{{ collaborateur.nom }} {{ collaborateur.prenom|default:"" }}</h3>
+                        <p class="widget-user-desc">{% if situation_contrat.contrat %}{{ situation_contrat.contrat.type_poste.nom }}{% else %}Aucun contrat saisi{% endif %}</p>
+                    </div>
                 </div>
 
                 {# Menu de la fiche collaborateur #}
@@ -49,19 +79,104 @@
                 </div>
             </div>
 
-            {# Photo (sauf sur le résumé, qui l'affiche déjà dans son en-tête) #}
-            {% if collaborateur.photo and onglet_actif != "resume" %}
-                <div class="card card-informations d-none d-sm-block">
-                    <div class="card-body text-center">
-                        <img class="img-fluid img-thumbnail rounded-circle" src="{{ collaborateur.photo.url }}" alt="Photo de {{ collaborateur.prenom|default:'' }} {{ collaborateur.nom }}">
-                    </div>
-                </div>
-            {% endif %}
-
             {# Box Informations sur le collaborateur #}
-            <div class="card card-informations d-none d-sm-block">
+            <div class="card card-informations card-chips carte-collab {% if collaborateur.civilite == "MME" %}mauve{% else %}bleu{% endif %} d-none d-sm-block">
                 <div class="card-body">
+
+                    {# Situation, qualifications et groupes #}
+                    {% with qualifications=collaborateur.qualifications.all groupes=collaborateur.groupes.all %}
+                        <div class="carte-badges">
+                            {% if situation_contrat.etat == "EN_COURS" %}<span class="carte-badge fort">En poste</span>
+                            {% elif situation_contrat.etat == "A_VENIR" %}<span class="carte-badge fort">Contrat à venir</span>
+                            {% else %}<span class="carte-badge neutre">Aucun contrat en cours</span>{% endif %}
+                            {% for qualification in qualifications %}<span class="carte-badge" title="Qualification">{{ qualification.nom }}</span>{% endfor %}
+                            {% for groupe in groupes %}<span class="carte-badge groupe" title="Groupe"><i class="fa fa-users" aria-hidden="true"></i> {{ groupe.nom }}</span>{% endfor %}
+                        </div>
+                    {% endwith %}
+
+                    {# Contrat en cours, à venir ou dernier contrat #}
+                    {% with contrat=situation_contrat.contrat %}
+                        {% if contrat %}
+                            <p class="carte-section">
+                                <span>{% if situation_contrat.etat == "EN_COURS" %}Contrat en cours{% elif situation_contrat.etat == "A_VENIR" %}Contrat à venir{% else %}Dernier contrat{% endif %}</span>
+                                {% if perms.core.collaborateur_contrats %}<a href="{% url 'collaborateur_contrats_liste' idcollaborateur=collaborateur.pk %}">Voir les contrats</a>{% endif %}
+                            </p>
+                            <div class="details-fiche">
+                                <div class="detail-item">
+                                    <i class="fa fa-briefcase"></i>
+                                    <div>
+                                        <p class="detail-label">Type de contrat</p>
+                                        <p class="detail-valeur">{{ contrat.type_contrat.nom|default:"Non renseigné" }}</p>
+                                    </div>
+                                </div>
+                                <div class="details-fiche-ligne">
+                                    <div class="detail-item">
+                                        <i class="fa fa-play"></i>
+                                        <div>
+                                            <p class="detail-label">Début</p>
+                                            <p class="detail-valeur">{{ contrat.date_debut|date:"d/m/Y" }}</p>
+                                        </div>
+                                    </div>
+                                    <div class="detail-item">
+                                        <i class="fa fa-stop"></i>
+                                        <div>
+                                            <p class="detail-label">Fin</p>
+                                            <p class="detail-valeur">{% if contrat.date_fin %}{{ contrat.date_fin|date:"d/m/Y" }}{% else %}Aucune{% endif %}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% if contrat_jours is not None %}
+                                    <div class="detail-item{% if situation_contrat.etat == "EN_COURS" and contrat_jours <= 60 %} alerte{% endif %}">
+                                        <i class="fa fa-hourglass-half"></i>
+                                        <div>
+                                            <p class="detail-label">{% if situation_contrat.etat == "EN_COURS" %}Fin du contrat{% else %}Début du contrat{% endif %}</p>
+                                            <p class="detail-valeur">{% if contrat_jours == 0 %}Aujourd'hui{% else %}Dans {{ contrat_jours }} jour{{ contrat_jours|pluralize }}{% endif %}</p>
+                                        </div>
+                                    </div>
+                                {% endif %}
+                                <div class="details-fiche-ligne">
+                                    <div class="detail-item">
+                                        <i class="fa fa-clock-o"></i>
+                                        <div>
+                                            <p class="detail-label">Volume hebdo.</p>
+                                            <p class="detail-valeur">{% if contrat.heures_hebdo %}{{ contrat.heures_hebdo|floatformat:"-2" }} h{% else %}-{% endif %}</p>
+                                        </div>
+                                    </div>
+                                    <div class="detail-item">
+                                        <i class="fa fa-line-chart"></i>
+                                        <div>
+                                            <p class="detail-label">Ancienneté</p>
+                                            <p class="detail-valeur" title="{% if anciennete %}Premier contrat le {{ anciennete.date|date:'d/m/Y' }}{% endif %}">{{ anciennete.texte|default:"-" }}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endif %}
+                    {% endwith %}
+
+                    {# Coordonnées et fiche #}
+                    <p class="carte-section">Coordonnées</p>
                     <div class="details-fiche">
+                        {% with tel=collaborateur.tel_mobile|default:collaborateur.travail_tel|default:collaborateur.tel_domicile mail=collaborateur.mail|default:collaborateur.travail_mail %}
+                            {% if tel %}
+                                <div class="detail-item">
+                                    <i class="fa fa-phone"></i>
+                                    <div>
+                                        <p class="detail-label">Téléphone</p>
+                                        <p class="detail-valeur"><a href="tel:{{ tel }}">{{ tel }}</a></p>
+                                    </div>
+                                </div>
+                            {% endif %}
+                            {% if mail %}
+                                <div class="detail-item">
+                                    <i class="fa fa-envelope-o"></i>
+                                    <div>
+                                        <p class="detail-label">Email</p>
+                                        <p class="detail-valeur" title="{{ mail }}"><a href="mailto:{{ mail }}">{{ mail }}</a></p>
+                                    </div>
+                                </div>
+                            {% endif %}
+                        {% endwith %}
                         <div class="details-fiche-ligne">
                             <div class="detail-item">
                                 <i class="fa fa-calendar-check-o"></i>
@@ -96,6 +211,11 @@
         {% endblock %}
 
     </div>
+
+    {# Agrandissement de la photo (bandeau et en-tête du résumé) #}
+    {% if collaborateur.photo %}
+        {% include "core/widgets/modal_photo.html" with id_modal="modal_photo_fiche" titre=collaborateur.Get_nom url_photo=collaborateur.Get_photo %}
+    {% endif %}
 
 {% endblock contenu_page %}
 

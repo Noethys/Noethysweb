@@ -187,9 +187,12 @@
                     {# Photo #}
                     <div class="photo">
                         {% if individu.photo %}
-                            <img src="{{ individu.photo.url }}" alt="Photo de {{ individu.prenom|default:'' }} {{ individu.nom }}">
+                            <a class="photo-zoomable" href="#modal_photo_fiche" data-toggle="modal" title="Agrandir la photo" aria-label="Agrandir la photo" style="border-radius: 8px;">
+                                <img src="{{ individu.Get_photo }}" alt="Photo de {{ individu.prenom|default:'' }} {{ individu.nom }}">
+                                <span class="loupe-overlay" aria-hidden="true" style="font-size: 28px;"><i class="fa fa-search-plus"></i></span>
+                            </a>
                         {% else %}
-                            <svg class="silhouette" viewBox="0 0 120 120" role="img" aria-label="Aucune photo"><circle cx="60" cy="46" r="24" fill="#b3c1d1"></circle><path d="M12 120c4-28 22-44 48-44s44 16 48 44z" fill="#b3c1d1"></path></svg>
+                            <img src="{{ individu.Get_photo }}" alt="Photo de {{ individu.prenom|default:'' }} {{ individu.nom }}">
                         {% endif %}
                         {% if perms.core.individu_identite_modifier and idfamille %}
                             <a class="btn btn-primary btn-photo" href="{% url 'individu_identite_modifier' idfamille=idfamille idindividu=individu.pk %}" title="{% if individu.photo %}Changer la photo{% else %}Ajouter une photo{% endif %}" aria-label="{% if individu.photo %}Changer la photo{% else %}Ajouter une photo{% endif %}"><i class="fa fa-camera" aria-hidden="true"></i></a>
