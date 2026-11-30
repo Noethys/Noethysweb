@@ -241,6 +241,7 @@ def GetMenuPrincipal(organisateur=None, user=None, force_permissions=False):
     menu_gestion_inscriptions.Add(code="inscriptions_assistant_lot", titre="Assistant de saisie d'inscriptions par lot", icone="file-text-o")
     menu_gestion_inscriptions.Add(code="inscriptions_modifier", titre="Modifier des inscriptions par lot", icone="file-text-o")
     menu_gestion_inscriptions.Add(code="inscriptions_changer_groupe", titre="Changer de groupe par lot", icone="file-text-o")
+    menu_gestion_inscriptions.Add(code="inscriptions_fusionner", titre="Fusionner des inscriptions par lot", icone="file-text-o")
 
     # Inscriptions scolaires
     menu_scolarite = menu_individus.Add(titre="Scolarité")

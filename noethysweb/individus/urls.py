@@ -12,7 +12,7 @@ from individus.views import liste_pieces_manquantes, liste_pieces_fournies, list
                             individus_detaches_liste, liste_mandats, liste_questionnaires_familles, liste_questionnaires_individus, liste_contacts_urgence, \
                             liste_regimes_alimentaires, liste_maladies, liste_informations, individus_doublons_liste, liste_familles_sans_inscriptions, \
                             edition_contacts, edition_renseignements, edition_informations, liste_photos_manquantes, recherche_avancee, inscriptions_modifier, \
-                            liste_titulaires_helios, inscriptions_activite_liste, effacer_familles, liste_transports, liste_progtransports, inscriptions_changer_groupe, \
+                            liste_titulaires_helios, inscriptions_activite_liste, effacer_familles, liste_transports, liste_progtransports, inscriptions_changer_groupe, inscriptions_fusionner, \
                             abonnes_listes_diffusion, abonnes_listes_diffusion_ajouter, liste_mails, imprimer_liste_inscrits, sondages_reponses, certifications, \
                             certifications_individus, certifications_familles, inscriptions_saisir_lot, inscriptions_assistant_lot, importer_individus, importer_quotients, \
                             liste_vaccinations_manquantes, etat_transports, liste_assurances
@@ -63,6 +63,7 @@ urlpatterns = [
 
     path('individus/inscriptions_changer_groupe', inscriptions_changer_groupe.View.as_view(), name='inscriptions_changer_groupe'),
     path('individus/inscriptions_changer_groupe/liste/<int:idactivite>', inscriptions_changer_groupe.Ancienne_liste, name='inscriptions_changer_groupe_liste'),
+    path('individus/inscriptions_fusionner', inscriptions_fusionner.View.as_view(), name='inscriptions_fusionner'),
 
     path('individus/inscriptions_saisir_lot/selection_activite', inscriptions_saisir_lot.Selection_activite.as_view(), name='inscriptions_saisir_lot'),
     path('individus/inscriptions_saisir_lot/liste/<int:idactivite>', inscriptions_saisir_lot.Liste.as_view(), name='inscriptions_saisir_lot_liste'),
@@ -215,6 +216,9 @@ urlpatterns = [
     path('individus/inscriptions_changer_groupe/apercu', secure_ajax(inscriptions_changer_groupe.Get_apercu), name='ajax_inscriptions_changer_groupe_apercu'),
     path('individus/inscriptions_changer_groupe/appliquer', secure_ajax(inscriptions_changer_groupe.Appliquer), name='ajax_inscriptions_changer_groupe'),
     path('individus/inscriptions_changer_groupe/annuler', secure_ajax(inscriptions_changer_groupe.Annuler), name='ajax_inscriptions_changer_groupe_annuler'),
+    path('individus/inscriptions_fusionner/liste', secure_ajax(inscriptions_fusionner.Get_liste), name='ajax_inscriptions_fusionner_liste'),
+    path('individus/inscriptions_fusionner/apercu', secure_ajax(inscriptions_fusionner.Get_apercu), name='ajax_inscriptions_fusionner_apercu'),
+    path('individus/inscriptions_fusionner/appliquer', secure_ajax(inscriptions_fusionner.Appliquer), name='ajax_inscriptions_fusionner'),
     path('individus/liste_pieces_manquantes_email', secure_ajax(liste_pieces_manquantes.Envoi_emails), name='ajax_liste_pieces_manquantes_emails'),
     path('individus/imprimer_liste_inscrits/generer_pdf', secure_ajax(imprimer_liste_inscrits.Generer_pdf), name='ajax_imprimer_liste_inscrits_generer_pdf'),
     path('individus/imprimer_liste_inscrits/exporter_xlsx', secure_ajax(imprimer_liste_inscrits.Exporter_xlsx), name='ajax_imprimer_liste_inscrits_exporter_xlsx'),

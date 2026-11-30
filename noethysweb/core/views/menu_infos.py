@@ -331,6 +331,7 @@ COMMANDES = {
     "inscriptions_assistant_lot": ("magic", "a", "Réinscrire ou inscrire des centaines d'individus en quelques clics."),
     "inscriptions_modifier": ("pencil-square-o", "a", "Modifier plusieurs inscriptions en une fois."),
     "inscriptions_changer_groupe": ("exchange", "a", "Déplacer plusieurs inscrits vers un autre groupe."),
+    "inscriptions_fusionner": ("compress", "a", "Regrouper les inscriptions successives d'un même individu."),
 
     # Scolarité
     "inscriptions_scolaires_liste": ("graduation-cap", "a", "Affecter les élèves aux écoles et classes."),
@@ -588,6 +589,7 @@ NOUVEAUTES = {
     "attestations_conges_collaborateurs": "2026-11-15",
     "impression_demandes_absences_collaborateurs": "2026-11-15",
     "encadrement_collaborateurs": "2026-11-24",
+    "inscriptions_fusionner": "2026-11-30",
 }
 
 

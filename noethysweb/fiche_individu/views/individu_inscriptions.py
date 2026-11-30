@@ -20,6 +20,7 @@ from fiche_individu.forms.individu_inscriptions import Formulaire
 from fiche_individu.views.individu import Onglet
 from individus.utils import utils_forfaits
 from individus.utils import utils_inscriptions_changer_individu
+from individus.utils import utils_inscriptions_fusionner
 
 
 def Get_groupes(request):
@@ -183,6 +184,12 @@ class Liste(Page, crud.Liste):
                 self._nbre_choix[cle] = modele.objects.filter(activite_id=instance.activite_id).count() - 1
             return self._nbre_choix[cle]
 
+        def Get_ids_fusionnables(self, instance):
+            """ Inscriptions de l'individu qui font partie d'une suite d'inscriptions successives (mémorisé) """
+            if not hasattr(self, "_ids_fusionnables"):
+                self._ids_fusionnables = utils_inscriptions_fusionner.Get_ids_fusionnables(Inscription.objects.filter(individu_id=instance.individu_id))
+            return self._ids_fusionnables
+
         def Get_actions_speciales(self, instance, *args, **kwargs):
             """ Inclut l'idindividu dans les boutons d'actions """
             view = kwargs["view"]
@@ -198,6 +205,10 @@ class Liste(Page, crud.Liste):
                     if utils_inscriptions_changer_individu.Is_modifiable(instance, mode, nbre_choix=self.Get_nbre_choix(instance, mode)):
                         url = reverse("individu_inscriptions_changer", kwargs={"idfamille": kwargs["idfamille"], "idindividu": kwargs["idindividu"], "pk": instance.pk, "mode": mode})
                         html.append(self.Create_bouton(url=url, title=utils_inscriptions_changer_individu.MODES[mode]["titre"], icone=icone))
+                # Fusionner des inscriptions successives (créées par exemple par des changements de groupe)
+                if instance.pk in self.Get_ids_fusionnables(instance):
+                    url = reverse("individu_inscriptions_fusionner", kwargs={"idfamille": kwargs["idfamille"], "idindividu": kwargs["idindividu"], "pk": instance.pk})
+                    html.append(self.Create_bouton(url=url, title="Fusionner les inscriptions successives", icone="fa-compress"))
                 html.append(self.Create_bouton_supprimer(url=reverse(view.url_supprimer, kwargs=kwargs)))
             else:
                 # Afficher que l'accès est interdit

@@ -1,0 +1,191 @@
+{% extends "fiche_individu/individu.html" %}
+{% load static %}
+{% load embed %}
+
+{% block styles %}
+    {{ block.super }}
+    <style>
+        .fif_label {display: block; margin-bottom: 6px; font-weight: 600}
+        .fif_pastilles {display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px}
+        .fif_pastille {display: inline-block; padding: 2px 9px; border-radius: 4px; background: #f1f3f5; color: #495057; font-size: 13px}
+        .fif_pastille.principale {background: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 12%, #fff); color: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 62%, #000); font-weight: 600}
+        .fif_liste {max-width: 720px; margin: 0 0 20px; padding: 0; list-style: none; border: 1px solid #dee2e6; border-radius: 6px}
+        .fif_liste li {padding: 8px 12px; border-top: 1px solid #dee2e6}
+        .fif_liste li:first-child {border-top: none}
+        .fif_liste label {display: flex; align-items: center; gap: 10px; margin: 0; font-weight: normal}
+        .fif_liste li.courante {background: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 4%, #fff)}
+        .fif_cadre {max-width: 440px; border: 2px solid var(--couleur-principale, #3c8dbc); border-radius: 6px; padding: 12px 14px; margin-bottom: 20px; background: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 4%, #fff)}
+        .fif_schema {max-width: 720px; margin-bottom: 10px; padding: 8px 10px; border-radius: 4px; font-size: 13px; background: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 12%, #fff); color: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 62%, #000); border-left: 3px solid var(--couleur-principale, #3c8dbc)}
+        .fif_actions {list-style: none; padding: 0; margin: 0 0 18px}
+        .fif_actions li {padding: 2px 0}
+        .fif_actions li i {color: #28a745; width: 18px}
+        .fif_alerte {max-width: 720px; margin-bottom: 18px; padding: 12px 14px; background: #fffbea; border: 1px solid #ffe08a; border-radius: 4px; color: #6b4e00; font-size: 14px}
+        .fif_alerte.erreur {background: #fdecea; border-color: #f5c2c0; color: #8a1c13}
+        .fif_option {max-width: 720px; margin: 0; border: 2px solid var(--couleur-principale, #3c8dbc); background: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 4%, #fff); border-radius: 4px; padding: 10px 14px}
+        .fif_option legend {font-size: 15px; font-weight: 600; width: auto; padding: 0 4px; margin: 0}
+        .fif_avertissement {background: #fff3cd; border-radius: 4px; padding: 6px 8px; color: #6b4e00; font-size: 14px}
+        .dark-mode .fif_pastille {background: #3a4047; color: #ced4da}
+        .dark-mode .fif_pastille.principale, .dark-mode .fif_schema, .dark-mode .fif_cadre, .dark-mode .fif_option, .dark-mode .fif_liste li.courante {background: #2f3a43; color: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 55%, #fff)}
+        .dark-mode .fif_liste, .dark-mode .fif_liste li {border-color: #6c757d}
+        .dark-mode .fif_alerte, .dark-mode .fif_avertissement {background: #4d3d12; color: #ffe08a; border-color: #6b5518}
+    </style>
+{% endblock styles %}
+
+{% block detail_individu %}
+    <div class="col-md-9">
+        {% embed 'core/box.html' %}
+            {% block box_theme %}card-outline card-lightblue{% endblock %}
+            {% block box_titre %}{{ box_titre }}{% endblock %}
+            {% block box_contenu %}
+                {% csrf_token %}
+                <p>Regroupez en une seule inscription des inscriptions successives, par exemple après des changements de groupe effectués par erreur.
+                    La première inscription cochée est conservée avec le groupe choisi, les consommations et les mémos des suivantes y sont rattachés, puis celles-ci sont supprimées.</p>
+
+                <div class="fif_pastilles">
+                    <span class="fif_pastille principale">{{ inscription.activite.nom }}</span>
+                    <span class="fif_pastille">Catégorie {{ inscription.categorie_tarif.nom }}</span>
+                    <span class="fif_pastille">{{ inscription.get_statut_display }}</span>
+                </div>
+
+                <span class="fif_label" id="fif_titre_liste">Inscriptions successives à fusionner</span>
+                <ul class="fif_liste" aria-labelledby="fif_titre_liste">
+                    {% for element in chaine %}
+                        <li class="{% if element.id == inscription.pk %}courante{% endif %}">
+                            <label><input type="checkbox" class="fif_coche" value="{{ element.id }}" checked>
+                                <span><b>{{ element.nom_groupe }}</b> – {{ element.periode }}</span></label>
+                        </li>
+                    {% endfor %}
+                </ul>
+
+                <div class="fif_cadre">
+                    <label class="fif_label" for="fif_groupe">Groupe après fusion</label>
+                    <select class="form-control" id="fif_groupe">
+                        {% for groupe in groupes %}<option value="{{ groupe.pk }}" {% if groupe.pk == groupe_propose %}selected{% endif %}>{{ groupe.nom }}</option>{% endfor %}
+                    </select>
+                </div>
+
+                <div class="fif_alerte erreur" id="fif_selection" style="display: none;">Cochez au moins deux inscriptions qui se suivent.</div>
+
+                <div id="fif_resultat" style="display: none;" aria-live="polite">
+                    <span class="fif_label">Ce qui va se passer</span>
+                    <div class="fif_schema" id="fif_schema"></div>
+                    <ul class="fif_actions" id="fif_actions"></ul>
+                    <div class="fif_alerte erreur" id="fif_blocage" style="display: none;"></div>
+                    <div class="fif_alerte" id="fif_fermees" style="display: none;">
+                        <b class="d-block mb-1" id="fif_fermees_titre"></b>
+                        <span id="fif_fermees_texte"></span>
+                        <label class="d-flex mt-2 mb-0" style="gap: 8px; align-items: baseline; font-weight: normal; color: #212529;"><input type="checkbox" id="fif_supprimer_fermees"> <span id="fif_fermees_case"></span></label>
+                    </div>
+                    <fieldset class="fif_option" id="fif_bloc_prestations">
+                        <legend>Prestations</legend>
+                        <label class="d-flex mb-0" style="gap: 8px; align-items: baseline;"><input type="checkbox" id="fif_recalculer" checked> Recalculer les prestations des consommations qui changent de groupe</label>
+                        <p class="fif_avertissement mb-0 mt-2" style="margin-left: 22px; display: none;" id="fif_info_facturees"></p>
+                        <p class="fif_avertissement mb-0 mt-2" style="margin-left: 22px; display: none;" id="fif_info_sans_recalcul">Les prestations existantes seront conservées telles quelles, même si les tarifs du groupe sont différents.</p>
+                    </fieldset>
+                </div>
+            {% endblock box_contenu %}
+            {% block box_conclusion %}
+                <div class="d-flex flex-wrap align-items-center" style="gap: 12px;">
+                    <a href="{{ url_liste }}" class="btn btn-link text-secondary">Annuler</a>
+                    <span class="flex-grow-1"></span>
+                    <button type="button" class="btn btn-success" id="fif_appliquer" disabled><i class="fa fa-compress margin-r-5" aria-hidden="true"></i><span>Fusionner les inscriptions</span></button>
+                </div>
+            {% endblock box_conclusion %}
+        {% endembed %}
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    {{ block.super }}
+    <script>
+        $(document).ready(function () {
+            var URLS = {analyser: "{% url 'ajax_individu_inscriptions_fusionner_analyser' %}", appliquer: "{% url 'ajax_individu_inscriptions_fusionner_appliquer' %}"};
+            var BASE = {idindividu: {{ inscription.individu_id }}, idfamille: {{ inscription.famille_id }}};
+            var analyse = null, requete = null;
+            var csrftoken = $("[name=csrfmiddlewaretoken]").val();
+            $.ajaxSetup({beforeSend: function (xhr, settings) {if (!/^(GET|HEAD|OPTIONS|TRACE)$/.test(settings.type) && !this.crossDomain) {xhr.setRequestHeader("X-CSRFToken", csrftoken)}}});
+
+            function Echapper(texte) {return $("<div>").text(texte === null || texte === undefined ? "" : String(texte)).html()}
+            function Pluriel(nbre, singulier, pluriel) {return nbre + " " + (nbre > 1 ? (pluriel || singulier + "s") : singulier)}
+            function Get_ids() {return $(".fif_coche:checked").map(function () {return parseInt(this.value)}).get()}
+            function Is_selection_valide() {
+                // Au moins deux inscriptions cochées, sans trou entre elles
+                var coches = $(".fif_coche").map(function () {return this.checked}).get();
+                var premiere = coches.indexOf(true), derniere = coches.lastIndexOf(true);
+                return premiere !== -1 && derniere > premiere && coches.slice(premiere, derniere + 1).every(Boolean);
+            }
+            function Donnees() {return $.extend({}, BASE, {"ids[]": Get_ids(), idgroupe: $("#fif_groupe").val()})}
+
+            function Analyser() {
+                analyse = null;
+                Maj_bouton();
+                if (requete) {requete.abort()}
+                var valide = Is_selection_valide();
+                $("#fif_selection").toggle(!valide);
+                if (!valide) {$("#fif_resultat").hide(); return}
+                requete = $.ajax({type: "POST", url: URLS.analyser, data: Donnees(), dataType: "json", traditional: false}).done(function (data) {
+                    analyse = data;
+                    Dessiner();
+                }).fail(function (xhr) {
+                    if (xhr.statusText === "abort") {return}
+                    $("#fif_resultat").hide();
+                    toastr.error((xhr.responseJSON && xhr.responseJSON.erreur) || "Une erreur s'est produite. Veuillez réessayer.");
+                });
+            }
+
+            function Dessiner() {
+                var a = analyse;
+                $("#fif_schema").html("Inscription unique – <b>" + Echapper(a.nom_groupe) + "</b> – " + (a.date_fin ? "du " + a.date_debut + " au " + a.date_fin : "depuis le " + a.date_debut));
+                var nbre_supprimees = $("#fif_supprimer_fermees").is(":checked") ? a.fermees.length : 0;
+                var actions = [
+                    Pluriel(a.inscriptions.length - 1, "inscription supprimée", "inscriptions supprimées") + " après transfert",
+                    a.nbre_conso ? Pluriel(a.nbre_conso - nbre_supprimees, "consommation rattachée", "consommations rattachées") + " à l'inscription conservée" : "Aucune consommation à rattacher",
+                    a.nbre_changement_groupe ? Pluriel(a.nbre_changement_groupe - nbre_supprimees, "consommation passe", "consommations passent") + " dans le groupe " + a.nom_groupe : "Aucune consommation ne change de groupe"
+                ];
+                if (a.nbre_memos) {actions.push(Pluriel(a.nbre_memos, "mémo journalier transféré", "mémos journaliers transférés"))}
+                $("#fif_actions").html(actions.map(function (x) {return "<li><i class='fa fa-check' aria-hidden='true'></i>" + Echapper(x) + "</li>"}).join(""));
+                $("#fif_blocage").toggle(!!a.blocage).text(a.blocage || "");
+                if (a.fermees.length && !a.blocage) {
+                    var liste = a.fermees.map(function (f) {return f.date + " (" + f.unite + ")"}).join(", ");
+                    $("#fif_fermees_titre").text(Pluriel(a.fermees.length, "consommation sur une date fermée", "consommations sur des dates fermées"));
+                    $("#fif_fermees_texte").text("Le groupe " + a.nom_groupe + " est fermé le" + (a.fermees.length > 1 ? "s " : " ") + liste + ". Choisissez un autre groupe ou acceptez la suppression.");
+                    $("#fif_fermees_case").text(a.fermees.length > 1 ? "Supprimer ces " + a.fermees.length + " consommations et fusionner" : "Supprimer la consommation du " + a.fermees[0].date + " et fusionner");
+                    $("#fif_fermees").show();
+                } else {
+                    $("#fif_fermees").hide();
+                    $("#fif_supprimer_fermees").prop("checked", false);
+                }
+                var recalculer = $("#fif_recalculer").is(":checked");
+                $("#fif_bloc_prestations").toggle(a.nbre_changement_groupe > 0);
+                $("#fif_info_facturees").toggle(recalculer && a.nbre_facturees > 0).text(a.nbre_facturees > 1 ? a.nbre_facturees + " consommations sont déjà facturées : leurs prestations ne seront pas modifiées." : "1 consommation est déjà facturée : sa prestation ne sera pas modifiée.");
+                $("#fif_info_sans_recalcul").toggle(!recalculer);
+                $("#fif_resultat").show();
+                Maj_bouton();
+            }
+
+            function Maj_bouton() {
+                var ok = !!analyse && !analyse.blocage && (!analyse.fermees.length || $("#fif_supprimer_fermees").is(":checked"));
+                $("#fif_appliquer").prop("disabled", !ok);
+            }
+
+            $(".fif_coche, #fif_groupe").on("change", Analyser);
+            $("#fif_supprimer_fermees, #fif_recalculer").on("change", function () {if (analyse) {Dessiner()}});
+
+            $("#fif_appliquer").on("click", function () {
+                var $bouton = $(this).prop("disabled", true);
+                var libelle = $bouton.find("span").text();
+                $bouton.find("span").text("Fusion en cours...");
+                $.ajax({type: "POST", url: URLS.appliquer, dataType: "json", data: $.extend(Donnees(), {
+                    supprimer_fermees: $("#fif_supprimer_fermees").is(":checked"), recalculer: $("#fif_recalculer").is(":checked")
+                })}).done(function (data) {
+                    window.location.href = data.url;
+                }).fail(function (xhr) {
+                    toastr.error((xhr.responseJSON && xhr.responseJSON.erreur) || "Une erreur s'est produite. Veuillez réessayer.");
+                    $bouton.prop("disabled", false).find("span").text(libelle);
+                });
+            });
+
+            Analyser();
+        });
+    </script>
+{% endblock scripts %}
