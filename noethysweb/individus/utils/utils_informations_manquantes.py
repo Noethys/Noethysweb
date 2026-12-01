@@ -23,7 +23,8 @@ def Get_informations_manquantes(famille=None, date_reference=None):
 
     if inscriptions:
         # Importation des tarifs des activités concernées
-        conditions = Q(methode__icontains="qf") & Q(activite_id__in=list({inscription.activite_id: True for inscription in inscriptions}.keys()))
+        # Tarifs basés sur le QF : méthodes "qf", taux d'effort et formules utilisant les variables QF ou QF_CONNU
+        conditions = (Q(methode__icontains="qf") | Q(methode__icontains="taux") | Q(methode="formule", tarifligne__formule__icontains="QF")) & Q(activite_id__in=list({inscription.activite_id: True for inscription in inscriptions}.keys()))
         conditions &= Q(date_debut__lte=date_reference) & (Q(date_fin__isnull=True) | Q(date_fin__gte=date_reference))
         tarifs = Tarif.objects.filter(conditions).exists()
 

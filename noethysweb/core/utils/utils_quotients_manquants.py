@@ -71,9 +71,11 @@ def Get_lignes(request, c):
     today = datetime.date.today()
     date_debut, date_fin = today - datetime.timedelta(days=c["jours_passes"]), today + datetime.timedelta(days=c["jours_futurs"])
 
-    # Tarifs basés sur le QF (activités des structures de l'utilisateur)
-    tarifs = Tarif.objects.filter((Q(date_fin__isnull=True) | Q(date_fin__gte=date_debut)), date_debut__lte=date_fin, methode__icontains="qf",
-                                  activite__structure__in=request.user.structures.all())
+    # Tarifs basés sur le QF (activités des structures de l'utilisateur) : méthodes "qf", taux d'effort (calculés sur le QF
+    # même sans tranches de QF) et formules utilisant les variables QF ou QF_CONNU
+    conditions_qf = Q(methode__icontains="qf") | Q(methode__icontains="taux") | Q(methode="formule", tarifligne__formule__icontains="QF")
+    tarifs = Tarif.objects.filter(conditions_qf, (Q(date_fin__isnull=True) | Q(date_fin__gte=date_debut)), date_debut__lte=date_fin,
+                                  activite__structure__in=request.user.structures.all()).distinct()
     if c["groupes"]:
         groupes = Get_groupes(request).filter(pk__in=c["groupes"])
         tarifs = tarifs.filter(activite__in=Activite.objects.filter(groupes_activites__in=groupes))
