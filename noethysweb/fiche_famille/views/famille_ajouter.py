@@ -160,6 +160,7 @@ class Creer_famille(INDIVIDU.Page, Ajouter):
     """ Créer une famille en ajoutant un individu """
     form_class = Formulaire
     template_name = "core/crud/edit.html"
+    menu_code = "famille_liste"
 
 
 class Supprimer_individu(Page, crud.Supprimer):
