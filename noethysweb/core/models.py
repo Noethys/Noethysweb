@@ -1586,6 +1586,8 @@ class Tarif(models.Model):
     cotisations = models.ManyToManyField(TypeCotisation, verbose_name="Cotisations", blank=True, related_name="tarif_cotisations")
     caisses = models.ManyToManyField(Caisse, verbose_name="Caisses", blank=True, related_name="tarif_caisses")
     type_quotient = models.ForeignKey(TypeQuotient, verbose_name="Type de QF", blank=True, null=True, on_delete=models.CASCADE, help_text="Sélectionnez un type de quotient familial ou laissez le champ vide pour tenir compte de tous les types de quotients.")
+    age_min = models.PositiveSmallIntegerField(verbose_name="Âge minimal", blank=True, null=True, help_text="Âge minimal inclus (en années). Laissez vide pour ne pas fixer de minimum.")
+    age_max = models.PositiveSmallIntegerField(verbose_name="Âge maximal", blank=True, null=True, help_text="Âge maximal inclus (en années). Laissez vide pour ne pas fixer de maximum.")
     facturation_unite = models.BooleanField(verbose_name="Facturation par unité horaire", default=False, help_text="Le montant par unité horaire et la quantité seront mémorisés dans la prestation.")
     choix_penalite = [(None, "Aucune"), ("pourcentage", "Pourcentage du montant dû")]
     penalite = models.CharField(verbose_name="Pénalité", max_length=100, choices=choix_penalite, default=None, blank=True, null=True, help_text="Sélectionnez un type de pénalité financière à appliquer en cas d'absence injustifiée.")
@@ -1600,6 +1602,28 @@ class Tarif(models.Model):
 
     def __str__(self):
         return "Tarif ID%d - %s - à partir du %s" % (self.idtarif, self.nom_tarif.nom if self.nom_tarif else "", self.date_debut.strftime("%d/%m/%Y")) if self.idtarif else "Nouveau tarif"
+
+    def Has_condition_age(self):
+        return self.age_min is not None or self.age_max is not None
+
+    def Verifie_age(self, date_naiss=None, date=None):
+        """ Vérifie si l'âge de l'individu à la date donnée respecte la condition d'âge du tarif """
+        if not self.Has_condition_age():
+            return True
+        if not date_naiss:
+            return False
+        if isinstance(date, str):
+            date = datetime.date.fromisoformat(date[:10])
+        if isinstance(date, datetime.datetime):
+            date = date.date()
+        if not date:
+            date = datetime.date.today()
+        age = date.year - date_naiss.year - ((date.month, date.day) < (date_naiss.month, date_naiss.day))
+        if self.age_min is not None and age < self.age_min:
+            return False
+        if self.age_max is not None and age > self.age_max:
+            return False
+        return True
 
 
 class ModelePrestation(models.Model):

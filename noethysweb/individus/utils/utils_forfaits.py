@@ -115,7 +115,7 @@ class Forfaits():
 
         # Importation des inscriptions
         dict_inscriptions = {}
-        for inscription in Inscription.objects.select_related("categorie_tarif", "groupe").filter(famille=self.selection_famille, activite__in=self.selection_activites, individu__in=self.selection_individus):
+        for inscription in Inscription.objects.select_related("categorie_tarif", "groupe", "individu").filter(famille=self.selection_famille, activite__in=self.selection_activites, individu__in=self.selection_individus):
             key = (inscription.individu_id, inscription.activite_id)
             if key not in dict_inscriptions: dict_inscriptions[key] = []
             dict_inscriptions[key].append(inscription)
@@ -138,6 +138,11 @@ class Forfaits():
                             not categories_tarif or inscription.categorie_tarif in categories_tarif,
                             (not mode_inscription and selection_tarif == tarif.pk) or (mode_inscription and selection_activite == activite.pk and tarif.forfait_saisie_auto),
                         ]
+                        if False not in conditions and tarif.Has_condition_age():
+                            # Âge calculé à la date de début du forfait
+                            date_reference_age = tarif.date_debut_forfait or activite.date_debut
+                            if not tarif.Verifie_age(date_naiss=inscription.individu.date_naiss, date=date_reference_age):
+                                continue
                         if False not in conditions:
                             montant_tarif = 0.0
 

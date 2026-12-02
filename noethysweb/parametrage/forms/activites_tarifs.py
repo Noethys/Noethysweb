@@ -12,7 +12,7 @@ from django.utils.dateparse import parse_time, parse_date
 from django.utils.safestring import mark_safe
 from crispy_forms.helper import FormHelper
 from crispy_forms.layout import Layout, Hidden, HTML, Fieldset, Div
-from crispy_forms.bootstrap import Field, PrependedText, TabHolder, Tab, InlineCheckboxes
+from crispy_forms.bootstrap import Field, PrependedText, AppendedText, TabHolder, Tab, InlineCheckboxes
 from core.forms.base import FormulaireBase
 from core.forms.select2 import Select2MultipleWidget
 from core.utils.utils_commandes import Commandes
@@ -157,6 +157,11 @@ class Formulaire(FormulaireBase, ModelForm):
     caisses_type = forms.TypedChoiceField(label="Caisses associées", choices=choix_caisses, initial='TOUS', required=False, help_text="""A renseigner uniquement 
                                             si vous souhaitez que ce tarif ne s'applique qu'aux familles associées à une ou plusieurs caisses données.""")
     caisses = forms.ModelMultipleChoiceField(label="Sélection des caisses", widget=Select2MultipleWidget(), queryset=Caisse.objects.all(), required=False, help_text="Sélectionnez les caisses dont la famille doit dépendre pour bénéficier de ce tarif. Exemple : CAF du Finistère.")
+
+    choix_ages = [("TOUS", "Tous les âges"), ("SELECTION", "Uniquement certains âges")]
+    ages_type = forms.TypedChoiceField(label="Âges", choices=choix_ages, initial='TOUS', required=False, help_text="""A renseigner uniquement 
+                                            si vous souhaitez que ce tarif ne s'applique qu'aux individus d'une tranche d'âge donnée. L'âge est calculé 
+                                            à la date de la consommation (ou à la date de début du forfait). Les individus sans date de naissance sont exclus.""")
 
     choix_periodes = [("TOUS", "Toutes les périodes"), ("SELECTION", "Uniquement certaines périodes")]
     periodes_type = forms.TypedChoiceField(label="Périodes", choices=choix_periodes, initial='TOUS', required=False, help_text="""A renseigner uniquement 
@@ -325,6 +330,8 @@ class Formulaire(FormulaireBase, ModelForm):
                 self.fields['cotisations_type'].initial = "SELECTION"
             if self.instance.caisses.count() > 0:
                 self.fields['caisses_type'].initial = "SELECTION"
+            if self.instance.Has_condition_age():
+                self.fields['ages_type'].initial = "SELECTION"
             if self.instance.jours_scolaires or self.instance.jours_vacances:
                 self.fields['periodes_type'].initial = "SELECTION"
 
@@ -450,13 +457,18 @@ class Formulaire(FormulaireBase, ModelForm):
                         Field("groupes_type"),
                         Field("groupes"),
                     ),
-                    Fieldset("Cotisations associées",
+                    Fieldset("Adhésions associées",
                         Field("cotisations_type"),
                         Field("cotisations"),
                     ),
                     Fieldset("Caisses associées",
                         Field("caisses_type"),
                         Field("caisses"),
+                    ),
+                    Fieldset("Âges",
+                        Field("ages_type"),
+                        AppendedText("age_min", "ans"),
+                        AppendedText("age_max", "ans"),
                     ),
                     Fieldset("Périodes",
                         Field("periodes_type"),
@@ -589,6 +601,19 @@ class Formulaire(FormulaireBase, ModelForm):
                 return
         else:
             self.cleaned_data["caisses"] = []
+
+        # Âges
+        if self.cleaned_data.get("ages_type") == "SELECTION":
+            age_min, age_max = self.cleaned_data.get("age_min"), self.cleaned_data.get("age_max")
+            if age_min is None and age_max is None:
+                self.add_error('age_min', "Vous devez saisir un âge minimal et/ou un âge maximal")
+                return
+            if age_min is not None and age_max is not None and age_min > age_max:
+                self.add_error('age_max', "L'âge maximal doit être supérieur ou égal à l'âge minimal")
+                return
+        else:
+            self.cleaned_data["age_min"] = None
+            self.cleaned_data["age_max"] = None
 
         # Pénalité
         # if self.cleaned_data["penalite"] == "pourcentage":
@@ -800,6 +825,20 @@ function On_change_caisses_type() {
 $(document).ready(function() {
     $('#id_caisses_type').change(On_change_caisses_type);
     On_change_caisses_type.call($('#id_caisses_type').get(0));
+});
+
+// ages_type
+function On_change_ages_type() {
+    $('#div_id_age_min').hide();
+    $('#div_id_age_max').hide();
+    if($(this).val() == 'SELECTION') {
+        $('#div_id_age_min').show();
+        $('#div_id_age_max').show();
+    }
+}
+$(document).ready(function() {
+    $('#id_ages_type').change(On_change_ages_type);
+    On_change_ages_type.call($('#id_ages_type').get(0));
 });
 
 // periodes_type

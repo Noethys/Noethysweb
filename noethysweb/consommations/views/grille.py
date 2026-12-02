@@ -1000,6 +1000,7 @@ class Facturation():
         self.cache_conso_grille_forfaits = {}
         self.cache_infos_tarifs = {}
         self.cache_caisses_familles = {}
+        self.cache_dates_naiss = {}
 
     def Facturer(self):
         messages = []
@@ -1681,7 +1682,18 @@ class Facturation():
         key = (tarif.pk, case_tableau["date"], case_tableau["groupe"], case_tableau["famille"])
         if key not in self.cache_tarifs_valides:
             self.cache_tarifs_valides[key] = self.Recherche_tarif_valide_calcul(tarif, case_tableau)
-        return self.cache_tarifs_valides[key]
+        if not self.cache_tarifs_valides[key]:
+            return False
+
+        # Vérifie si âge ok (dépend de l'individu : vérifié hors du cache ci-dessus)
+        if tarif.Has_condition_age():
+            idindividu = case_tableau.get("individu")
+            if idindividu not in self.cache_dates_naiss:
+                self.cache_dates_naiss[idindividu] = Individu.objects.filter(pk=idindividu).values_list("date_naiss", flat=True).first() if idindividu else None
+            if not tarif.Verifie_age(date_naiss=self.cache_dates_naiss[idindividu], date=case_tableau["date"]):
+                return False
+
+        return True
 
     def Recherche_tarif_valide_calcul(self, tarif=None, case_tableau=None):
         # Vérifie si dates validité ok

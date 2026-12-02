@@ -122,7 +122,8 @@ def Get_forfaits_disponibles(request):
                     dict_forfaits[key] = detail_forfait
                 else:
                     for inscription in inscriptions:
-                        if (not tarif.groupes.all() or inscription.groupe in tarif.groupes.all()) and inscription.categorie_tarif in tarif.categories_tarifs.all():
+                        if (not tarif.groupes.all() or inscription.groupe in tarif.groupes.all()) and inscription.categorie_tarif in tarif.categories_tarifs.all() \
+                                and tarif.Verifie_age(date_naiss=inscription.individu.date_naiss, date=date_debut):
                             key = "%s_%d" % (inscription.individu_id, tarif.pk)
                             liste_forfaits.append((key, "%s - %s - %s" % (inscription.individu.Get_nom(), tarif.description or tarif.nom_tarif.nom, utils_texte.Formate_montant(montant_tarif))))
                             dict_forfaits[key] = copy.copy(detail_forfait)
