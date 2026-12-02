@@ -471,6 +471,7 @@ COMMANDES = {
     # Déductions
     "liste_deductions": ("list", "l", "Consulter les déductions appliquées."),
     "synthese_deductions": ("pie-chart", "s", "Totaliser les déductions par type et période."),
+    "saisie_lot_deductions": ("minus-square", "a", "Appliquer une même déduction à plusieurs prestations."),
 
     # Aides
     "aides_liste": ("life-ring", "l", "Consulter les aides attribuées aux familles."),
@@ -590,6 +591,7 @@ NOUVEAUTES = {
     "impression_demandes_absences_collaborateurs": "2026-11-15",
     "encadrement_collaborateurs": "2026-11-24",
     "inscriptions_fusionner": "2026-11-30",
+    "saisie_lot_deductions": "2026-12-02",
 }
 
 

@@ -894,6 +894,11 @@ def Save_grille(request=None, donnees={}, proteger_conso_fantomes=False):
     return resultat
 
 
+def Get_montant_deductions_manuelles(dict_prestation={}):
+    """ Renvoie le total des déductions manuelles (sans aide associée) d'une prestation de la grille """
+    return round(sum([float(dict_aide["montant"]) for dict_aide in dict_prestation.get("aides", []) if not dict_aide.get("aide")]), 2)
+
+
 def CompareDict(dict1={}, dict2={}, keys=[]):
     """ Compare les valeurs de 2 dictionnaires selon les clés données """
     for key in keys:
@@ -1385,6 +1390,9 @@ class Facturation():
         for texte in self.messages_formules:
             messages.append(("erreur", texte))
 
+        # Report des déductions manuelles des prestations supprimées sur les prestations qui les remplacent
+        self.Reporter_deductions_manuelles()
+
         # Les conso masquées n'ont pas de case dans la grille : leur IDprestation est renvoyé à part
         modifications_conso_masquees = {}
         for key_case, idconso in self.conso_masquees.items():
@@ -1547,6 +1555,34 @@ class Facturation():
 
         return False
 
+    def Reporter_deductions_manuelles(self):
+        """ Une prestation remplacée (ex : changement de tarif) perd ses déductions manuelles (sans aide associée) :
+            on les reporte sur la nouvelle prestation de même date, individu, famille, activité et tarif """
+        prestations_servies = set()
+        for idancienne in self.liste_anciennes_prestations:
+            dict_ancienne = self.donnees["prestations"].get(str(idancienne)) or self.donnees["prestations"].get(idancienne)
+            if not dict_ancienne or dict_ancienne.get("facture"):
+                continue
+            deductions = [dict_aide for dict_aide in dict_ancienne.get("aides", []) if not dict_aide.get("aide")]
+            if not deductions:
+                continue
+            for idnouvelle, dict_nouvelle in self.dict_nouvelles_prestations.items():
+                # Uniquement les prestations réellement nouvelles (IDprestation provisoire)
+                if "-" not in str(idnouvelle) or idnouvelle in prestations_servies:
+                    continue
+                if not CompareDict(dict_ancienne, dict_nouvelle, keys=["date", "individu", "famille", "activite", "tarif"]):
+                    continue
+                prestations_servies.add(idnouvelle)
+                for dict_aide in deductions:
+                    # La déduction reportée ne peut pas dépasser le montant restant de la nouvelle prestation
+                    montant = round(min(float(dict_aide["montant"]), max(float(dict_nouvelle["montant"]), 0.0)), 2)
+                    if montant <= 0:
+                        continue
+                    logger.debug("Report de la déduction manuelle '%s' (%s) sur la prestation %s" % (dict_aide["label"], montant, idnouvelle))
+                    dict_nouvelle["montant"] = round(float(dict_nouvelle["montant"]) - montant, 2)
+                    dict_nouvelle["aides"].append({"label": dict_aide["label"], "date": dict_nouvelle["date"], "aide": None, "montant": montant})
+                break
+
     def Memorise_prestation(self, case_tableau, tarif, nom_tarif, montant_initial, montant_final, liste_aides=[],
                            temps_facture=None, forfait_date_debut=None, forfait_date_fin=None, evenement=None, quantite=1, tarif_ligne=None):
         """ Mémorisation de la prestation """
@@ -1587,7 +1623,15 @@ class Facturation():
                 if dictPrestation["temps_facture"]: dictPrestation["temps_facture"] = dictPrestation["temps_facture"].lstrip("0")
                 if dict_prestation_2["temps_facture"]: dict_prestation_2["temps_facture"] = dict_prestation_2["temps_facture"].lstrip("0")
 
-                if CompareDict(dictPrestation, dict_prestation_2, keys=keys) == True:
+                # Déductions manuelles (sans aide associée) : elles ne sont pas recalculées, on les ajoute au montant
+                # de la prestation existante pour la comparaison afin de conserver la prestation et ses déductions
+                dict_comparaison = dict_prestation_2
+                montant_deductions_manuelles = Get_montant_deductions_manuelles(dict_prestation_2)
+                if montant_deductions_manuelles:
+                    dict_comparaison = dict(dict_prestation_2, montant=round(float(dict_prestation_2["montant"]) + montant_deductions_manuelles, 2))
+                    dictPrestation["montant"] = round(dictPrestation["montant"], 2)
+
+                if CompareDict(dictPrestation, dict_comparaison, keys=keys) == True:
                     logger.debug("Récupération d'un IDprestation existant : " + str(IDprestation))
 
                     # Met à jour le temps facturé de la prestation si besoin

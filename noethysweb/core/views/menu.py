@@ -427,6 +427,7 @@ def GetMenuPrincipal(organisateur=None, user=None, force_permissions=False):
     menu_deductions = menu_facturation.Add(titre="Déductions et aides")
     menu_deductions.Add(code="liste_deductions", titre="Liste des déductions", icone="file-text-o")
     menu_deductions.Add(code="synthese_deductions", titre="Synthèse des déductions", icone="file-text-o")
+    menu_deductions.Add(code="saisie_lot_deductions", titre="Saisir un lot de déductions", icone="file-text-o")
     menu_deductions.Add(code="aides_liste", titre="Liste des aides", icone="file-text-o")
 
     # Impayés

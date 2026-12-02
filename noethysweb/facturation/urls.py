@@ -12,7 +12,7 @@ from facturation.views import factures_generation, liste_prestations, liste_fact
                                 rappels_impression, rappels_email, lots_pes, lots_pes_factures, recalculer_prestations, edition_prestations, \
                                 lots_prelevements, lots_prelevements_factures, attestations_fiscales_generation, attestations_fiscales_impression, \
                                 attestations_fiscales_email, liste_attestations_fiscales, liste_aides, solder_impayes, edition_recap_factures, \
-                                factures_modifier, export_ecritures_cloe, saisie_lot_forfaits_credits, synthese_deductions, export_ecritures_cwe, \
+                                factures_modifier, export_ecritures_cloe, saisie_lot_forfaits_credits, synthese_deductions, export_ecritures_cwe, saisie_lot_deductions, \
                                 liste_factures_detaillees, export_ecritures_ebp, export_ecritures_quadra, export_ecritures_sage, export_ecritures_controle
 
 urlpatterns = [
@@ -93,6 +93,7 @@ urlpatterns = [
     # Déductions
     path('facturation/liste_deductions', liste_deductions.Liste.as_view(), name='liste_deductions'),
     path('facturation/synthese_deductions', synthese_deductions.View.as_view(), name='synthese_deductions'),
+    path('facturation/saisie_lot_deductions', saisie_lot_deductions.View.as_view(), name='saisie_lot_deductions'),
 
     # Aides
     path('facturation/aides/liste', liste_aides.Liste.as_view(), name='aides_liste'),
@@ -138,6 +139,11 @@ urlpatterns = [
     path('facturation/attestations_fiscales_impression_pdf', secure_ajax(attestations_fiscales_impression.Impression_pdf), name='ajax_attestations_fiscales_impression_pdf'),
     path('facturation/attestations_fiscales_email_pdf', secure_ajax(attestations_fiscales_email.Impression_pdf), name='ajax_attestations_fiscales_email_pdf'),
     path('facturation/ajax_solder_impayes', secure_ajax(solder_impayes.Solder), name='ajax_solder_impayes'),
+    path('facturation/saisie_lot_deductions/compter', secure_ajax(saisie_lot_deductions.Compter), name='ajax_saisie_lot_deductions_compter'),
+    path('facturation/saisie_lot_deductions/apercu', secure_ajax(saisie_lot_deductions.Apercu), name='ajax_saisie_lot_deductions_apercu'),
+    path('facturation/saisie_lot_deductions/rechercher', secure_ajax(saisie_lot_deductions.Rechercher), name='ajax_saisie_lot_deductions_rechercher'),
+    path('facturation/saisie_lot_deductions/enregistrer', secure_ajax(saisie_lot_deductions.Enregistrer_lot), name='ajax_saisie_lot_deductions_enregistrer'),
+    path('facturation/saisie_lot_deductions/exporter_excel', secure_ajax(saisie_lot_deductions.Exporter_excel), name='ajax_saisie_lot_deductions_exporter_excel'),
     path('facturation/ajax_factures_modifier', secure_ajax(factures_modifier.Appliquer), name='ajax_factures_modifier'),
     path('facturation/export_ecritures_ebp/exporter', secure_ajax(export_ecritures_ebp.Exporter), name='ajax_export_ecritures_ebp_exporter'),
     path('facturation/export_ecritures_cloe/exporter', secure_ajax(export_ecritures_cloe.Exporter), name='ajax_export_ecritures_cloe_exporter'),

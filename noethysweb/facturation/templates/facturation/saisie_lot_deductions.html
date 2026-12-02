@@ -1,0 +1,835 @@
+{% extends "core/page.html" %}
+{% load static %}
+
+{% block styles %}
+    {{ block.super }}
+    <style>
+        /* Étapes */
+        .ald_etapes {display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none}
+        .ald_etapes button {display: flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1px solid #dee2e6; border-radius: 999px; background: #ffffff; color: #495057; font-size: 13.5px}
+        .ald_etapes button:disabled {cursor: default; opacity: .75}
+        .ald_etapes button .numero {display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: #e9ecef; font-size: 12px; font-weight: 700}
+        .ald_etapes button.active {border-color: var(--couleur-principale, #3c8dbc); background: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 12%, #fff); color: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 62%, #000); font-weight: 600}
+        .ald_etapes button.active .numero {background: var(--couleur-principale, #3c8dbc); color: #ffffff}
+        .ald_etapes button.valide .numero {background: #28a745; color: #ffffff}
+        .ald_etape {display: none}
+        .ald_etape.active {display: block}
+        .ald_etape h4 {margin-bottom: 4px; font-size: 17px; font-weight: 600}
+        .ald_etape .ald_intro {margin-bottom: 16px; color: #6c757d}
+        .ald_section {margin-top: 22px; padding-top: 16px; border-top: 1px solid #f1f3f5}
+        .ald_section h5 {font-size: 15px; font-weight: 600}
+        .ald_label {display: block; margin-bottom: 6px; font-weight: 600}
+        .ald_champ {max-width: 560px; margin-bottom: 18px}
+        .ald_ligne_champs {display: flex; flex-wrap: wrap; gap: 16px}
+        .ald_ligne_champs .ald_champ {width: 210px}
+        .ald_radio {display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; font-weight: normal}
+        .ald_radio > input[type=radio], .ald_radio > input[type=checkbox] {flex-shrink: 0; position: relative; top: 1px}
+        .ald_radio.riche {flex-wrap: wrap; align-items: center}
+        .ald_radio input {margin: 0}
+        .ald_pastilles {display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px}
+        .ald_pastille {display: inline-block; padding: 2px 9px; border-radius: 4px; background: #f1f3f5; color: #495057; font-size: 13px}
+        button.ald_pastille {border: 1px solid #dee2e6}
+        button.ald_pastille:hover, button.ald_pastille:focus {border-color: var(--couleur-principale, #3c8dbc)}
+        .ald_cases {display: flex; flex-wrap: wrap; gap: 6px 18px}
+        .ald_cases label {display: flex; align-items: center; gap: 6px; margin: 0; font-weight: normal}
+        .ald_cases_defilement {max-height: 210px; overflow-y: auto; border: 1px solid #dee2e6; border-radius: 4px; padding: 8px 10px; flex-direction: column; flex-wrap: nowrap; max-width: 620px}
+        .ald_cases_defilement .ald_groupe_cases {font-size: 12.5px; font-weight: 600; color: #6c757d; margin-top: 4px}
+        .ald_sources {display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 18px; max-width: 760px}
+        .ald_sources button {text-align: left; border: 2px solid #dee2e6; background: #ffffff; border-radius: 6px; padding: 10px 12px; color: #212529; min-height: 64px}
+        .ald_sources button .titre {display: block; font-weight: 600}
+        .ald_sources button .description {display: block; font-size: 13px; color: #6c757d}
+        .ald_sources button[aria-checked=true] {border-color: var(--couleur-principale, #3c8dbc); background: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 6%, #fff)}
+        .ald_affiner_ligne {margin-bottom: 10px}
+        .ald_affiner_ligne > label {font-weight: normal; display: flex; align-items: center; gap: 8px; margin-bottom: 6px}
+        .ald_affiner_ligne .ald_bloc_filtre {margin-left: 24px}
+        .ald_compteur {display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 4px; background: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 12%, #fff); color: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 62%, #000)}
+        .ald_compteur .valeur {font-size: 22px; font-weight: 700}
+        .ald_compteur.erreur {background: #fdecea; color: #8a1c13}
+        .ald_saisie_unite {display: flex; align-items: center; gap: 6px}
+        .ald_saisie_unite input {width: 140px}
+
+        /* Recherche de familles */
+        .ald_resultats_recherche {max-width: 620px; border: 1px solid #dee2e6; border-radius: 4px; margin-top: 4px; max-height: 240px; overflow-y: auto}
+        .ald_resultats_recherche button {display: block; width: 100%; text-align: left; border: 0; border-bottom: 1px solid #f1f3f5; background: #ffffff; padding: 6px 10px}
+        .ald_resultats_recherche button:hover, .ald_resultats_recherche button:focus {background: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 6%, #fff)}
+        .ald_etiquette {display: inline-flex; align-items: center; gap: 4px; background: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 12%, #fff); color: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 62%, #000); border-radius: 3px; padding: 2px 4px 2px 8px; font-size: 14px}
+        .ald_etiquette button {border: 0; background: transparent; color: inherit; padding: 0 3px; font-size: 16px; line-height: 1}
+
+        /* Aperçu */
+        .ald_barre_outils {display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 10px}
+        .ald_barre_outils label {margin: 0; font-weight: normal; display: flex; gap: 6px; align-items: center}
+        .ald_table td, .ald_table th {vertical-align: middle; font-size: 14px}
+        .ald_table .montant {text-align: right; white-space: nowrap}
+        .ald_table input.ald_saisie_deduction {width: 90px; height: 30px; padding: 2px 6px; font-size: 14px; text-align: right; display: inline-block}
+        .ald_table input.ald_saisie_deduction.invalide {border-color: #dc3545; background: #fdecea}
+        .ald_table tr.decoche td:not(:first-child) {opacity: .5}
+        .ald_negatif {color: #c0392b}
+        .ald_badge {display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 12.5px; margin: 1px 2px 1px 0}
+        .ald_badge.alerte {background: #fff3cd; color: #6b4e00}
+        .ald_badge.info {background: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 12%, #fff); color: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 62%, #000)}
+        .ald_badge.neutre {background: #e9ecef; color: #495057}
+        .ald_pagination {display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: flex-end}
+
+        /* Barre du bas */
+        .ald_barre_bas {position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 20px; background: #ffffff; border-top: 1px solid #dee2e6; box-shadow: 0 -2px 6px rgba(0,0,0,.06)}
+        .ald_barre_bas .ald_espace {flex-grow: 1}
+        .ald_jauges {display: flex; flex-wrap: wrap; gap: 18px; align-items: center; flex-grow: 1; font-size: 14px}
+
+        /* Vérification et compte rendu */
+        .ald_kpis {display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 18px}
+        .ald_kpi {background: #f8f9fa; border-radius: 4px; padding: 10px 12px}
+        .ald_kpi .libelle {font-size: 13px; color: #6c757d}
+        .ald_kpi .valeur {font-weight: 700; font-size: 18px}
+        .ald_kpi.attention {background: #fff8e6}
+        .ald_avertissement {background: #fff3cd; border: 1px solid #ffe08a; border-radius: 4px; padding: 12px 14px; margin-bottom: 18px}
+        .ald_liste_actions {list-style: none; padding: 0; margin: 0}
+        .ald_liste_actions li {padding: 2px 0}
+        .ald_liste_actions li i {color: #28a745; width: 18px}
+        .ald_succes {display: flex; gap: 16px; align-items: center; margin-bottom: 18px}
+        .ald_succes i {font-size: 40px; color: #28a745}
+
+        /* Mode sombre */
+        .dark-mode .ald_etapes button, .dark-mode .ald_sources button, .dark-mode .ald_barre_bas, .dark-mode .ald_resultats_recherche button {background: #343a40; color: #e9ecef; border-color: #6c757d}
+        .dark-mode .ald_etapes button.active, .dark-mode .ald_sources button[aria-checked=true] {background: #2f3a43; color: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 55%, #fff); border-color: var(--couleur-principale, #3c8dbc)}
+        .dark-mode .ald_etapes button .numero {background: #495057; color: #e9ecef}
+        .dark-mode .ald_etapes button.active .numero {background: var(--couleur-principale, #3c8dbc); color: #ffffff}
+        .dark-mode .ald_etapes button.valide .numero {background: #28a745; color: #ffffff}
+        .dark-mode .ald_sources button .description, .dark-mode .ald_kpi .libelle {color: #adb5bd}
+        .dark-mode .ald_compteur, .dark-mode .ald_etiquette, .dark-mode .ald_badge.info {background: #2f3a43; color: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 55%, #fff)}
+        .dark-mode .ald_pastille, .dark-mode .ald_kpi, .dark-mode .ald_badge.neutre {background: #3a4047; color: #ced4da; border-color: #6c757d}
+        .dark-mode .ald_avertissement, .dark-mode .ald_badge.alerte, .dark-mode .ald_kpi.attention {background: #4d3d12; color: #ffe08a; border-color: #6b5518}
+        .dark-mode .ald_section {border-top-color: #454d55}
+        .dark-mode .ald_negatif {color: #f28b82}
+    </style>
+{% endblock styles %}
+
+{% block contenu_page %}
+    {% csrf_token %}
+    {{ config|json_script:"ald_config" }}
+
+    <div class="card card-default" id="ald_assistant">
+        <div class="card-header">
+            <ol class="ald_etapes" aria-label="Étapes de l'assistant">
+                <li><button type="button" data-etape="1" class="active" aria-current="step"><span class="numero">1</span>Prestations</button></li>
+                <li><button type="button" data-etape="2" disabled><span class="numero">2</span>Déduction</button></li>
+                <li><button type="button" data-etape="3" disabled><span class="numero">3</span>Aperçu</button></li>
+                <li><button type="button" data-etape="4" disabled><span class="numero">4</span>Vérification</button></li>
+            </ol>
+        </div>
+
+        <div class="card-body">
+
+            {# ---------- Étape 1 : Prestations ---------- #}
+            <section class="ald_etape active" data-etape="1" aria-labelledby="ald_titre_1">
+                <h4 id="ald_titre_1">Sur quelles prestations appliquer la déduction ?</h4>
+                <p class="ald_intro">Les prestations déjà facturées sont écartées automatiquement : une déduction ne peut pas modifier une facture émise.</p>
+
+                <div class="ald_ligne_champs">
+                    <div class="ald_champ">
+                        <label class="ald_label" for="ald_date_debut">Du</label>
+                        <input type="date" class="form-control" id="ald_date_debut">
+                    </div>
+                    <div class="ald_champ">
+                        <label class="ald_label" for="ald_date_fin">Au</label>
+                        <input type="date" class="form-control" id="ald_date_fin">
+                    </div>
+                    <div class="ald_champ">
+                        <label class="ald_label" for="ald_categorie">Catégorie</label>
+                        <select class="form-control" id="ald_categorie"></select>
+                    </div>
+                </div>
+
+                <div class="ald_champ" style="max-width: 620px;">
+                    <span class="ald_label" id="ald_label_activites">Activités</span>
+                    <div class="d-flex flex-wrap align-items-center mb-2" style="gap: 12px;">
+                        <input type="search" class="form-control form-control-sm" id="ald_recherche_activites" placeholder="Rechercher une activité..." style="width: 240px;" aria-label="Rechercher une activité">
+                        <label class="mb-0 font-weight-normal"><input type="checkbox" id="ald_activites_terminees"> Afficher les activités terminées</label>
+                    </div>
+                    <div class="ald_cases ald_cases_defilement" id="ald_activites" role="group" aria-labelledby="ald_label_activites"></div>
+                    <label class="ald_radio mt-2"><input type="checkbox" id="ald_sans_activite"> Inclure les prestations sans activité</label>
+                </div>
+
+                <div class="ald_section">
+                    <h5>Affiner <span class="font-weight-normal text-muted">(facultatif, cumulable)</span></h5>
+                    <div class="ald_affiner_ligne">
+                        <label><input type="checkbox" class="ald_activer_filtre" data-filtre="label"> Le label de la prestation contient</label>
+                        <div class="ald_bloc_filtre" data-filtre="label" style="display: none;">
+                            <input type="text" class="form-control" id="ald_label_contient" maxlength="200" style="max-width: 320px;" placeholder="Repas" aria-label="Texte contenu dans le label">
+                        </div>
+                    </div>
+                    <div class="ald_affiner_ligne">
+                        <label><input type="checkbox" class="ald_activer_filtre" data-filtre="tarifs"> Par tarifs</label>
+                        <div class="ald_bloc_filtre" data-filtre="tarifs" style="display: none;">
+                            <div class="ald_cases ald_cases_defilement" id="ald_tarifs" aria-label="Tarifs"></div>
+                        </div>
+                    </div>
+                    <div class="ald_affiner_ligne">
+                        <label><input type="checkbox" class="ald_activer_filtre" data-filtre="categories_tarifs"> Par catégories de tarifs</label>
+                        <div class="ald_bloc_filtre" data-filtre="categories_tarifs" style="display: none;">
+                            <div class="ald_cases ald_cases_defilement" id="ald_categories_tarifs" aria-label="Catégories de tarifs"></div>
+                        </div>
+                    </div>
+                    <div class="ald_affiner_ligne">
+                        <label><input type="checkbox" class="ald_activer_filtre" data-filtre="familles"> Par familles</label>
+                        <div class="ald_bloc_filtre" data-filtre="familles" style="display: none;">
+                            <input type="search" class="form-control" id="ald_recherche_familles" placeholder="Nom de la famille..." autocomplete="off" style="max-width: 620px;" aria-label="Rechercher une famille" aria-describedby="ald_aide_familles">
+                            <small class="form-text text-muted" id="ald_aide_familles">Tapez au moins 2 lettres puis cliquez sur un résultat pour l'ajouter.</small>
+                            <div class="ald_resultats_recherche" id="ald_resultats_familles" style="display: none;" role="listbox" aria-label="Familles trouvées"></div>
+                            <div class="ald_pastilles" id="ald_familles" aria-live="polite"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ald_compteur mt-3" id="ald_compteur" role="status" aria-live="polite">
+                    <span class="valeur" id="ald_compteur_valeur">–</span>
+                    <span id="ald_compteur_texte">Cochez au moins une activité.</span>
+                </div>
+            </section>
+
+            {# ---------- Étape 2 : Déduction ---------- #}
+            <section class="ald_etape" data-etape="2" aria-labelledby="ald_titre_2">
+                <h4 id="ald_titre_2">Quelle déduction appliquer ?</h4>
+                <p class="ald_intro">La déduction est enregistrée à la date de chaque prestation. Vous pourrez encore modifier le montant de chaque ligne à l'étape suivante.</p>
+
+                <div class="ald_champ">
+                    <label class="ald_label" for="ald_label">Label de la déduction</label>
+                    <input type="text" class="form-control" id="ald_label" maxlength="200" placeholder="Remise exceptionnelle" autocomplete="off">
+                    <div class="ald_pastilles" id="ald_labels_recents" aria-label="Labels récents"></div>
+                </div>
+
+                <span class="ald_label" id="ald_label_mode">Mode de calcul</span>
+                <div class="ald_sources" role="radiogroup" aria-labelledby="ald_label_mode">
+                    <button type="button" role="radio" data-mode="fixe" aria-checked="true"><span class="titre">Montant fixe</span><span class="description">Le même montant déduit de chaque prestation</span></button>
+                    <button type="button" role="radio" data-mode="pourcentage" aria-checked="false"><span class="titre">Pourcentage</span><span class="description">Une part du montant de chaque prestation</span></button>
+                    <button type="button" role="radio" data-mode="final" aria-checked="false"><span class="titre">Ramener à un montant</span><span class="description">Chaque prestation facturée au montant choisi</span></button>
+                </div>
+
+                <div class="ald_champ">
+                    <label class="ald_label" for="ald_valeur" id="ald_label_valeur">Montant à déduire</label>
+                    <div class="ald_saisie_unite"><input type="text" inputmode="decimal" class="form-control" id="ald_valeur" autocomplete="off"><span id="ald_unite">€</span></div>
+                </div>
+                <label class="ald_radio"><input type="checkbox" id="ald_plafonner" checked> Ne jamais dépasser le montant restant de la prestation</label>
+
+                <div class="ald_compteur mt-3" id="ald_exemple" role="status" aria-live="polite"></div>
+            </section>
+
+            {# ---------- Étape 3 : Aperçu ---------- #}
+            <section class="ald_etape" data-etape="3" aria-labelledby="ald_titre_3">
+                <div class="d-flex flex-wrap align-items-start" style="gap: 10px;">
+                    <div class="flex-grow-1">
+                        <h4 id="ald_titre_3">Vérifiez et ajustez la liste</h4>
+                        <p class="ald_intro mb-2">Décochez les prestations à exclure. Vous pouvez modifier la déduction d'une ligne.</p>
+                    </div>
+                    <div id="ald_badges_apercu"></div>
+                </div>
+                <div class="ald_barre_outils">
+                    <input type="search" class="form-control form-control-sm" id="ald_filtre_apercu" placeholder="Filtrer la liste..." style="width: 220px;" aria-label="Filtrer la liste">
+                    <label><input type="checkbox" id="ald_uniquement_verifier"> Uniquement « à vérifier »</label>
+                    <span class="flex-grow-1"></span>
+                    <button type="button" class="btn btn-default btn-sm" id="ald_reinitialiser" style="display: none;"><i class="fa fa-undo margin-r-5" aria-hidden="true"></i>Annuler les modifications de montants</button>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover ald_table mb-2">
+                        <thead>
+                            <tr>
+                                <th scope="col" style="width: 34px;"><input type="checkbox" id="ald_tout_cocher" aria-label="Cocher ou décocher les prestations affichées"></th>
+                                <th scope="col">Date</th>
+                                <th scope="col">Famille</th>
+                                <th scope="col">Individu</th>
+                                <th scope="col">Prestation</th>
+                                <th scope="col" class="text-right">Montant</th>
+                                <th scope="col" class="text-right">Déjà déduit</th>
+                                <th scope="col" class="text-right">Déduction</th>
+                                <th scope="col" class="text-right">Nouveau montant</th>
+                                <th scope="col">Remarque</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ald_corps_apercu"></tbody>
+                    </table>
+                </div>
+                <div class="ald_pagination">
+                    <span class="text-muted mr-auto" id="ald_info_pagination"></span>
+                    <div id="ald_boutons_pagination" class="btn-group btn-group-sm" role="group" aria-label="Pages"></div>
+                </div>
+            </section>
+
+            {# ---------- Étape 4 : Vérification ---------- #}
+            <section class="ald_etape" data-etape="4" aria-labelledby="ald_titre_4">
+                <h4 id="ald_titre_4">Tout est prêt : vérifiez une dernière fois</h4>
+                <p class="ald_intro">Rien n'est encore enregistré. Les déductions seront créées au clic sur le bouton « Enregistrer ».</p>
+                <div id="ald_verification"></div>
+            </section>
+
+            {# ---------- Compte rendu ---------- #}
+            <section class="ald_etape" data-etape="5" aria-labelledby="ald_titre_5" tabindex="-1">
+                <div id="ald_compte_rendu"></div>
+            </section>
+
+        </div>
+
+        <div class="ald_barre_bas" id="ald_barre_bas">
+            <a href="{% url 'facturation_toc' %}" class="btn btn-link text-secondary" id="ald_bouton_annuler">Annuler</a>
+            <div class="ald_jauges" id="ald_jauges" aria-live="polite"></div>
+            <span class="ald_espace"></span>
+            <button type="button" class="btn btn-default" id="ald_bouton_precedent" style="display: none;"><i class="fa fa-arrow-left margin-r-5" aria-hidden="true"></i>Précédent</button>
+            <button type="button" class="btn btn-primary" id="ald_bouton_suivant">Suivant : Déduction<i class="fa fa-arrow-right ml-2" aria-hidden="true"></i></button>
+            <button type="button" class="btn btn-success" id="ald_bouton_enregistrer" style="display: none;"><i class="fa fa-check margin-r-5" aria-hidden="true"></i><span>Enregistrer les déductions</span></button>
+        </div>
+    </div>
+
+{% endblock contenu_page %}
+
+{% block scripts %}
+    {{ block.super }}
+    <script>
+        $(document).ready(function () {
+            var CONFIG = JSON.parse(document.getElementById("ald_config").textContent);
+            var URLS = {
+                compter: "{% url 'ajax_saisie_lot_deductions_compter' %}",
+                apercu: "{% url 'ajax_saisie_lot_deductions_apercu' %}",
+                rechercher: "{% url 'ajax_saisie_lot_deductions_rechercher' %}",
+                enregistrer: "{% url 'ajax_saisie_lot_deductions_enregistrer' %}",
+                excel: "{% url 'ajax_saisie_lot_deductions_exporter_excel' %}",
+                liste_deductions: "{% url 'liste_deductions' %}",
+                nouveau: "{% url 'saisie_lot_deductions' %}"
+            };
+            var TITRES_ETAPES = {1: "Prestations", 2: "Déduction", 3: "Aperçu", 4: "Vérification"};
+            var PAR_PAGE = 50;
+            var csrftoken = $("[name=csrfmiddlewaretoken]").val();
+            $.ajaxSetup({beforeSend: function (xhr, settings) {if (!/^(GET|HEAD|OPTIONS|TRACE)$/.test(settings.type) && !this.crossDomain) {xhr.setRequestHeader("X-CSRFToken", csrftoken)}}});
+
+            var etat = {etape: 1, etape_max: 1, mode: "fixe", familles: {}, compteurs: {}, lignes: [], cle_apercu: null, page: 1, compte_rendu: null};
+
+            // ---------------------------------------- Outils ----------------------------------------
+
+            function Echapper(texte) {
+                return $("<div>").text(texte === null || texte === undefined ? "" : String(texte)).html();
+            }
+            function Normaliser(texte) {
+                return String(texte || "").normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[\s\-']+/g, " ").trim().toUpperCase();
+            }
+            function Date_iso(date) {
+                return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
+            }
+            function Date_fr(iso) {
+                if (!iso) {return ""}
+                var morceaux = iso.split("-");
+                return morceaux[2] + "/" + morceaux[1] + "/" + morceaux[0];
+            }
+            function Pluriel(nbre, singulier, pluriel) {
+                return nbre + " " + (nbre > 1 ? (pluriel || singulier + "s") : singulier);
+            }
+            function Arrondi(valeur) {
+                return Math.round((valeur + Number.EPSILON) * 100) / 100;
+            }
+            function Montant(valeur) {
+                return Arrondi(valeur).toFixed(2).replace(".", ",").replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " €";
+            }
+            function Lire_nombre(texte) {
+                var valeur = parseFloat(String(texte || "").replace(/\s/g, "").replace("€", "").replace("%", "").replace(",", "."));
+                return isNaN(valeur) ? null : valeur;
+            }
+            function Erreur_ajax(data) {
+                var message = (data && data.responseJSON && data.responseJSON.erreur) || "Une erreur s'est produite. Veuillez réessayer.";
+                toastr.error(message);
+                return message;
+            }
+            function Poster(url, donnees) {
+                return $.ajax({type: "POST", url: url, data: donnees, dataType: "json"});
+            }
+
+            // ---------------------------------------- Navigation ----------------------------------------
+
+            var initialisation = true;
+            function Aller_etape(numero) {
+                etat.etape = numero;
+                etat.etape_max = Math.max(etat.etape_max, numero);
+                $(".ald_etape").removeClass("active").filter("[data-etape='" + numero + "']").addClass("active");
+                $(".ald_etapes button").each(function () {
+                    var n = parseInt($(this).data("etape"));
+                    $(this).toggleClass("active", n === numero).toggleClass("valide", n < etat.etape_max && n !== numero)
+                        .prop("disabled", numero === 5 || n > etat.etape_max).attr("aria-current", n === numero ? "step" : null);
+                });
+                $("#ald_bouton_precedent").toggle(numero > 1 && numero < 5);
+                $("#ald_bouton_suivant").toggle(numero < 4).html("Suivant : " + Echapper(TITRES_ETAPES[numero + 1] || "") + "<i class='fa fa-arrow-right ml-2' aria-hidden='true'></i>");
+                $("#ald_bouton_enregistrer").toggle(numero === 4);
+                $("#ald_barre_bas").toggle(numero < 5);
+                $("#ald_jauges").toggle(numero === 3 || numero === 4);
+                if (numero === 1) {Compter()}
+                if (numero === 2) {Dessiner_exemple()}
+                if (numero === 3) {Charger_apercu()}
+                if (numero === 4) {Dessiner_verification()}
+                if (!initialisation) {$("html, body").scrollTop($("#ald_assistant").offset().top - 70)}
+            }
+
+            function Valider_etape(numero) {
+                if (numero === 1) {
+                    var p = Get_parametres_selection();
+                    if (!p.date_debut || !p.date_fin) {toastr.error("Veuillez renseigner la période"); return false}
+                    if (p.date_fin < p.date_debut) {toastr.error("La date de fin doit être supérieure à la date de début"); return false}
+                    if (!p.activites.length && !p.sans_activite) {toastr.error("Cochez au moins une activité"); return false}
+                    if (p.tarifs !== null && !p.tarifs.length) {toastr.error("Cochez au moins un tarif ou décochez le filtre « Par tarifs »"); return false}
+                    if (p.categories_tarifs !== null && !p.categories_tarifs.length) {toastr.error("Cochez au moins une catégorie de tarifs ou décochez le filtre"); return false}
+                    if (p.familles !== null && !p.familles.length) {toastr.error("Ajoutez au moins une famille ou décochez le filtre « Par familles »"); return false}
+                    if (etat.compteurs.erreur) {toastr.error(etat.compteurs.erreur); return false}
+                    if (etat.compteurs.cle === JSON.stringify(p) && !etat.compteurs.nbre) {toastr.error("Aucune prestation à traiter ne correspond à la sélection"); return false}
+                    if (etat.compteurs.cle === JSON.stringify(p) && etat.compteurs.nbre > etat.compteurs.nbre_max) {toastr.error("Affinez la sélection : un lot ne peut pas dépasser " + etat.compteurs.nbre_max + " prestations"); return false}
+                }
+                if (numero === 2) {
+                    var d = Get_parametres_deduction();
+                    if (!d.label) {toastr.error("Veuillez saisir le label de la déduction"); $("#ald_label").trigger("focus"); return false}
+                    if (d.valeur === null || d.valeur < 0 || (d.mode !== "final" && d.valeur === 0)) {toastr.error("Veuillez saisir une valeur supérieure à zéro"); $("#ald_valeur").trigger("focus"); return false}
+                    if (d.mode === "pourcentage" && d.valeur > 100) {toastr.error("Le pourcentage ne peut pas dépasser 100"); $("#ald_valeur").trigger("focus"); return false}
+                }
+                if (numero === 3) {
+                    var cochees = Get_lignes_cochees();
+                    if (!cochees.length) {toastr.error("Cochez au moins une prestation"); return false}
+                    var invalides = cochees.filter(function (l) {return Get_remarques(l).bloquant});
+                    if (invalides.length) {
+                        toastr.error(Pluriel(invalides.length, "prestation cochée a", "prestations cochées ont") + " une déduction nulle ou invalide : corrigez-la ou décochez-la");
+                        $("#ald_uniquement_verifier").prop("checked", true); etat.page = 1; Dessiner_apercu();
+                        return false;
+                    }
+                }
+                return true;
+            }
+
+            $("#ald_bouton_suivant").on("click", function () {
+                if (Valider_etape(etat.etape)) {Aller_etape(etat.etape + 1)}
+            });
+            $("#ald_bouton_precedent").on("click", function () {Aller_etape(etat.etape - 1)});
+            $(".ald_etapes button").on("click", function () {
+                var numero = parseInt($(this).data("etape"));
+                if (numero < etat.etape) {Aller_etape(numero); return}
+                for (var n = etat.etape; n < numero; n++) {if (!Valider_etape(n)) {return}}
+                Aller_etape(numero);
+            });
+
+            // ---------------------------------------- Étape 1 : prestations ----------------------------------------
+
+            // Période par défaut : mois en cours
+            var aujourdhui = new Date();
+            $("#ald_date_debut").val(Date_iso(new Date(aujourdhui.getFullYear(), aujourdhui.getMonth(), 1)));
+            $("#ald_date_fin").val(Date_iso(new Date(aujourdhui.getFullYear(), aujourdhui.getMonth() + 1, 0)));
+
+            // Catégories de prestations
+            $("#ald_categorie").html("<option value=''>Toutes les catégories</option>" + CONFIG.categories.map(function (c) {
+                return "<option value='" + Echapper(c.id) + "'" + (c.id === "consommation" ? " selected" : "") + ">" + Echapper(c.nom) + "</option>";
+            }).join(""));
+
+            // Activités
+            $("#ald_activites").html(CONFIG.activites.map(function (a) {
+                return "<label data-active='" + (a.active ? 1 : 0) + "' data-cle='" + Echapper(Normaliser(a.nom)) + "'><input type='checkbox' class='ald_activite' value='" + a.id + "'> " +
+                    Echapper(a.nom) + (a.active ? "" : " <span class='text-muted'>(terminée)</span>") + "</label>";
+            }).join("") || "<span class='text-muted'>Aucune activité</span>");
+            function Filtrer_activites() {
+                var texte = Normaliser($("#ald_recherche_activites").val()), terminees = $("#ald_activites_terminees").prop("checked");
+                $("#ald_activites label").each(function () {
+                    var visible = (terminees || $(this).data("active") === 1 || $(this).find("input").prop("checked")) && (!texte || String($(this).data("cle")).indexOf(texte) !== -1);
+                    $(this).toggle(visible);
+                });
+            }
+            $("#ald_recherche_activites").on("input", Filtrer_activites);
+            $("#ald_activites_terminees").on("change", Filtrer_activites);
+
+            // Tarifs et catégories de tarifs des activités cochées
+            function Dessiner_cases_activites(selecteur, liste, classe) {
+                var cochees = $("." + classe + ":checked").map(function () {return parseInt(this.value)}).get();
+                var html = "";
+                Get_activites_cochees().forEach(function (idactivite) {
+                    var items = liste.filter(function (item) {return item.activite === idactivite});
+                    if (!items.length) {return}
+                    var activite = CONFIG.activites.find(function (a) {return a.id === idactivite});
+                    html += "<div class='ald_groupe_cases'>" + Echapper(activite ? activite.nom : "") + "</div>" + items.map(function (item) {
+                        return "<label><input type='checkbox' class='" + classe + "' value='" + item.id + "'" + (cochees.indexOf(item.id) !== -1 ? " checked" : "") + "> " + Echapper(item.nom) + "</label>";
+                    }).join("");
+                });
+                $(selecteur).html(html || "<span class='text-muted'>Cochez d'abord une activité.</span>");
+            }
+            function Get_activites_cochees() {
+                return $(".ald_activite:checked").map(function () {return parseInt(this.value)}).get();
+            }
+            $("#ald_activites").on("change", ".ald_activite", function () {
+                Dessiner_cases_activites("#ald_tarifs", CONFIG.tarifs, "ald_tarif");
+                Dessiner_cases_activites("#ald_categories_tarifs", CONFIG.categories_tarifs, "ald_categorie_tarif");
+            });
+
+            // Filtres "Affiner"
+            function Filtre_actif(filtre) {return $(".ald_activer_filtre[data-filtre=" + filtre + "]").prop("checked")}
+            $(".ald_activer_filtre").on("change", function () {
+                $(".ald_bloc_filtre[data-filtre=" + $(this).data("filtre") + "]").toggle(this.checked);
+                if (this.checked) {$(".ald_bloc_filtre[data-filtre=" + $(this).data("filtre") + "]").find("input[type=text], input[type=search]").first().trigger("focus")}
+            });
+
+            // Recherche de familles
+            var minuterie_recherche = null;
+            $("#ald_recherche_familles").on("input", function () {
+                var texte = $(this).val().trim();
+                clearTimeout(minuterie_recherche);
+                if (texte.length < 2) {$("#ald_resultats_familles").hide().empty(); return}
+                minuterie_recherche = setTimeout(function () {
+                    Poster(URLS.rechercher, {texte: texte}).done(function (data) {
+                        var html = data.resultats.map(function (r) {
+                            return "<button type='button' role='option' data-id='" + r.id + "' data-label='" + Echapper(r.label) + "'>" + Echapper(r.label) + (r.ville ? " <span class='text-muted'>· " + Echapper(r.ville) + "</span>" : "") + "</button>";
+                        }).join("");
+                        $("#ald_resultats_familles").html(html || "<div class='p-2 text-muted'>Aucune famille trouvée</div>").show();
+                    }).fail(Erreur_ajax);
+                }, 250);
+            });
+            $("#ald_resultats_familles").on("click", "button", function () {
+                etat.familles[$(this).data("id")] = $(this).data("label");
+                $("#ald_recherche_familles").val("").trigger("focus");
+                $("#ald_resultats_familles").hide().empty();
+                Dessiner_familles();
+                Compter_differe();
+            });
+            function Dessiner_familles() {
+                var $zone = $("#ald_familles").empty();
+                Object.keys(etat.familles).forEach(function (id) {
+                    var $etiquette = $("<span class='ald_etiquette'></span>").text(etat.familles[id]);
+                    $etiquette.append($("<button type='button'>×</button>").attr("aria-label", "Retirer " + etat.familles[id]).on("click", function () {
+                        delete etat.familles[id]; Dessiner_familles(); Compter_differe();
+                    }));
+                    $zone.append($etiquette);
+                });
+            }
+
+            function Get_parametres_selection() {
+                return {
+                    date_debut: $("#ald_date_debut").val(),
+                    date_fin: $("#ald_date_fin").val(),
+                    categorie: $("#ald_categorie").val(),
+                    activites: Get_activites_cochees(),
+                    sans_activite: $("#ald_sans_activite").prop("checked"),
+                    label_contient: Filtre_actif("label") ? $.trim($("#ald_label_contient").val()) : "",
+                    tarifs: Filtre_actif("tarifs") ? $(".ald_tarif:checked").map(function () {return parseInt(this.value)}).get() : null,
+                    categories_tarifs: Filtre_actif("categories_tarifs") ? $(".ald_categorie_tarif:checked").map(function () {return parseInt(this.value)}).get() : null,
+                    familles: Filtre_actif("familles") ? Object.keys(etat.familles).map(function (id) {return parseInt(id)}) : null
+                };
+            }
+
+            // Compteur
+            var minuterie_compter = null, requete_compter = null;
+            function Compter_differe() {
+                clearTimeout(minuterie_compter);
+                minuterie_compter = setTimeout(Compter, 350);
+            }
+            function Compter() {
+                var p = Get_parametres_selection(), cle = JSON.stringify(p);
+                if (!p.activites.length && !p.sans_activite) {etat.compteurs = {}; Afficher_compteur("–", "Cochez au moins une activité.", false); return}
+                if (!p.date_debut || !p.date_fin) {etat.compteurs = {}; Afficher_compteur("–", "Renseignez la période.", false); return}
+                if (requete_compter) {requete_compter.abort()}
+                Afficher_compteur("<i class='fa fa-spinner fa-spin' aria-hidden='true'></i>", "Recherche des prestations...", false);
+                requete_compter = Poster(URLS.compter, {parametres: cle}).done(function (data) {
+                    data.cle = cle;
+                    etat.compteurs = data;
+                    var morceaux = [data.nbre > 1 ? "prestations à traiter" : "prestation à traiter"];
+                    if (data.nbre) {morceaux.push(Pluriel(data.nbre_familles, "famille"))}
+                    if (data.nbre_facturees) {morceaux.push(Pluriel(data.nbre_facturees, "prestation déjà facturée écartée", "prestations déjà facturées écartées"))}
+                    var depasse = data.nbre > data.nbre_max;
+                    if (depasse) {morceaux.push("affinez la sélection : " + data.nbre_max + " prestations au maximum par lot")}
+                    Afficher_compteur(String(data.nbre), morceaux.join(" · "), depasse);
+                }).fail(function (data) {
+                    if (data.statusText === "abort") {return}
+                    etat.compteurs = {erreur: (data.responseJSON && data.responseJSON.erreur) || "Erreur"};
+                    Afficher_compteur("!", etat.compteurs.erreur, true);
+                });
+            }
+            function Afficher_compteur(valeur, texte, erreur) {
+                $("#ald_compteur_valeur").html(valeur);
+                $("#ald_compteur_texte").text(texte);
+                $("#ald_compteur").toggleClass("erreur", !!erreur);
+            }
+            $("section[data-etape='1']").on("change", "input, select", function () {
+                if (this.id === "ald_recherche_familles" || this.id === "ald_recherche_activites" || this.id === "ald_activites_terminees") {return}
+                Compter_differe();
+            });
+            $("#ald_label_contient").on("input", Compter_differe);
+
+            // ---------------------------------------- Étape 2 : déduction ----------------------------------------
+
+            $("#ald_labels_recents").html(CONFIG.labels_recents.length ? "<span class='text-muted' style='font-size: 13px;'>Récents :</span>" + CONFIG.labels_recents.map(function (label) {
+                return "<button type='button' class='ald_pastille ald_label_recent'>" + Echapper(label) + "</button>";
+            }).join("") : "");
+            $("#ald_labels_recents").on("click", ".ald_label_recent", function () {$("#ald_label").val($(this).text()).trigger("input")});
+
+            function Choisir_mode(mode) {
+                etat.mode = mode;
+                $(".ald_sources button").each(function () {$(this).attr("aria-checked", $(this).data("mode") === mode ? "true" : "false").attr("tabindex", $(this).data("mode") === mode ? "0" : "-1")});
+                $("#ald_label_valeur").text({fixe: "Montant à déduire", pourcentage: "Pourcentage à déduire", final: "Montant à facturer après déduction"}[mode]);
+                $("#ald_unite").text(mode === "pourcentage" ? "%" : "€");
+                Dessiner_exemple();
+            }
+            $(".ald_sources button").on("click", function () {Choisir_mode($(this).data("mode"))});
+            $(".ald_sources").on("keydown", "button", function (e) {
+                var $boutons = $(".ald_sources button"), index = $boutons.index(this);
+                if (e.key === "ArrowRight" || e.key === "ArrowDown") {index = (index + 1) % $boutons.length}
+                else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {index = (index - 1 + $boutons.length) % $boutons.length}
+                else {return}
+                e.preventDefault();
+                $boutons.eq(index).trigger("focus").trigger("click");
+            });
+            $("#ald_valeur, #ald_label").on("input", Dessiner_exemple);
+            $("#ald_plafonner").on("change", Dessiner_exemple);
+
+            function Get_parametres_deduction() {
+                return {label: $.trim($("#ald_label").val()), mode: etat.mode, valeur: Lire_nombre($("#ald_valeur").val()), plafonner: $("#ald_plafonner").prop("checked")};
+            }
+            function Calculer_deduction(montant, d) {
+                d = d || Get_parametres_deduction();
+                if (d.valeur === null) {return 0}
+                var deduction = d.mode === "fixe" ? d.valeur : d.mode === "pourcentage" ? montant * d.valeur / 100 : montant - d.valeur;
+                deduction = Arrondi(deduction);
+                if (d.plafonner) {deduction = Math.min(deduction, montant)}
+                return Math.max(deduction, 0);
+            }
+            function Dessiner_exemple() {
+                var d = Get_parametres_deduction(), montant = etat.compteurs.montant_frequent;
+                if (!montant) {$("#ald_exemple").hide(); return}
+                if (d.valeur === null) {$("#ald_exemple").show().html("<span>Saisissez une valeur pour voir un exemple sur une prestation de " + Montant(montant) + ".</span>"); return}
+                var deduction = Calculer_deduction(montant, d);
+                $("#ald_exemple").show().html("<span>Exemple sur une prestation de " + Montant(montant) + " :</span><span class='valeur'>-" + Montant(deduction) + "</span><span>→ " + Montant(montant - deduction) + "</span>");
+            }
+
+            // ---------------------------------------- Étape 3 : aperçu ----------------------------------------
+
+            function Charger_apercu() {
+                var cle = JSON.stringify(Get_parametres_selection());
+                if (cle === etat.cle_apercu) {Recalculer_lignes(); Dessiner_apercu(); return}
+                $("#ald_corps_apercu").html("<tr><td colspan='10' class='text-center text-muted py-4'><i class='fa fa-spinner fa-spin margin-r-5' aria-hidden='true'></i>Chargement de la liste...</td></tr>");
+                $("#ald_jauges").empty();
+                Poster(URLS.apercu, {parametres: cle}).done(function (data) {
+                    etat.cle_apercu = cle;
+                    etat.lignes = data.lignes.map(function (ligne) {
+                        ligne.coche = true;
+                        ligne.modifiee = false;
+                        ligne.cle = Normaliser([ligne.famille, ligne.individu, ligne.label, ligne.activite, Date_fr(ligne.date)].join(" "));
+                        return ligne;
+                    });
+                    etat.page = 1;
+                    Recalculer_lignes();
+                    Dessiner_apercu();
+                }).fail(function (data) {
+                    etat.cle_apercu = null;
+                    etat.lignes = [];
+                    $("#ald_corps_apercu").html("<tr><td colspan='10' class='text-center text-danger py-4'>" + Echapper(Erreur_ajax(data)) + "</td></tr>");
+                });
+            }
+            function Recalculer_lignes() {
+                var d = Get_parametres_deduction();
+                etat.lignes.forEach(function (ligne) {
+                    ligne.calculee = Calculer_deduction(ligne.montant, d);
+                    if (!ligne.modifiee) {ligne.deduction = ligne.calculee}
+                });
+            }
+            function Get_lignes_cochees() {
+                return etat.lignes.filter(function (l) {return l.coche});
+            }
+            function Get_remarques(ligne) {
+                var alertes = [], infos = [], bloquant = false, plafonner = $("#ald_plafonner").prop("checked");
+                var nouveau = Arrondi(ligne.montant - (ligne.deduction || 0));
+                if (ligne.deduction === null || isNaN(ligne.deduction)) {alertes.push("Montant invalide"); bloquant = true}
+                else if (ligne.deduction <= 0) {alertes.push("Déduction nulle"); bloquant = true}
+                else if (plafonner && ligne.deduction > ligne.montant) {alertes.push("Dépasse le montant"); bloquant = true}
+                if (!bloquant) {
+                    if (ligne.modifiee) {infos.push("Modifiée")}
+                    else if (Get_parametres_deduction().mode === "fixe" && ligne.deduction < Get_parametres_deduction().valeur) {infos.push("Plafonnée")}
+                    if (nouveau < 0) {alertes.push("Montant négatif")}
+                    if (ligne.ventile > Math.max(nouveau, 0)) {alertes.push("Déjà réglée : ventilation réduite")}
+                }
+                return {alertes: alertes, infos: infos, a_verifier: alertes.length > 0, bloquant: bloquant, nouveau: nouveau};
+            }
+            function Get_lignes_filtrees() {
+                var filtre = Normaliser($("#ald_filtre_apercu").val()), verifier = $("#ald_uniquement_verifier").prop("checked");
+                return etat.lignes.filter(function (ligne) {
+                    if (filtre && ligne.cle.indexOf(filtre) === -1) {return false}
+                    if (verifier && !Get_remarques(ligne).a_verifier) {return false}
+                    return true;
+                });
+            }
+            function Dessiner_apercu() {
+                var lignes = Get_lignes_filtrees();
+                var nbre_pages = Math.max(1, Math.ceil(lignes.length / PAR_PAGE));
+                etat.page = Math.min(etat.page, nbre_pages);
+                var debut = (etat.page - 1) * PAR_PAGE, page = lignes.slice(debut, debut + PAR_PAGE);
+                var html = page.map(function (ligne) {
+                    var index = etat.lignes.indexOf(ligne), r = Get_remarques(ligne);
+                    var badges = r.alertes.map(function (t) {return "<span class='ald_badge alerte'>" + Echapper(t) + "</span>"}).join("") +
+                                 r.infos.map(function (t) {return "<span class='ald_badge info'>" + Echapper(t) + "</span>"}).join("");
+                    var valeur = ligne.deduction === null || isNaN(ligne.deduction) ? (ligne.saisie || "") : ligne.deduction.toFixed(2).replace(".", ",");
+                    return "<tr data-index='" + index + "' class='" + (ligne.coche ? "" : "decoche") + "'>" +
+                        "<td><input type='checkbox' class='ald_coche' aria-label='Appliquer la déduction à " + Echapper(ligne.individu || ligne.famille) + " le " + Date_fr(ligne.date) + "'" + (ligne.coche ? " checked" : "") + "></td>" +
+                        "<td>" + Date_fr(ligne.date) + "</td>" +
+                        "<td class='font-weight-bold'>" + Echapper(ligne.famille) + "</td>" +
+                        "<td>" + Echapper(ligne.individu) + "</td>" +
+                        "<td>" + Echapper(ligne.label) + (ligne.activite ? "<div class='text-muted small'>" + Echapper(ligne.activite) + "</div>" : "") + "</td>" +
+                        "<td class='montant'>" + Montant(ligne.montant) + "</td>" +
+                        "<td class='montant text-muted'>" + (ligne.deductions ? Montant(ligne.deductions) : "–") + "</td>" +
+                        "<td class='montant'><input type='text' inputmode='decimal' class='form-control ald_saisie_deduction" + (r.bloquant && ligne.coche ? " invalide" : "") + "' value='" + Echapper(valeur) + "' aria-label='Montant de la déduction'" + (ligne.coche ? "" : " disabled") + "> €</td>" +
+                        "<td class='montant" + (r.nouveau < 0 ? " ald_negatif" : "") + "'>" + (ligne.coche && !r.bloquant ? Montant(r.nouveau) : Montant(ligne.montant)) + "</td>" +
+                        "<td>" + (ligne.coche ? badges : "<span class='ald_badge neutre'>Exclue</span>") + "</td></tr>";
+                }).join("");
+                $("#ald_corps_apercu").html(html || "<tr><td colspan='10' class='text-center text-muted py-4'>Aucune prestation à afficher</td></tr>");
+                $("#ald_tout_cocher").prop("checked", lignes.length > 0 && lignes.every(function (l) {return l.coche}));
+                $("#ald_info_pagination").text(lignes.length ? "Affichage de " + (debut + 1) + " à " + Math.min(debut + PAR_PAGE, lignes.length) + " sur " + lignes.length : "");
+                Dessiner_pagination(nbre_pages);
+                $("#ald_reinitialiser").toggle(etat.lignes.some(function (l) {return l.modifiee}));
+                var cochees = Get_lignes_cochees(), nbre_verifier = cochees.filter(function (l) {return Get_remarques(l).a_verifier}).length;
+                $("#ald_badges_apercu").html("<span class='ald_badge neutre font-weight-bold'>" + Pluriel(cochees.length, "prestation cochée", "prestations cochées") + "</span>" +
+                    (nbre_verifier ? "<span class='ald_badge alerte font-weight-bold'>" + nbre_verifier + " à vérifier</span>" : ""));
+                Dessiner_jauges();
+            }
+            function Dessiner_pagination(nbre_pages) {
+                var boutons = "";
+                if (nbre_pages > 1) {
+                    var pages = [];
+                    for (var p = 1; p <= nbre_pages; p++) {if (p === 1 || p === nbre_pages || Math.abs(p - etat.page) <= 2) {pages.push(p)} else if (pages[pages.length - 1] !== "...") {pages.push("...")}}
+                    boutons += "<button type='button' class='btn btn-default ald_page' data-page='" + (etat.page - 1) + "' aria-label='Page précédente'" + (etat.page === 1 ? " disabled" : "") + ">‹</button>";
+                    pages.forEach(function (p) {
+                        boutons += p === "..." ? "<button type='button' class='btn btn-default' disabled>…</button>"
+                            : "<button type='button' class='btn " + (p === etat.page ? "btn-primary" : "btn-default") + " ald_page' data-page='" + p + "'" + (p === etat.page ? " aria-current='page'" : "") + ">" + p + "</button>";
+                    });
+                    boutons += "<button type='button' class='btn btn-default ald_page' data-page='" + (etat.page + 1) + "' aria-label='Page suivante'" + (etat.page === nbre_pages ? " disabled" : "") + ">›</button>";
+                }
+                $("#ald_boutons_pagination").html(boutons);
+            }
+            function Get_totaux() {
+                var totaux = {nbre: 0, familles: {}, montant: 0, deduction: 0, apres: 0, ventilations: 0, negatifs: 0, modifiees: 0};
+                Get_lignes_cochees().forEach(function (l) {
+                    var r = Get_remarques(l);
+                    if (r.bloquant) {return}
+                    totaux.nbre += 1;
+                    totaux.familles[l.famille] = true;
+                    totaux.montant = Arrondi(totaux.montant + l.montant);
+                    totaux.deduction = Arrondi(totaux.deduction + l.deduction);
+                    totaux.apres = Arrondi(totaux.apres + r.nouveau);
+                    if (l.ventile > Math.max(r.nouveau, 0)) {totaux.ventilations += 1}
+                    if (r.nouveau < 0) {totaux.negatifs += 1}
+                    if (l.modifiee) {totaux.modifiees += 1}
+                });
+                totaux.nbre_familles = Object.keys(totaux.familles).length;
+                return totaux;
+            }
+            function Dessiner_jauges() {
+                var t = Get_totaux(), cochees = Get_lignes_cochees().length;
+                $("#ald_jauges").html("<span><b style='font-size: 16px;'>" + cochees + "</b> cochée" + (cochees > 1 ? "s" : "") + "</span>" +
+                    "<span>Total déduit : <b class='ald_negatif'>-" + Montant(t.deduction) + "</b></span>" +
+                    "<span class='text-muted'>Montant après déduction : " + Montant(t.apres) + "</span>");
+            }
+
+            $("#ald_corps_apercu").on("change", ".ald_coche", function () {
+                etat.lignes[$(this).closest("tr").data("index")].coche = this.checked;
+                Dessiner_apercu();
+            });
+            $("#ald_corps_apercu").on("change", ".ald_saisie_deduction", function () {
+                var ligne = etat.lignes[$(this).closest("tr").data("index")], valeur = Lire_nombre($(this).val());
+                ligne.saisie = $(this).val();
+                ligne.deduction = valeur === null ? null : Arrondi(valeur);
+                ligne.modifiee = ligne.deduction !== ligne.calculee;
+                Dessiner_apercu();
+            });
+            $("#ald_corps_apercu").on("keydown", ".ald_saisie_deduction", function (e) {
+                if (e.key === "Enter") {e.preventDefault(); $(this).trigger("change")}
+            });
+            $("#ald_tout_cocher").on("change", function () {
+                var coche = this.checked;
+                Get_lignes_filtrees().forEach(function (l) {l.coche = coche});
+                Dessiner_apercu();
+            });
+            $("#ald_reinitialiser").on("click", function () {
+                etat.lignes.forEach(function (l) {l.modifiee = false; l.saisie = null});
+                Recalculer_lignes();
+                Dessiner_apercu();
+            });
+            $("#ald_boutons_pagination").on("click", ".ald_page", function () {etat.page = parseInt($(this).data("page")); Dessiner_apercu()});
+            var minuterie_filtre = null;
+            $("#ald_filtre_apercu").on("input", function () {clearTimeout(minuterie_filtre); minuterie_filtre = setTimeout(function () {etat.page = 1; Dessiner_apercu()}, 200)});
+            $("#ald_uniquement_verifier").on("change", function () {etat.page = 1; Dessiner_apercu()});
+
+            // ---------------------------------------- Étape 4 : vérification ----------------------------------------
+
+            function Texte_calcul(d) {
+                var valeur = String(d.valeur).replace(".", ",");
+                return {fixe: "Montant fixe de " + Montant(d.valeur), pourcentage: valeur + " % du montant de chaque prestation", final: "Chaque prestation ramenée à " + Montant(d.valeur)}[d.mode] +
+                       (d.plafonner ? ", sans dépasser le montant restant" : "");
+            }
+            function Dessiner_verification() {
+                var t = Get_totaux(), d = Get_parametres_deduction(), p = Get_parametres_selection();
+                var html = "<div class='ald_kpis'>" +
+                    "<div class='ald_kpi'><div class='libelle'>Prestations</div><div class='valeur'>" + t.nbre + "</div></div>" +
+                    "<div class='ald_kpi'><div class='libelle'>Familles</div><div class='valeur'>" + t.nbre_familles + "</div></div>" +
+                    "<div class='ald_kpi'><div class='libelle'>Total déduit</div><div class='valeur'>" + Montant(t.deduction) + "</div></div>" +
+                    "<div class='ald_kpi'><div class='libelle'>Montant après déduction</div><div class='valeur'>" + Montant(t.apres) + " <span class='font-weight-normal text-muted' style='font-size: 13px;'>au lieu de " + Montant(t.montant) + "</span></div></div></div>";
+                var alertes = [];
+                if (t.ventilations) {alertes.push((t.ventilations > 1 ? t.ventilations + " prestations sont déjà réglées : la ventilation de leurs règlements sera réduite" : "1 prestation est déjà réglée : la ventilation de son règlement sera réduite") + " et la somme libérée restera disponible sur le compte de la famille.")}
+                if (t.negatifs) {alertes.push(Pluriel(t.negatifs, "prestation aura", "prestations auront") + " un montant négatif.")}
+                if (t.modifiees) {alertes.push(Pluriel(t.modifiees, "déduction a été modifiée", "déductions ont été modifiées") + " à la main dans l'aperçu.")}
+                if (alertes.length) {
+                    html += "<div class='ald_avertissement'><b>À savoir</b><ul class='mb-0 pl-3'>" + alertes.map(function (a) {return "<li>" + Echapper(a) + "</li>"}).join("") + "</ul>" +
+                            "<span>Vous pouvez <a href='#' class='ald_retour_apercu'>revenir à l'aperçu</a> pour ajuster la liste.</span></div>";
+                }
+                var activites = CONFIG.activites.filter(function (a) {return p.activites.indexOf(a.id) !== -1}).map(function (a) {return a.nom});
+                if (p.sans_activite) {activites.push("prestations sans activité")}
+                var actions = [
+                    "Label « " + Echapper(d.label) + " » · " + Echapper(Texte_calcul(d)),
+                    "Prestations du " + Date_fr(p.date_debut) + " au " + Date_fr(p.date_fin) + " · " + Echapper(activites.join(", ")),
+                    "Chaque déduction est datée du jour de sa prestation",
+                    "Une ligne d'historique par déduction"
+                ];
+                html += "<h5 class='mt-2' style='font-size: 15px; font-weight: 600;'>Récapitulatif</h5><ul class='ald_liste_actions'>" +
+                        actions.map(function (a) {return "<li><i class='fa fa-check' aria-hidden='true'></i>" + a + "</li>"}).join("") + "</ul>";
+                $("#ald_verification").html(html);
+                $("#ald_bouton_enregistrer span").text("Enregistrer " + (t.nbre > 1 ? "les " + t.nbre + " déductions" : "la déduction"));
+                Dessiner_jauges();
+            }
+            $("#ald_verification").on("click", ".ald_retour_apercu", function (e) {e.preventDefault(); Aller_etape(3)});
+
+            // ---------------------------------------- Enregistrement ----------------------------------------
+
+            $("#ald_bouton_enregistrer").on("click", function () {
+                var $bouton = $(this);
+                var lignes = Get_lignes_cochees().filter(function (l) {return !Get_remarques(l).bloquant}).map(function (l) {return {idprestation: l.idprestation, montant: l.deduction.toFixed(2)}});
+                if (!lignes.length) {toastr.error("Aucune déduction à enregistrer"); return}
+                $bouton.prop("disabled", true).find("i").attr("class", "fa fa-spinner fa-spin margin-r-5");
+                Poster(URLS.enregistrer, {deduction: JSON.stringify(Get_parametres_deduction()), lignes: JSON.stringify(lignes)}).done(function (data) {
+                    etat.compte_rendu = data;
+                    Dessiner_compte_rendu(data);
+                    Aller_etape(5);
+                    $(".ald_etape[data-etape='5']").trigger("focus");
+                }).fail(Erreur_ajax).always(function () {
+                    $bouton.prop("disabled", false).find("i").attr("class", "fa fa-check margin-r-5");
+                });
+            });
+
+            function Dessiner_compte_rendu(data) {
+                var html = "<div class='ald_succes'><i class='fa fa-check-circle' aria-hidden='true'></i><div><h4 id='ald_titre_5' class='mb-0'>" + Pluriel(data.nbre, "déduction enregistrée", "déductions enregistrées") + "</h4>" +
+                           "<div class='text-muted'>« " + Echapper(data.label) + " » · enregistrées en " + (data.duree < 1 ? "moins d'une seconde" : String(data.duree).replace(".", ",") + " s") + "</div></div></div>";
+                html += "<div class='ald_kpis'><div class='ald_kpi'><div class='valeur'>" + Montant(data.total) + "</div><div class='libelle'>déduits au total</div></div>" +
+                        "<div class='ald_kpi'><div class='valeur'>" + data.nbre_familles + "</div><div class='libelle'>familles concernées</div></div>" +
+                        (data.nbre_ventilations ? "<div class='ald_kpi'><div class='valeur'>" + data.nbre_ventilations + "</div><div class='libelle'>ventilations de règlements réduites</div></div>" : "") +
+                        (data.ignorees.length ? "<div class='ald_kpi attention'><div class='valeur'>" + data.ignorees.length + "</div><div class='libelle'>prestations ignorées</div></div>" : "") + "</div>";
+                if (data.ignorees.length) {
+                    html += "<h5 style='font-size: 15px; font-weight: 600;'>Prestations ignorées</h5><div class='table-responsive'><table class='table table-sm' style='max-width: 900px;'><tbody>" + data.ignorees.map(function (x) {
+                        return "<tr><td>" + Date_fr(x.date) + "</td><td class='font-weight-bold'>" + Echapper(x.nom || "") + "</td><td>" + Echapper(x.label || "") + "</td><td>" + Echapper(x.motif) + "</td></tr>";
+                    }).join("") + "</tbody></table></div>";
+                }
+                html += "<div class='d-flex flex-wrap align-items-center pt-3 border-top' style='gap: 10px;'>" +
+                        "<a class='btn btn-primary' href='" + URLS.liste_deductions + "'><i class='fa fa-list margin-r-5' aria-hidden='true'></i>Voir la liste des déductions</a>" +
+                        "<button type='button' class='btn btn-default' id='ald_exporter'><i class='fa fa-file-excel-o margin-r-5' aria-hidden='true'></i>Exporter le compte rendu (Excel)</button>" +
+                        "<a class='btn btn-default' href='" + URLS.nouveau + "'>Nouveau lot</a></div>";
+                $("#ald_compte_rendu").html(html);
+            }
+            $("#ald_compte_rendu").on("click", "#ald_exporter", function () {
+                Poster(URLS.excel, {compte_rendu: JSON.stringify(etat.compte_rendu)}).done(function (data) {window.location.href = data.nom_fichier}).fail(Erreur_ajax);
+            });
+
+            // ---------------------------------------- Initialisation ----------------------------------------
+            Choisir_mode("fixe");
+            Filtrer_activites();
+            Dessiner_cases_activites("#ald_tarifs", CONFIG.tarifs, "ald_tarif");
+            Dessiner_cases_activites("#ald_categories_tarifs", CONFIG.categories_tarifs, "ald_categorie_tarif");
+            Aller_etape(1);
+            initialisation = false;
+        });
+    </script>
+{% endblock scripts %}
