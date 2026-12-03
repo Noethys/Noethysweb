@@ -1,3 +1,30 @@
+Version 1.3.7.5 (03/12/2026) :
+
+Nouveautés
+- Consommations > Pointage en temps réel : nouvelle pointeuse compacte
+- Consommations > Liste des réservations à payer : réservations du portail à régler avant une échéance, validées uniquement à réception du règlement
+- Consommations > Réservations à payer : confirmation automatique une fois la prestation soldée, et suppression ou mise en liste d'attente quand l'échéance est dépassée
+- Facturation > Saisir un lot de déductions : application d'une même déduction à plusieurs prestations
+- Individus > Fusionner des inscriptions par lot : regroupement des inscriptions successives d'un même individu
+- Fiche individuelle > Inscriptions : fusion des inscriptions
+- Fiche individuelle > Inscriptions : changement assisté de groupe et de catégorie de tarif
+- Paramétrage > Tarifs : nouvelle condition d'application selon l'âge
+- Outils > Statistiques : export Excel et PDF des statistiques générales
+
+Améliorations
+- Consommations > Grille des consommations : nouvelle présentation
+- Individus > Changer de groupe par lot : nouvelle présentation
+- Page d'accueil : amélioration du widget Quotients manquants
+- Quotients manquants : prise en compte des tarifs selon le taux d'effort
+- Fiches individuelle et collaborateur : meilleur affichage des photos individuelles
+
+Corrections
+- Consommations > Grille : détection d'une grille obsolète
+- Outils > Nettoyeur : traitement des pièces jointes des emails
+- Listes : format des nombres dans l'export Excel
+- Compatibilité du rendu HTML des listes avec Django 6
+- Portail : assombrissement de l'arrière-plan des fenêtres modales
+
 Version 1.3.7.4 (28/11/2026) :
 
 Améliorations
