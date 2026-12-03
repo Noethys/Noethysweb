@@ -42,7 +42,15 @@
                     </div>
                 </div>
                 <div class="card-body">
-                    <button type="submit" form="form_statistiques" class="btn btn-primary btn-block mb-3" name="type_submit" title="Actualiser les résultats"><i class="fa fa-refresh margin-r-5"></i> Actualiser les résultats</button>
+                    <div class="mb-3">
+                        <button type="submit" form="form_statistiques" class="btn btn-primary btn-block" name="type_submit" title="Actualiser les résultats"><i class="fa fa-refresh margin-r-5"></i> Actualiser les résultats</button>
+                        {% if data %}
+                            <div class="d-flex mt-2" style="gap: 6px;">
+                                <button type="button" class="btn btn-default btn-sm flex-fill" id="bouton_excel" title="Exporter les statistiques au format Excel"><i class="fa fa-file-excel-o margin-r-5"></i> Excel</button>
+                                <button type="button" class="btn btn-default btn-sm flex-fill" id="bouton_pdf" title="Exporter les statistiques au format PDF"><i class="fa fa-file-pdf-o margin-r-5"></i> PDF</button>
+                            </div>
+                        {% endif %}
+                    </div>
                     {% crispy form_parametres %}
                 </div>
             </div>
@@ -199,5 +207,39 @@
 
         </div>
     </div>
+
+    {% include 'core/modal_pdf.html' %}
+
+    <script>
+        $(function () {
+            // ------------------- Exports -------------------
+            function Exporter(url, callback, bouton) {
+                var icone = bouton.find("i"), classe_icone = icone.attr("class");
+                bouton.prop("disabled", true);
+                icone.attr("class", "fa fa-spinner fa-spin margin-r-5");
+                $.ajax({
+                    type: "POST", url: url, data: $("#form_statistiques").serialize(), datatype: "json",
+                    success: callback,
+                    error: function (data) {
+                        toastr.error(data.responseJSON ? data.responseJSON.erreur : "Une erreur est survenue lors de l'export");
+                    },
+                    complete: function () {
+                        bouton.prop("disabled", false);
+                        icone.attr("class", classe_icone);
+                    }
+                });
+            }
+            $("#bouton_excel").on("click", function () {
+                Exporter("{% url 'ajax_statistiques_exporter_excel' %}", function (data) {
+                    window.location = "{{ MEDIA_URL }}" + data.nom_fichier;
+                }, $(this));
+            });
+            $("#bouton_pdf").on("click", function () {
+                Exporter("{% url 'ajax_statistiques_generer_pdf' %}", function (data) {
+                    charge_pdf(data);
+                }, $(this));
+            });
+        });
+    </script>
 
 {% endblock contenu_page %}

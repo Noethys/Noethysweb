@@ -20,6 +20,8 @@ urlpatterns = [
 
     # Statistiques
     path('outils/statistiques', statistiques.View.as_view(), name='statistiques'),
+    path('outils/statistiques/exporter_excel', secure_ajax(statistiques.Exporter_excel), name='ajax_statistiques_exporter_excel'),
+    path('outils/statistiques/generer_pdf', secure_ajax(statistiques.Generer_pdf), name='ajax_statistiques_generer_pdf'),
     path('outils/statistiques_portail', statistiques_portail.View.as_view(), name='statistiques_portail'),
 
     # Rapport d'activité

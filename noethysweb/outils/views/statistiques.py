@@ -3,7 +3,10 @@
 #  Noethysweb, application de gestion multi-activités.
 #  Distribué sous licence GNU GPL.
 
-import json, random, datetime, calendar, operator
+import json, random, datetime, calendar, operator, os, uuid, math
+from xml.sax.saxutils import escape
+from django.conf import settings
+from django.http import JsonResponse
 from django.views.generic import TemplateView
 from django.db.models import Q, Count, Sum, F, Max, Min
 from django.db.models.functions import ExtractYear
@@ -11,6 +14,7 @@ from core.views.base import CustomView
 from core.models import Activite, Consommation, Inscription, Famille, Individu, Vacance, Cotisation, LISTE_MOIS, \
     Historique, Quotient, Rattachement, Prestation, Facture, Reglement, Rappel, LISTE_ETATS_CONSO
 from core.utils import utils_dates
+from core.utils.utils_impression import Impression
 from outils.forms.statistiques import Formulaire
 
 
@@ -1208,3 +1212,419 @@ class View(CustomView, TemplateView):
                 data.append(Espace(hauteur=50))
 
         return data
+
+
+# ---------------------------------------- Exports ----------------------------------------
+
+PERMISSION = "core.statistiques"
+NBRE_MAX_PARTS_CAMEMBERT = 20
+
+
+def Get_parametres(request):
+    form = Formulaire(request.POST, request=request)
+    if not form.is_valid():
+        return None
+    return form.cleaned_data
+
+
+def Get_description_parametres(parametres={}):
+    """ Renvoie la description des paramètres sous forme de liste de tuples (label, valeur) """
+    condition = parametres["condition"]
+    lignes = [("Condition", dict(Formulaire.choix_condition).get(condition, condition))]
+    if condition == "ANNEE":
+        lignes.append(("Année", str(parametres["annee"])))
+    if condition == "MOIS":
+        lignes.append(("Mois", "%s %s" % (dict(LISTE_MOIS).get(int(parametres["mois"]), ""), parametres["annee"])))
+    if condition == "VACANCES":
+        lignes.append(("Vacances", "%s %s" % (parametres["vacances"], parametres["annee"])))
+    if condition in ("PERIODE", "INSCRITS_PERIODE", "ADHERENTS_PERIODE") and parametres.get("periode"):
+        date_debut, date_fin = utils_dates.ConvertDateRangePicker(parametres["periode"])
+        lignes.append(("Période", "Du %s au %s" % (utils_dates.ConvertDateToFR(date_debut), utils_dates.ConvertDateToFR(date_fin))))
+    if condition != "ADHERENTS_PERIODE":
+        try:
+            param_activites = json.loads(parametres["activites"])
+            if param_activites["type"] == "groupes_activites":
+                activites = Activite.objects.filter(groupes_activites__in=param_activites["ids"]).distinct()
+            else:
+                activites = Activite.objects.filter(pk__in=param_activites["ids"])
+            lignes.append(("Activités", ", ".join(activites.order_by("nom").values_list("nom", flat=True)) or "Aucune"))
+        except Exception:
+            pass
+    if condition in ("ANNEE", "MOIS", "VACANCES", "PERIODE"):
+        dict_etats = dict(LISTE_ETATS_CONSO)
+        lignes.append(("États", ", ".join([dict_etats.get(etat, etat) for etat in parametres.get("etats", [])])))
+    if condition == "ADHERENTS_PERIODE":
+        lignes.append(("Types d'adhésions", ", ".join([type_cotisation.nom for type_cotisation in parametres.get("types_cotisations", [])])))
+    return lignes
+
+
+def Get_sections(data=[]):
+    """ Regroupe les éléments par rubrique (une rubrique commence par un titre) """
+    sections = []
+    for element in data:
+        if element.categorie == "titre":
+            sections.append({"titre": element.texte.capitalize(), "elements": []})
+            continue
+        if element.categorie == "espace":
+            continue
+        if not sections:
+            sections.append({"titre": "Statistiques", "elements": []})
+        sections[-1]["elements"].append(element)
+    return sections
+
+
+def Convertir_couleur(rgba=""):
+    """ Convertit 'rgba(r, g, b, a)' en couleur hexadécimale opaque (mélangée avec du blanc) """
+    try:
+        valeurs = [float(x) for x in rgba[rgba.index("(") + 1:rgba.index(")")].split(",")]
+        alpha = valeurs[3] if len(valeurs) > 3 else 1.0
+        return "#%02x%02x%02x" % tuple(int(round(c * alpha + 255 * (1 - alpha))) for c in valeurs[:3])
+    except Exception:
+        return "#9dc6dd"
+
+
+COULEUR_GRAPHIQUE = Convertir_couleur("rgba(60, 141, 188, 0.7)")
+
+
+def Convertir_date(valeur):
+    """ Convertit une date ISO (AAAA-MM-JJ) en date, sinon renvoie None """
+    if isinstance(valeur, datetime.date):
+        return valeur
+    try:
+        return datetime.date.fromisoformat(str(valeur))
+    except ValueError:
+        return None
+
+
+def Formater_nombre(valeur, euros=False):
+    if valeur is None:
+        return ""
+    if isinstance(valeur, bool) or not isinstance(valeur, (int, float)):
+        return str(valeur)
+    if euros or not float(valeur).is_integer():
+        texte = "{:,.2f}".format(valeur).replace(",", " ").replace(".", ",")
+    else:
+        texte = "{:,}".format(int(valeur)).replace(",", " ")
+    return texte + (" €" if euros else "")
+
+
+def Formater_label(label, chronologie=None):
+    if chronologie == "date":
+        date = Convertir_date(label)
+        if date:
+            return date.strftime("%d/%m/%y")
+    texte = str(label) if label is not None else ""
+    return texte if len(texte) <= 30 else texte[:29] + "…"
+
+
+def Exporter_excel(request):
+    """ Export des statistiques au format Excel """
+    if not request.user.has_perm(PERMISSION):
+        return JsonResponse({"erreur": "Vous n'avez pas la permission d'accéder à cette fonctionnalité"}, status=401)
+    parametres = Get_parametres(request)
+    if not parametres:
+        return JsonResponse({"erreur": "Les paramètres saisis ne sont pas valides"}, status=401)
+    sections = Get_sections(View().Get_data(parametres=parametres))
+    if not sections:
+        return JsonResponse({"erreur": "Il n'y a aucune donnée à exporter"}, status=401)
+
+    rep_temp = os.path.join("temp", str(uuid.uuid4()))
+    rep_destination = os.path.join(settings.MEDIA_ROOT, rep_temp)
+    os.makedirs(rep_destination, exist_ok=True)
+    nom_fichier = "statistiques.xlsx"
+
+    import xlsxwriter
+    classeur = xlsxwriter.Workbook(os.path.join(rep_destination, nom_fichier))
+    format_titre = classeur.add_format({"bold": True, "font_size": 14})
+    format_sous_titre = classeur.add_format({"bold": True, "font_color": "#3c8dbc"})
+    format_gras = classeur.add_format({"bold": True, "valign": "top"})
+    format_wrap = classeur.add_format({"text_wrap": True, "valign": "top"})
+    format_entete = classeur.add_format({"bold": True, "bg_color": "#efefef", "border": 1, "text_wrap": True, "valign": "vcenter"})
+    format_euros = classeur.add_format({"num_format": "#,##0.00 €"})
+    format_date = classeur.add_format({"num_format": "dd/mm/yyyy", "align": "left"})
+
+    def Ecrire_valeur(feuille, ligne, colonne, valeur, format=None, chronologie=None):
+        if valeur is None or valeur == "":
+            feuille.write_blank(ligne, colonne, None, format)
+        elif isinstance(valeur, (int, float)) and not isinstance(valeur, bool):
+            feuille.write_number(ligne, colonne, valeur, format)
+        elif chronologie == "date" and Convertir_date(valeur):
+            feuille.write_datetime(ligne, colonne, Convertir_date(valeur), format_date)
+        else:
+            feuille.write_string(ligne, colonne, str(valeur), format)
+
+    def Ecrire_tableau(feuille, ligne, colonnes, lignes, chronologie=None):
+        """ Ecrit un tableau et renvoie (première ligne de données, dernière ligne de données) """
+        colonnes_euros = [index for index, colonne in enumerate(colonnes) if "€" in str(colonne)]
+        for num_colonne, label in enumerate(colonnes):
+            feuille.write(ligne, num_colonne, label, format_entete)
+        premiere_ligne = ligne + 1
+        for valeurs in lignes:
+            ligne += 1
+            for num_colonne, valeur in enumerate(valeurs):
+                Ecrire_valeur(feuille, ligne, num_colonne, valeur, format_euros if num_colonne in colonnes_euros else None,
+                              chronologie=chronologie if num_colonne == 0 else None)
+        return premiere_ligne, ligne
+
+    # Feuille des paramètres
+    feuille = classeur.add_worksheet("Paramètres")
+    feuille.set_column(0, 0, 20)
+    feuille.set_column(1, 1, 90)
+    feuille.write(0, 0, "Statistiques générales", format_titre)
+    feuille.write(1, 0, "Export du %s" % datetime.datetime.now().strftime("%d/%m/%Y à %H:%M"))
+    ligne = 3
+    for label, valeur in Get_description_parametres(parametres):
+        feuille.write(ligne, 0, label, format_gras)
+        feuille.write_string(ligne, 1, valeur, format_wrap)
+        ligne += 1
+
+    # Une feuille par rubrique
+    noms_feuilles = {"paramètres"}
+    for section in sections:
+        nom_feuille = "".join([c for c in section["titre"] if c not in "[]:*?/\\"])[:28].strip(" '") or "Rubrique"
+        nom_base, index = nom_feuille, 2
+        while nom_feuille.lower() in noms_feuilles:
+            nom_feuille = "%s %d" % (nom_base, index)
+            index += 1
+        noms_feuilles.add(nom_feuille.lower())
+
+        feuille = classeur.add_worksheet(nom_feuille)
+        feuille.set_column(0, 0, 42)
+        feuille.set_column(1, 8, 18)
+        feuille.write(0, 0, section["titre"], format_titre)
+        ligne = 2
+
+        for element in section["elements"]:
+
+            if element.categorie == "texte":
+                feuille.write_string(ligne, 0, element.texte)
+                ligne += 2
+
+            if element.categorie == "tableau":
+                if element.titre:
+                    feuille.write_string(ligne, 0, element.titre, format_sous_titre)
+                    ligne += 1
+                premiere_ligne, derniere_ligne = Ecrire_tableau(feuille, ligne, element.colonnes, element.lignes)
+                ligne = derniere_ligne + 3
+
+            if element.categorie in ("camembert", "histogramme"):
+                ligne_titre = ligne
+                if element.titre:
+                    feuille.write_string(ligne, 0, element.titre, format_sous_titre)
+                    ligne += 1
+                chronologie = getattr(element, "chronologie", None)
+                premiere_ligne, derniere_ligne = Ecrire_tableau(feuille, ligne, ("Libellé", "Valeur"), zip(element.labels, element.valeurs), chronologie=chronologie)
+
+                # Graphique natif Excel à droite des données
+                if element.valeurs:
+                    if element.categorie == "camembert":
+                        graphique = classeur.add_chart({"type": "pie"})
+                        serie = {"points": [{"fill": {"color": Convertir_couleur(couleur)}} for couleur in element.couleurs]}
+                    else:
+                        graphique = classeur.add_chart({"type": "column" if element.type_chart == "bar" else "line"})
+                        serie = {"fill": {"color": COULEUR_GRAPHIQUE}} if element.type_chart == "bar" else {"line": {"color": COULEUR_GRAPHIQUE, "width": 1.5}}
+                        graphique.set_legend({"none": True})
+                        if chronologie == "date":
+                            graphique.set_x_axis({"date_axis": True, "num_format": "dd/mm/yy"})
+                    serie.update({"name": element.titre or "Valeur",
+                                  "categories": [nom_feuille, premiere_ligne, 0, derniere_ligne, 0],
+                                  "values": [nom_feuille, premiere_ligne, 1, derniere_ligne, 1]})
+                    graphique.add_series(serie)
+                    graphique.set_title({"name": element.titre or " ", "name_font": {"size": 10}})
+                    feuille.insert_chart(ligne_titre, 3, graphique, {"x_scale": 1.3, "y_scale": 1.1})
+                    ligne = max(derniere_ligne + 3, ligne_titre + 19)
+                else:
+                    ligne = derniere_ligne + 3
+
+    classeur.close()
+    return JsonResponse({"nom_fichier": os.path.join(rep_temp, nom_fichier)})
+
+
+def Generer_pdf(request):
+    """ Export des statistiques au format PDF """
+    if not request.user.has_perm(PERMISSION):
+        return JsonResponse({"erreur": "Vous n'avez pas la permission d'accéder à cette fonctionnalité"}, status=401)
+    parametres = Get_parametres(request)
+    if not parametres:
+        return JsonResponse({"erreur": "Les paramètres saisis ne sont pas valides"}, status=401)
+    data = View().Get_data(parametres=parametres)
+    if not data:
+        return JsonResponse({"erreur": "Il n'y a aucune donnée à exporter"}, status=401)
+    impression = Impression_statistiques(titre="Statistiques générales", dict_donnees={"data": data, "description": Get_description_parametres(parametres)}, request=request)
+    return JsonResponse({"nom_fichier": impression.Get_nom_fichier()})
+
+
+class Impression_statistiques(Impression):
+    def Draw(self):
+        from reportlab.platypus import Table, TableStyle, Spacer, Paragraph, KeepTogether
+        from reportlab.lib.styles import ParagraphStyle
+        from reportlab.lib.enums import TA_CENTER
+        from reportlab.lib import colors
+        from core.utils import utils_polices
+
+        data = self.dict_donnees["data"]
+        largeur = self.taille_page[0] - 75
+        self.doc.leftMargin = self.doc.rightMargin = (self.taille_page[0] - largeur) / 2.0
+        gris = colors.HexColor("#dee2e6")
+        style_rubrique = ParagraphStyle("rubrique", fontName=utils_polices.FONT_BOLD, fontSize=10, alignment=TA_CENTER, backColor=colors.HexColor("#dedede"),
+                                        borderPadding=(5, 4, 5, 4), spaceBefore=14, spaceAfter=12, keepWithNext=1)
+        style_sous_titre = ParagraphStyle("sous_titre", fontName=utils_polices.FONT_BOLD, fontSize=8, alignment=TA_CENTER, textColor=colors.HexColor("#777777"))
+        style_texte = ParagraphStyle("texte", fontName=utils_polices.FONT_NORMAL, fontSize=9, leading=12, spaceAfter=10)
+        style_intro = ParagraphStyle("intro", fontName=utils_polices.FONT_NORMAL, fontSize=8, leading=10)
+        style_cellule = ParagraphStyle("cellule", fontName=utils_polices.FONT_NORMAL, fontSize=8, leading=10, alignment=TA_CENTER)
+        style_entete = ParagraphStyle("entete", parent=style_cellule, fontName=utils_polices.FONT_BOLD)
+
+        # Entête et paramètres
+        self.Insert_header()
+        self.story.append(Paragraph("<br/>".join(["<b>%s :</b> %s" % (escape(label), escape(valeur)) for label, valeur in self.dict_donnees["description"]]), style_intro))
+        self.story.append(Spacer(0, 6))
+
+        for element in data:
+
+            if element.categorie == "titre":
+                self.story.append(Paragraph(escape(element.texte), style_rubrique))
+
+            if element.categorie == "texte":
+                self.story.append(Paragraph(escape(element.texte), style_texte))
+
+            if element.categorie == "tableau":
+                nbre_colonnes = max(len(element.colonnes), 1)
+                colonnes_euros = [index for index, colonne in enumerate(element.colonnes) if "€" in str(colonne)]
+                lignes, styles = [], [("GRID", (0, 0), (-1, -1), 0.25, gris), ("VALIGN", (0, 0), (-1, -1), "MIDDLE")]
+                if element.titre:
+                    lignes.append([Paragraph(escape(element.titre), style_sous_titre)] + [""] * (nbre_colonnes - 1))
+                    styles.append(("SPAN", (0, 0), (-1, 0)))
+                lignes.append([Paragraph(escape(str(colonne)), style_entete) for colonne in element.colonnes])
+                styles.append(("BACKGROUND", (0, len(lignes) - 1), (-1, len(lignes) - 1), colors.HexColor("#f9f9f9")))
+                nbre_lignes_entete = len(lignes)
+                for valeurs in element.lignes:
+                    lignes.append([Paragraph(escape(Formater_nombre(valeur, euros=index in colonnes_euros)), style_cellule) for index, valeur in enumerate(valeurs)])
+                if len(lignes) == nbre_lignes_entete:
+                    lignes.append([Paragraph("Aucune donnée", style_cellule)] + [""] * (nbre_colonnes - 1))
+                    styles.append(("SPAN", (0, -1), (-1, -1)))
+                if nbre_colonnes == 1:
+                    largeurs = [largeur]
+                else:
+                    largeur_premiere = largeur * (0.4 if nbre_colonnes > 2 else 0.6)
+                    largeurs = [largeur_premiere] + [(largeur - largeur_premiere) / (nbre_colonnes - 1)] * (nbre_colonnes - 1)
+                tableau = Table(lignes, largeurs, repeatRows=nbre_lignes_entete)
+                tableau.setStyle(TableStyle(styles))
+                self.story.append(tableau)
+                self.story.append(Spacer(0, 14))
+
+            if element.categorie in ("camembert", "histogramme"):
+                contenu = [Paragraph(escape(element.titre), style_sous_titre)] if element.titre else []
+                if element.categorie == "camembert":
+                    contenu.append(self.Get_camembert(element, largeur, style_texte))
+                else:
+                    contenu.append(self.Get_histogramme(element, largeur, style_texte))
+                contenu.append(Spacer(0, 14))
+                self.story.append(KeepTogether(contenu))
+
+    def Get_camembert(self, element, largeur, style_texte):
+        from reportlab.platypus import Paragraph
+        from reportlab.graphics.shapes import Drawing
+        from reportlab.graphics.charts.piecharts import Pie
+        from reportlab.graphics.charts.legends import Legend
+        from reportlab.lib import colors
+        from core.utils import utils_polices
+
+        # Préparation des parts (les plus petites sont regroupées dans "Autres")
+        parts = [(Formater_label(label), float(valeur or 0), Convertir_couleur(couleur))
+                 for label, valeur, couleur in zip(element.labels, element.valeurs, element.couleurs or [""] * len(element.valeurs))]
+        parts = [part for part in parts if part[1] > 0]
+        if not parts:
+            return Paragraph("Aucune donnée à représenter.", style_texte)
+        if len(parts) > NBRE_MAX_PARTS_CAMEMBERT:
+            parts.sort(key=lambda part: part[1], reverse=True)
+            autres = sum([part[1] for part in parts[NBRE_MAX_PARTS_CAMEMBERT - 1:]])
+            parts = parts[:NBRE_MAX_PARTS_CAMEMBERT - 1] + [("Autres", autres, "#cccccc")]
+        total = sum([part[1] for part in parts])
+        euros = "€" in (element.titre or "") or "montant" in (element.titre or "").lower()
+
+        hauteur = 160
+        dessin = Drawing(largeur, hauteur)
+        camembert = Pie()
+        camembert.x, camembert.y = 20, 10
+        camembert.width = camembert.height = 140
+        camembert.data = [part[1] for part in parts]
+        camembert.labels = None
+        camembert.slices.strokeColor = colors.white
+        camembert.slices.strokeWidth = 0.5
+        for index, part in enumerate(parts):
+            camembert.slices[index].fillColor = colors.HexColor(part[2])
+        dessin.add(camembert)
+
+        legende = Legend()
+        legende.x, legende.y = 185, hauteur - 12
+        legende.alignment = "right"
+        legende.fontName = utils_polices.FONT_NORMAL
+        legende.fontSize = 7
+        legende.dx = legende.dy = 7
+        legende.deltay = 9
+        legende.columnMaximum = 15
+        legende.strokeColor = None
+        legende.colorNamePairs = [(colors.HexColor(couleur), "%s : %s (%d %%)" % (label, Formater_nombre(valeur, euros=euros), round(valeur * 100.0 / total)))
+                                  for label, valeur, couleur in parts]
+        dessin.add(legende)
+        return dessin
+
+    def Get_histogramme(self, element, largeur, style_texte):
+        from reportlab.platypus import Paragraph
+        from reportlab.graphics.shapes import Drawing
+        from reportlab.graphics.charts.barcharts import VerticalBarChart
+        from reportlab.graphics.charts.linecharts import HorizontalLineChart
+        from reportlab.graphics.widgets.markers import makeMarker
+        from reportlab.lib import colors
+        from core.utils import utils_polices
+
+        valeurs = [float(valeur or 0) for valeur in element.valeurs]
+        if not valeurs:
+            return Paragraph("Aucune donnée à représenter.", style_texte)
+        labels = [Formater_label(label, element.chronologie) for label in element.labels]
+        rotation = len(labels) > 12 or max([len(label) for label in labels] or [0]) > 10
+
+        hauteur = 190 if rotation else 160
+        dessin = Drawing(largeur, hauteur)
+        if element.type_chart == "bar":
+            graphique = VerticalBarChart()
+            graphique.bars[0].fillColor = colors.HexColor(COULEUR_GRAPHIQUE)
+            graphique.bars[0].strokeColor = None
+            graphique.groupSpacing = 2 if len(valeurs) > 40 else 5
+        else:
+            graphique = HorizontalLineChart()
+            graphique.lines[0].strokeColor = colors.HexColor(COULEUR_GRAPHIQUE)
+            graphique.lines[0].strokeWidth = 1.2
+            if len(valeurs) <= 60:
+                graphique.lines[0].symbol = makeMarker("FilledCircle", size=2.5, fillColor=colors.HexColor(COULEUR_GRAPHIQUE))
+        graphique.x, graphique.y = 40, 45 if rotation else 20
+        graphique.width, graphique.height = largeur - 55, hauteur - graphique.y - 10
+        graphique.data = [valeurs]
+
+        # Axe des catégories (on n'affiche qu'une partie des libellés si trop nombreux)
+        pas = max(1, int(math.ceil(len(labels) / 30.0)))
+        graphique.categoryAxis.categoryNames = [label if index % pas == 0 else "" for index, label in enumerate(labels)]
+        graphique.categoryAxis.labels.fontName = utils_polices.FONT_NORMAL
+        graphique.categoryAxis.labels.fontSize = 6
+        if rotation:
+            graphique.categoryAxis.labels.angle = 45
+            graphique.categoryAxis.labels.boxAnchor = "ne"
+            graphique.categoryAxis.labels.dx, graphique.categoryAxis.labels.dy = 2, -2
+        graphique.categoryAxis.strokeColor = colors.HexColor("#999999")
+        graphique.categoryAxis.labelAxisMode = "low"
+        if pas > 1:
+            graphique.categoryAxis.visibleTicks = False
+
+        # Axe des valeurs
+        graphique.valueAxis.valueMin = min(0, min(valeurs))
+        if max(valeurs) <= graphique.valueAxis.valueMin:
+            graphique.valueAxis.valueMax = graphique.valueAxis.valueMin + 1
+        graphique.valueAxis.labels.fontName = utils_polices.FONT_NORMAL
+        graphique.valueAxis.labels.fontSize = 7
+        graphique.valueAxis.labelTextFormat = lambda valeur: Formater_nombre(int(valeur) if float(valeur).is_integer() else valeur)
+        graphique.valueAxis.visibleGrid = True
+        graphique.valueAxis.gridStrokeColor = colors.HexColor("#e5e5e5")
+        graphique.valueAxis.strokeColor = colors.HexColor("#999999")
+
+        dessin.add(graphique)
+        return dessin
