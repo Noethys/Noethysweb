@@ -1,0 +1,6 @@
+{# Pied d'une fenêtre de saisie : Supprimer à gauche (lien discret), Valider puis Annuler en rouge à droite #}
+<div class="sd-pied">
+    <button type="submit" class="sd-supprimer" name="submit_supprimer" id="{{ id_supprimer }}" value="Supprimer" title="Supprimer la consommation"><i class="fa fa-trash-o sd-icone" aria-hidden="true"></i>Supprimer</button>
+    <button type="submit" class="btn btn-primary" name="submit_valider" id="{{ id_valider }}" value="Valider" title="Valider"><i class="fa fa-check sd-icone" aria-hidden="true"></i>Valider</button>
+    <button type="button" class="btn btn-danger" {% if version_bootstrap == 5 %}data-bs-dismiss{% else %}data-dismiss{% endif %}="modal" title="Annuler"><i class="fa fa-ban sd-icone" aria-hidden="true"></i>Annuler</button>
+</div>

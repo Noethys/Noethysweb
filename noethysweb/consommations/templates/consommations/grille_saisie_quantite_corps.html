@@ -1,0 +1,15 @@
+{# Corps de la fenêtre Saisie de la quantité (commun aux versions Bootstrap 4 et 5) #}
+<div id="modal_saisir_quantite_erreurs" class="text-danger" role="alert" aria-live="assertive" aria-atomic="true"></div>
+
+<form id="form_selection_quantite" method="post" novalidate>
+    {% csrf_token %}
+    <input type="hidden" id="saisie_quantite_key" value="">
+    <input type="hidden" id="saisie_quantite_action" value="">
+
+    <div class="sd-section">
+        <label for="saisie_quantite" class="sd-legende">Quantité<span class="sd-sr"> (obligatoire, 1 minimum)</span></label>
+        {% include 'consommations/grille_saisie_champ_quantite.html' with id_champ='saisie_quantite' requis=True %}
+    </div>
+
+    {% include 'consommations/grille_saisie_pied.html' with id_supprimer='saisie_quantite_supprimer' id_valider='saisie_quantite_valider' %}
+</form>

@@ -1157,8 +1157,8 @@ class Case_multihoraires extends Case_base {
         if (this.check_compatilites_unites() === false) {return false};
 
         // Envoie les heures par défaut de l'unité vers le modal
-        if (dict_unites[this.unite].heure_debut) {$('#saisie_heure_debut').attr({'value':dict_unites[this.unite].heure_debut})};
-        if (dict_unites[this.unite].heure_fin) {$('#saisie_heure_fin').attr({'value':dict_unites[this.unite].heure_fin})};
+        if (dict_unites[this.unite].heure_debut) {$('#saisie_heure_debut').val(dict_unites[this.unite].heure_debut)};
+        if (dict_unites[this.unite].heure_fin) {$('#saisie_heure_fin').val(dict_unites[this.unite].heure_fin)};
 
         $('#saisie_heure_key').val(this.key);
         $('#saisie_heure_action').val("ajouter");
@@ -1989,10 +1989,10 @@ function facturer(case_tableau) {
             return false;
         }
     }
-    // Si mode pointeuse, on affiche un loader (la pointeuse compacte affiche son propre indicateur, qui bloque aussi la saisie)
-    var compacte = get_pointeuse_compacte();
-    if (compacte) {
-        compacte.debut_enregistrement();
+    // Si mode pointeuse, on affiche un loader (les pointeuses classique et compacte affichent leur propre indicateur, qui bloque aussi la saisie)
+    var indicateur = get_indicateur_pointeuse();
+    if (indicateur) {
+        indicateur.debut_enregistrement();
     } else if ((mode === "pointeuse") && (!($(".bootbox").is(":visible")))) {
         box = bootbox.dialog({
             message: "<p class='text-center mb-0'><i class='fa fa-spin fa-cog margin-r-5'></i> Veuillez patienter...</p>",
@@ -2006,12 +2006,20 @@ function facturer(case_tableau) {
     chrono = setTimeout(function () {
         ajax_facturer(cases_touchees);
         cases_touchees = [];
-    }, compacte ? compacte.delai_envoi : 1000);
+    }, indicateur ? indicateur.delai_envoi : 1000);
 };
 
 // Pointeuse compacte : objet déclaré par pointeuse_compacte.js, absent des autres pages (gestionnaire, pointeuse classique, portail...)
 function get_pointeuse_compacte() {
     return ((mode === "pointeuse") && (typeof window.pointeuse_compacte === "object") && window.pointeuse_compacte) ? window.pointeuse_compacte : null;
+}
+
+// Pointeuses : indicateur d'enregistrement déclaré par pointeuse_compacte.js ou pointeuse.js (pointeuse classique), absent des autres pages
+function get_indicateur_pointeuse() {
+    if (mode !== "pointeuse") {return null};
+    if (get_pointeuse_compacte()) {return window.pointeuse_compacte};
+    if ((typeof window.pointeuse_classique === "object") && window.pointeuse_classique) {return window.pointeuse_classique};
+    return null;
 };
 
 
@@ -2070,11 +2078,11 @@ function get_donnees_for_facturation(keys_cases_touchees) {
 // Facturation
 function ajax_facturer(cases_touchees_temp) {
     // Appel ajax
-    var compacte = get_pointeuse_compacte();
+    var indicateur = get_indicateur_pointeuse();
     $.ajaxQueue({
         type: "POST",
         url: url_facturer,
-        timeout: compacte ? compacte.delai_max_reponse : 0,
+        timeout: indicateur ? indicateur.delai_max_reponse : 0,
         data: {
             keys_cases_touchees : cases_touchees_temp,
             csrfmiddlewaretoken: csrf_token
@@ -2137,8 +2145,8 @@ function ajax_facturer(cases_touchees_temp) {
             // Masque loader du box facturation
             afficher_loader_facturation(false);
 
-            if (compacte) {
-                compacte.fin_enregistrement();
+            if (indicateur) {
+                indicateur.fin_enregistrement();
             } else if (mode === "pointeuse") {
                 box.modal("hide");
             };
@@ -2151,10 +2159,10 @@ function ajax_facturer(cases_touchees_temp) {
         },
         error: function(data) {
             console.log("Erreur de facturation !");
-            // Pointeuse compacte : la saisie reste bloquée et l'utilisateur est invité à recharger la page
-            if (compacte) {
+            // Pointeuses : la saisie reste bloquée et l'utilisateur est invité à recharger la page
+            if (indicateur) {
                 afficher_loader_facturation(false);
-                compacte.echec_enregistrement(data);
+                indicateur.echec_enregistrement(data);
                 return;
             };
             if (mode === "portail" || mode === "pointeuse") {

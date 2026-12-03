@@ -6,7 +6,9 @@
 {# Modal détail d'une conso #}
 {% embed 'core/modal.html' %}
     {% block modal_id %}modal_saisir_detail{% endblock %}
-    {% block modal_titre %}Détail d'une consommation{% endblock %}
+    {% block modal_theme %}sd-entete{% endblock %}
+    {% block modal_titre %}{% include 'consommations/grille_saisie_entete.html' with prefixe='saisie_detail' titre_defaut="Détail d'une consommation" %}{% endblock %}
+    {% block modal_body_classe %}sd-corps{% endblock %}
     {% block modal_body %}
         <div id="modal_erreurs" class="text-red"></div>
 
@@ -15,85 +17,52 @@
             <input type="hidden" id="saisie_detail_key" value="">
             <input type="hidden" id="saisie_detail_action" value="">
 
-            <div>
-                <div class="controls">
-
-                    {# Sélection des horaires #}
-                    <div class="row">
-                        <div class="col-sm-6">
-                            <label for="saisie_detail_heure_debut" class="col-form-label">Début</label>
-                            <div class="input-group date choix_horaires">
-                                <input id="saisie_detail_heure_debut" type="time" class="form-control"/>
-                                <div class="input-group-append">
-                                    <button id="bouton_detail_heure_debut" class="btn btn-primary" type="button" title="Insérer l'heure actuelle"><i class="fa fa-bell"></i></button>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-sm-6">
-                            <label for="saisie_detail_heure_fin" class="col-form-label">Fin</label>
-                            <div class="input-group date choix_horaires">
-                                <input id="saisie_detail_heure_fin" type="time" class="form-control"/>
-                                <div class="input-group-append">
-                                    <button id="bouton_detail_heure_fin" class="btn btn-primary" type="button" title="Insérer l'heure actuelle"><i class="fa fa-bell"></i></button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="row">
-                        {# Sélection de la quantité #}
-                        <div class="col-sm-6">
-                            <div class="controls">
-                                <label for="saisie_detail_quantite" class="col-form-label">Quantité</label>
-                                <input id="saisie_detail_quantite" type="number" class="numberinput form-control" min="1">
-                            </div>
-                        </div>
-                        {# Sélection du groupe #}
-                        <div class="col-sm-6">
-                            <label for="saisie_detail_groupe" class="col-form-label">Groupe</label>
-                            <select class="select form-control" id="saisie_detail_groupe">
-                                {% for groupe in data.liste_groupes %}
-                                    <option value="{{ groupe.pk }}" selected>{{ groupe.nom }}</option>
-                                {% endfor %}
-                            </select>
-                        </div>
-                    </div>
-
-                    {# Sélection de l'état #}
-                    <div class="row">
-                        <div class="col-md-12">
-                            <div class="controls">
-                                <label for="boutons_etat" class="col-form-label">Etat</label>
-                                <div data-toggle="buttons">
-                                    <div class="row">
-                                        <div class="col-sm-4">
-                                            <label class="btn btn-default btn-block"><input type="radio" name="saisie_etat" value="reservation" checked> Réservation</label>
-                                            <label class="btn btn-default btn-block"><input type="radio" name="saisie_etat" value="present"> Présent</label>
-                                        </div>
-                                        <div class="col-sm-4">
-                                            <label class="btn btn-default btn-block"><input type="radio" name="saisie_etat" value="attente"> Attente</label>
-                                            <label class="btn btn-default btn-block"><input type="radio" name="saisie_etat" value="absentj"> Abs. justifiée</label>
-                                        </div>
-                                        <div class="col-sm-4">
-                                            <label class="btn btn-default btn-block"><input type="radio" name="saisie_etat" value="refus"> Refus</label>
-                                            <label class="btn btn-default btn-block"><input type="radio" name="saisie_etat" value="absenti"> Abs. injustifiée</label>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
+            {# Horaires #}
+            <fieldset class="sd-section" id="saisie_detail_bloc_horaires">
+                <legend class="sd-legende">Horaires</legend>
+                <div class="sd-horaires">
+                    {% include 'consommations/grille_saisie_champ_heure.html' with id_champ='saisie_detail_heure_debut' id_maintenant='bouton_detail_heure_debut' libelle='Début' id_aide='saisie_detail_aide_heures' %}
+                    {% include 'consommations/grille_saisie_champ_heure.html' with id_champ='saisie_detail_heure_fin' id_maintenant='bouton_detail_heure_fin' libelle='Fin' id_aide='saisie_detail_aide_heures' %}
                 </div>
+                {% include 'consommations/grille_saisie_aide_heures.html' with id_aide='saisie_detail_aide_heures' %}
+            </fieldset>
+            <button type="button" class="sd-lien" id="saisie_detail_ajouter_horaires" hidden><i class="fa fa-clock-o margin-r-5" aria-hidden="true"></i>Ajouter des horaires</button>
+
+            {# Quantité (unités de type Quantité uniquement) #}
+            <div class="sd-section" id="saisie_detail_bloc_quantite">
+                <label for="saisie_detail_quantite" class="sd-legende">Quantité</label>
+                {% include 'consommations/grille_saisie_champ_quantite.html' with id_champ='saisie_detail_quantite' %}
             </div>
 
-            <div class="buttonHolder">
-                <div class="modal-footer d-flex" style="padding-bottom:0px;padding-right:0px;padding-left:0px;">
-                    <button type="submit" class="btn btn-warning mr-auto p-2" name="submit_supprimer" title="Supprimer" id="saisie_detail_supprimer" value="Supprimer"><i class="fa fa-trash margin-r-5"></i>Supprimer</button>
-                    <button type="submit" class="btn btn-primary p-2" name="submit_valider" title="Valider" id="saisie_detail_valider" value="Valider"><i class="fa fa-check margin-r-5"></i>Valider</button>
-                    <button type="button" class="btn btn-danger p-2" data-dismiss="modal"><i class='fa fa-ban margin-r-5'></i>Annuler</button>
+            {# État #}
+            <fieldset class="sd-section">
+                <legend class="sd-legende">État</legend>
+                <div class="sd-etats">
+                    <label class="sd-choix"><input type="radio" name="saisie_etat" value="reservation" checked><span class="sd-pastille reservation"></span>Réservation</label>
+                    <label class="sd-choix"><input type="radio" name="saisie_etat" value="attente"><span class="sd-pastille attente"></span>Attente</label>
+                    <label class="sd-choix"><input type="radio" name="saisie_etat" value="refus"><span class="sd-pastille refus"></span>Refus</label>
+                    <label class="sd-choix"><input type="radio" name="saisie_etat" value="present"><span class="sd-pastille present"></span>Présent</label>
+                    <label class="sd-choix" title="Absence justifiée"><input type="radio" name="saisie_etat" value="absentj"><span class="sd-pastille absentj"></span>Abs. justifiée</label>
+                    <label class="sd-choix" title="Absence injustifiée"><input type="radio" name="saisie_etat" value="absenti"><span class="sd-pastille absenti"></span>Abs. injustifiée</label>
                 </div>
-            </div>
+            </fieldset>
+
+            {# Groupe : boutons de choix, synchronisés avec la liste (lue par le script de validation) #}
+            <fieldset class="sd-section{% if data.liste_groupes|length < 2 %} sd-masque{% endif %}">
+                <legend class="sd-legende">Groupe</legend>
+                <select class="form-control sd-masque" id="saisie_detail_groupe" tabindex="-1" aria-hidden="true">
+                    {% for groupe in data.liste_groupes %}
+                        <option value="{{ groupe.pk }}" selected>{{ groupe.nom }}</option>
+                    {% endfor %}
+                </select>
+                <div class="sd-groupes">
+                    {% for groupe in data.liste_groupes %}
+                        <label class="sd-choix sd-choix-groupe"><input type="radio" name="saisie_detail_groupe_choix" value="{{ groupe.pk }}">{{ groupe.nom }}</label>
+                    {% endfor %}
+                </div>
+            </fieldset>
+
+            {% include 'consommations/grille_saisie_pied.html' with id_supprimer='saisie_detail_supprimer' id_valider='saisie_detail_valider' %}
 
         </form>
     {% endblock %}
@@ -113,24 +82,42 @@
 
             // Vérifie si des heures sont fixes
             var case_tableau = dict_cases[$('#saisie_detail_key').val()];
-            $("#saisie_detail_heure_debut").prop('disabled', dict_unites[case_tableau.unite].heure_debut_fixe);
-            $("#bouton_detail_heure_debut").prop('disabled', dict_unites[case_tableau.unite].heure_debut_fixe);
-            $("#saisie_detail_heure_fin").prop('disabled', dict_unites[case_tableau.unite].heure_fin_fixe);
-            $("#bouton_detail_heure_fin").prop('disabled', dict_unites[case_tableau.unite].heure_fin_fixe);
+            saisie_heure_fixer("#saisie_detail_heure_debut", dict_unites[case_tableau.unite].heure_debut_fixe);
+            saisie_heure_fixer("#saisie_detail_heure_fin", dict_unites[case_tableau.unite].heure_fin_fixe);
 
-            $("#saisie_detail_heure_debut").focus();
-            if (dict_unites[case_tableau.unite].heure_debut_fixe) {
-                $("#saisie_detail_heure_fin").focus();
+            // Heures au format HH:MM (les heures enregistrées peuvent contenir les secondes)
+            saisie_heure_normaliser_champs("#modal_saisir_detail");
+
+            // Contexte affiché dans l'en-tête, champs utiles et choix courants
+            saisie_modale_entete(case_tableau, "saisie_detail", "Détail d'une consommation");
+            saisie_detail_maj_champs(case_tableau);
+            $("input[name='saisie_detail_groupe_choix'][value='" + $('#saisie_detail_groupe').val() + "']").prop("checked", true);
+            saisie_detail_maj_lisere();
+        });
+
+        // Focus sur le premier champ utile une fois la fenêtre affichée
+        $('#modal_saisir_detail').on('shown.bs.modal', function () {
+            var case_tableau = dict_cases[$('#saisie_detail_key').val()];
+            if ($("#saisie_detail_bloc_horaires").is(":visible")) {
+                saisie_heure_focus(document.getElementById(dict_unites[case_tableau.unite].heure_debut_fixe ? "saisie_detail_heure_fin" : "saisie_detail_heure_debut"));
+            } else {
+                $("input[name='saisie_etat']:checked").focus();
             };
-
         });
 
-        // Bouton heure actuelle
-        $("#bouton_detail_heure_debut").on('click', function(e) {
-            $('#saisie_detail_heure_debut').val(moment().format('HH:mm'));
+        // Choix d'un état : met à jour la couleur du liseré de l'en-tête
+        $("input[name='saisie_etat']").on('change', saisie_detail_maj_lisere);
+
+        // Choix d'un groupe : reporte la valeur dans la liste lue à la validation
+        $("input[name='saisie_detail_groupe_choix']").on('change', function() {
+            $('#saisie_detail_groupe').val($(this).val());
         });
-        $("#bouton_detail_heure_fin").on('click', function(e) {
-            $('#saisie_detail_heure_fin').val(moment().format('HH:mm'));
+
+        // Lien Ajouter des horaires (unités sans horaires)
+        $("#saisie_detail_ajouter_horaires").on('click', function() {
+            $(this).prop("hidden", true);
+            $("#saisie_detail_bloc_horaires").prop("hidden", false);
+            $("#saisie_detail_heure_debut").focus();
         });
 
         // Validation de la modal sur touche Entrée
@@ -141,6 +128,21 @@
             };
         });
     });
+
+    // Champs affichés : quantité pour les unités Quantité, horaires si l'unité en utilise ou si des heures sont saisies
+    function saisie_detail_maj_champs(case_tableau) {
+        var type_unite = dict_unites[case_tableau.unite] ? dict_unites[case_tableau.unite].type : "";
+        $("#saisie_detail_bloc_quantite").prop("hidden", type_unite !== "Quantite");
+        var avec_horaires = (case_tableau.type_case === "horaire") || (case_tableau.type_case === "multi") || (type_unite === "Horaire") || (type_unite === "Multihoraires")
+            || ($('#saisie_detail_heure_debut').val() !== "") || ($('#saisie_detail_heure_fin').val() !== "");
+        $("#saisie_detail_bloc_horaires").prop("hidden", !avec_horaires);
+        $("#saisie_detail_ajouter_horaires").prop("hidden", avec_horaires);
+    };
+
+    // Liseré de l'en-tête : couleur de l'état choisi
+    function saisie_detail_maj_lisere() {
+        saisie_modale_lisere("saisie_detail", $("input[name='saisie_etat']:checked").val());
+    };
 
     // Bouton Supprimer conso
     $("#form_selection_details").on('click', '#saisie_detail_supprimer', function(e) {
@@ -154,6 +156,9 @@
     // Modal : Validation
     $("#form_selection_details").on('click', '#saisie_detail_valider', function(e) {
         e.preventDefault();
+
+        // Met en forme les heures en cours de saisie (ex : « 830 » devient « 08:30 »)
+        saisie_heure_normaliser_champs("#modal_saisir_detail");
 
         // Vérification des heures saisies
         var case_tableau = dict_cases[$('#saisie_detail_key').val()];
@@ -212,8 +217,8 @@
             var heure_fin = null;
         };
 
-        var quantite = $('#saisie_detail_quantite').val();
-        if ((quantite == null) || (quantite === '') || (parseInt(quantite) < 1)) {
+        var quantite = saisie_quantite_lire('#saisie_detail_quantite');
+        if (quantite === null) {
             toastr.error(("La quantité saisie n'est pas valide"));
             return false;
         }
@@ -230,7 +235,7 @@
         var infos = {
             heure_debut: heure_debut,
             heure_fin: heure_fin,
-            quantite: parseInt(quantite),
+            quantite: quantite,
             groupe: parseInt(groupe),
             etat: etat,
         };

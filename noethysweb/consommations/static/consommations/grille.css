@@ -715,6 +715,676 @@ td.colonne_informations {
      -khtml-user-select: none; /* Konqueror HTML */
        -moz-user-select: none; /* Old versions of Firefox */
         -ms-user-select: none; /* Internet Explorer/Edge */
-            user-select: none; /* Non-prefixed version, currently
+            user-select: none; /* Non-prefixed version, currently supported by Chrome, Edge, Opera and Firefox */
 }
 
+
+/* ==========================================================================
+   Style moderne de la grille des consommations
+   (gestionnaire, grille de la fiche famille, portail, pointeuse classique ;
+   la pointeuse compacte n'est pas concernée)
+   ========================================================================== */
+
+.grille-moderne {
+    --gr-fond: #f3f5f8;
+    --gr-surface: #ffffff;
+    --gr-bordure: #e3e7ed;
+    --gr-ligne: #eef1f5;
+    --gr-texte: #17202b;
+    --gr-texte-doux: #4a5563;
+    --gr-accent: var(--couleur-principale, #3c8dbc);
+}
+
+/* Tableau en carte */
+.grille-moderne#table_grille {
+    background: var(--gr-surface);
+    border: 1px solid var(--gr-bordure);
+    border-radius: 10px;
+}
+.grille-moderne #table-grille {
+    border: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin: 0;
+    color: var(--gr-texte);
+}
+.grille-moderne #table-grille th,
+.grille-moderne #table-grille td {
+    border: 0;
+    border-bottom: 1px solid var(--gr-ligne);
+}
+
+/* En-têtes de colonnes */
+.grille-moderne #table-grille thead th {
+    top: 0;
+    background: #f8f9fb;
+    color: var(--gr-texte-doux);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 8px 6px;
+    text-align: center;
+    border-bottom: 1px solid var(--gr-bordure);
+    white-space: nowrap;
+}
+
+/* Première colonne (individu ou date) */
+.grille-moderne #table-grille tbody th {
+    background: var(--gr-surface);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 10px;
+    text-align: center;
+    vertical-align: middle;
+    border-right: 1px solid var(--gr-ligne);
+}
+.grille-mode-date #table-grille tbody th,
+.grille-mode-pointeuse #table-grille tbody th {
+    min-width: 150px;
+}
+.grille-moderne #table-grille tbody tr:hover th {
+    background: #f7f9fc;
+}
+.grille-moderne .infos_inscription {
+    color: var(--gr-texte-doux);
+    font-size: 11px;
+    font-weight: 400;
+    margin-top: 1px;
+}
+.grille-moderne .infos_inscription:empty {
+    display: none;
+}
+
+/* Cases de consommation en pastilles arrondies */
+.grille-moderne #table-grille td.case.unitaire,
+.grille-moderne #table-grille td.case.horaire,
+.grille-moderne #table-grille td.case.quantite {
+    height: 48px;
+    border: 4px solid var(--gr-surface);
+    border-radius: 10px;
+    background-clip: padding-box;
+    box-shadow: inset 0 0 0 1px rgba(23, 32, 43, 0.08);
+    vertical-align: top;
+}
+.grille-moderne #table-grille td.case.ouvert:hover {
+    opacity: 1;
+    box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--gr-accent) 55%, transparent);
+}
+.grille-moderne #table-grille td.case.ouvert:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--gr-accent);
+}
+.grille-moderne #table-grille td.case.fermeture,
+.grille-moderne #table-grille td.case.blocked {
+    background-color: #f1f3f6;
+    box-shadow: none;
+}
+
+/* Largeurs minimales : sur petit écran, la grille défile plutôt que de tronquer les horaires */
+.grille-moderne #table-grille td.case.unitaire {
+    min-width: 46px;
+}
+.grille-moderne #table-grille td.case.horaire {
+    min-width: 112px;
+}
+.grille-moderne #table-grille td.case.quantite {
+    min-width: 64px;
+}
+.grille-moderne #table-grille td.case.horaire .infos {
+    white-space: nowrap;
+}
+
+/* Unités événementielles et multi-horaires : même rendu en pastilles que les autres cases */
+.grille-moderne #table-grille td.case.evenement,
+.grille-moderne #table-grille td.case.multihoraires,
+.grille-moderne #table-grille .table_evenements,
+.grille-moderne #table-grille .table_multihoraires,
+.grille-moderne #table-grille .multi_ajouter {
+    background-color: var(--gr-surface) !important;
+}
+.grille-moderne #table-grille td.case.evenement,
+.grille-moderne #table-grille td.case.multihoraires {
+    vertical-align: middle;
+}
+.grille-moderne #table-grille .table_evenements,
+.grille-moderne #table-grille .table_multihoraires {
+    border-spacing: 4px;
+    margin: 0;
+}
+.grille-moderne #table-grille .table_evenements td.case,
+.grille-moderne #table-grille .table_multihoraires td.case:not(.multi_ajouter) {
+    height: 40px;
+    border: 0 !important;
+    border-radius: 8px;
+    box-shadow: inset 0 0 0 1px rgba(23, 32, 43, 0.08);
+    vertical-align: top;
+}
+.grille-moderne #table-grille .table_evenements td.case {
+    min-width: 170px;
+}
+.grille-moderne #table-grille .table_multihoraires td.case:not(.multi_ajouter) {
+    min-width: 100px;
+}
+.grille-moderne #table-grille .table_multihoraires .infos {
+    white-space: nowrap;
+}
+.grille-moderne #table-grille .table_evenements td.case.fermeture,
+.grille-moderne #table-grille .table_evenements td.case.blocked {
+    background-color: #f1f3f6;
+    box-shadow: none;
+}
+.grille-moderne #table-grille .multi_ajouter {
+    width: 22px;
+    border: 0 !important;
+    text-align: center;
+    vertical-align: middle;
+}
+.grille-moderne #table-grille .multi_ajouter a {
+    color: var(--gr-accent);
+    font-size: 16px;
+}
+.grille-moderne #table-grille .multi_ajouter a:hover {
+    color: color-mix(in srgb, var(--gr-accent) 75%, #000);
+}
+
+/* Mémo et informations */
+.grille-moderne #table-grille td.memo {
+    color: var(--gr-texte-doux);
+    font-size: 12px;
+    vertical-align: middle;
+    padding: 4px 8px !important;
+}
+.grille-moderne #table-grille td.colonne_informations {
+    vertical-align: middle;
+}
+.grille-moderne .badge_information {
+    background-color: var(--gr-fond);
+    box-shadow: inset 0 0 0 1px var(--gr-bordure);
+}
+
+/* Unités événementielles et multi-horaires fermées ce jour-là */
+.grille-moderne #table-grille td.case.evenement.fermeture,
+.grille-moderne #table-grille td.case.multihoraires.fermeture {
+    background-color: #f1f3f6 !important;
+    background-clip: padding-box;
+    border: 4px solid var(--gr-surface);
+    border-radius: 10px;
+}
+
+/* Marge intérieure des cases : le texte, les icônes et le groupe ne touchent plus le bord de la pastille */
+.grille-moderne #table-grille td.case.unitaire,
+.grille-moderne #table-grille td.case.horaire,
+.grille-moderne #table-grille td.case.quantite,
+.grille-moderne #table-grille .table_evenements td.case,
+.grille-moderne #table-grille .table_multihoraires td.case:not(.multi_ajouter) {
+    padding: 5px 8px !important;
+}
+.grille-moderne #table-grille td.case .infos {
+    width: calc(100% - 18px);
+}
+.grille-moderne #table-grille td.case .icones {
+    top: 4px;
+    right: 6px;
+}
+.grille-moderne #table-grille td.case .groupe {
+    left: 8px;
+    bottom: 4px;
+    width: calc(100% - 16px);
+}
+
+/* Regroupement par date (fiche famille et portail avec plusieurs individus) */
+.grille-moderne #table-grille th.date_regroupement,
+.grille-moderne #table-grille td.date_regroupement {
+    background: var(--gr-fond) !important;
+    color: var(--gr-texte-doux);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 12px !important;
+    text-align: center;
+    border-bottom: 1px solid var(--gr-bordure);
+}
+
+/* Vacances scolaires (fiche famille) */
+.grille-moderne #table-grille tbody th.vacances {
+    background: #fdf8e1 !important;
+    box-shadow: inset 3px 0 0 #e9c94a;
+}
+
+/* Première colonne des grilles par date : la date tient sur une ligne */
+@media (min-width: 580px) {
+    .grille-mode-individu #table-grille tbody th,
+    .grille-mode-portail #table-grille tbody th {
+        min-width: 190px;
+        white-space: nowrap;
+    }
+}
+
+@media (max-width: 579px) {
+    .grille-mode-date #table-grille tbody th,
+    .grille-mode-pointeuse #table-grille tbody th {
+        min-width: 110px;
+        max-width: 140px;
+        width: auto;
+    }
+}
+
+
+/* ==========================================================================
+   Fenêtres de saisie de la grille : « Détail d'une consommation »,
+   « Saisie des horaires » et « Saisie de la quantité » (gestionnaire, fiche famille,
+   pointeuses et portail ; Bootstrap 4 et 5)
+   ========================================================================== */
+
+:is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite) {
+    --sd-surface: #ffffff;
+    --sd-bordure: #d5dbe3;
+    --sd-ligne: #e3e7ed;
+    --sd-texte: #17202b;
+    --sd-texte-doux: #4a5563;
+    --sd-titre-rubrique: #6b7480;
+    --sd-survol: #f3f6f9;
+    --sd-accent: var(--couleur-principale, #3c8dbc);
+    --sd-danger: #c82333;
+}
+.dark-mode :is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite),
+[data-bs-theme="dark"] :is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite) {
+    --sd-surface: #343a40;
+    --sd-bordure: #56606a;
+    --sd-ligne: #4b545c;
+    --sd-texte: #f1f4f8;
+    --sd-texte-doux: #c3ccd8;
+    --sd-titre-rubrique: #aab4c0;
+    --sd-survol: #3f474e;
+    --sd-danger: #ff8a95;
+}
+:is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite) .modal-content {
+    border: 0;
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--sd-surface);
+    color: var(--sd-texte);
+}
+:is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite) [hidden],
+:is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite) .sd-masque {
+    display: none !important;
+}
+
+/* En-tête : liseré de la couleur de l'état, individu (ou unité) et date */
+:is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite) .sd-entete {
+    background: var(--sd-surface);
+    color: var(--sd-texte);
+    border-bottom: 1px solid var(--sd-ligne);
+    padding: 14px 16px;
+    align-items: center;
+}
+:is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite) .sd-entete .modal-title {
+    flex: 1;
+    min-width: 0;
+}
+:is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite) .sd-entete .modal-title {
+    margin: 0;
+    font-size: inherit;
+    line-height: inherit;
+}
+:is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite) .sd-entete .modal-title strong {
+    font-weight: inherit;
+}
+:is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite) .sd-titre-bloc {
+    display: flex;
+    align-items: stretch;
+    gap: 10px;
+}
+:is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite) .sd-lisere {
+    flex: 0 0 6px;
+    border-radius: 3px;
+    min-height: 38px;
+}
+:is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite) .sd-titres {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+}
+:is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite) .sd-titre {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.3;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+:is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite) .sd-sous-titre {
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--sd-texte-doux);
+}
+:is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite) .sd-sous-titre:first-letter {
+    text-transform: uppercase;
+}
+:is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite) .sd-entete .close {
+    color: var(--sd-texte-doux);
+    text-shadow: none;
+    opacity: 1;
+    margin: -8px -8px -8px auto;
+    padding: 8px 10px;
+}
+
+/* Corps */
+:is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite) .sd-corps {
+    padding: 16px;
+}
+:is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite) .sd-section {
+    border: 0;
+    margin: 0 0 16px 0;
+    padding: 0;
+    min-width: 0;
+}
+/* Titres de rubriques : petites capitales espacées, comme dans le menu contextuel de la grille
+   (annule aussi le fond gris donné à toutes les « fieldset legend » par core/styles.html) */
+:is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite) .sd-legende {
+    display: block;
+    width: auto;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--sd-titre-rubrique);
+    margin: 0 0 7px 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+:is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite) .form-control {
+    background: var(--sd-surface);
+    color: var(--sd-texte);
+    border: 1px solid var(--sd-bordure);
+    border-radius: 8px;
+    height: 36px;
+    box-shadow: none;
+}
+:is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite) .form-control:focus {
+    border-color: var(--sd-accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--sd-accent) 20%, transparent);
+}
+
+:is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite) form {
+    margin: 0;
+}
+/* Horaires : champ segmenté HH:MM en gros chiffres, boutons ▲ ▼ (5 minutes) et lien « Maintenant » */
+:is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite) .sd-horaires {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+:is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite) .sd-champ label {
+    display: block;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--sd-texte-doux);
+    margin: 0 0 3px 0;
+}
+:is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite) .sd-heure {
+    position: relative;
+}
+:is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite) .sd-heure .sd-heure-saisie {
+    width: 100%;
+    min-width: 0;
+    height: 46px;
+    padding: 0 40px 0 12px;
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    font-variant-numeric: tabular-nums;
+    color: var(--sd-texte);
+}
+:is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite) .sd-heure .sd-heure-saisie::placeholder {
+    color: var(--sd-bordure);
+    font-weight: 400;
+}
+:is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite) .sd-heure .sd-heure-saisie::selection {
+    background: color-mix(in srgb, var(--sd-accent) 25%, transparent);
+    color: var(--sd-texte);
+}
+:is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite) .sd-heure .sd-heure-saisie:focus {
+    border-width: 2px;
+    padding-left: 11px;
+}
+:is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite) .sd-heure .sd-heure-saisie:disabled {
+    background: var(--sd-survol);
+    color: var(--sd-texte-doux);
+}
+:is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite) .sd-pas {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    bottom: 4px;
+    width: 28px;
+    display: flex;
+    flex-direction: column;
+}
+:is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite) .sd-pas-bouton {
+    flex: 1;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: var(--sd-texte-doux);
+    font-size: 11px;
+    line-height: 1;
+    padding: 0;
+    cursor: pointer;
+}
+:is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite) .sd-pas-bouton:hover,
+:is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite) .sd-pas-bouton:focus-visible {
+    background: var(--sd-survol);
+    color: var(--sd-accent);
+    outline: none;
+}
+:is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite) .sd-heure:has(.sd-heure-saisie:disabled) .sd-pas {
+    display: none;
+}
+:is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite) .sd-maintenant {
+    border: 0;
+    background: transparent;
+    color: var(--sd-accent);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 2px 4px;
+    margin: 4px 0 0 -4px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+:is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite) .sd-maintenant:hover,
+:is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite) .sd-maintenant:focus-visible {
+    background: color-mix(in srgb, var(--sd-accent) 12%, transparent);
+    outline: none;
+}
+:is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite) .sd-maintenant:disabled {
+    display: none;
+}
+:is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite) .sd-aide {
+    font-size: 11px;
+    color: var(--sd-texte-doux);
+    margin: 8px 0 0 0;
+}
+/* L'aide clavier n'a pas de sens sur un écran tactile */
+@media (hover: none) {
+    :is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite) .sd-aide {
+        display: none;
+    }
+}
+:is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite) .sd-lien {
+    border: 0;
+    background: transparent;
+    color: var(--sd-accent);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 0;
+    margin: 0 0 16px 0;
+    cursor: pointer;
+}
+:is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite) .sd-lien:hover {
+    text-decoration: underline;
+}
+/* Quantité : grand nombre entre deux boutons - et + */
+:is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite) .sd-quantite-bloc {
+    display: inline-flex;
+    align-items: stretch;
+    border: 1px solid var(--sd-bordure);
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--sd-surface);
+}
+:is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite) .sd-quantite-bloc:focus-within {
+    border-color: var(--sd-accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--sd-accent) 20%, transparent);
+}
+:is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite) .sd-quantite-bloc .sd-quantite {
+    width: 72px;
+    height: 46px;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    text-align: center;
+    font-size: 22px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+:is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite) .sd-quantite-pas {
+    width: 46px;
+    border: 0;
+    background: transparent;
+    color: var(--sd-texte-doux);
+    font-size: 13px;
+    cursor: pointer;
+}
+:is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite) .sd-quantite-pas:hover,
+:is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite) .sd-quantite-pas:focus-visible {
+    background: var(--sd-survol);
+    color: var(--sd-accent);
+    outline: none;
+}
+
+/* États et groupes : boutons de choix (le bouton radio reste présent mais masqué) */
+:is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite) .sd-etats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+}
+:is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite) .sd-groupes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+:is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite) .sd-choix {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0;
+    padding: 7px 10px;
+    border: 1px solid var(--sd-bordure);
+    border-radius: 8px;
+    background: var(--sd-surface);
+    color: var(--sd-texte);
+    font-size: 13px;
+    font-weight: 400;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+    user-select: none;
+}
+:is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite) .sd-choix-groupe {
+    border-radius: 16px;
+    padding: 5px 14px;
+}
+:is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite) .sd-choix input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+}
+:is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite) .sd-choix:hover {
+    background: var(--sd-survol);
+}
+:is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite) .sd-choix:has(input:checked) {
+    border: 2px solid var(--sd-accent);
+    padding: 6px 9px;
+    background: color-mix(in srgb, var(--sd-accent) 10%, var(--sd-surface));
+    font-weight: 600;
+}
+:is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite) .sd-choix-groupe:has(input:checked) {
+    padding: 4px 13px;
+}
+:is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite) .sd-choix:has(input:focus-visible) {
+    outline: 2px solid var(--sd-accent);
+    outline-offset: 2px;
+}
+:is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite) .sd-pastille {
+    flex: 0 0 auto;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+
+/* Pied : Supprimer à gauche (lien discret), Valider puis Annuler à droite */
+:is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite) .sd-pied {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 4px -16px -16px -16px;
+    padding: 12px 16px;
+    border-top: 1px solid var(--sd-ligne);
+}
+:is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite) .sd-supprimer {
+    border: 0;
+    background: transparent;
+    color: var(--sd-danger);
+    font-weight: 600;
+    padding: 6px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+:is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite) .sd-supprimer:hover,
+:is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite) .sd-supprimer:focus-visible {
+    background: color-mix(in srgb, var(--sd-danger) 10%, transparent);
+    outline: none;
+}
+:is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite) .sd-pied .btn {
+    border-radius: 8px;
+}
+:is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite) .sd-pied .btn-primary {
+    margin-left: auto;
+}
+
+:is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite) .sd-icone {
+    margin-right: 5px;
+}
+:is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite) .sd-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+#modal_saisir_quantite .modal-dialog {
+    max-width: 400px;
+}
+#modal_saisir_horaires .modal-dialog {
+    max-width: 460px;
+}
+:is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite) .sd-champ label {
+    font-weight: 400;
+}
+
+@media (max-width: 480px) {
+    :is(#modal_saisir_detail, #modal_saisir_horaires, #modal_saisir_quantite) .sd-etats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}

@@ -8,18 +8,18 @@
             <button type='button' id="annuler" name="bouton_annuler" title="Annuler" class='btn btn-danger btn-sm'><i class="fa fa-ban margin-r-5"></i>Annuler</button>
         {% endif %}
         {% if data.mode == "pointeuse" %}
-            <button type='button' id="annuler" name="bouton_annuler" title="Fermer" class='btn btn-danger btn-sm'><i class="fa fa-times margin-r-5"></i>Fermer</button>
-            <button type="button" id="parametres" name="bouton_parametres" class="btn btn-default btn-sm" title="Accéder aux paramètres"><i class="fa fa-gear margin-r-5"></i>Paramètres</button>
-            <button type="button" id="totaux" name="bouton_totaux" class="btn btn-default btn-sm" title="Accéder aux totaux"><i class="fa fa-bar-chart margin-r-5"></i>Totaux</button>
+            {# Le bouton Fermer est dans l'en-tête de la pointeuse #}
+            <button type="button" id="parametres" name="bouton_parametres" class="btn btn-default btn-sm" title="Paramètres"><i class="fa fa-sliders margin-r-5" aria-hidden="true"></i><span class="libelle_bouton">Paramètres</span></button>
+            <button type="button" id="totaux" name="bouton_totaux" class="btn btn-default btn-sm" title="Totaux"><i class="fa fa-bar-chart margin-r-5" aria-hidden="true"></i><span class="libelle_bouton">Totaux</span></button>
         {% endif %}
         {% if data.mode == "date" or data.mode == "pointeuse" %}
-            <button type="button" id="ajouter_individu" class="btn btn-default btn-sm" onclick="$('#modal_ajouter_individu').modal('show');" title="Ajouter des individus"><i class="fa fa-plus margin-r-5"></i>Individus</button>
+            <button type="button" id="ajouter_individu" class="btn btn-default btn-sm" onclick="$('#modal_ajouter_individu').modal('show');" title="Ajouter des individus"><i class="fa {% if data.mode == "pointeuse" %}fa-user-plus{% else %}fa-plus{% endif %} margin-r-5" aria-hidden="true"></i><span class="libelle_bouton">Individus</span></button>
         {% endif %}
         {% if data.mode == "individu" %}
             <button type='button' id="annuler" name="bouton_annuler" title="Annuler" class='btn btn-danger btn-sm'><i class="fa fa-ban margin-r-5"></i>Annuler</button>
         {% endif %}
 
-        <button type="button" id="outils" name="bouton_outils" class="btn btn-default btn-sm" title="Accéder aux outils"><i class="fa fa-wrench margin-r-5"></i>Outils</button>
+        <button type="button" id="outils" name="bouton_outils" class="btn btn-default btn-sm" title="Accéder aux outils"><i class="fa fa-wrench margin-r-5" aria-hidden="true"></i><span class="libelle_bouton">Outils</span></button>
 
         <div>
             <div class="input-group input-group-sm" style="width: 170px;">

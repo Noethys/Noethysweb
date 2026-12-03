@@ -1,0 +1,12 @@
+{# Champ d'heure segmenté HH:MM (comportement dans consommations/saisie_modales.js) #}
+<div class="sd-champ">
+    <label for="{{ id_champ }}">{{ libelle }}{% if requis %}<span class="sd-sr"> (obligatoire)</span>{% endif %}</label>
+    <div class="sd-heure choix_horaires">
+        <input id="{{ id_champ }}" type="text" class="form-control sd-heure-saisie" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="--:--" aria-describedby="{{ id_aide }}"{% if requis %} aria-required="true"{% endif %}/>
+        <span class="sd-pas" role="group" aria-label="Ajuster l'heure de {{ libelle|lower }}">
+            <button type="button" class="sd-pas-bouton" data-cible="{{ id_champ }}" data-minutes="5" title="Ajouter 5 minutes" aria-label="Ajouter 5 minutes"><i class="fa fa-chevron-up" aria-hidden="true"></i></button>
+            <button type="button" class="sd-pas-bouton" data-cible="{{ id_champ }}" data-minutes="-5" title="Retirer 5 minutes" aria-label="Retirer 5 minutes"><i class="fa fa-chevron-down" aria-hidden="true"></i></button>
+        </span>
+    </div>
+    <button id="{{ id_maintenant }}" class="sd-maintenant" type="button" data-cible="{{ id_champ }}" title="Insérer l'heure actuelle" aria-label="Insérer l'heure actuelle ({{ libelle|lower }})"><i class="fa fa-clock-o sd-icone" aria-hidden="true"></i>Maintenant</button>
+</div>

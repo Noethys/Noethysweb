@@ -1,0 +1,19 @@
+{# Corps de la fenêtre Saisie des horaires (commun aux versions Bootstrap 4 et 5) #}
+<div id="modal_saisir_horaires_erreurs" class="text-danger" role="alert" aria-live="assertive" aria-atomic="true"></div>
+
+<form id="form_selection_horaires" method="post" novalidate>
+    {% csrf_token %}
+    <input type="hidden" id="saisie_heure_key" value="">
+    <input type="hidden" id="saisie_heure_action" value="">
+
+    <fieldset class="sd-section">
+        <legend class="sd-legende">Horaires</legend>
+        <div class="sd-horaires">
+            {% include 'consommations/grille_saisie_champ_heure.html' with id_champ='saisie_heure_debut' id_maintenant='bouton_heure_debut' libelle='Début' id_aide='saisie_horaires_aide' requis=True %}
+            {% include 'consommations/grille_saisie_champ_heure.html' with id_champ='saisie_heure_fin' id_maintenant='bouton_heure_fin' libelle='Fin' id_aide='saisie_horaires_aide' requis=True %}
+        </div>
+        {% include 'consommations/grille_saisie_aide_heures.html' with id_aide='saisie_horaires_aide' %}
+    </fieldset>
+
+    {% include 'consommations/grille_saisie_pied.html' with id_supprimer='saisie_horaires_supprimer' id_valider='saisie_horaires_valider' %}
+</form>

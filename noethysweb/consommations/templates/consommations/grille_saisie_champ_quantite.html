@@ -1,0 +1,6 @@
+{# Champ de quantité avec boutons - / + (comportement dans consommations/saisie_modales.js) #}
+<div class="sd-quantite-bloc">
+    <button type="button" class="sd-quantite-pas" data-cible="{{ id_champ }}" data-pas="-1" title="Diminuer" aria-label="Diminuer la quantité"><i class="fa fa-minus" aria-hidden="true"></i></button>
+    <input id="{{ id_champ }}" type="text" class="form-control sd-quantite" inputmode="numeric" autocomplete="off" aria-label="{{ libelle|default:'Quantité' }}"{% if requis %} aria-required="true"{% endif %}{% if id_aide %} aria-describedby="{{ id_aide }}"{% endif %}>
+    <button type="button" class="sd-quantite-pas" data-cible="{{ id_champ }}" data-pas="1" title="Augmenter" aria-label="Augmenter la quantité"><i class="fa fa-plus" aria-hidden="true"></i></button>
+</div>

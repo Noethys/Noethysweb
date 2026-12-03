@@ -20,40 +20,7 @@
     {% block styles %}
         {% include 'core/styles.html' %}
 
-        <style>
-            #sidebar {
-                background-color: #343a40;
-                color: white;
-                height: 100%;
-                padding: 5px;
-                position: fixed;
-                left: 0;
-                top: 0;
-                width: 70px;
-                z-index: 2;
-                overflow-x: hidden;
-                overflow-y: auto;
-                display: block;
-            }
-            .content-wrapper {
-                margin-left: 70px !important;
-            }
-            @media (min-width: 838px) {
-                #table_grille {
-                    height: calc(100vh - 85px) !important;
-                }
-            }
-            @media (max-width: 837px) {
-                #table_grille {
-                    height: calc(100vh - 118px) !important;
-                }
-            }
-            @media (max-width: 478px) {
-                #table_grille {
-                    height: calc(100vh - 151px) !important;
-                }
-            }
-        </style>
+        <link rel="stylesheet" type="text/css" href="{% static 'consommations/pointeuse.css' %}">
 
     {% endblock %}
 
@@ -66,19 +33,17 @@
 
 </head>
 
-<body class="accent-lightblue border-bottom-0 layout-fixed text-sm" style="height: auto;">
+<body class="pt-body accent-lightblue border-bottom-0 layout-fixed text-sm" style="height: auto;">
 
     <div class="wrapper">
 
-        <div id="sidebar" role="navigation">
-            <div class="btn-group-vertical">
-                {% for lettre in "ABCDEFGHIJKLMNOPQRSTUVWXYZ" %}
-                    <button type="button" class="btn btn-default bg-gray bouton_alphabet">{{ lettre }}</button>
-                {% endfor %}
-            </div>
-        </div>
+        <nav id="sidebar" class="pt-index" aria-label="Aller aux individus par lettre">
+            {% for lettre in "ABCDEFGHIJKLMNOPQRSTUVWXYZ" %}
+                <button type="button" class="bouton_alphabet" title="Aller à la lettre {{ lettre }}">{{ lettre }}</button>
+            {% endfor %}
+        </nav>
 
-        <div class="content-wrapper" style="background-color: #343a40;">
+        <div class="content-wrapper">
 
             <section class="content p-0">
                 <div class="container-fluid">
@@ -94,9 +59,16 @@
                     <div class="row">
                         <div class="col-md-12" >
 
-                            <div class="pt-1">
-                                <h6 style="color: white;">{{ data.titre_grille }}</h6>
-                            </div>
+                            {# En-tête #}
+                            <header class="pt-entete">
+                                <button type="button" id="annuler" name="bouton_annuler" class="pt-bouton-icone" aria-label="Fermer la pointeuse" title="Fermer">
+                                    <i class="fa fa-chevron-left" aria-hidden="true"></i>
+                                </button>
+                                <div class="pt-titre">
+                                    <h1>Pointeuse classique</h1>
+                                    <p>{{ data.titre_grille }}</p>
+                                </div>
+                            </header>
 
                             <!-- Grille -->
                             {% include "consommations/grille_tableau.html" %}
@@ -146,9 +118,44 @@
 
     </div>
 
+    {# Indicateur d'enregistrement : voile qui bloque la saisie pendant l'enregistrement et message d'état #}
+    <div class="pt-voile" id="pt_voile" hidden></div>
+    <div class="pt-barre-attente" id="pt_barre_attente" hidden aria-hidden="true"><div></div></div>
+    <div class="pt-etat-enregistrement" id="pt_etat_enregistrement" role="status" aria-live="polite">
+        <div class="pt-pastille" id="pt_pastille" hidden>
+            <i class="fa" id="pt_pastille_icone" aria-hidden="true"></i>
+            <span id="pt_pastille_texte"></span>
+            <button type="button" class="pt-pastille-bouton" id="pt_bouton_recharger" hidden>Recharger</button>
+        </div>
+    </div>
+
+    <script type="text/javascript" src="{% static 'consommations/pointeuse.js' %}"></script>
+
     <script>
         function Get_individus() {return []}
         function Get_inscriptions() {return []}
+
+        $(function() {
+            // Index alphabétique : grise les lettres sans individu
+            var initiales = {};
+            $(".table-grille tbody th").each(function() {
+                initiales[this.innerText.trim().substring(0, 1).toUpperCase()] = true;
+            });
+            $(".pt-index .bouton_alphabet").each(function() {
+                var vide = !initiales[$(this).text().trim()];
+                $(this).toggleClass("pt-vide", vide).attr("aria-disabled", vide ? "true" : null);
+            });
+
+            // Hauteur de la grille : occupe tout l'espace sous la barre de commandes
+            function ajuster_hauteur_grille() {
+                var panneau = document.getElementById("panneau_commandes");
+                if (!panneau) {return};
+                var haut = panneau.getBoundingClientRect().bottom + window.scrollY + 10;
+                document.body.style.setProperty("--pt-hauteur-grille", Math.max(200, window.innerHeight - haut - 12) + "px");
+            }
+            ajuster_hauteur_grille();
+            $(window).on("resize load", ajuster_hauteur_grille);
+        });
     </script>
 
 </body>

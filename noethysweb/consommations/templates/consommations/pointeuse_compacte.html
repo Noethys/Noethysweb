@@ -131,7 +131,8 @@
 
     {# Moteur de la pointeuse : grille masquée (mêmes cases, mêmes contrôles, même enregistrement que la pointeuse classique) #}
     <div class="pc-source">
-        {% include "consommations/grille_tableau.html" %}
+        {# La grille source reste masquée : pas de style moderne #}
+        {% include "consommations/grille_tableau.html" with grille_sans_style=True %}
         {% include 'consommations/grille_saisie_detail.html' %}
         {% include 'consommations/grille_saisie_horaires.html' %}
         {% include 'consommations/grille_saisie_memo.html' %}

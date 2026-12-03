@@ -20,6 +20,7 @@
     <script type="text/javascript" src="{% static 'lib/clusterize/clusterize.min.js' %}"></script>
     <script type="text/javascript">var SYMBOLE_MONNAIE = "{{ SYMBOLE_MONNAIE }}";</script>
     <script type="text/javascript" src="{% static "consommations/grille.js" %}"></script>
+    <script type="text/javascript" src="{% static "consommations/saisie_modales.js" %}"></script>
     <script type="text/javascript" src="{% static 'lib/moment/moment.min.js' %}"></script>
     <script type="text/javascript" src="{% static 'lib/daterangepicker/daterangepicker.js' %}"></script>
 {% endblock scripts %}
@@ -112,7 +113,7 @@
         {% endif %}
     </div>
 
-    <div class="table noselect masquer" id="table_grille" draggable="false" data-bs-theme="light">
+    <div class="table noselect masquer{% if not grille_sans_style %} grille-moderne grille-mode-{{ data.mode }}{% endif %}" id="table_grille" draggable="false" data-bs-theme="light">
         <table id="table-grille" class="table table-bordered table-grille bg-white"
                border="1" cellpadding="8" cellspacing="0"
                {% if data.mode != "portail" %}style="min-width: 400px;" {% endif %}aria-label="Planning des réservations">

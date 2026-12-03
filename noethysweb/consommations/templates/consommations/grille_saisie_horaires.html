@@ -1,146 +1,28 @@
-{% load crispy_forms_tags %}
 {% load static %}
 {% load embed %}
 
 
+{# Modal Saisir les horaires d'une conso (Bootstrap 5 pour le portail, Bootstrap 4 ailleurs) #}
 {% if version_bootstrap == 5 %}
 
-    {# Modal Saisir les horaires d'une conso - Version bootstrap 5#}
     {% embed 'portail/modal.html' with mode_static=True %}
         {% block modal_id %}modal_saisir_horaires{% endblock %}
-        {% block modal_titre %}<i class="fa fa-clock-o me-2" aria-hidden="true"></i>Saisie des horaires{% endblock %}
-        {% block modal_theme %}bg-primary-subtle{% endblock %}
-        {% block modal_body %}
-
-            {# Zone d'erreurs - rôle alert pour lecteurs d'écran #}
-            <div id="modal_saisir_horaires_erreurs" class="text-danger" role="alert" aria-live="assertive" aria-atomic="true"></div>
-
-            <form id="form_selection_horaires" method="post" novalidate>
-                {% csrf_token %}
-                <input type="hidden" id="saisie_heure_key" value="">
-                <input type="hidden" id="saisie_heure_action" value="">
-
-                <div class="mb-3">
-                    <div class="row g-3">
-
-                        {# --- Heure de début --- #}
-                        <div class="col-md-6">
-                            <label for="saisie_heure_debut" class="form-label fw-semibold">
-                                Heure de début
-                                <span class="text-danger" aria-hidden="true"> *</span>
-                                <span class="visually-hidden">(obligatoire)</span>
-                            </label>
-                            <div class="input-group">
-                                <input id="saisie_heure_debut" type="time" class="form-control form-control-lg"
-                                    aria-required="true" aria-describedby="aide_heure_debut"/>
-                                <button id="bouton_heure_debut" class="btn btn-primary" type="button" title="Insérer l'heure actuelle pour le début"
-                                        aria-label="Insérer l'heure actuelle pour le début">
-                                    <i class="fa fa-bell" aria-hidden="true"></i>
-                                </button>
-                            </div>
-                            <div id="aide_heure_debut" class="form-text">
-                                Format attendu : HH:MM
-                            </div>
-                        </div>
-
-                        {# --- Heure de fin --- #}
-                        <div class="col-md-6">
-                            <label for="saisie_heure_fin" class="form-label fw-semibold">
-                                Heure de fin
-                                <span class="text-danger" aria-hidden="true"> *</span>
-                                <span class="visually-hidden">(obligatoire)</span>
-                            </label>
-                            <div class="input-group">
-                                <input id="saisie_heure_fin" type="time" class="form-control form-control-lg"
-                                    aria-required="true" aria-describedby="aide_heure_fin"/>
-                                <button id="bouton_heure_fin" class="btn btn-primary" type="button" title="Insérer l'heure actuelle pour la fin"
-                                        aria-label="Insérer l'heure actuelle pour la fin">
-                                    <i class="fa fa-bell" aria-hidden="true"></i>
-                                </button>
-                            </div>
-                            <div id="aide_heure_fin" class="form-text">
-                                Format attendu : HH:MM
-                            </div>
-                        </div>
-
-                    </div>
-                </div>
-
-                {# --- Pied de modal avec actions --- #}
-                <div class="modal-footer px-0 pb-0">
-
-                    <button type="submit" class="btn btn-warning me-auto" name="submit_supprimer" id="saisie_horaires_supprimer"
-                        value="Supprimer" aria-label="Supprimer ces horaires">
-                        <i class="fa fa-trash me-1" aria-hidden="true"></i>
-                        Supprimer
-                    </button>
-
-                    <button type="submit" class="btn btn-primary" name="submit_valider" id="saisie_horaires_valider"
-                        value="Valider" aria-label="Valider la saisie des horaires">
-                        <i class="fa fa-check me-1" aria-hidden="true"></i>
-                        Valider
-                    </button>
-
-                    <button type="button" class="btn btn-danger" data-bs-dismiss="modal" aria-label="Annuler et fermer la fenêtre de saisie des horaires">
-                        <i class="fa fa-ban me-1" aria-hidden="true"></i>
-                        Annuler
-                    </button>
-
-                </div>
-
-            </form>
-
-        {% endblock %}
-
+        {% block modal_id_label %}saisie_horaires_entete{% endblock %}
+        {% block modal_titre_id %}saisie_horaires_entete{% endblock %}
+        {% block modal_theme %}sd-entete{% endblock %}
+        {% block modal_titre %}{% include 'consommations/grille_saisie_entete.html' with prefixe='saisie_horaires' titre_defaut='Saisie des horaires' %}{% endblock %}
+        {% block modal_body_classe %}sd-corps{% endblock %}
+        {% block modal_body %}{% include 'consommations/grille_saisie_horaires_corps.html' %}{% endblock %}
     {% endembed %}
 
 {% else %}
 
-    {# Modal Saisir les horaires d'une conso - Version Bootstrap 4 #}
     {% embed 'core/modal.html' %}
         {% block modal_id %}modal_saisir_horaires{% endblock %}
-        {% block modal_titre %}Saisie des horaires{% endblock %}
-        {% block modal_body %}
-            <div id="modal_erreurs" class="text-red"></div>
-
-            <form id="form_selection_horaires" method="post">
-                {% csrf_token %}
-                <input type="hidden" id="saisie_heure_key" value="">
-                <input type="hidden" id="saisie_heure_action" value="">
-
-                <div class="form-group">
-                    <div class="controls">
-                        <div class="row">
-                            <div class="col-md-6">
-                                <label for="saisie_heure_debut" class="col-form-label">Début</label>
-                                <div class="input-group date choix_horaires">
-                                    <input id="saisie_heure_debut" type="time" class="form-control form-control-lg"/>
-                                    <div class="input-group-append">
-                                        <button id="bouton_heure_debut" class="btn btn-primary" type="button" title="Insérer l'heure actuelle"><i class="fa fa-bell"></i></button>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <label for="saisie_heure_fin" class="col-form-label">Fin</label>
-                                <div class="input-group date choix_horaires">
-                                    <input id="saisie_heure_fin" type="time" class="form-control form-control-lg"/>
-                                    <div class="input-group-append">
-                                        <button id="bouton_heure_fin" class="btn btn-primary" type="button" title="Insérer l'heure actuelle"><i class="fa fa-bell"></i></button>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="buttonHolder">
-                    <div class="modal-footer d-flex" style="padding-bottom:0px;padding-right:0px;padding-left:0px;">
-                        <button type="submit" class="btn btn-warning mr-auto p-2" name="submit_supprimer" title="Supprimer" id="saisie_horaires_supprimer" value="Supprimer"><i class="fa fa-trash margin-r-5"></i>Supprimer</button>
-                        <button type="submit" class="btn btn-primary p-2" name="submit_valider" title="Valider" id="saisie_horaires_valider" value="Valider"><i class="fa fa-check margin-r-5"></i>Valider</button>
-                        <button type="button" class="btn btn-danger p-2" data-dismiss="modal"><i class='fa fa-ban margin-r-5'></i>Annuler</button>
-                    </div>
-                </div>
-            </form>
-        {% endblock %}
+        {% block modal_theme %}sd-entete{% endblock %}
+        {% block modal_titre %}{% include 'consommations/grille_saisie_entete.html' with prefixe='saisie_horaires' titre_defaut='Saisie des horaires' %}{% endblock %}
+        {% block modal_body_classe %}sd-corps{% endblock %}
+        {% block modal_body %}{% include 'consommations/grille_saisie_horaires_corps.html' %}{% endblock %}
     {% endembed %}
 
 {% endif %}
@@ -158,25 +40,17 @@
             var case_tableau = dict_cases[$('#saisie_heure_key').val()];
 
             // Vérifie si des heures sont fixes
-            $("#saisie_heure_debut").prop('disabled', dict_unites[case_tableau.unite].heure_debut_fixe);
-            $("#bouton_heure_debut").prop('disabled', dict_unites[case_tableau.unite].heure_debut_fixe);
-            $("#saisie_heure_fin").prop('disabled', dict_unites[case_tableau.unite].heure_fin_fixe);
-            $("#bouton_heure_fin").prop('disabled', dict_unites[case_tableau.unite].heure_fin_fixe);
-        });
+            saisie_heure_fixer("#saisie_heure_debut", dict_unites[case_tableau.unite].heure_debut_fixe);
+            saisie_heure_fixer("#saisie_heure_fin", dict_unites[case_tableau.unite].heure_fin_fixe);
 
-        $("#bouton_heure_debut").on('click', function(e) {
-            $('#saisie_heure_debut').val(moment().format('HH:mm'));
-        });
-
-        $("#bouton_heure_fin").on('click', function(e) {
-            $('#saisie_heure_fin').val(moment().format('HH:mm'));
+            // Heures au format HH:MM et contexte affiché dans l'en-tête
+            saisie_heure_normaliser_champs("#modal_saisir_horaires");
+            saisie_modale_entete(case_tableau, "saisie_horaires", "Saisie des horaires");
         });
 
         $('#modal_saisir_horaires').on('shown.bs.modal', function () {
-            $("#saisie_heure_debut").focus();
-            if (dict_unites[case_tableau.unite].heure_debut_fixe) {
-                $("#saisie_heure_fin").focus();
-            }
+            var case_tableau = dict_cases[$('#saisie_heure_key').val()];
+            saisie_heure_focus(document.getElementById(dict_unites[case_tableau.unite].heure_debut_fixe ? "saisie_heure_fin" : "saisie_heure_debut"));
         });
 
         $('#modal_saisir_horaires').on('keypress', function(e) {
@@ -199,6 +73,9 @@
     $("#form_selection_horaires").on('click', '#saisie_horaires_valider', function(e) {
         e.preventDefault();
         var case_tableau = dict_cases[$('#saisie_heure_key').val()];
+
+        // Met en forme les heures en cours de saisie (ex : « 830 » devient « 08:30 »)
+        saisie_heure_normaliser_champs("#modal_saisir_horaires");
 
         // Vérification des heures saisies
         var heure_debut = moment($('#saisie_heure_debut').val().slice(0, 5), "HH:mm", true);
