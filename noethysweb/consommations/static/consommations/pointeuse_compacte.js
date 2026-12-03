@@ -21,6 +21,11 @@
 
     var vue = {unite: null, filtre: "tous", recherche: "", fiche: null, reouvrir_fiche: false, pret: false};
 
+    // Pointage par lot : individus décochés (les attendus visibles sont cochés par défaut),
+    // dernier lot enregistré (pour le bouton "Annuler") et message à afficher à la fin de l'enregistrement
+    var lot = {actif: false, decoches: new Set(), annulation: null, message: null, minuteur_annulation: null};
+    var DUREE_ANNULATION_LOT = 10000;
+
     // Enregistrement : "repos", "encours" ou "echec". Pendant un enregistrement et après un échec, la saisie est bloquée
     // (comme avec la fenêtre "Veuillez patienter" de la pointeuse classique) pour ne perdre aucun pointage.
     var enregistrement = {etat: "repos", minuteur_message: null, focus: null, quitter_autorise: false};
@@ -108,11 +113,11 @@
         return !!(unite.heure_fin_fixe && !unite.heure_debut_fixe);
     }
 
-    // Pointage d'une arrivée sur une réservation : passage à Présent avec l'heure actuelle comme heure de début
-    function pointer_arrivee(case_tableau) {
+    // Pointage d'une arrivée sur une réservation : passage à Présent avec l'heure actuelle (ou l'heure donnée) comme heure de début
+    function pointer_arrivee(case_tableau, heure) {
         if (case_tableau.check_compatilites_unites() === false) {return false}
         var unite = dict_unites[case_tableau.unite];
-        var heure = maintenant();
+        heure = heure || maintenant();
         if (!verifier_horaires(unite, heure, hhmm(case_tableau.consommations[0].heure_fin), false)) {return false}
         return case_tableau.modifier_conso({etat: "present", heure_debut: heure}, true);
     }
@@ -279,6 +284,10 @@
             .attr("aria-label", aria)
             .html(icone + echapper(libelle));
         $carte.attr("data-statut", statut.code);
+        var eligible = est_eligible_lot(case_tableau, statut);
+        $carte.attr("data-lot", eligible ? "oui" : "non");
+        var coche = lot.actif && eligible && !lot.decoches.has(String(inscription));
+        $carte.toggleClass("pc-lot-coche", coche).find(".pc-lot-case input").prop("checked", coche).prop("disabled", !eligible);
         // Parti : présent sur une unité du soir dont l'heure de fin (départ pointé) est passée
         $carte.attr("data-parti", (statut.code === "present" && est_unite_depart(case_tableau) && !depart_a_pointer(case_tableau, statut)) ? "oui" : "non");
 
@@ -360,6 +369,7 @@
         $(".pc-index-lettre").each(function () {
             this.disabled = !(this.getAttribute("data-lettre") in lettres);
         });
+        rendre_lot();
     }
 
     function rendre_tout() {
@@ -387,6 +397,7 @@
 
     function selectionner_unite(idunite, choix_utilisateur) {
         vue.unite = idunite;
+        lot.decoches.clear();
         // Filtres "Sur place" et "Partis" : uniquement pour les unités du soir
         var soir = unite_affichee_soir();
         $(".pc-filtre-soir").prop("hidden", !soir);
@@ -572,13 +583,21 @@
 
     function afficher_message(type, texte) {
         clearTimeout(enregistrement.minuteur_message);
-        var icones = {encours: "fa-circle-o-notch fa-spin", ok: "fa-check", echec: "fa-exclamation-triangle"};
-        $("#pc_pastille").attr("class", "pc-pastille pc-pastille-" + type).prop("hidden", false);
+        var icones = {encours: "fa-circle-o-notch fa-spin", ok: "fa-check", lot: "fa-check", echec: "fa-exclamation-triangle"};
+        $("#pc_pastille").attr("class", "pc-pastille pc-pastille-" + (type === "lot" ? "ok" : type)).prop("hidden", false);
         $("#pc_pastille_icone").attr("class", "fa " + icones[type]);
         $("#pc_pastille_texte").text(texte);
         $("#pc_bouton_recharger").prop("hidden", type !== "echec");
+        $("#pc_bouton_annuler_lot").prop("hidden", type !== "lot");
         if (type === "ok") {
             enregistrement.minuteur_message = setTimeout(function () {$("#pc_pastille").prop("hidden", true)}, 1500);
+        }
+        if (type === "lot") {
+            // Le bouton "Annuler" reste proposé quelques secondes après un pointage par lot
+            enregistrement.minuteur_message = setTimeout(function () {
+                $("#pc_pastille").prop("hidden", true);
+                lot.annulation = null;
+            }, DUREE_ANNULATION_LOT);
         }
     }
 
@@ -589,6 +608,7 @@
 
         debut_enregistrement: function () {
             if (enregistrement.etat === "echec") {return}
+            lot.annulation = null;      // Le bouton "Annuler" d'un pointage par lot n'est plus proposé après une autre saisie
             enregistrement.etat = "encours";
             bloquer_saisie(true);
             afficher_message("encours", "Enregistrement…");
@@ -599,11 +619,18 @@
             if (enregistrement.etat === "echec" || cases_touchees.length > 0) {return}
             enregistrement.etat = "repos";
             bloquer_saisie(false);
-            afficher_message("ok", "Enregistré");
+            if (lot.message) {
+                afficher_message(lot.annulation ? "lot" : "ok", lot.message);
+                lot.message = null;
+            } else {
+                afficher_message("ok", "Enregistré");
+            }
         },
 
         echec_enregistrement: function (reponse) {
             enregistrement.etat = "echec";
+            lot.annulation = null;
+            lot.message = null;
             bloquer_saisie(true);
             $("#pc_barre_attente").prop("hidden", true);
             var cause = "L'enregistrement a échoué.";
@@ -614,6 +641,208 @@
             $("#pc_bouton_recharger").trigger("focus");
         },
     };
+
+
+    // ------------------------------------ Pointage par lot ------------------------------------
+
+    // Un individu peut être pointé par lot s'il est attendu (réservation) sur une unité simple (unitaire, horaire, quantité)
+    function est_eligible_lot(case_tableau, statut) {
+        return statut.code === "attendu" && ["unitaire", "horaire", "quantite"].indexOf(case_tableau.type_case) !== -1;
+    }
+
+    // L'unité affichée est-elle une unité horaire à fin fixe et début libre (ex : garderie du matin) ?
+    function unite_affichee_arrivee() {
+        var unite = dict_unites[vue.unite];
+        return !!(unite && unite.type === "Horaire" && unite.heure_fin_fixe && !unite.heure_debut_fixe);
+    }
+
+    function get_nom_carte(carte) {return $.trim($(carte).find(".pc-nom").text())}
+
+    // Cartes concernées : attendus visibles (la recherche et les filtres servent de sélection)
+    function get_cartes_lot() {
+        return $(".pc-carte[data-lot='oui']").filter(function () {return !this.hidden}).toArray();
+    }
+
+    function get_cartes_cochees() {
+        return get_cartes_lot().filter(function (carte) {return !lot.decoches.has(String(carte.getAttribute("data-inscription")))});
+    }
+
+    function texte_pointer(nbre) {
+        return "Pointer " + nbre + (nbre > 1 ? " présents" : " présent");
+    }
+
+    function rendre_lot() {
+        if (!lot.actif) {return}
+        var nbre_lot = get_cartes_lot().length;
+        var nbre_coches = get_cartes_cochees().length;
+        $("#pc_lot_unite").text(nom_unite(vue.unite));
+        $("#pc_lot_compteur").text(nbre_lot ? nbre_coches + " sur " + nbre_lot + (nbre_lot > 1 ? " attendus cochés" : " attendu coché") : "Aucun individu attendu à pointer");
+        $("#pc_lot_valider").prop("disabled", nbre_coches === 0);
+        $("#pc_lot_valider_texte").text(texte_pointer(nbre_coches));
+    }
+
+    function activer_mode_lot(activer) {
+        if (activer && saisie_bloquee()) {return}
+        if (activer && !get_cartes_lot().length) {
+            toastr.info("Aucun individu attendu n'est à pointer sur l'unité " + nom_unite(vue.unite) + ".");
+            return;
+        }
+        lot.actif = activer;
+        lot.decoches.clear();
+        $("body").toggleClass("pc-mode-lot", activer);
+        rendre_tout();
+        if (activer) {
+            $("#pc_lot_titre").trigger("focus");
+        } else {
+            $("#pc_bouton_lot").trigger("focus");
+        }
+    }
+
+    function cocher_carte(carte, cocher) {
+        var inscription = String(carte.getAttribute("data-inscription"));
+        if (cocher) {lot.decoches.delete(inscription)} else {lot.decoches.add(inscription)}
+        $(carte).toggleClass("pc-lot-coche", cocher).find(".pc-lot-case input").prop("checked", cocher);
+        rendre_lot();
+    }
+
+    // Exécute une fonction de grille.js en récupérant ses messages au lieu de les afficher un par un
+    function capturer_messages(fonction) {
+        var messages = {erreurs: [], avertissements: []};
+        var erreur = toastr.error, avertissement = toastr.warning;
+        toastr.error = function (texte) {messages.erreurs.push(texte)};
+        toastr.warning = function (texte) {messages.avertissements.push(texte)};
+        var resultat;
+        try {resultat = fonction()} finally {
+            toastr.error = erreur;
+            toastr.warning = avertissement;
+        }
+        return {resultat: resultat, messages: messages};
+    }
+
+    function liste_noms(cartes, maximum) {
+        var noms = cartes.slice(0, maximum).map(get_nom_carte);
+        if (cartes.length > maximum) {noms.push("et " + (cartes.length - maximum) + " autre" + (cartes.length - maximum > 1 ? "s" : ""))}
+        return noms.join(", ");
+    }
+
+    function ouvrir_confirmation_lot() {
+        if (saisie_bloquee()) {return}
+        var cochees = get_cartes_cochees();
+        if (!cochees.length) {return}
+        var unite = dict_unites[vue.unite];
+        var nbre = cochees.length;
+        var html = "<p class='pc-lot-resume'><strong>" + nbre + (nbre > 1 ? " individus</strong> vont être pointés présents" : " individu</strong> va être pointé présent");
+        html += " sur l'unité <strong>" + echapper(nom_unite(vue.unite)) + "</strong>.</p>";
+
+        if (unite_affichee_arrivee()) {
+            // Arrivée libre : choix de l'heure d'arrivée
+            html += "<fieldset class='pc-lot-heure'><legend>Heure d'arrivée</legend>";
+            html += "<label class='pc-lot-choix'><input type='radio' name='pc_lot_heure' value='maintenant' checked> Maintenant <span>" + maintenant() + "</span></label>";
+            if (hhmm(unite.heure_debut)) {
+                html += "<label class='pc-lot-choix'><input type='radio' name='pc_lot_heure' value='defaut'> Heure par défaut de l'unité <span>" + hhmm(unite.heure_debut) + "</span></label>";
+            }
+            html += "</fieldset>";
+        } else if (unite_affichee_soir()) {
+            html += "<p class='pc-lot-note'><i class='fa fa-clock-o' aria-hidden='true'></i>";
+            html += hhmm(unite.heure_debut) ? "Arrivée à " + hhmm(unite.heure_debut) + " (heure fixe de l'unité). " : "";
+            html += "Les départs se pointeront ensuite un par un avec le bouton « Départ ».</p>";
+        }
+
+        var decochees = get_cartes_lot().filter(function (carte) {return cochees.indexOf(carte) === -1});
+        if (decochees.length) {
+            html += "<p class='pc-lot-exclus'><strong>Non cochés, restent attendus :</strong> " + echapper(liste_noms(decochees, 8)) + "</p>";
+        }
+        var masques = $(".pc-carte[data-lot='oui']").filter(function () {return this.hidden}).length;
+        if (masques) {
+            html += "<p class='pc-lot-exclus'>" + masques + (masques > 1 ? " autres attendus sont masqués" : " autre attendu est masqué") + " par la recherche ou les filtres et ne seront pas pointés.</p>";
+        }
+        $("#pc_lot_confirmation_corps").html(html);
+        $("#pc_lot_confirmer_texte").text(texte_pointer(nbre));
+        $("#modal_pc_lot").modal("show");
+    }
+
+    function photo_conso(case_tableau) {
+        var conso = case_tableau.consommations[0];
+        return {etat: conso.etat, heure_debut: conso.heure_debut, heure_fin: conso.heure_fin};
+    }
+
+    // Pointe une carte : mêmes règles que le bouton "Pointer" de la carte (sauf le pointage au départ, non proposé par lot)
+    function pointer_case_lot(case_tableau, choix_heure) {
+        if (est_unite_arrivee(case_tableau)) {
+            var heure = choix_heure === "defaut" ? hhmm(dict_unites[case_tableau.unite].heure_debut) : maintenant();
+            return pointer_arrivee(case_tableau, heure);
+        }
+        return case_tableau.set_etat("present");
+    }
+
+    function executer_lot() {
+        if (saisie_bloquee() || !lot.actif) {return}
+        var choix_heure = $("input[name='pc_lot_heure']:checked").val() || "maintenant";
+        var cochees = get_cartes_cochees();
+        var annulation = [], refus = [], avertissements = [];
+
+        cochees.forEach(function (carte) {
+            var case_tableau = get_case(carte.getAttribute("data-inscription"), vue.unite);
+            if (!case_tableau || !case_tableau.has_conso()) {return}
+            var avant = photo_conso(case_tableau);
+            var retour = capturer_messages(function () {return pointer_case_lot(case_tableau, choix_heure)});
+            retour.messages.avertissements.forEach(function (texte) {if (avertissements.indexOf(texte) === -1) {avertissements.push(texte)}});
+            if (retour.resultat) {
+                annulation.push({key: case_tableau.key, avant: avant, apres: photo_conso(case_tableau)});
+            } else {
+                refus.push({nom: get_nom_carte(carte), raison: retour.messages.erreurs[0] || "Pointage impossible"});
+            }
+        });
+
+        $("#modal_pc_lot").modal("hide");
+        lot.actif = false;
+        lot.decoches.clear();
+        $("body").removeClass("pc-mode-lot");
+
+        if (annulation.length) {
+            lot.annulation = annulation;
+            lot.message = annulation.length + (annulation.length > 1 ? " individus pointés présents" : " individu pointé présent");
+            if (saisie_bloquee()) {
+                // Le focus revient sur le bouton "Par lot" à la fin de l'enregistrement
+                enregistrement.focus = document.getElementById("pc_bouton_lot");
+            } else {
+                afficher_message("lot", lot.message);
+                lot.message = null;
+            }
+        }
+        avertissements.forEach(function (texte) {toastr.warning(texte)});
+        rendre_tout();
+
+        if (refus.length) {
+            var html = "<p class='pc-lot-resume'>" + (annulation.length ? "<strong>" + annulation.length + "</strong> pointé" + (annulation.length > 1 ? "s" : "") + ", " : "");
+            html += "<strong>" + refus.length + "</strong> non pointé" + (refus.length > 1 ? "s" : "") + " :</p><ul class='pc-lot-refus'>";
+            refus.forEach(function (item) {html += "<li><strong>" + echapper(item.nom) + "</strong> : " + echapper(item.raison) + "</li>"});
+            html += "</ul>";
+            $("#pc_lot_compte_rendu_corps").html(html);
+            $("#modal_pc_lot_compte_rendu").modal("show");
+        }
+    }
+
+    // Annulation du dernier lot : retour à l'état d'origine des consommations qui n'ont pas été modifiées depuis
+    function annuler_lot() {
+        if (saisie_bloquee() || !lot.annulation) {return}
+        var nbre = 0;
+        lot.annulation.forEach(function (item) {
+            var case_tableau = dict_cases[item.key];
+            if (!case_tableau || !case_tableau.has_conso()) {return}
+            var actuel = photo_conso(case_tableau);
+            if (actuel.etat !== item.apres.etat || actuel.heure_debut !== item.apres.heure_debut || actuel.heure_fin !== item.apres.heure_fin) {return}
+            capturer_messages(function () {return case_tableau.modifier_conso(item.avant, true)});
+            nbre += 1;
+        });
+        lot.annulation = null;
+        if (nbre && saisie_bloquee()) {
+            lot.message = "Pointage par lot annulé";
+        } else {
+            clearTimeout(enregistrement.minuteur_message);
+            $("#pc_pastille").prop("hidden", true);
+        }
+    }
 
 
     // ------------------------------------ Branchement sur grille.js ------------------------------------
@@ -684,6 +913,7 @@
         // Appui long sur une carte : ouverture de la fiche
         var minuteur_appui = null;
         $("#pc_liste").on("touchstart", ".pc-carte", function () {
+            if (lot.actif) {return}
             var inscription = $(this).data("inscription");
             minuteur_appui = setTimeout(function () {
                 minuteur_appui = "declenche";
@@ -695,6 +925,26 @@
             if (minuteur_appui !== "declenche") {clearTimeout(minuteur_appui)}
             minuteur_appui = null;
         });
+
+        // Pointage par lot
+        $("#pc_bouton_lot").on("click", function () {activer_mode_lot(true)});
+        $("#pc_lot_quitter").on("click", function () {activer_mode_lot(false)});
+        $("#pc_lot_valider").on("click", ouvrir_confirmation_lot);
+        $("#pc_lot_confirmer").on("click", executer_lot);
+        $("#pc_bouton_annuler_lot").on("click", annuler_lot);
+        $("#pc_lot_tout_cocher, #pc_lot_tout_decocher").on("click", function () {
+            var cocher = this.id === "pc_lot_tout_cocher";
+            get_cartes_lot().forEach(function (carte) {cocher_carte(carte, cocher)});
+        });
+        $("#pc_liste").on("change", ".pc-lot-case input", function () {
+            cocher_carte($(this).closest(".pc-carte")[0], this.checked);
+        });
+        // En mode lot, un appui n'importe où sur la carte coche ou décoche l'individu
+        $("#pc_liste").on("click", ".pc-carte", function (e) {
+            if (!lot.actif || this.getAttribute("data-lot") !== "oui" || $(e.target).closest(".pc-lot-case").length) {return}
+            cocher_carte(this, !$(this).find(".pc-lot-case input").prop("checked"));
+        });
+        $("#modal_pc_lot_compte_rendu").on("hidden.bs.modal", function () {$("#pc_bouton_lot").trigger("focus")});
 
         // Actions de la fiche
         $("#pc_fiche_corps").on("click", "button[data-key]", function () {

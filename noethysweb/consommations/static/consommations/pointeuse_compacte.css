@@ -505,9 +505,16 @@
 }
 
 .pc-vide {
+    flex: 1;
+    min-width: 0;
     padding: 24px 16px;
     text-align: center;
     color: var(--pc-texte-doux);
+}
+
+/* Message affiché (liste vide ou aucun résultat) : il prend toute la largeur à la place de la liste */
+.pc-corps:has(.pc-vide:not([hidden])) .pc-liste {
+    display: none;
 }
 
 /* Index alphabétique */
@@ -548,7 +555,7 @@
     bottom: 0;
     z-index: 10;
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 4px;
     padding: 6px 8px;
     padding-bottom: max(6px, env(safe-area-inset-bottom));
@@ -913,4 +920,277 @@
 @media (prefers-reduced-motion: reduce) {
     .pc-barre-attente div { animation: none; margin-left: 30%; }
     .pc-pastille .fa-spin { animation: none; }
+}
+
+/* Pointage par lot */
+.pc-lot-bandeau {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 10px 12px;
+    margin: 0 12px;
+    border-radius: 12px;
+    background: #e3eefb;
+    color: #0b3f78;
+    font-size: 14px;
+}
+
+.dark-mode .pc-lot-bandeau {
+    background: #1b2f4a;
+    color: #cfe3ff;
+}
+
+.pc-mode-lot .pc-lot-bandeau {
+    display: flex;
+}
+
+.pc-lot-bandeau-texte {
+    flex: 1 1 100%;
+    min-width: 0;
+    margin: 0;
+    line-height: 1.3;
+}
+
+.pc-lot-bandeau-texte strong {
+    font-size: 15px;
+    margin-right: 6px;
+}
+
+.pc-lot-lien {
+    flex: 1;
+    min-height: 40px;
+    padding: 0 10px;
+    border: 1px solid currentColor;
+    border-radius: 10px;
+    background: transparent;
+    color: inherit;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+/* Case à cocher des cartes (visible en mode lot uniquement) */
+.pc-lot-case {
+    display: none;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin: 0 -6px 0 -4px;
+    cursor: pointer;
+}
+
+.pc-lot-case input {
+    width: 24px;
+    height: 24px;
+    accent-color: var(--pc-present);
+    cursor: pointer;
+}
+
+.pc-mode-lot .pc-carte[data-lot="oui"] .pc-lot-case {
+    display: flex;
+}
+
+.pc-mode-lot .pc-carte[data-lot="oui"] .pc-action,
+.pc-mode-lot .pc-carte .pc-plus {
+    display: none;
+}
+
+.pc-mode-lot .pc-carte[data-lot="oui"] {
+    cursor: pointer;
+}
+
+.pc-mode-lot .pc-carte.pc-lot-coche {
+    border-color: var(--pc-present);
+    box-shadow: inset 0 0 0 1px var(--pc-present);
+}
+
+/* Cartes non concernées (déjà pointées, absentes, fermées) : affichées en retrait */
+.pc-mode-lot .pc-carte[data-lot="non"] {
+    opacity: .6;
+}
+
+.pc-mode-lot .pc-carte[data-lot="non"] .pc-action {
+    pointer-events: none;
+    margin-right: 6px;
+}
+
+/* Barre d'action du mode lot (remplace la barre de commandes) */
+.pc-lot-barre {
+    display: none;
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
+    gap: 8px;
+    padding: 10px 12px;
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+    background: var(--pc-surface);
+    border-top: 1px solid var(--pc-bordure);
+}
+
+.pc-mode-lot .pc-lot-barre {
+    display: flex;
+}
+
+.pc-mode-lot .pc-barre {
+    display: none;
+}
+
+.pc-lot-quitter {
+    flex: none;
+    min-height: 52px;
+    padding: 0 16px;
+    border: 1.5px solid var(--pc-bordure-forte);
+    border-radius: 12px;
+    background: var(--pc-surface);
+    color: var(--pc-texte);
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.pc-lot-valider {
+    flex: 1;
+    min-height: 52px;
+    border: none;
+    border-radius: 12px;
+    background: var(--pc-present);
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.pc-lot-valider:disabled {
+    background: var(--pc-neutre-fond);
+    color: var(--pc-texte-doux);
+    cursor: default;
+}
+
+/* Fenêtre de confirmation */
+.pc-lot-modal-titre {
+    flex: 1;
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.pc-lot-confirmation .modal-body {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.pc-lot-resume {
+    margin: 0;
+    font-size: 16px;
+}
+
+.pc-lot-resume strong {
+    font-size: 20px;
+}
+
+.pc-lot-heure {
+    border: none;
+    margin: 0;
+    padding: 0;
+}
+
+.pc-lot-heure legend {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--pc-texte-doux);
+    text-transform: uppercase;
+    letter-spacing: .03em;
+    margin-bottom: 6px;
+}
+
+.pc-lot-choix {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+    padding: 0 12px;
+    border: 1.5px solid var(--pc-bordure-forte);
+    border-radius: 12px;
+    margin-bottom: 6px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.pc-lot-choix input {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--pc-accent);
+}
+
+.pc-lot-choix:has(input:checked) {
+    border-color: var(--pc-accent);
+    box-shadow: inset 0 0 0 1px var(--pc-accent);
+}
+
+.pc-lot-choix span {
+    margin-left: auto;
+    color: var(--pc-texte-doux);
+    font-weight: 400;
+    font-size: 13px;
+}
+
+.pc-lot-note {
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--pc-neutre-fond);
+    color: var(--pc-texte-doux);
+    font-size: 13px;
+}
+
+.pc-lot-note .fa {
+    margin-right: 6px;
+}
+
+.pc-lot-exclus {
+    margin: 0;
+    font-size: 13px;
+    color: var(--pc-texte-doux);
+}
+
+.pc-lot-exclus strong {
+    color: var(--pc-texte);
+}
+
+.pc-lot-confirmation .modal-footer {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 8px;
+}
+
+.pc-lot-confirmation .modal-footer .btn {
+    min-height: 48px;
+    border-radius: 12px;
+    font-weight: 700;
+    margin: 0;
+}
+
+.pc-lot-confirmation .btn-success {
+    flex: 1;
+    background: var(--pc-present);
+    border-color: var(--pc-present);
+}
+
+/* Compte rendu : individus non pointés */
+.pc-lot-refus {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 14px;
+}
+
+/* Bouton Annuler de la pastille après un pointage par lot */
+.pc-pastille-ok .pc-pastille-bouton {
+    color: #1e7b34;
+}
+
+/* Fenêtre ouverte (compte rendu d'un lot...) : la pastille d'état passe en haut de l'écran pour ne pas masquer les boutons */
+body.modal-open .pc-etat-enregistrement {
+    top: max(12px, env(safe-area-inset-top));
+    bottom: auto;
 }

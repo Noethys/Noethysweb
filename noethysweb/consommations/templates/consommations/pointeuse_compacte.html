@@ -102,6 +102,16 @@
             </div>
         </div>
 
+        {# Pointage par lot : bandeau affiché en mode lot #}
+        <div class="pc-lot-bandeau" id="pc_lot_bandeau" role="region" aria-label="Pointage par lot">
+            <p class="pc-lot-bandeau-texte" id="pc_lot_titre" tabindex="-1">
+                <strong>Pointage par lot · <span id="pc_lot_unite"></span></strong>
+                <span id="pc_lot_compteur" aria-live="polite"></span>
+            </p>
+            <button type="button" class="pc-lot-lien" id="pc_lot_tout_cocher">Tout cocher</button>
+            <button type="button" class="pc-lot-lien" id="pc_lot_tout_decocher">Tout décocher</button>
+        </div>
+
         {# Liste des individus #}
         <main class="pc-corps">
             <ul class="pc-liste" id="pc_liste" aria-label="Individus">
@@ -124,8 +134,15 @@
         <nav class="pc-barre" aria-label="Commandes">
             <button type="button" name="bouton_totaux" class="pc-barre-bouton"><i class="fa fa-bar-chart" aria-hidden="true"></i><span>Totaux</span></button>
             <button type="button" class="pc-barre-bouton" onclick="$('#modal_ajouter_individu').modal('show');"><i class="fa fa-user-plus" aria-hidden="true"></i><span>Ajouter</span></button>
+            <button type="button" class="pc-barre-bouton" id="pc_bouton_lot" title="Pointer plusieurs individus en une fois"><i class="fa fa-check-square-o" aria-hidden="true"></i><span>Par lot</span></button>
             <button type="button" name="bouton_outils" class="pc-barre-bouton"><i class="fa fa-wrench" aria-hidden="true"></i><span>Outils</span></button>
         </nav>
+
+        {# Barre d'action du mode lot (remplace la barre de commandes) #}
+        <div class="pc-lot-barre" role="group" aria-label="Pointage par lot">
+            <button type="button" class="pc-lot-quitter" id="pc_lot_quitter">Quitter</button>
+            <button type="button" class="pc-lot-valider" id="pc_lot_valider" disabled><i class="fa fa-check" aria-hidden="true"></i> <span id="pc_lot_valider_texte">Pointer</span></button>
+        </div>
 
     </div>
 
@@ -148,6 +165,7 @@
             <i class="fa" id="pc_pastille_icone" aria-hidden="true"></i>
             <span id="pc_pastille_texte"></span>
             <button type="button" class="pc-pastille-bouton" id="pc_bouton_recharger" hidden>Recharger</button>
+            <button type="button" class="pc-pastille-bouton" id="pc_bouton_annuler_lot" hidden>Annuler</button>
         </div>
     </div>
 
@@ -175,6 +193,43 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-primary btn-block pc-fiche-fermer" data-dismiss="modal">Terminé</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# Pointage par lot : confirmation #}
+    <div class="modal fade pc-fiche pc-lot-confirmation" id="modal_pc_lot" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="pc_lot_confirmation_titre">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title pc-lot-modal-titre" id="pc_lot_confirmation_titre">Pointage par lot</h2>
+                    <button type="button" class="pc-bouton-icone" data-dismiss="modal" aria-label="Fermer">
+                        <i class="fa fa-times" aria-hidden="true"></i>
+                    </button>
+                </div>
+                <div class="modal-body" id="pc_lot_confirmation_corps"></div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-success" id="pc_lot_confirmer"><i class="fa fa-check margin-r-5" aria-hidden="true"></i><span id="pc_lot_confirmer_texte">Pointer</span></button>
+                    <button type="button" class="btn btn-danger" data-dismiss="modal"><i class="fa fa-ban margin-r-5" aria-hidden="true"></i>Annuler</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# Pointage par lot : compte rendu des individus non pointés #}
+    <div class="modal fade pc-fiche pc-lot-confirmation" id="modal_pc_lot_compte_rendu" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="pc_lot_compte_rendu_titre">
+        <div class="modal-dialog modal-dialog-scrollable" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title pc-lot-modal-titre" id="pc_lot_compte_rendu_titre">Pointage par lot</h2>
+                    <button type="button" class="pc-bouton-icone" data-dismiss="modal" aria-label="Fermer">
+                        <i class="fa fa-times" aria-hidden="true"></i>
+                    </button>
+                </div>
+                <div class="modal-body" id="pc_lot_compte_rendu_corps"></div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-danger" data-dismiss="modal"><i class="fa fa-close margin-r-5" aria-hidden="true"></i>Fermer</button>
                 </div>
             </div>
         </div>
