@@ -50,6 +50,14 @@
                     },
                     excelstyles: ['background-color', 'color', 'font-size', 'font-weight'],
                     pdfmake: {enabled: true},
+                    // Nombres affichés au format français (toLocaleString("fr-FR") : virgule décimale et espace fine insécable
+                    // pour les milliers). Sans ce réglage, tableExport prend la virgule pour un séparateur de milliers
+                    // et l'export Excel transforme 4,8 en 48. Valeurs identiques en entrée et en sortie pour ne pas modifier
+                    // les exports CSV et PDF.
+                    numbers: {
+                        html: {decimalMark: ',', thousandsSeparator: '\u202F'},
+                        output: {decimalMark: ',', thousandsSeparator: '\u202F'},
+                    },
                 },
                 // iconSize: 'md',
                 iconsPrefix: 'fa',
