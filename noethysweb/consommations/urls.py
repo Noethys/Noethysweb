@@ -8,7 +8,7 @@ from core.views import toc
 from parametrage.views import calendrier
 from consommations.forms import grille_forfaits
 from consommations.views import grille, gestionnaire, suivi_consommations, etat_global, synthese_consommations, liste_attente, liste_absences, edition_liste_conso, \
-                                pointeuse, liste_consommations, liste_repas, etat_nomin, liste_durees, consommations_traitement_lot, assistant_traitement_lot, evolution_reservations, \
+                                pointeuse, pointeuse_compacte, liste_consommations, liste_repas, etat_nomin, liste_durees, consommations_traitement_lot, assistant_traitement_lot, evolution_reservations, \
                                 detail_consommations, liste_demandes, liste_reservations_a_payer, suivi_pointage, analyse_ia_frequentation, statistiques_consommations, frequentation_caf #, pointeuse_barcodes
 from core.decorators import secure_ajax
 
@@ -23,6 +23,8 @@ urlpatterns = [
     path('consommations/gestionnaire_consommations', gestionnaire.View.as_view(), name='gestionnaire_conso'),
     path('consommations/gestionnaire_consommations/<str:date>/<int:idactivite>', gestionnaire.View.as_view(), name='gestionnaire_conso'),
     path('consommations/pointeuse_consommations', pointeuse.View.as_view(), name='pointeuse_conso'),
+    path('consommations/pointeuse_compacte', pointeuse_compacte.View.as_view(), name='pointeuse_compacte'),
+    path('consommations/pointeuse_compacte/<str:date>/<int:idactivite>', pointeuse_compacte.View.as_view(), name='pointeuse_compacte'),
     # path('consommations/pointeuse_barcodes', pointeuse_barcodes.View.as_view(), name='pointeuse_barcodes'),
     path('consommations/suivi_consommations', suivi_consommations.View.as_view(), name='suivi_consommations'),
     path('consommations/detail_consommations/<str:donnee>', detail_consommations.View.as_view(), name='detail_consommations'),

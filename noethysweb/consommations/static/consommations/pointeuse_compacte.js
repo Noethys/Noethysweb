@@ -1,0 +1,758 @@
+// Pointeuse compacte : affichage en liste pour smartphones et tablettes.
+// Le moteur reste celui de grille.js en mode "pointeuse" : les cases (dict_cases) sont créées dans la grille masquée,
+// et cette vue ne fait que les afficher et appeler leurs méthodes (contrôles, facturation et enregistrement inchangés).
+
+(function () {
+    "use strict";
+
+    var LIBELLES_ETATS = {
+        reservation: "Réservé",
+        apayer: "À régler",
+        present: "Présent",
+        absentj: "Abs. justifiée",
+        absenti: "Abs. injustifiée",
+        attente: "En attente",
+        refus: "Refusé",
+        demande: "Demande",
+    };
+
+    // États proposés dans la fiche (les autres états restent accessibles par le bouton "Détail")
+    var ETATS_FICHE = [["present", "Présent"], ["reservation", "Réservation"], ["absentj", "Abs. justifiée"], ["absenti", "Abs. injustifiée"]];
+
+    var vue = {unite: null, filtre: "tous", recherche: "", fiche: null, reouvrir_fiche: false, pret: false};
+
+    // Enregistrement : "repos", "encours" ou "echec". Pendant un enregistrement et après un échec, la saisie est bloquée
+    // (comme avec la fenêtre "Veuillez patienter" de la pointeuse classique) pour ne perdre aucun pointage.
+    var enregistrement = {etat: "repos", minuteur_message: null, focus: null, quitter_autorise: false};
+    var rendu_planifie = false;
+    var CLE_STOCKAGE_UNITE = "noethysweb_pointeuse_compacte_unite_" + pc_activite;
+
+
+    // ------------------------------------ Outils ------------------------------------
+
+    function maintenant() {return moment().format("HH:mm")}
+    function hhmm(heure) {return heure ? String(heure).substring(0, 5) : ""}
+    function normaliser(texte) {return (texte || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()}
+    function echapper(texte) {return $("<div>").text(texte === null || texte === undefined ? "" : String(texte)).html()}
+    function nom_unite(idunite) {return dict_unites[idunite] ? dict_unites[idunite].nom : ""}
+
+    function get_case(inscription, idunite) {
+        return dict_cases[pc_date + "_" + inscription + "_" + idunite] || null;
+    }
+
+    // Cases qui portent réellement les consommations : la case elle-même, ou ses cases filles (événements, multihoraires)
+    function get_cases_filles(case_tableau) {
+        if (!case_tableau) {return []}
+        var prefixe = null;
+        if (case_tableau.type_case === "evenement") {prefixe = "event_" + case_tableau.key + "_"}
+        if (case_tableau.type_case === "multihoraires") {prefixe = "multi_" + case_tableau.key + "_"}
+        if (prefixe === null) {return [case_tableau]}
+        return Object.keys(dict_cases).filter(function (key) {return key.indexOf(prefixe) === 0}).map(function (key) {return dict_cases[key]});
+    }
+
+    function get_consommations(case_tableau) {
+        if (!case_tableau) {return []}
+        if (case_tableau.type_case === "multihoraires") {return case_tableau.consommations.slice()}
+        var liste = [];
+        get_cases_filles(case_tableau).forEach(function (case_fille) {liste = liste.concat(case_fille.consommations)});
+        return liste;
+    }
+
+    // Statut synthétique d'une unité pour un individu : ferme, vide, attendu, present, absentj, absenti, autre
+    function get_statut(case_tableau) {
+        if (!case_tableau) {return {code: "ferme", conso: null}}
+        var consommations = get_consommations(case_tableau);
+        var priorites = [["present", "present"], ["reservation", "attendu"], ["apayer", "attendu"], ["absenti", "absenti"], ["absentj", "absentj"],
+                         ["attente", "autre"], ["demande", "autre"], ["refus", "autre"]];
+        for (var i = 0; i < priorites.length; i++) {
+            for (var conso of consommations) {
+                if (conso.etat === priorites[i][0]) {return {code: priorites[i][1], conso: conso}}
+            }
+        }
+        return {code: "vide", conso: null};
+    }
+
+    function texte_horaires(case_tableau, conso) {
+        if (!conso) {return ""}
+        if ((case_tableau.type_case === "horaire" || case_tableau.type_case === "multi") && (conso.heure_debut || conso.heure_fin)) {
+            return (hhmm(conso.heure_debut) || "?") + "–" + (hhmm(conso.heure_fin) || "?");
+        }
+        if (case_tableau.type_case === "quantite" && conso.quantite) {return "Qté " + conso.quantite}
+        return "";
+    }
+
+    // Heure à afficher sur le bouton d'un présent (unité horaire) : l'heure qui n'est pas fixe dans le paramétrage de l'unité.
+    // Début fixe (ex : accueil du soir à partir de 17h) : on affiche l'heure de fin. Les deux heures fixes : aucune heure.
+    function get_heure_utile(case_tableau, conso) {
+        var unite = dict_unites[case_tableau.unite];
+        if (!unite.heure_debut_fixe && conso.heure_debut) {
+            return {libelle: hhmm(conso.heure_debut), aria: "arrivée à " + hhmm(conso.heure_debut)};
+        }
+        if (!unite.heure_fin_fixe && conso.heure_fin) {
+            return {libelle: "Fin " + hhmm(conso.heure_fin), aria: "fin à " + hhmm(conso.heure_fin)};
+        }
+        return null;
+    }
+
+    // Unité horaire à début fixe et fin libre (ex : accueil du soir) : c'est l'heure de départ qui compte
+    function est_unite_depart(case_tableau) {
+        if (!case_tableau || case_tableau.type_case !== "horaire") {return false}
+        var unite = dict_unites[case_tableau.unite];
+        return !!(unite.heure_debut_fixe && !unite.heure_fin_fixe);
+    }
+
+    // Unité horaire à fin fixe et début libre (ex : garderie du matin) : c'est l'heure d'arrivée qui compte
+    function est_unite_arrivee(case_tableau) {
+        if (!case_tableau || case_tableau.type_case !== "horaire") {return false}
+        var unite = dict_unites[case_tableau.unite];
+        return !!(unite.heure_fin_fixe && !unite.heure_debut_fixe);
+    }
+
+    // Pointage d'une arrivée sur une réservation : passage à Présent avec l'heure actuelle comme heure de début
+    function pointer_arrivee(case_tableau) {
+        if (case_tableau.check_compatilites_unites() === false) {return false}
+        var unite = dict_unites[case_tableau.unite];
+        var heure = maintenant();
+        if (!verifier_horaires(unite, heure, hhmm(case_tableau.consommations[0].heure_fin), false)) {return false}
+        return case_tableau.modifier_conso({etat: "present", heure_debut: heure}, true);
+    }
+
+    // Départ à pointer : présent sur une unité à début fixe, et heure de fin prévue pas encore passée
+    function depart_a_pointer(case_tableau, statut) {
+        return statut.code === "present" && est_unite_depart(case_tableau) && hhmm(statut.conso.heure_fin) > maintenant();
+    }
+
+    // Pointage "au départ uniquement" : passage à Présent avec l'heure actuelle comme heure de fin
+    function pointer_depart(case_tableau) {
+        if (case_tableau.check_compatilites_unites() === false) {return false}
+        var unite = dict_unites[case_tableau.unite];
+        var heure = maintenant();
+        if (!verifier_horaires(unite, hhmm(case_tableau.consommations[0].heure_debut), heure, false)) {return false}
+        return case_tableau.modifier_conso({etat: "present", heure_fin: heure}, true);
+    }
+
+    function get_memo(inscription) {
+        return dict_cases_memos[pc_date + "_" + inscription] || null;
+    }
+
+    function verifier_horaires(unite, heure_debut, heure_fin, silencieux) {
+        var erreur = null;
+        if (!heure_debut || !heure_fin) {erreur = "Les horaires de cette consommation sont incomplets"}
+        else if (heure_debut >= heure_fin) {erreur = "L'heure de fin doit être supérieure à l'heure de début"}
+        else if (hhmm(unite.heure_debut_min) && heure_debut < hhmm(unite.heure_debut_min)) {erreur = "L'heure de début doit être supérieure ou égale à " + hhmm(unite.heure_debut_min)}
+        else if (hhmm(unite.heure_debut_max) && heure_debut > hhmm(unite.heure_debut_max)) {erreur = "L'heure de début doit être inférieure ou égale à " + hhmm(unite.heure_debut_max)}
+        else if (hhmm(unite.heure_fin_min) && heure_fin < hhmm(unite.heure_fin_min)) {erreur = "L'heure de fin doit être supérieure ou égale à " + hhmm(unite.heure_fin_min)}
+        else if (hhmm(unite.heure_fin_max) && heure_fin > hhmm(unite.heure_fin_max)) {erreur = "L'heure de fin doit être inférieure ou égale à " + hhmm(unite.heure_fin_max)}
+        if (erreur && !silencieux) {toastr.error(erreur)}
+        return erreur === null;
+    }
+
+
+    // ------------------------------------ Actions ------------------------------------
+
+    // Création d'une consommation dans l'état demandé (mêmes contrôles que Case_xxx.ajouter())
+    function creer_consommation(case_tableau, etat) {
+        if (case_tableau.dela == "False") {toastr.error("Cette date n'est plus modifiable pour cette unité"); return false}
+        if (case_tableau.check_compatilites_unites() === false) {return false}
+
+        var unite = dict_unites[case_tableau.unite];
+        var donnees = {etat: etat};
+
+        if (case_tableau.type_case === "event") {
+            if (case_tableau.ouvrir_modal_questionnaire()) {return false}
+            donnees.evenement = case_tableau.evenement.pk;
+            donnees.heure_debut = case_tableau.evenement.heure_debut;
+            donnees.heure_fin = case_tableau.evenement.heure_fin;
+        } else if (case_tableau.type_case === "horaire" || case_tableau.type_case === "multi") {
+            // Pointage d'une arrivée : l'heure de début est l'heure actuelle (sauf si elle est fixe).
+            // Pointage "au départ uniquement" d'une unité à début fixe : l'heure de fin est l'heure actuelle.
+            var heure_debut = (etat === "present" && !unite.heure_debut_fixe) ? maintenant() : hhmm(unite.heure_debut);
+            var heure_fin = (etat === "present" && pc_pointage_horaires === "depart" && est_unite_depart(case_tableau)) ? maintenant() : hhmm(unite.heure_fin);
+            if (!verifier_horaires(unite, heure_debut, heure_fin, true)) {
+                ouvrir_detail(case_tableau, "ajouter");
+                return false;
+            }
+            donnees.heure_debut = heure_debut;
+            donnees.heure_fin = heure_fin;
+        } else {
+            if (unite.heure_debut) {donnees.heure_debut = unite.heure_debut}
+            if (unite.heure_fin) {donnees.heure_fin = unite.heure_fin}
+            if (case_tableau.type_case === "quantite") {donnees.quantite = 1}
+        }
+        case_tableau.creer_conso(donnees);
+        return true;
+    }
+
+    function appliquer_etat(case_tableau, etat) {
+        if (!case_tableau) {return false}
+        if (case_tableau.has_conso()) {
+            if (case_tableau.consommations[0].etat === etat) {return true}
+            return case_tableau.set_etat(etat);
+        }
+        return creer_consommation(case_tableau, etat);
+    }
+
+    function saisir_heure(case_tableau, champ) {
+        if (!case_tableau || !case_tableau.has_conso()) {return false}
+        var unite = dict_unites[case_tableau.unite];
+        if (champ === "heure_debut" && unite.heure_debut_fixe) {toastr.error("L'heure de début est fixe pour cette unité"); return false}
+        if (champ === "heure_fin" && unite.heure_fin_fixe) {toastr.error("L'heure de fin est fixe pour cette unité"); return false}
+        var conso = case_tableau.consommations[0];
+        var heure = maintenant();
+        var heure_debut = champ === "heure_debut" ? heure : hhmm(conso.heure_debut);
+        var heure_fin = champ === "heure_fin" ? heure : hhmm(conso.heure_fin);
+        if (!verifier_horaires(unite, heure_debut, heure_fin, false)) {return false}
+        var donnees = {};
+        donnees[champ] = heure;
+        return case_tableau.modifier_conso(donnees, true);
+    }
+
+    // Ouvre une fenêtre de saisie de la grille (détail, horaires) puis revient sur la fiche à sa fermeture
+    function ouvrir_detail(case_tableau, action) {
+        var lancer = function () {
+            if (case_tableau.type_case === "multihoraires") {case_tableau.ajouter()} else {case_tableau.detail(action)}
+        };
+        if ($("#modal_pc_fiche").hasClass("show")) {
+            vue.reouvrir_fiche = true;
+            $("#modal_pc_fiche").one("hidden.bs.modal", lancer).modal("hide");
+        } else {
+            lancer();
+        }
+    }
+
+    // Bouton principal d'une carte
+    function action_carte(inscription) {
+        if (saisie_bloquee()) {return}
+        var case_tableau = get_case(inscription, vue.unite);
+        var statut = get_statut(case_tableau);
+        var case_simple = case_tableau && ["unitaire", "horaire", "quantite"].indexOf(case_tableau.type_case) !== -1;
+        if (statut.code === "attendu" && case_simple) {
+            if (pc_pointage_horaires === "depart" && est_unite_depart(case_tableau)) {
+                pointer_depart(case_tableau);
+            } else if (est_unite_arrivee(case_tableau)) {
+                pointer_arrivee(case_tableau);
+            } else {
+                case_tableau.set_etat("present");
+            }
+        } else if (depart_a_pointer(case_tableau, statut)) {
+            saisir_heure(case_tableau, "heure_fin");
+        } else if (statut.code !== "ferme") {
+            ouvrir_fiche(inscription);
+        }
+    }
+
+
+    // ------------------------------------ Affichage des cartes ------------------------------------
+
+    function rendre_carte($carte) {
+        var inscription = $carte.data("inscription");
+        var case_tableau = get_case(inscription, vue.unite);
+        var statut = get_statut(case_tableau);
+        var nom = $.trim($carte.find(".pc-nom").text());
+        var $bouton = $carte.find(".pc-action");
+        var libelle, aria, icone = "";
+
+        if (statut.code === "ferme") {
+            libelle = "Fermé";
+            aria = nom + " : " + nom_unite(vue.unite) + " non disponible";
+        } else if (statut.code === "vide") {
+            libelle = "+ Ajouter";
+            aria = "Ajouter une consommation " + nom_unite(vue.unite) + " pour " + nom;
+        } else if (statut.code === "attendu") {
+            libelle = "Pointer";
+            var au_depart = pc_pointage_horaires === "depart" && est_unite_depart(case_tableau);
+            aria = "Pointer " + (au_depart ? "le départ" : "l'arrivée") + " de " + nom + " (" + nom_unite(vue.unite) + ")";
+        } else if (depart_a_pointer(case_tableau, statut)) {
+            libelle = "Départ";
+            icone = "<i class='fa fa-sign-out' aria-hidden='true'></i> ";
+            aria = "Pointer le départ de " + nom + ", présent (" + nom_unite(vue.unite) + ")";
+        } else {
+            var heure = (statut.code === "present" && case_tableau.type_case === "horaire") ? get_heure_utile(case_tableau, statut.conso) : null;
+            libelle = heure ? heure.libelle : LIBELLES_ETATS[statut.conso.etat];
+            if (statut.code === "present") {icone = "<i class='fa fa-check' aria-hidden='true'></i> "}
+            aria = nom + " : " + LIBELLES_ETATS[statut.conso.etat] + (heure ? ", " + heure.aria : "") + " (" + nom_unite(vue.unite) + "). Ouvrir la fiche";
+        }
+
+        $bouton.removeClass(function (index, classes) {return (classes.match(/pc-statut-\S+/g) || []).join(" ")})
+            .addClass("pc-statut-" + (depart_a_pointer(case_tableau, statut) ? "depart" : statut.code))
+            .prop("disabled", statut.code === "ferme")
+            .attr("aria-label", aria)
+            .html(icone + echapper(libelle));
+        $carte.attr("data-statut", statut.code);
+        // Parti : présent sur une unité du soir dont l'heure de fin (départ pointé) est passée
+        $carte.attr("data-parti", (statut.code === "present" && est_unite_depart(case_tableau) && !depart_a_pointer(case_tableau, statut)) ? "oui" : "non");
+
+        // Étiquettes des autres unités du jour et du mémo
+        var etiquettes = "";
+        pc_unites_visibles.forEach(function (idunite) {
+            if (idunite === vue.unite) {return}
+            var statut_autre = get_statut(get_case(inscription, idunite));
+            if (["ferme", "vide"].indexOf(statut_autre.code) !== -1) {return}
+            var libelle_unite = dict_unites[idunite].abrege || dict_unites[idunite].nom;
+            var texte_etat = LIBELLES_ETATS[statut_autre.conso.etat];
+            etiquettes += "<span class='pc-etiquette" + (statut_autre.code === "present" ? " pc-etiquette-present" : "") + "' title='" + echapper(nom_unite(idunite) + " : " + texte_etat) + "'>"
+            etiquettes += echapper(libelle_unite) + "<span class='sr-only'> : " + echapper(texte_etat) + "</span></span>";
+        });
+        var memo = get_memo(inscription);
+        if (memo && memo.texte) {
+            etiquettes += "<span class='pc-etiquette pc-etiquette-memo' title='" + echapper(memo.texte) + "'>Mémo<span class='sr-only'> : " + echapper(memo.texte) + "</span></span>";
+        }
+        $carte.find(".pc-autres").html(etiquettes);
+    }
+
+    // L'unité affichée est-elle une unité du soir (horaire, début fixe, fin libre) ?
+    function unite_affichee_soir() {
+        var unite = dict_unites[vue.unite];
+        return !!(unite && unite.type === "Horaire" && unite.heure_debut_fixe && !unite.heure_fin_fixe);
+    }
+
+    function rendre_compteurs() {
+        var nbre = {attendu: 0, present: 0, absent: 0, partis: 0};
+        $(".pc-carte").each(function () {
+            var code = this.getAttribute("data-statut");
+            if (code === "attendu") {nbre.attendu += 1}
+            if (code === "present") {nbre.present += 1}
+            if (code === "present" && this.getAttribute("data-parti") === "oui") {nbre.partis += 1}
+            if (code === "absentj" || code === "absenti") {nbre.absent += 1}
+        });
+        var total = nbre.attendu + nbre.present + nbre.absent;
+        var soir = unite_affichee_soir();
+        if (!soir) {nbre.partis = 0}
+        var sur_place = nbre.present - nbre.partis;
+        var taux = total ? Math.round(nbre.present / total * 100) : 0;
+        var taux_partis = total ? Math.round(nbre.partis / total * 100) : 0;
+        $("#pc_nb_presents").text(nbre.present);
+        $("#pc_nb_total").text(total);
+        $("#pc_nb_attendus").text(nbre.attendu + (nbre.attendu > 1 ? " attendus" : " attendu"));
+        $("#pc_nb_absents").text(nbre.absent + (nbre.absent > 1 ? " absents" : " absent"));
+        $("#pc_progression").attr("aria-valuenow", taux).attr("aria-valuetext", taux + " % de présents" + (soir ? ", dont " + nbre.partis + " partis" : ""));
+        $("#pc_progression_barre").css("width", (taux - taux_partis) + "%");
+        $("#pc_progression_partis").css("width", taux_partis + "%");
+
+        // Le soir : présents encore sur place et présents partis
+        $("#pc_compteurs_soir").prop("hidden", !soir);
+        $("#pc_nb_surplace").text(sur_place);
+        $("#pc_nb_partis").text(nbre.partis);
+        $("#pc_libelle_partis").text(nbre.partis > 1 ? "partis" : "parti");
+    }
+
+    function appliquer_filtres() {
+        var recherche = normaliser(vue.recherche);
+        var nbre_visibles = 0;
+        var lettres = {};
+        $(".pc-carte").each(function () {
+            var code = this.getAttribute("data-statut");
+            var visible = true;
+            if (recherche && normaliser(this.getAttribute("data-recherche")).indexOf(recherche) === -1) {visible = false}
+            if (vue.filtre === "attendus" && code !== "attendu") {visible = false}
+            if (vue.filtre === "presents" && code !== "present") {visible = false}
+            if (vue.filtre === "absents" && code !== "absentj" && code !== "absenti") {visible = false}
+            if (vue.filtre === "surplace" && !(code === "present" && this.getAttribute("data-parti") !== "oui")) {visible = false}
+            if (vue.filtre === "partis" && !(code === "present" && this.getAttribute("data-parti") === "oui")) {visible = false}
+            this.hidden = !visible;
+            if (visible) {
+                nbre_visibles += 1;
+                lettres[normaliser(this.getAttribute("data-lettre")).toUpperCase()] = true;
+            }
+        });
+        $("#pc_vide").prop("hidden", nbre_visibles > 0 || $(".pc-carte").length === 0);
+        if ($(".pc-carte").length === 0) {$("#pc_vide").prop("hidden", false)}
+        $(".pc-index-lettre").each(function () {
+            this.disabled = !(this.getAttribute("data-lettre") in lettres);
+        });
+    }
+
+    function rendre_tout() {
+        $(".pc-carte").each(function () {rendre_carte($(this))});
+        rendre_compteurs();
+        appliquer_filtres();
+        if (vue.fiche !== null && $("#modal_pc_fiche").hasClass("show")) {rendre_fiche()}
+    }
+
+    function planifier_rendu() {
+        if (!vue.pret || rendu_planifie) {return}
+        rendu_planifie = true;
+        window.requestAnimationFrame(function () {
+            rendu_planifie = false;
+            rendre_tout();
+        });
+    }
+
+    function choisir_filtre(filtre) {
+        vue.filtre = filtre;
+        $(".pc-filtre").each(function () {
+            this.setAttribute("aria-pressed", this.getAttribute("data-filtre") === filtre ? "true" : "false");
+        });
+    }
+
+    function selectionner_unite(idunite, choix_utilisateur) {
+        vue.unite = idunite;
+        // Filtres "Sur place" et "Partis" : uniquement pour les unités du soir
+        var soir = unite_affichee_soir();
+        $(".pc-filtre-soir").prop("hidden", !soir);
+        if (!soir && (vue.filtre === "surplace" || vue.filtre === "partis")) {choisir_filtre("tous")}
+        $(".pc-onglet").each(function () {
+            this.setAttribute("aria-pressed", parseInt(this.getAttribute("data-unite")) === idunite ? "true" : "false");
+        });
+        if (choix_utilisateur) {
+            try {localStorage.setItem(CLE_STOCKAGE_UNITE, JSON.stringify({unite: idunite, date: pc_date, horodatage: Date.now()}))} catch (e) {}
+        }
+        rendre_tout();
+    }
+
+    // Un choix d'unité fait à la main reste prioritaire pendant 30 minutes (rechargement après les paramètres, bouton Recharger...)
+    var DUREE_MEMORISATION_UNITE = 30 * 60 * 1000;
+
+    function minutes(heure) {
+        var morceaux = hhmm(heure).split(":");
+        return morceaux.length === 2 ? parseInt(morceaux[0]) * 60 + parseInt(morceaux[1]) : null;
+    }
+
+    // L'unité est-elle ouverte ce jour pour au moins un individu affiché ?
+    function unite_ouverte(idunite) {
+        return $(".pc-carte").toArray().some(function (carte) {return get_case(carte.getAttribute("data-inscription"), idunite) !== null});
+    }
+
+    // Unité la plus pertinente selon l'heure actuelle et les heures par défaut des unités :
+    // 1. une unité en cours (la plus courte si plusieurs se chevauchent, ex : Repas plutôt que Journée),
+    // 2. sinon l'unité la plus proche dans le temps : celle qui va commencer ou celle qui vient de se terminer.
+    // Les unités sans heures par défaut ou fermées ce jour sont ignorées.
+    function get_unite_selon_heure() {
+        var maintenant_min = minutes(maintenant());
+        var candidates = pc_unites_visibles.filter(function (idunite) {
+            var unite = dict_unites[idunite];
+            return unite && minutes(unite.heure_debut) !== null && minutes(unite.heure_fin) !== null && unite_ouverte(idunite);
+        });
+        var meilleure = null, meilleur_score = null;
+        candidates.forEach(function (idunite) {
+            var debut = minutes(dict_unites[idunite].heure_debut);
+            var fin = minutes(dict_unites[idunite].heure_fin);
+            var score;
+            if (debut <= maintenant_min && maintenant_min <= fin) {
+                score = fin - debut - 100000;                   // En cours : toujours prioritaire, la plus courte d'abord
+            } else if (maintenant_min < debut) {
+                score = debut - maintenant_min;                 // À venir : écart avant le début
+            } else {
+                score = maintenant_min - fin;                   // Terminée : écart depuis la fin
+            }
+            if (meilleur_score === null || score < meilleur_score) {
+                meilleure = idunite;
+                meilleur_score = score;
+            }
+        });
+        return meilleure;
+    }
+
+    // Unité sélectionnée à l'ouverture : choix récent de l'utilisateur, sinon selon l'heure, sinon la première unité ouverte
+    function get_unite_defaut() {
+        try {
+            var memoire = JSON.parse(localStorage.getItem(CLE_STOCKAGE_UNITE));
+            if (memoire && memoire.date === pc_date && Date.now() - memoire.horodatage < DUREE_MEMORISATION_UNITE && pc_unites_visibles.indexOf(memoire.unite) !== -1) {
+                return memoire.unite;
+            }
+        } catch (e) {}
+        var selon_heure = get_unite_selon_heure();
+        if (selon_heure !== null) {return selon_heure}
+        var ouvertes = pc_unites_visibles.filter(unite_ouverte);
+        if (ouvertes.length) {return ouvertes[0]}
+        return pc_unites_visibles.length ? pc_unites_visibles[0] : null;
+    }
+
+
+    // ------------------------------------ Fiche d'un individu ------------------------------------
+
+    function html_ligne(case_tableau, titre) {
+        var conso = case_tableau.has_conso() ? case_tableau.consommations[0] : null;
+        var etat_texte = conso ? LIBELLES_ETATS[conso.etat] : "Aucune consommation";
+        var horaires = texte_horaires(case_tableau, conso);
+        if (horaires) {etat_texte += " · " + horaires}
+
+        var html = "<div class='pc-ligne'>";
+        html += "<div class='pc-ligne-entete'>" + (titre ? "<span class='pc-ligne-titre'>" + echapper(titre) + "</span>" : "") + "<span class='pc-ligne-etat'>" + echapper(etat_texte) + "</span></div>";
+        html += "<div class='pc-etats' role='group' aria-label='" + echapper("État : " + (titre || nom_unite(case_tableau.unite))) + "'>";
+        ETATS_FICHE.forEach(function (etat) {
+            var actif = conso && conso.etat === etat[0];
+            html += "<button type='button' class='pc-etat' data-key='" + echapper(case_tableau.key) + "' data-etat='" + etat[0] + "' aria-pressed='" + (actif ? "true" : "false") + "'>" + etat[1] + "</button>";
+        });
+        html += "</div><div class='pc-ligne-actions'>";
+        if (conso && (case_tableau.type_case === "horaire" || case_tableau.type_case === "multi")) {
+            // Les boutons ne sont proposés que pour les heures modifiables
+            var unite = dict_unites[case_tableau.unite];
+            if (!unite.heure_debut_fixe) {
+                html += "<button type='button' data-key='" + echapper(case_tableau.key) + "' data-action='arrivee'><i class='fa fa-sign-in' aria-hidden='true'></i> Arrivée maintenant</button>";
+            }
+            if (!unite.heure_fin_fixe) {
+                html += "<button type='button' data-key='" + echapper(case_tableau.key) + "' data-action='depart'><i class='fa fa-sign-out' aria-hidden='true'></i> Départ maintenant</button>";
+            }
+        }
+        html += "<button type='button' data-key='" + echapper(case_tableau.key) + "' data-action='detail'><i class='fa fa-pencil' aria-hidden='true'></i> Détail…</button>";
+        html += "</div></div>";
+        return html;
+    }
+
+    function rendre_fiche() {
+        var inscription = vue.fiche;
+        var $carte = $(".pc-carte[data-inscription='" + inscription + "']");
+        $("#pc_fiche_titre").text($.trim($carte.find(".pc-nom").text()));
+        $("#pc_fiche_infos").text($.trim($carte.find(".pc-infos").text()));
+        $("#pc_fiche_avatar").attr("class", $carte.find(".pc-avatar").attr("class")).html($carte.find(".pc-avatar").html());
+        $("#pc_fiche_badges").empty().append($carte.find(".badges_informations").clone());
+
+        var html = "";
+        pc_unites_visibles.forEach(function (idunite) {
+            var case_tableau = get_case(inscription, idunite);
+            html += "<section class='pc-fiche-unite'><h3>" + echapper(nom_unite(idunite)) + "</h3>";
+            if (!case_tableau) {
+                html += "<p class='pc-ferme'>Non disponible ce jour pour cet individu.</p>";
+            } else if (case_tableau.type_case === "evenement") {
+                var evenements = get_cases_filles(case_tableau);
+                if (!evenements.length) {html += "<p class='pc-ferme'>Aucun événement ce jour.</p>"}
+                evenements.forEach(function (case_event) {html += html_ligne(case_event, case_event.evenement.nom)});
+            } else if (case_tableau.type_case === "multihoraires") {
+                var plages = get_cases_filles(case_tableau);
+                var nbre_conso = 0;
+                plages.forEach(function (case_multi) {
+                    if (case_multi.has_conso() || plages.length === 1) {
+                        html += html_ligne(case_multi, case_multi.has_conso() ? "Plage horaire" : "Nouvelle plage");
+                        if (case_multi.has_conso()) {nbre_conso += 1}
+                    }
+                });
+                if (nbre_conso > 0) {
+                    html += "<button type='button' class='pc-ajouter-plage' data-key='" + echapper(case_tableau.key) + "' data-action='ajouter_plage'><i class='fa fa-plus' aria-hidden='true'></i> Ajouter une plage</button>";
+                }
+            } else {
+                html += html_ligne(case_tableau, null);
+            }
+            html += "</section>";
+        });
+        if (!pc_unites_visibles.length) {html = "<p class='pc-ferme'>Aucune unité n'est ouverte à cette date.</p>"}
+
+        // Conserve le focus du bouton actif après le rafraîchissement
+        var focus = document.activeElement && $.contains(document.getElementById("pc_fiche_corps"), document.activeElement) ? document.activeElement : null;
+        var focus_etat = focus ? focus.getAttribute("data-etat") || focus.getAttribute("data-action") : null;
+        var focus_index = focus ? $("#pc_fiche_corps button").index(focus) : -1;
+        $("#pc_fiche_corps").html(html);
+        if (focus_index !== -1) {
+            var $nouveau = $("#pc_fiche_corps button").eq(focus_index);
+            if ($nouveau.length && ($nouveau.attr("data-etat") || $nouveau.attr("data-action")) === focus_etat) {$nouveau.trigger("focus")}
+        }
+
+        var memo = get_memo(inscription);
+        var $memo = $("#pc_fiche_memo");
+        if (!$memo.is(":focus")) {$memo.val(memo && memo.texte ? memo.texte : "")}
+        $memo.prop("disabled", !memo);
+    }
+
+    function ouvrir_fiche(inscription) {
+        vue.fiche = inscription;
+        rendre_fiche();
+        $("#modal_pc_fiche").modal("show");
+    }
+
+
+    // ------------------------------------ Indicateur d'enregistrement ------------------------------------
+
+    function saisie_bloquee() {return enregistrement.etat !== "repos"}
+
+    function bloquer_saisie(bloquer) {
+        if (bloquer && !document.getElementById("pc_voile").hidden) {return}
+        if (bloquer) {
+            enregistrement.focus = document.activeElement;
+        }
+        $("#pc_voile, #pc_barre_attente").prop("hidden", !bloquer);
+        $(".pc-app, #modal_pc_fiche").each(function () {
+            this.inert = bloquer;
+            this.setAttribute("aria-busy", bloquer ? "true" : "false");
+        });
+        if (!bloquer && enregistrement.focus && document.body.contains(enregistrement.focus)) {
+            try {enregistrement.focus.focus({preventScroll: true})} catch (e) {}
+            enregistrement.focus = null;
+        }
+    }
+
+    function afficher_message(type, texte) {
+        clearTimeout(enregistrement.minuteur_message);
+        var icones = {encours: "fa-circle-o-notch fa-spin", ok: "fa-check", echec: "fa-exclamation-triangle"};
+        $("#pc_pastille").attr("class", "pc-pastille pc-pastille-" + type).prop("hidden", false);
+        $("#pc_pastille_icone").attr("class", "fa " + icones[type]);
+        $("#pc_pastille_texte").text(texte);
+        $("#pc_bouton_recharger").prop("hidden", type !== "echec");
+        if (type === "ok") {
+            enregistrement.minuteur_message = setTimeout(function () {$("#pc_pastille").prop("hidden", true)}, 1500);
+        }
+    }
+
+    // Interface appelée par grille.js (fonctions facturer() et ajax_facturer())
+    window.pointeuse_compacte = {
+        delai_envoi: 300,              // Attente avant l'envoi (1000 ms dans les autres pages)
+        delai_max_reponse: 20000,      // Au-delà, l'enregistrement est considéré comme échoué
+
+        debut_enregistrement: function () {
+            if (enregistrement.etat === "echec") {return}
+            enregistrement.etat = "encours";
+            bloquer_saisie(true);
+            afficher_message("encours", "Enregistrement…");
+        },
+
+        fin_enregistrement: function () {
+            // D'autres modifications attendent encore leur envoi, ou un envoi précédent a échoué : on reste bloqué
+            if (enregistrement.etat === "echec" || cases_touchees.length > 0) {return}
+            enregistrement.etat = "repos";
+            bloquer_saisie(false);
+            afficher_message("ok", "Enregistré");
+        },
+
+        echec_enregistrement: function (reponse) {
+            enregistrement.etat = "echec";
+            bloquer_saisie(true);
+            $("#pc_barre_attente").prop("hidden", true);
+            var cause = "L'enregistrement a échoué.";
+            if (reponse && reponse.statusText === "timeout") {cause = "Le serveur ne répond pas."}
+            if (reponse && reponse.status === 0 && reponse.statusText !== "timeout") {cause = "Connexion perdue."}
+            if (reponse && reponse.status === 409 && reponse.responseJSON && reponse.responseJSON.grille_obsolete) {cause = "Les données ont été modifiées par ailleurs."}
+            afficher_message("echec", cause + " Rechargez la page pour vérifier les derniers pointages.");
+            $("#pc_bouton_recharger").trigger("focus");
+        },
+    };
+
+
+    // ------------------------------------ Branchement sur grille.js ------------------------------------
+
+    // Rafraîchit la vue à chaque mise à jour d'une case ou d'un mémo de la grille masquée
+    [Case_standard, Case_multihoraires].forEach(function (classe) {
+        var maj_affichage = classe.prototype.maj_affichage;
+        classe.prototype.maj_affichage = function () {
+            var resultat = maj_affichage.apply(this, arguments);
+            planifier_rendu();
+            return resultat;
+        };
+    });
+    ["set_memo", "importe_memo"].forEach(function (methode) {
+        var fonction = Case_memo.prototype[methode];
+        Case_memo.prototype[methode] = function () {
+            var resultat = fonction.apply(this, arguments);
+            planifier_rendu();
+            return resultat;
+        };
+    });
+
+    $(function () {
+        // Couleur des avatars
+        $(".pc-carte").each(function () {
+            $(this).find(".pc-avatar:not(.pc-avatar-photo)").addClass("pc-av-" + (parseInt(this.getAttribute("data-individu")) % 4));
+        });
+
+        // Un ajout dans les fenêtres de la grille se fait par défaut à l'état "Présent"
+        $("#mode_saisie").val("present");
+
+        // Onglets des unités
+        $(".pc-onglet").on("click", function () {selectionner_unite(parseInt(this.getAttribute("data-unite")), true)});
+
+        // Filtres et recherche
+        $(".pc-filtre").on("click", function () {
+            choisir_filtre(this.getAttribute("data-filtre"));
+            appliquer_filtres();
+        });
+        $("#pc_recherche").on("input", function () {
+            vue.recherche = this.value;
+            appliquer_filtres();
+        });
+
+        // Index alphabétique
+        $(".pc-index-lettre").on("click", function () {
+            var lettre = this.getAttribute("data-lettre");
+            var $carte = $(".pc-carte").filter(function () {
+                return !this.hidden && normaliser(this.getAttribute("data-lettre")).toUpperCase() === lettre;
+            }).first();
+            if ($carte.length) {
+                $carte[0].scrollIntoView({block: "start", behavior: "smooth"});
+                $carte.addClass("pc-surbrillance");
+                setTimeout(function () {$carte.removeClass("pc-surbrillance")}, 900);
+                var cible = $carte.find(".pc-action:enabled, .pc-plus")[0];
+                if (cible) {cible.focus({preventScroll: true})}
+            }
+        });
+
+        // Cartes
+        $("#pc_liste").on("click", ".pc-action", function () {
+            action_carte($(this).closest(".pc-carte").data("inscription"));
+        });
+        $("#pc_liste").on("click", ".pc-plus", function () {
+            ouvrir_fiche($(this).closest(".pc-carte").data("inscription"));
+        });
+
+        // Appui long sur une carte : ouverture de la fiche
+        var minuteur_appui = null;
+        $("#pc_liste").on("touchstart", ".pc-carte", function () {
+            var inscription = $(this).data("inscription");
+            minuteur_appui = setTimeout(function () {
+                minuteur_appui = "declenche";
+                ouvrir_fiche(inscription);
+            }, 550);
+        });
+        $("#pc_liste").on("touchend touchmove touchcancel", ".pc-carte", function (e) {
+            if (minuteur_appui === "declenche" && e.type === "touchend") {e.preventDefault()}
+            if (minuteur_appui !== "declenche") {clearTimeout(minuteur_appui)}
+            minuteur_appui = null;
+        });
+
+        // Actions de la fiche
+        $("#pc_fiche_corps").on("click", "button[data-key]", function () {
+            if (saisie_bloquee()) {return}
+            var case_tableau = dict_cases[this.getAttribute("data-key")];
+            if (!case_tableau) {return}
+            var etat = this.getAttribute("data-etat");
+            var action = this.getAttribute("data-action");
+            if (etat) {appliquer_etat(case_tableau, etat)}
+            if (action === "arrivee") {saisir_heure(case_tableau, "heure_debut")}
+            if (action === "depart") {saisir_heure(case_tableau, "heure_fin")}
+            if (action === "detail") {ouvrir_detail(case_tableau, case_tableau.has_conso() ? "modifier" : "ajouter")}
+            if (action === "ajouter_plage") {ouvrir_detail(case_tableau, "ajouter")}
+        });
+
+        // Mémo de la fiche (enregistré immédiatement par grille.js en mode pointeuse)
+        $("#pc_fiche_memo").on("change", function () {
+            var memo = get_memo(vue.fiche);
+            if (memo && (memo.texte || "") !== this.value) {memo.set_memo(this.value)}
+        });
+
+        // Retour sur la fiche après une saisie dans une fenêtre de la grille
+        $("#modal_saisir_detail, #modal_saisir_horaires").on("hidden.bs.modal", function () {
+            if (vue.reouvrir_fiche) {
+                vue.reouvrir_fiche = false;
+                rendre_fiche();
+                $("#modal_pc_fiche").modal("show");
+            }
+        });
+        $("#modal_pc_fiche").on("hidden.bs.modal", function () {
+            if (!vue.reouvrir_fiche) {
+                $(".pc-carte[data-inscription='" + vue.fiche + "'] .pc-plus").trigger("focus");
+                vue.fiche = null;
+            }
+        });
+
+        // Rechargement après un échec : retour à l'état réel enregistré (même date, même activité)
+        $("#pc_bouton_recharger").on("click", function () {
+            enregistrement.quitter_autorise = true;
+            window.location.href = pc_url_recharger;
+        });
+
+        // Avertissement si l'on quitte la page avant la fin d'un enregistrement ou après un échec
+        $(window).on("beforeunload", function (event) {
+            if (saisie_bloquee() && !enregistrement.quitter_autorise) {
+                event.preventDefault();
+                event.originalEvent.returnValue = "";
+                return "";
+            }
+        });
+
+        // Rafraîchissement chaque minute (les boutons "Départ" dépendent de l'heure actuelle)
+        setInterval(planifier_rendu, 60000);
+
+        // Premier affichage
+        vue.pret = true;
+        var unite_defaut = get_unite_defaut();
+        if (unite_defaut !== null) {selectionner_unite(unite_defaut)} else {rendre_tout()}
+    });
+
+})();

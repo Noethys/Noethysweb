@@ -1989,8 +1989,11 @@ function facturer(case_tableau) {
             return false;
         }
     }
-    // Si mode pointeuse, on affiche un loader
-    if ((mode === "pointeuse") && (!($(".bootbox").is(":visible")))) {
+    // Si mode pointeuse, on affiche un loader (la pointeuse compacte affiche son propre indicateur, qui bloque aussi la saisie)
+    var compacte = get_pointeuse_compacte();
+    if (compacte) {
+        compacte.debut_enregistrement();
+    } else if ((mode === "pointeuse") && (!($(".bootbox").is(":visible")))) {
         box = bootbox.dialog({
             message: "<p class='text-center mb-0'><i class='fa fa-spin fa-cog margin-r-5'></i> Veuillez patienter...</p>",
             closeButton: false, animate: false, centerVertical: true, size: "small",
@@ -2003,7 +2006,12 @@ function facturer(case_tableau) {
     chrono = setTimeout(function () {
         ajax_facturer(cases_touchees);
         cases_touchees = [];
-    }, 1000);
+    }, compacte ? compacte.delai_envoi : 1000);
+};
+
+// Pointeuse compacte : objet déclaré par pointeuse_compacte.js, absent des autres pages (gestionnaire, pointeuse classique, portail...)
+function get_pointeuse_compacte() {
+    return ((mode === "pointeuse") && (typeof window.pointeuse_compacte === "object") && window.pointeuse_compacte) ? window.pointeuse_compacte : null;
 };
 
 
@@ -2062,9 +2070,11 @@ function get_donnees_for_facturation(keys_cases_touchees) {
 // Facturation
 function ajax_facturer(cases_touchees_temp) {
     // Appel ajax
+    var compacte = get_pointeuse_compacte();
     $.ajaxQueue({
         type: "POST",
         url: url_facturer,
+        timeout: compacte ? compacte.delai_max_reponse : 0,
         data: {
             keys_cases_touchees : cases_touchees_temp,
             csrfmiddlewaretoken: csrf_token
@@ -2127,7 +2137,9 @@ function ajax_facturer(cases_touchees_temp) {
             // Masque loader du box facturation
             afficher_loader_facturation(false);
 
-            if (mode === "pointeuse") {
+            if (compacte) {
+                compacte.fin_enregistrement();
+            } else if (mode === "pointeuse") {
                 box.modal("hide");
             };
 
@@ -2139,6 +2151,12 @@ function ajax_facturer(cases_touchees_temp) {
         },
         error: function(data) {
             console.log("Erreur de facturation !");
+            // Pointeuse compacte : la saisie reste bloquée et l'utilisateur est invité à recharger la page
+            if (compacte) {
+                afficher_loader_facturation(false);
+                compacte.echec_enregistrement(data);
+                return;
+            };
             if (mode === "portail" || mode === "pointeuse") {
                 box.modal("hide");
             };

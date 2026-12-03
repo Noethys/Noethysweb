@@ -1,0 +1,220 @@
+{% load static %}
+{% load embed %}
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+
+    {% block meta %}
+        <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta name="description" content="Noethysweb">
+    {% endblock meta %}
+
+    <link rel="shortcut icon" href="{% static 'images/icone.png' %}"/>
+
+    <title>Noethysweb | {% block page_titre %}{{ page_titre }}{% endblock page_titre %}</title>
+
+    {% block styles %}
+        {% include 'core/styles.html' %}
+        <link rel="stylesheet" type="text/css" href="{% static 'consommations/pointeuse_compacte.css' %}">
+    {% endblock %}
+
+    {% block scripts %}
+        {% include 'core/scripts.html' %}
+    {% endblock %}
+
+</head>
+
+<body class="pc-body text-sm{% if afficher_photos %} pc-avec-photos{% endif %}">
+
+    {% block messages %}
+        {% include 'core/messages.html' %}
+    {% endblock %}
+
+    <script>
+        var dict_options = JSON.parse('{{ data.options_json|escapejs }}');
+        var pc_date = "{{ data.date_min|date:'Y-m-d' }}";
+        var pc_activite = {% if data.selection_activite %}{{ data.selection_activite.pk }}{% else %}null{% endif %};
+        var pc_url_recharger = "{% if data.selection_activite %}{% url 'pointeuse_compacte' date=pc_date_url idactivite=data.selection_activite.pk %}{% else %}{% url 'pointeuse_compacte' %}{% endif %}";
+        var pc_pointage_horaires = "{{ data.options.pointage_horaires|default:'arrivee_depart'|escapejs }}";
+        var pc_unites_visibles = [{% for unite in data.liste_unites_visibles %}{{ unite.pk }}{% if not forloop.last %}, {% endif %}{% endfor %}];
+    </script>
+
+    <div class="pc-app">
+
+        {# En-tête #}
+        <header class="pc-entete">
+            <div class="pc-entete-ligne">
+                <button type="button" name="bouton_annuler" class="pc-bouton-icone" aria-label="Fermer la pointeuse" title="Fermer">
+                    <i class="fa fa-chevron-left" aria-hidden="true"></i>
+                </button>
+                <div class="pc-titre">
+                    <h1>Pointeuse compacte</h1>
+                    <p>{{ data.titre_grille }}</p>
+                </div>
+                <button type="button" name="bouton_parametres" class="pc-bouton-icone" aria-label="Paramètres" title="Paramètres">
+                    <i class="fa fa-sliders" aria-hidden="true"></i>
+                </button>
+            </div>
+
+            {% if data.liste_unites_visibles %}
+                <div class="pc-onglets" role="group" aria-label="Unité affichée">
+                    {% for unite in data.liste_unites_visibles %}
+                        <button type="button" class="pc-onglet" data-unite="{{ unite.pk }}" aria-pressed="false">{{ unite.nom }}</button>
+                    {% endfor %}
+                </div>
+
+                <div class="pc-compteurs">
+                    <p class="pc-compteurs-texte" aria-live="polite">
+                        <span class="pc-compteurs-principal"><strong id="pc_nb_presents">0</strong> / <span id="pc_nb_total">0</span> présents</span>
+                        <span class="pc-compteurs-detail"><span id="pc_nb_attendus">0 attendu</span> · <span id="pc_nb_absents">0 absent</span></span>
+                    </p>
+                    <div class="pc-progression" id="pc_progression" role="progressbar" aria-label="Taux de présence" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                        <div class="pc-progression-barre" id="pc_progression_barre"></div>
+                        <div class="pc-progression-partis" id="pc_progression_partis"></div>
+                    </div>
+                    {# Unités du soir (début fixe, fin libre) : répartition des présents entre ceux qui sont encore là et ceux qui sont partis #}
+                    <p class="pc-compteurs-soir" id="pc_compteurs_soir" aria-live="polite" hidden>
+                        <span><span class="pc-legende pc-legende-surplace" aria-hidden="true"></span><strong id="pc_nb_surplace">0</strong> encore sur place</span>
+                        <span><span class="pc-legende pc-legende-partis" aria-hidden="true"></span><strong id="pc_nb_partis">0</strong> <span id="pc_libelle_partis">partis</span></span>
+                    </p>
+                </div>
+            {% endif %}
+        </header>
+
+        {# Recherche et filtres #}
+        <div class="pc-outils">
+            <label class="pc-recherche">
+                <span class="sr-only">Rechercher un individu</span>
+                <i class="fa fa-search" aria-hidden="true"></i>
+                <input type="search" id="pc_recherche" placeholder="Rechercher un individu..." autocomplete="off">
+            </label>
+            <div class="pc-filtres" role="group" aria-label="Filtrer la liste">
+                <button type="button" class="pc-filtre" data-filtre="tous" aria-pressed="true">Tous</button>
+                <button type="button" class="pc-filtre" data-filtre="attendus" aria-pressed="false">Attendus</button>
+                <button type="button" class="pc-filtre" data-filtre="presents" aria-pressed="false">Présents</button>
+                <button type="button" class="pc-filtre pc-filtre-soir" data-filtre="surplace" aria-pressed="false" hidden>Sur place</button>
+                <button type="button" class="pc-filtre pc-filtre-soir" data-filtre="partis" aria-pressed="false" hidden>Partis</button>
+                <button type="button" class="pc-filtre" data-filtre="absents" aria-pressed="false">Absents</button>
+            </div>
+        </div>
+
+        {# Liste des individus #}
+        <main class="pc-corps">
+            <ul class="pc-liste" id="pc_liste" aria-label="Individus">
+                {% for inscription in data.liste_inscriptions %}
+                    {% include "consommations/pointeuse_compacte_carte.html" with tri_prenom=tri_prenom %}
+                {% endfor %}
+            </ul>
+            <p class="pc-vide" id="pc_vide" {% if data.liste_inscriptions %}hidden{% endif %}>
+                {% if data.liste_inscriptions %}Aucun individu ne correspond à la recherche.{% else %}Aucun individu n'est attendu à cette date. Utilisez le bouton « Ajouter » pour ajouter des individus.{% endif %}
+            </p>
+
+            <nav class="pc-index" aria-label="Index alphabétique">
+                {% for lettre in "ABCDEFGHIJKLMNOPQRSTUVWXYZ" %}
+                    <button type="button" class="pc-index-lettre" data-lettre="{{ lettre }}" aria-label="Aller à la lettre {{ lettre }}">{{ lettre }}</button>
+                {% endfor %}
+            </nav>
+        </main>
+
+        {# Barre de commandes #}
+        <nav class="pc-barre" aria-label="Commandes">
+            <button type="button" name="bouton_totaux" class="pc-barre-bouton"><i class="fa fa-bar-chart" aria-hidden="true"></i><span>Totaux</span></button>
+            <button type="button" class="pc-barre-bouton" onclick="$('#modal_ajouter_individu').modal('show');"><i class="fa fa-user-plus" aria-hidden="true"></i><span>Ajouter</span></button>
+            <button type="button" name="bouton_outils" class="pc-barre-bouton"><i class="fa fa-wrench" aria-hidden="true"></i><span>Outils</span></button>
+        </nav>
+
+    </div>
+
+    {# Moteur de la pointeuse : grille masquée (mêmes cases, mêmes contrôles, même enregistrement que la pointeuse classique) #}
+    <div class="pc-source">
+        {% include "consommations/grille_tableau.html" %}
+        {% include 'consommations/grille_saisie_detail.html' %}
+        {% include 'consommations/grille_saisie_horaires.html' %}
+        {% include 'consommations/grille_saisie_memo.html' %}
+        {% include 'consommations/grille_saisie_pointage.html' %}
+        {% include 'consommations/grille_ajouter_individu.html' %}
+    </div>
+
+    {# Indicateur d'enregistrement : voile qui bloque la saisie pendant l'enregistrement et message d'état #}
+    <div class="pc-voile" id="pc_voile" hidden></div>
+    <div class="pc-barre-attente" id="pc_barre_attente" hidden aria-hidden="true"><div></div></div>
+    <div class="pc-etat-enregistrement" id="pc_etat_enregistrement" role="status" aria-live="polite">
+        <div class="pc-pastille" id="pc_pastille" hidden>
+            <i class="fa" id="pc_pastille_icone" aria-hidden="true"></i>
+            <span id="pc_pastille_texte"></span>
+            <button type="button" class="pc-pastille-bouton" id="pc_bouton_recharger" hidden>Recharger</button>
+        </div>
+    </div>
+
+    {# Fiche rapide d'un individu #}
+    <div class="modal fade pc-fiche" id="modal_pc_fiche" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="pc_fiche_titre">
+        <div class="modal-dialog modal-dialog-scrollable" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div class="pc-avatar" id="pc_fiche_avatar" aria-hidden="true"></div>
+                    <div class="pc-fiche-identite">
+                        <h2 class="modal-title" id="pc_fiche_titre"></h2>
+                        <p id="pc_fiche_infos"></p>
+                    </div>
+                    <button type="button" class="pc-bouton-icone" data-dismiss="modal" aria-label="Fermer la fiche">
+                        <i class="fa fa-times" aria-hidden="true"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="pc-fiche-badges" id="pc_fiche_badges"></div>
+                    <div id="pc_fiche_corps"></div>
+                    <div class="pc-fiche-memo">
+                        <label for="pc_fiche_memo">Mémo du jour</label>
+                        <textarea id="pc_fiche_memo" rows="2" placeholder="Ex. : doudou oublié, part plus tôt..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary btn-block pc-fiche-fermer" data-dismiss="modal">Terminé</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# Modal Paramètres #}
+    {% embed 'core/modal.html' with modal_footer=True %}
+        {% block modal_id %}modal_parametres{% endblock %}
+        {% block modal_titre %}Paramètres{% endblock %}
+        {% block modal_body_classe %}p-0{% endblock %}
+        {% block modal_body %}
+            <div>
+                {% include "consommations/gestionnaire_parametres.html" %}
+            </div>
+        {% endblock %}
+        {% block modal_footer %}
+            <button type="submit" class="btn btn-primary" name="type_submit" form="form-maj" value="MAJ" title="Appliquer les paramètres sélectionnés"><i class="fa fa-check margin-r-5"></i>Appliquer</button>
+            <button type="button" class="btn btn-danger" data-dismiss="modal"><i class='fa fa-ban margin-r-5'></i>Annuler</button>
+        {% endblock %}
+    {% endembed %}
+
+    {# Modal Totaux #}
+    {% embed 'core/modal.html' with modal_footer=True %}
+        {% block modal_id %}modal_totaux{% endblock %}
+        {% block modal_titre %}Totaux{% endblock %}
+        {% block modal_body_classe %}p-0{% endblock %}
+        {% block modal_body %}
+            <div>
+                {% include "consommations/grille_totaux.html" %}
+            </div>
+        {% endblock %}
+        {% block modal_footer %}
+            <button type="button" class="btn btn-danger" data-dismiss="modal"><i class='fa fa-close margin-r-5'></i>Fermer</button>
+        {% endblock %}
+    {% endembed %}
+
+    <script>
+        function Get_individus() {return []}
+        function Get_inscriptions() {return []}
+    </script>
+    <script type="text/javascript" src="{% static 'consommations/pointeuse_compacte.js' %}"></script>
+
+</body>
+</html>

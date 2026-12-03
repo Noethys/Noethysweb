@@ -1,0 +1,24 @@
+{# Carte d'un individu de la pointeuse compacte (le bouton d'action et les étiquettes sont remplis par pointeuse_compacte.js) #}
+{% with individu=inscription.individu %}
+<li class="pc-carte" data-inscription="{{ inscription.pk }}" data-individu="{{ individu.pk }}"
+    data-lettre="{% if tri_prenom %}{{ individu.prenom|default:individu.nom|first|upper }}{% else %}{{ individu.nom|first|upper }}{% endif %}"
+    data-recherche="{{ individu.nom }} {{ individu.prenom|default:'' }} {{ inscription.infos|default:'' }}">
+    {% if afficher_photos and individu.photo %}
+        <div class="pc-avatar pc-avatar-photo" aria-hidden="true"><img src="{{ individu.photo.url }}" alt="" loading="lazy" decoding="async"></div>
+    {% else %}
+        <div class="pc-avatar" aria-hidden="true">{{ individu.prenom|default:individu.nom|first|upper }}{% if individu.prenom %}{{ individu.nom|first|upper }}{% endif %}</div>
+    {% endif %}
+    <div class="pc-identite">
+        <p class="pc-nom">{% if tri_prenom %}{{ individu.prenom|default:"" }} <span class="pc-nom-famille">{{ individu.nom }}</span>{% else %}<span class="pc-nom-famille">{{ individu.nom }}</span> {{ individu.prenom|default:"" }}{% endif %}</p>
+        {% if inscription.infos %}<p class="pc-infos">{{ inscription.infos }}</p>{% endif %}
+        <div class="pc-etiquettes">
+            {% include "consommations/grille_badges_informations.html" %}
+            <span class="pc-autres"></span>
+        </div>
+    </div>
+    <button type="button" class="pc-action" disabled>...</button>
+    <button type="button" class="pc-plus" aria-label="Ouvrir la fiche de {{ individu.prenom|default:'' }} {{ individu.nom }}" title="Fiche détaillée">
+        <i class="fa fa-ellipsis-v" aria-hidden="true"></i>
+    </button>
+</li>
+{% endwith %}

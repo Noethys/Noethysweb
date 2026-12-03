@@ -57,6 +57,7 @@ ICONES_RUBRIQUES = {
     "Facturation": "eur",
     "Scolarité": "graduation-cap",
     "Restauration": "cutlery",
+    "Pointage en temps réel": "clock-o",
     "Notes": "sticky-note-o",
     "Tâches": "check-square-o",
     "Emails": "envelope-o",
@@ -411,6 +412,7 @@ COMMANDES = {
     "edition_liste_conso": ("print", "e", "Imprimer la liste des présents par date, activité et groupe."),
     "gestionnaire_conso": ("table", "a", "Saisir les présences de plusieurs individus sur une grille."),
     "pointeuse_conso": ("clock-o", "a", "Pointer les arrivées et départs au fil de la journée."),
+    "pointeuse_compacte": ("mobile", "a", "Pointage simplifié pour smartphone et tablette."),
     "suivi_consommations": ("tachometer", "s", "Visualiser le remplissage des activités par date."),
     "consommations_traitement_lot": ("clone", "a", "Ajouter ou supprimer des consommations en masse."),
     "assistant_traitement_lot": ("magic", "a", "Ajouter, pointer ou supprimer des consommations en masse, avec simulation."),
@@ -592,6 +594,7 @@ NOUVEAUTES = {
     "encadrement_collaborateurs": "2026-11-24",
     "inscriptions_fusionner": "2026-11-30",
     "saisie_lot_deductions": "2026-12-02",
+    "pointeuse_compacte": "2026-12-02",
 }
 
 
