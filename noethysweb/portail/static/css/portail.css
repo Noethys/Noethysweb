@@ -527,3 +527,15 @@ h1 {
         align-items: baseline !important;
         display: flex !important;
     }
+
+    /* Fond des modales : assombrissement à 50 % garanti (évite un fond totalement noir
+       si --bs-backdrop-opacity est écrasé ou invalide) */
+    .modal-backdrop {
+        --bs-backdrop-opacity: 0.5;
+    }
+    .modal-backdrop.show {
+        opacity: 0.5 !important;
+    }
+    .modal-backdrop.fade:not(.show) {
+        opacity: 0 !important;
+    }
