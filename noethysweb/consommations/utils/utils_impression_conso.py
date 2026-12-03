@@ -679,7 +679,7 @@ class Impression(utils_impression.Impression):
                                     for info in ("famille",):
                                         if len(dict_differences[inscription.individu][inscription.activite][info]) > 1:
                                             inscription.infos_differentes.append(getattr(inscription, info).nom)
-                                    inscription.infos_differentes = " | ".join(inscription.infos_differentes)
+                                    inscription.infos_differentes = " · ".join(inscription.infos_differentes)
 
                                 # Récupération des lignes inscriptions
                                 dictTotauxColonnes = {}

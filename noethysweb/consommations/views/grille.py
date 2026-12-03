@@ -348,7 +348,7 @@ def Get_generic_data(data={}):
             inscription.infos.append(dict_scolarites[inscription.individu].niveau.abrege)
 
         # Formatage des informations
-        inscription.infos = " | ".join(inscription.infos)
+        inscription.infos = " · ".join(inscription.infos)
 
     # Regroupe les inscriptions par individu
     dict_resultats = {}
