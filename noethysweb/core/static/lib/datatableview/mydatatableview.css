@@ -171,6 +171,129 @@ table.dataTable tbody th.select-checkbox:before, table.dataTable tbody th.select
     border-style: dashed;
 }
 
+/* Combinaison des filtres (Tous / Au moins un) */
+#nw_filtres_liste .nw-mode-filtres {
+    height: 30px;
+    padding: 0 26px 0 12px;
+    border: 1px solid #b07d00;
+    border-radius: 999px;
+    background: #fff3cd url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%235c4100'/%3E%3C/svg%3E") no-repeat right 10px center;
+    color: #5c4100;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+}
+#nw_filtres_liste .nw-mode-filtres:focus-visible {
+    outline: 2px solid #b07d00;
+    outline-offset: 2px;
+}
+
+/* Formule avancée : numéros des filtres et champ de saisie */
+#nw_filtres_liste .nw-chip-num {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    min-width: 19px;
+    height: 19px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 70%, #000);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+}
+#nw_filtres_liste.nw-mode-formule .nw-chip-num {
+    display: inline-flex;
+}
+#nw_formule_zone {
+    display: none;
+    flex-basis: 100%;
+    padding: 10px 12px;
+    border: 1px solid #d39e00;
+    border-radius: 6px;
+    background: #fff8e1;
+    color: #1f2d3d;
+}
+#nw_formule_zone.nw-formule-visible {
+    display: block;
+}
+#nw_formule_zone .nw-formule-ligne {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+#nw_formule_zone .nw-formule-ligne label {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 700;
+    color: #5c4100;
+}
+#nw_formule_zone #nw_formule_filtres {
+    flex: 1;
+    min-width: 200px;
+    height: 30px;
+    padding: 0 8px;
+    border: 1px solid #6c757d;
+    border-radius: 4px;
+    background: #ffffff;
+    color: #1f2d3d;
+    font-family: Consolas, Menlo, monospace;
+    font-size: 13.5px;
+}
+#nw_formule_zone #nw_formule_filtres.is-invalid {
+    border-color: #a3201b;
+    box-shadow: 0 0 0 2px rgba(163, 32, 27, 0.2);
+}
+#nw_formule_zone .nw-formule-message {
+    margin-top: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+}
+#nw_formule_zone .nw-formule-message:empty {
+    display: none;
+}
+#nw_formule_zone .nw-formule-ok {
+    color: #1e6b33;
+}
+#nw_formule_zone .nw-formule-erreur {
+    color: #a3201b;
+}
+#nw_formule_zone .nw-formule-aide {
+    display: block;
+    margin-top: 4px;
+    color: #343a40;
+}
+#nw_formule_zone .nw-formule-aide code {
+    padding: 0 4px;
+    border: 1px solid #d39e00;
+    border-radius: 3px;
+    background: #ffffff;
+    color: #5c4100;
+}
+.dark-mode #nw_formule_zone {
+    border-color: #d39e00;
+    background: #3a3220;
+    color: #ffffff;
+}
+.dark-mode #nw_formule_zone .nw-formule-ligne label,
+.dark-mode #nw_formule_zone .nw-formule-aide {
+    color: #ffe8a1;
+}
+.dark-mode #nw_formule_zone #nw_formule_filtres {
+    background: #343a40;
+    color: #ffffff;
+    border-color: #adb5bd;
+}
+.dark-mode #nw_formule_zone .nw-formule-ok {
+    color: #7ddc96;
+}
+.dark-mode #nw_formule_zone .nw-formule-erreur {
+    color: #ff9c96;
+}
+
 /* Filtres de liste actifs */
 /* Masqués tant qu'ils ne sont pas placés dans la barre d'outils d'une liste */
 #nw_filtres_liste:not([data-nw-place]) {

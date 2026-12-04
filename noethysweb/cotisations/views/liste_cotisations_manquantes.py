@@ -78,5 +78,5 @@ class Liste(Page, crud.CustomListe):
             for idfamille, valeurs in dictPieces.items():
                 lignes.append([valeurs["nom_famille"], valeurs["texte"]])
 
-        return CustomDatatable(colonnes=self.colonnes, lignes=lignes, filtres=self.Get_filtres())
+        return CustomDatatable(colonnes=self.colonnes, lignes=lignes, filtres=self.Get_filtres(), mode=self.Get_mode_filtres(), formule=self.Get_arbre_formule())
 

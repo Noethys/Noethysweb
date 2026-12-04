@@ -40,4 +40,4 @@ class Liste(Page, crud.CustomListe):
         lignes = []
         for resultat in resultats:
             lignes.append((resultat["nom_complet"], resultat["nbre_occurences"]))
-        return CustomDatatable(colonnes=self.colonnes, lignes=lignes, filtres=self.Get_filtres())
+        return CustomDatatable(colonnes=self.colonnes, lignes=lignes, filtres=self.Get_filtres(), mode=self.Get_mode_filtres(), formule=self.Get_arbre_formule())

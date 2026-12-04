@@ -135,4 +135,4 @@ class Liste(Page, crud.CustomListe):
             for (famille, individu), liste_maladies in dict_individus.items():
                 lignes.append(["", famille.pk, individu.Get_nom(), ", ".join([dict_temp["label"] for dict_temp in liste_maladies if not dict_temp["valide"]]), famille.nom])
 
-        return CustomDatatable(colonnes=self.colonnes, lignes=lignes, filtres=self.Get_filtres())
+        return CustomDatatable(colonnes=self.colonnes, lignes=lignes, filtres=self.Get_filtres(), mode=self.Get_mode_filtres(), formule=self.Get_arbre_formule())

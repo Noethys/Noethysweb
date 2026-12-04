@@ -260,6 +260,123 @@ function nw_recharger_page() {
     if (formulaire) {HTMLFormElement.prototype.submit.call(formulaire)} else {window.location.reload()};
 }
 
+/* Changement du mode de combinaison des filtres : tous (ET), au moins un (OU) ou formule avancée */
+function nw_envoyer_mode_filtres(selecteur, mode, formule) {
+    var donnees = new FormData();
+    donnees.append("nom_liste", selecteur.getAttribute("data-nom-liste"));
+    donnees.append("mode", mode);
+    if (formule !== undefined) {donnees.append("formule", formule)};
+    return fetch(selecteur.getAttribute("data-url"), {
+        method: "POST",
+        credentials: "same-origin",
+        headers: {"X-CSRFToken": nw_get_csrf()},
+        body: donnees,
+    });
+}
+
+function nw_modifier_mode_filtres(selecteur) {
+    var conteneur = document.getElementById("nw_filtres_liste");
+    // Formule avancée : affiche les numéros et le champ de saisie, la formule est enregistrée avec « Appliquer »
+    if (selecteur.value === "FORMULE") {
+        conteneur.classList.add("nw-mode-formule");
+        var zone = document.getElementById("nw_formule_zone");
+        if (zone) {zone.classList.add("nw-formule-visible")};
+        var champ = document.getElementById("nw_formule_filtres");
+        if (champ) {
+            if (!champ.value.trim()) {
+                var numeros = [];
+                for (var i = 1; i <= parseInt(champ.getAttribute("data-nbre-filtres"), 10); i++) {numeros.push(i)};
+                champ.value = numeros.join(" ET ");
+            }
+            nw_verifier_formule_filtres();
+            champ.focus();
+        }
+        return;
+    }
+    conteneur.classList.remove("nw-mode-formule");
+    var zone = document.getElementById("nw_formule_zone");
+    if (zone) {zone.classList.remove("nw-formule-visible")};
+    selecteur.disabled = true;
+    nw_envoyer_mode_filtres(selecteur, selecteur.value).then(nw_recharger_page, nw_recharger_page);
+}
+
+/* Analyse d'une formule (même grammaire que core/utils/utils_formule_filtres.py) : renvoie un message d'erreur ou "" */
+function nw_analyser_formule_filtres(texte, nbre_filtres) {
+    if (texte.length > 300) {return "La formule est trop longue (300 caractères maximum)"};
+    var jetons = texte.toUpperCase().match(/\d+|ET(?![A-Z])|OU(?![A-Z])|\(|\)|\S/g) || [];
+    if (!jetons.length) {return "Saisissez une formule"};
+    for (var j = 0; j < jetons.length; j++) {
+        if (!/^(\d+|ET|OU|\(|\))$/.test(jetons[j])) {return "« " + jetons[j] + " » inattendu"};
+    }
+    var position = 0;
+    function primaire() {
+        var jeton = jetons[position++];
+        if (jeton === "(") {
+            expression("OU");
+            if (jetons[position] !== ")") {throw "Parenthèse fermante manquante"};
+            position++;
+            return;
+        }
+        if (jeton !== undefined && /^\d+$/.test(jeton)) {
+            var numero = parseInt(jeton, 10);
+            if (numero < 1 || numero > nbre_filtres) {throw "Le filtre " + numero + " n'existe pas (filtres 1 à " + nbre_filtres + ")"};
+            return;
+        }
+        if (jeton === undefined) {throw "Formule incomplète"};
+        throw "« " + jeton + " » inattendu";
+    }
+    function expression(operateur) {
+        var suite = operateur === "OU" ? function () {expression("ET")} : primaire;
+        suite();
+        while (jetons[position] === operateur) {position++; suite()};
+    }
+    try {
+        expression("OU");
+        if (position < jetons.length) {throw "« " + jetons[position] + " » inattendu"};
+    } catch (erreur) {
+        return typeof erreur === "string" ? erreur : "La formule est trop complexe";
+    }
+    return "";
+}
+
+function nw_afficher_message_formule(message, erreur) {
+    var champ = document.getElementById("nw_formule_filtres");
+    var zone = document.getElementById("nw_formule_message");
+    champ.classList.toggle("is-invalid", erreur);
+    champ.setAttribute("aria-invalid", erreur ? "true" : "false");
+    zone.className = "nw-formule-message " + (erreur ? "nw-formule-erreur" : "nw-formule-ok");
+    zone.innerHTML = "";
+    var icone = document.createElement("i");
+    icone.className = erreur ? "fa fa-exclamation-triangle" : "fa fa-check";
+    icone.setAttribute("aria-hidden", "true");
+    zone.appendChild(icone);
+    zone.appendChild(document.createTextNode(" " + message));
+}
+
+function nw_verifier_formule_filtres() {
+    var champ = document.getElementById("nw_formule_filtres");
+    var erreur = nw_analyser_formule_filtres(champ.value, parseInt(champ.getAttribute("data-nbre-filtres"), 10));
+    nw_afficher_message_formule(erreur || "Formule valide", !!erreur);
+    return !erreur;
+}
+
+function nw_appliquer_formule_filtres() {
+    if (!nw_verifier_formule_filtres()) {return};
+    var selecteur = document.querySelector("#nw_filtres_liste .nw-mode-filtres");
+    var champ = document.getElementById("nw_formule_filtres");
+    champ.disabled = true;
+    nw_envoyer_mode_filtres(selecteur, "FORMULE", champ.value).then(function (reponse) {
+        if (reponse.ok) {nw_recharger_page(); return};
+        return reponse.json().then(function (donnees) {
+            champ.disabled = false;
+            nw_afficher_message_formule(donnees.erreur || "La formule n'a pas pu être enregistrée", true);
+        });
+    }).catch(function () {
+        champ.disabled = false;
+        nw_afficher_message_formule("La formule n'a pas pu être enregistrée. Réessayez.", true);
+    });
+}
+
 /* Suppression d'une pastille de filtre sans perdre les paramètres de la page */
 function nw_supprimer_filtre(formulaire) {
     if (typeof nw_page_postee === "undefined" || !nw_page_postee || !document.getElementById("form_parametres")) {return true};
@@ -783,6 +900,12 @@ function nw_preparer_liste(api) {
         bouton.addEventListener("click", function () {
             nw_menu.ouvrir(bouton, function (m) {nw_construire_menu_options(m, api)});
         });
+    }
+
+    // Cadre de la formule avancée placé sur sa propre ligne, après le bouton « Outils »
+    var zone_formule = document.getElementById("nw_formule_zone");
+    if (zone_formule && emplacement_options && filtres && conteneur.contains(filtres)) {
+        emplacement_options.insertAdjacentElement("afterend", zone_formule);
     }
 }
 

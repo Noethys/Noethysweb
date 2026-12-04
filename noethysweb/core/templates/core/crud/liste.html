@@ -34,11 +34,21 @@
     {% endif %}
 
     {# Filtres de liste : pastilles placées dans la barre d'outils de la liste par mydatatableview.js #}
-    <div id="nw_filtres_liste" class="nw-filtres-liste">
+    <div id="nw_filtres_liste" class="nw-filtres-liste{% if mode_filtres == "FORMULE" and filtres_liste|length > 1 %} nw-mode-formule{% endif %}">
+        {# Combinaison des filtres : tous (ET), au moins un (OU) ou formule avancée, proposée dès qu'il y a deux filtres #}
+        {% if filtres_liste|length > 1 and nom_liste_filtres %}
+            <select class="nw-mode-filtres" onchange="nw_modifier_mode_filtres(this)"
+                    data-url="{% url 'ajax_modifier_mode_filtres' %}" data-nom-liste="{{ nom_liste_filtres }}"
+                    aria-label="Combinaison des filtres" title="Afficher les lignes qui correspondent à tous les filtres ou à au moins un filtre">
+                <option value="ET" {% if mode_filtres != "OU" and mode_filtres != "FORMULE" %}selected{% endif %}>Tous les filtres (ET)</option>
+                <option value="OU" {% if mode_filtres == "OU" %}selected{% endif %}>Au moins un filtre (OU)</option>
+                <option value="FORMULE" {% if mode_filtres == "FORMULE" %}selected{% endif %}>Formule avancée</option>
+            </select>
+        {% endif %}
         {% for filtre in filtres_liste %}
             <span class="nw-chip" title="{{ filtre.label_filtre }}">
                 <button type="button" class="nw-chip-label" onclick="modifier_filtrer({{ filtre.idfiltre }})" aria-label="Modifier le filtre : {{ filtre.label_filtre }}">
-                    <i class="fa fa-filter" aria-hidden="true"></i><span>{{ filtre.label_filtre }}</span>
+                    <span class="nw-chip-num" title="Filtre n°{{ filtre.numero }}">{{ filtre.numero }}</span><i class="fa fa-filter" aria-hidden="true"></i><span>{{ filtre.label_filtre }}</span>
                 </button>
                 <form method="post" action="{% url 'ajax_supprimer_filtre_liste' idfiltre=filtre.idfiltre %}" onsubmit="return nw_supprimer_filtre(this)">
                     {% csrf_token %}
@@ -47,6 +57,21 @@
             </span>
         {% endfor %}
         <button type="button" class="nw-chip-ajout" onclick="ajouter_filtre()" title="Ajouter un filtre de liste"><i class="fa fa-plus" aria-hidden="true"></i> Filtre</button>
+
+        {# Saisie de la formule avancée (affichée avec le choix « Formule avancée », déplacée après le bouton Outils par mydatatableview.js) #}
+        {% if filtres_liste|length > 1 and nom_liste_filtres %}
+            <div id="nw_formule_zone" class="nw-formule-filtres{% if mode_filtres == "FORMULE" %} nw-formule-visible{% endif %}">
+                <div class="nw-formule-ligne">
+                    <label for="nw_formule_filtres"><i class="fa fa-calculator" aria-hidden="true"></i> Formule</label>
+                    <input type="text" id="nw_formule_filtres" value="{{ formule_filtres }}" maxlength="300" autocomplete="off" spellcheck="false"
+                           placeholder="1 ET (2 OU 3)" data-nbre-filtres="{{ filtres_liste|length }}" aria-describedby="nw_formule_message nw_formule_aide"
+                           oninput="nw_verifier_formule_filtres()" onkeydown="if (event.key === 'Enter') {event.preventDefault(); nw_appliquer_formule_filtres()}">
+                    <button type="button" class="btn btn-primary btn-sm" onclick="nw_appliquer_formule_filtres()">Appliquer</button>
+                </div>
+                <div id="nw_formule_message" class="nw-formule-message" role="status" aria-live="polite"></div>
+                <small id="nw_formule_aide" class="nw-formule-aide">Utilisez les numéros des filtres avec <code>ET</code>, <code>OU</code> et des parenthèses. Exemple : <code>1 ET (2 OU 3)</code></small>
+            </div>
+        {% endif %}
     </div>
 
     {% if datatable.colonnes %}

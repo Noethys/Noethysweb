@@ -4,7 +4,7 @@
 #  Distribué sous licence GNU GPL.
 
 from decimal import Decimal
-from core.utils import utils_dates
+from core.utils import utils_dates, utils_formule_filtres
 from django.utils.html import format_html
 from django.utils.safestring import mark_safe
 from django.urls import reverse_lazy, reverse
@@ -20,91 +20,96 @@ class Colonne():
 
 
 class CustomDatatable():
-    def __init__(self, colonnes=[], lignes=[], filtres=[]):
+    def __init__(self, colonnes=[], lignes=[], filtres=[], mode="ET", formule=None):
         self.colonnes = colonnes
         self.lignes = lignes
 
-        # Filtrage
+        # Filtrage : toutes les conditions (ET), au moins une (OU) ou formule avancée (arbre de numéros de filtres)
         if filtres:
-            lignes_temp = []
             dict_colonnes = self.Get_dict_colonnes()
+            lignes_temp = []
             for ligne in self.lignes:
-                valide = True
-                for filtre in filtres:
-                    champ = filtre["champ"]
-                    condition = filtre["condition"]
-                    criteres = filtre["criteres"]
-
-                    if champ not in dict_colonnes:
-                        continue
-                    colonne = dict_colonnes[champ]
-
-                    # Valeur à étudier
-                    valeur = ligne[colonne.index]
-
-                    # Conditions sur valeur vide
-                    if condition in ("EST_VIDE", "EST_NUL"):
-                        if valeur not in (None, ""): valide = False
-                        continue
-                    if condition in ("EST_PAS_VIDE", "EST_PAS_NUL"):
-                        if valeur in (None, ""): valide = False
-                        continue
-
-                    try:
-                        # Conversion
-                        if colonne.classe == "DecimalField":
-                            try:
-                                valeur = Decimal(valeur)
-                            except:
-                                valeur = 0
-                            criteres = [Decimal(critere) for critere in criteres]
-
-                        if colonne.classe == "FloatField":
-                            valeur = float(valeur)
-                            criteres = [float(critere) for critere in criteres]
-
-                        if colonne.classe == "IntegerField":
-                            valeur = int(valeur)
-                            criteres = [int(critere) for critere in criteres]
-
-                        if colonne.classe == "DateField":
-                            # Les lignes contiennent généralement des dates au format français (jj/mm/aaaa)
-                            if isinstance(valeur, str) and "/" in valeur:
-                                valeur = utils_dates.ConvertDateFRtoDate(valeur)
-                            else:
-                                valeur = utils_dates.ConvertDateENGtoDate(valeur or None)
-                            criteres = [utils_dates.ConvertDateENGtoDate(critere) for critere in criteres]
-                            if valeur is None:
-                                valide = False
-                                continue
-
-                        if colonne.classe == "BooleanField":
-                            valeur = True if valeur in (True, "True", "Oui", "oui") else False
-
-                        if colonne.classe in ("CharField", ""):
-                            valeur = str(valeur or "").lower()
-                            criteres = [str(critere or "").lower() for critere in criteres]
-
-                        # Comparaison
-                        if condition == "EGAL" and not valeur == criteres[0]: valide = False
-                        if condition == "DIFFERENT" and not valeur != criteres[0]: valide = False
-                        if condition == "SUPERIEUR" and not valeur > criteres[0]: valide = False
-                        if condition == "INFERIEUR" and not valeur < criteres[0]: valide = False
-                        if condition == "SUPERIEUR_EGAL" and not valeur >= criteres[0]: valide = False
-                        if condition == "INFERIEUR_EGAL" and not valeur <= criteres[0]: valide = False
-                        if condition == "CONTIENT" and criteres[0] not in valeur: valide = False
-                        if condition == "NE_CONTIENT_PAS" and criteres[0] in valeur: valide = False
-                        if condition == "COMPRIS" and not (criteres[0] <= valeur <= criteres[1]): valide = False
-                        if condition == "VRAI" and not valeur == True: valide = False
-                        if condition == "FAUX" and not valeur == False: valide = False
-                    except (TypeError, ValueError, IndexError, ArithmeticError):
-                        # Valeur ou critère non comparable : la ligne est exclue plutôt que de provoquer une erreur 500
-                        valide = False
-
+                tests = [self.Tester_filtre(ligne, filtre, dict_colonnes) for filtre in filtres]
+                if mode == "FORMULE" and formule:
+                    # Un filtre qui ne concerne aucune colonne (None) est considéré comme vrai
+                    valide = utils_formule_filtres.Evaluer(formule, feuille=lambda numero: tests[numero - 1] is not False, et=lambda a, b: a and b, ou=lambda a, b: a or b)
+                else:
+                    resultats = [resultat for resultat in tests if resultat is not None]
+                    valide = not resultats or (any(resultats) if mode == "OU" else all(resultats))
                 if valide:
                     lignes_temp.append(ligne)
-
             self.lignes = lignes_temp
+
+    def Tester_filtre(self, ligne=None, filtre=None, dict_colonnes={}):
+        """ Renvoie True si la ligne respecte le filtre, False sinon, None si le filtre ne concerne aucune colonne """
+        champ = filtre["champ"]
+        condition = filtre["condition"]
+        criteres = filtre["criteres"]
+
+        if champ not in dict_colonnes:
+            return None
+        colonne = dict_colonnes[champ]
+
+        # Valeur à étudier
+        valeur = ligne[colonne.index]
+
+        # Conditions sur valeur vide
+        if condition in ("EST_VIDE", "EST_NUL"):
+            return valeur in (None, "")
+        if condition in ("EST_PAS_VIDE", "EST_PAS_NUL"):
+            return valeur not in (None, "")
+
+        try:
+            # Conversion
+            if colonne.classe == "DecimalField":
+                try:
+                    valeur = Decimal(valeur)
+                except:
+                    valeur = 0
+                criteres = [Decimal(critere) for critere in criteres]
+
+            if colonne.classe == "FloatField":
+                valeur = float(valeur)
+                criteres = [float(critere) for critere in criteres]
+
+            if colonne.classe == "IntegerField":
+                valeur = int(valeur)
+                criteres = [int(critere) for critere in criteres]
+
+            if colonne.classe == "DateField":
+                # Les lignes contiennent généralement des dates au format français (jj/mm/aaaa)
+                if isinstance(valeur, str) and "/" in valeur:
+                    valeur = utils_dates.ConvertDateFRtoDate(valeur)
+                else:
+                    valeur = utils_dates.ConvertDateENGtoDate(valeur or None)
+                criteres = [utils_dates.ConvertDateENGtoDate(critere) for critere in criteres]
+                if valeur is None:
+                    return False
+
+            if colonne.classe == "BooleanField":
+                valeur = True if valeur in (True, "True", "Oui", "oui") else False
+
+            if colonne.classe in ("CharField", ""):
+                valeur = str(valeur or "").lower()
+                criteres = [str(critere or "").lower() for critere in criteres]
+
+            # Comparaison
+            if condition == "EGAL" and not valeur == criteres[0]: return False
+            if condition == "DIFFERENT" and not valeur != criteres[0]: return False
+            if condition == "SUPERIEUR" and not valeur > criteres[0]: return False
+            if condition == "INFERIEUR" and not valeur < criteres[0]: return False
+            if condition == "SUPERIEUR_EGAL" and not valeur >= criteres[0]: return False
+            if condition == "INFERIEUR_EGAL" and not valeur <= criteres[0]: return False
+            if condition == "CONTIENT" and criteres[0] not in valeur: return False
+            if condition == "NE_CONTIENT_PAS" and criteres[0] in valeur: return False
+            if condition == "COMPRIS" and not (criteres[0] <= valeur <= criteres[1]): return False
+            if condition == "VRAI" and not valeur == True: return False
+            if condition == "FAUX" and not valeur == False: return False
+        except (TypeError, ValueError, IndexError, ArithmeticError):
+            # Valeur ou critère non comparable : la ligne est exclue plutôt que de provoquer une erreur 500
+            return False
+
+        return True
 
     def Get_dict_colonnes(self):
         dict_colonnes = {}

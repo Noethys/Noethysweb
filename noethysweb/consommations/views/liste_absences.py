@@ -84,5 +84,5 @@ class Liste(Page, crud.CustomListe):
                 ligne = [individu.Get_nom(), dict_individu["quantite"], liste_dates]
                 lignes.append(ligne)
 
-        return CustomDatatable(colonnes=self.colonnes, lignes=lignes, filtres=self.Get_filtres())
+        return CustomDatatable(colonnes=self.colonnes, lignes=lignes, filtres=self.Get_filtres(), mode=self.Get_mode_filtres(), formule=self.Get_arbre_formule())
 

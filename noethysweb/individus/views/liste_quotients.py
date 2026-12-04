@@ -120,4 +120,4 @@ class Liste(Page, crud.CustomListe):
                         " ".join(boutons),
                     ])
 
-        return CustomDatatable(colonnes=self.colonnes, lignes=lignes, filtres=filtres_colonnes)
+        return CustomDatatable(colonnes=self.colonnes, lignes=lignes, filtres=filtres_colonnes, mode=self.Get_mode_filtres(), formule=self.Get_arbre_formule())

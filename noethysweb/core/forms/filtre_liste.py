@@ -18,11 +18,15 @@ from crispy_forms.layout import Layout, Hidden, HTML, Div, ButtonHolder
 from crispy_forms.bootstrap import Field
 from core.forms.select2 import Select2MultipleWidget
 from core.forms.base import FormulaireBase
-from core.utils import utils_dates
-from core.models import FiltreListe, QuestionnaireQuestion, LISTE_CONTROLES_QUESTIONNAIRES
+from core.utils import utils_dates, utils_formule_filtres
+from core.models import FiltreListe, Parametre, QuestionnaireQuestion, LISTE_CONTROLES_QUESTIONNAIRES
 from core.widgets import DatePickerWidget, SelectionActivitesWidget, DateTimePickerWidget
 from consommations.widgets import SelectionEcolesWidget, SelectionClassesWidget, SelectionNiveauxWidget, SelectionEvenementsWidget
 from cotisations.widgets import SelectionTypesCotisationsWidget, SelectionUnitesCotisationsWidget
+
+# Mêmes valeurs que dans core.views.crud
+CATEGORIE_MODE_FILTRES = "filtres_listes_mode"
+CATEGORIE_FORMULE_FILTRES = "filtres_listes_formule"
 
 
 def Get_form_filtres(request):
@@ -473,3 +477,27 @@ EXTRA_HTML = """
     
 </script>
 """
+
+
+@require_POST
+def Modifier_mode_filtres(request):
+    """ Mémorise le mode de combinaison des filtres d'une liste : 'ET' (tous), 'OU' (au moins un) ou 'FORMULE' """
+    if not request.user.is_authenticated or request.user.categorie != "utilisateur":
+        return HttpResponseForbidden()
+    nom_liste = request.POST.get("nom_liste", "")[:200]
+    mode = request.POST.get("mode")
+    if not nom_liste or mode not in ("ET", "OU", "FORMULE"):
+        return JsonResponse({"erreur": "Paramètres incorrects"}, status=400)
+
+    # Formule avancée : vérifiée puis enregistrée avec les ID des filtres (les numéros affichés peuvent changer)
+    if mode == "FORMULE":
+        ids_filtres = list(FiltreListe.objects.filter(nom=nom_liste, utilisateur=request.user).order_by("pk").values_list("pk", flat=True))
+        try:
+            formule = utils_formule_filtres.Enregistrer(request.POST.get("formule", ""), ids_filtres)
+        except utils_formule_filtres.ErreurFormule as erreur:
+            return JsonResponse({"erreur": str(erreur)}, status=400)
+        Parametre.objects.update_or_create(categorie=CATEGORIE_FORMULE_FILTRES, nom=nom_liste, utilisateur=request.user, defaults={"parametre": formule})
+
+    # La formule est conservée quand on repasse sur Tous ou Au moins un
+    Parametre.objects.update_or_create(categorie=CATEGORIE_MODE_FILTRES, nom=nom_liste, utilisateur=request.user, defaults={"parametre": mode})
+    return JsonResponse({"success": True})

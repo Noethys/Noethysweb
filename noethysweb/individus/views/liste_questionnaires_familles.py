@@ -37,4 +37,4 @@ class Liste(Page, liste_questionnaires_base.Liste):
                 reponse.famille.nom,
                 self.Formate_reponse(reponse.Get_reponse_fr(dict_choix=dict_choix)),
             ])
-        return CustomDatatable(colonnes=self.colonnes, lignes=lignes, filtres=self.Get_filtres())
+        return CustomDatatable(colonnes=self.colonnes, lignes=lignes, filtres=self.Get_filtres(), mode=self.Get_mode_filtres(), formule=self.Get_arbre_formule())

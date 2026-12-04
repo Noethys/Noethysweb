@@ -3,7 +3,8 @@
 #  Noethysweb, application de gestion multi-activités.
 #  Distribué sous licence GNU GPL.
 
-import logging, json, decimal, copy
+import logging, json, decimal, copy, operator
+from functools import reduce
 from operator import attrgetter
 logger = logging.getLogger(__name__)
 import dateutil.parser
@@ -17,11 +18,15 @@ from django.http import HttpResponseRedirect
 from django.forms import Form
 from core.views.base import CustomView
 from core.views.mydatatableview import MyDatatableView, MyMultipleDatatableView
-from core.utils import utils_texte, utils_historique, utils_dates
+from core.utils import utils_texte, utils_historique, utils_dates, utils_formule_filtres
 
 # Champs dont seuls les 4 derniers caractères sont mémorisés dans l'historique et les logs
 CHAMPS_IBAN = ("iban", "dft_iban")
-from core.models import FiltreListe, Consommation, Inscription, Scolarite, Individu, LISTE_ETATS_CONSO, QuestionnaireReponse, Cotisation, Rattachement
+from core.models import FiltreListe, Parametre, Consommation, Inscription, Scolarite, Individu, LISTE_ETATS_CONSO, QuestionnaireReponse, Cotisation, Rattachement
+
+# Catégorie des paramètres qui mémorisent le mode de combinaison des filtres de chaque liste
+CATEGORIE_MODE_FILTRES = "filtres_listes_mode"
+CATEGORIE_FORMULE_FILTRES = "filtres_listes_formule"
 
 
 class Page(CustomView):
@@ -46,21 +51,56 @@ class Liste_commun():
         condition = Q(structure__in=self.request.user.structures.all()) | Q(structure__isnull=True)
         return condition
 
+    def Get_nom_liste_filtres(self):
+        """ Nom sous lequel sont enregistrés les filtres de la liste """
+        nom_liste = str(self)[1:str(self).find(" object ")]
+        return nom_liste.replace(".Liste", "")
+
+    def Get_mode_filtres(self):
+        """ Mode de combinaison des filtres de la liste : 'ET' (par défaut), 'OU' ou 'FORMULE' """
+        if not hasattr(self, "mode_filtres"):
+            parametre = Parametre.objects.filter(categorie=CATEGORIE_MODE_FILTRES, nom=self.Get_nom_liste_filtres(), utilisateur=self.request.user).first()
+            self.mode_filtres = parametre.parametre if parametre and parametre.parametre in ("OU", "FORMULE") else "ET"
+        return self.mode_filtres
+
+    def Get_arbre_formule(self):
+        """ Formule avancée sous forme d'arbre (numéros des filtres), ou None si le mode n'est pas 'FORMULE' """
+        if self.Get_mode_filtres() != "FORMULE":
+            return None
+        if not hasattr(self, "arbre_formule"):
+            parametre = Parametre.objects.filter(categorie=CATEGORIE_FORMULE_FILTRES, nom=self.Get_nom_liste_filtres(), utilisateur=self.request.user).first()
+            ids_filtres = [filtre["idfiltre"] for filtre in self.Get_filtres()]
+            self.arbre_formule = utils_formule_filtres.Charger(parametre.parametre if parametre else None, ids_filtres)
+        return self.arbre_formule
+
+    def Get_texte_formule(self):
+        """ Formule à afficher dans le champ de saisie (formule enregistrée ou, par défaut, tous les filtres en ET) """
+        parametre = Parametre.objects.filter(categorie=CATEGORIE_FORMULE_FILTRES, nom=self.Get_nom_liste_filtres(), utilisateur=self.request.user).first()
+        ids_filtres = [filtre["idfiltre"] for filtre in self.Get_filtres()]
+        return utils_formule_filtres.Texte(utils_formule_filtres.Charger(parametre.parametre if parametre else None, ids_filtres))
+
     def Get_filtres(self, mode=None, filtres=None):
         # Importe la liste des filtres
         if not hasattr(self, "filtres_liste"):
-            nom_liste = str(self)[1:str(self).find(" object ")]
-            nom_liste = nom_liste.replace(".Liste", "")
+            nom_liste = self.Get_nom_liste_filtres()
             self.filtres_liste = []
-            for item in FiltreListe.objects.filter(nom=nom_liste, utilisateur=self.request.user):
+            # Tri par ID : l'ordre donne les numéros utilisés dans la formule avancée
+            for numero, item in enumerate(FiltreListe.objects.filter(nom=nom_liste, utilisateur=self.request.user).order_by("pk"), 1):
                 dict_filtre = json.loads(item.parametres)
-                dict_filtre.update({"idfiltre": item.pk})
+                dict_filtre.update({"idfiltre": item.pk, "numero": numero})
                 self.filtres_liste.append(dict_filtre)
 
         # Conversion en filtre Q
         if mode == "Q":
             conditions = Q()
+            mode_filtres = self.Get_mode_filtres()
+            # La formule utilise les numéros de la liste complète : sur une sélection de filtres, on revient au ET
+            if mode_filtres == "FORMULE" and filtres is not None:
+                mode_filtres = "ET"
+            conditions_filtres = []
             for filtre in (self.filtres_liste if filtres is None else filtres):
+                # Condition propre à ce filtre, combinée ensuite en ET ou en OU avec les précédentes
+                condition_filtre = Q()
                 champ = filtre["champ"]
                 criteres = filtre.get("criteres", [])
 
@@ -68,21 +108,21 @@ class Liste_commun():
                 if "fprelevement_actif" in champ:
                     champ = champ.split(":")[1]
                     if filtre["condition"] == "FAUX":
-                        conditions &= ~Q(**{champ: True})
+                        condition_filtre &= ~Q(**{champ: True})
                         filtre["condition"] = ""
 
                 # Filtre spécial : Date de naissance
                 if filtre["champ"].startswith("datenaiss:"):
                     type_champ, champ = champ.split(":")
                     resultats = [individu.pk for individu in Individu.objects.all() if self.appliquer_condition(valeur=str(individu.date_naiss or ""), criteres=criteres, filtre=filtre)]
-                    conditions &= Q(**{champ + "__in": resultats})
+                    condition_filtre &= Q(**{champ + "__in": resultats})
                     filtre["condition"] = ""
 
                 # Filtre spécial : Age
                 if filtre["champ"].startswith("age:"):
                     type_champ, champ = champ.split(":")
                     resultats = [individu.pk for individu in Individu.objects.all() if self.appliquer_condition(valeur=individu.Get_age() or 0, criteres=list(map(int, criteres)), filtre=filtre)]
-                    conditions &= Q(**{champ + "__in": resultats})
+                    condition_filtre &= Q(**{champ + "__in": resultats})
                     filtre["condition"] = ""
 
                 # Filtre spécial : Etat d'une consommation
@@ -100,7 +140,7 @@ class Liste_commun():
                     attribut_reponse = "famille_id" if type_champ.startswith("fquestion") else "individu_id"
                     dict_reponses = {getattr(reponse, attribut_reponse): reponse.Get_reponse_for_ctrl() for reponse in reponses}
                     resultats = [id for id, reponse in dict_reponses.items() if self.appliquer_condition(valeur=reponse, criteres=criteres, filtre=filtre)]
-                    conditions &= Q(**{champ + "__in": resultats})
+                    condition_filtre &= Q(**{champ + "__in": resultats})
                     filtre["condition"] = ""
 
                 # Filtre générique : datetime
@@ -109,21 +149,21 @@ class Liste_commun():
                         criteres[index_critere] = dateutil.parser.parse(critere, dayfirst=False)
 
                 # Filtres génériques
-                if filtre["condition"] == "EGAL": conditions &= Q(**{champ: criteres[0]})
-                if filtre["condition"] == "DIFFERENT": conditions &= ~Q(**{champ: criteres[0]})
-                if filtre["condition"] == "CONTIENT": conditions &= Q(**{champ + "__icontains": criteres[0]})
-                if filtre["condition"] == "NE_CONTIENT_PAS": conditions &= ~Q(**{champ + "__icontains": criteres[0]})
-                if filtre["condition"] == "EST_VIDE": conditions &= (Q(**{champ: ''}) | Q(**{champ + "__isnull": True}))
-                if filtre["condition"] == "EST_PAS_VIDE": conditions &= (~Q(**{champ: ''}) & Q(**{champ + "__isnull": False}))
-                if filtre["condition"] == "EST_NUL": conditions &= Q(**{champ + "__isnull": True})
-                if filtre["condition"] == "EST_PAS_NUL": conditions &= Q(**{champ + "__isnull": False})
-                if filtre["condition"] == "SUPERIEUR": conditions &= Q(**{champ + "__gt": criteres[0]})
-                if filtre["condition"] == "SUPERIEUR_EGAL": conditions &= Q(**{champ + "__gte": criteres[0]})
-                if filtre["condition"] == "INFERIEUR": conditions &= Q(**{champ + "__lt": criteres[0]})
-                if filtre["condition"] == "INFERIEUR_EGAL": conditions &= Q(**{champ + "__lte": criteres[0]})
-                if filtre["condition"] == "COMPRIS": conditions &= (Q(**{champ + "__gte": criteres[0]}) & Q(**{champ + "__lte": criteres[1]}))
-                if filtre["condition"] == "VRAI": conditions &= Q(**{champ: True})
-                if filtre["condition"] == "FAUX": conditions &= Q(**{champ: False})
+                if filtre["condition"] == "EGAL": condition_filtre &= Q(**{champ: criteres[0]})
+                if filtre["condition"] == "DIFFERENT": condition_filtre &= ~Q(**{champ: criteres[0]})
+                if filtre["condition"] == "CONTIENT": condition_filtre &= Q(**{champ + "__icontains": criteres[0]})
+                if filtre["condition"] == "NE_CONTIENT_PAS": condition_filtre &= ~Q(**{champ + "__icontains": criteres[0]})
+                if filtre["condition"] == "EST_VIDE": condition_filtre &= (Q(**{champ: ''}) | Q(**{champ + "__isnull": True}))
+                if filtre["condition"] == "EST_PAS_VIDE": condition_filtre &= (~Q(**{champ: ''}) & Q(**{champ + "__isnull": False}))
+                if filtre["condition"] == "EST_NUL": condition_filtre &= Q(**{champ + "__isnull": True})
+                if filtre["condition"] == "EST_PAS_NUL": condition_filtre &= Q(**{champ + "__isnull": False})
+                if filtre["condition"] == "SUPERIEUR": condition_filtre &= Q(**{champ + "__gt": criteres[0]})
+                if filtre["condition"] == "SUPERIEUR_EGAL": condition_filtre &= Q(**{champ + "__gte": criteres[0]})
+                if filtre["condition"] == "INFERIEUR": condition_filtre &= Q(**{champ + "__lt": criteres[0]})
+                if filtre["condition"] == "INFERIEUR_EGAL": condition_filtre &= Q(**{champ + "__lte": criteres[0]})
+                if filtre["condition"] == "COMPRIS": condition_filtre &= (Q(**{champ + "__gte": criteres[0]}) & Q(**{champ + "__lte": criteres[1]}))
+                if filtre["condition"] == "VRAI": condition_filtre &= Q(**{champ: True})
+                if filtre["condition"] == "FAUX": condition_filtre &= Q(**{champ: False})
 
                 # Filtres spéciaux : Inscrit/Présent et Scolarisé
                 if filtre["condition"] in ("INSCRIT", "PRESENT", "EVENEMENTS", "SANS_RESA", "ECOLES", "CLASSES", "NIVEAUX", "NON_SCOLARISE"):
@@ -197,7 +237,7 @@ class Liste_commun():
                         resultats = [resultat[donnee] for resultat in Individu.objects.values(donnee).exclude(Q(scolarite__date_debut__lte=date_reference, scolarite__date_fin__gte=date_reference)).annotate(nbre=Count('pk'))]
 
                     # Création de la condition
-                    conditions &= Q(**{champ + "__in": resultats})
+                    condition_filtre &= Q(**{champ + "__in": resultats})
 
                 # Filtres spéciaux : Adhérent
                 if filtre["condition"] in ("ADHERENT_TYPES", "ADHERENT_UNITES", "NON_ADHERENT_TYPES"):
@@ -231,9 +271,9 @@ class Liste_commun():
 
                     # Création de la condition
                     if filtre["condition"] == "NON_ADHERENT_TYPES":
-                        conditions &= ~Q(**{champ + "__in": resultats})
+                        condition_filtre &= ~Q(**{champ + "__in": resultats})
                     else:
-                        conditions &= Q(**{champ + "__in": resultats})
+                        condition_filtre &= Q(**{champ + "__in": resultats})
 
                 # Filtre pour champ crypté
                 if "*" in filtre["condition"]:
@@ -244,7 +284,8 @@ class Liste_commun():
                     # Ne supprime pas le balayage complet quand ce filtre crypté est seul, mais réduit
                     # fortement le volume dès qu'il est combiné à d'autres critères (date, famille, etc.),
                     # et limite la mémoire/la charge CPU (déchiffrement) via .only()/.iterator().
-                    queryset_base = self.model.objects.filter(conditions)
+                    # En mode OU, les conditions précédentes ne restreignent pas ce filtre
+                    queryset_base = self.model.objects.filter(conditions if mode_filtres == "ET" else Q())
                     if len(champs_temp) > 1:
                         queryset_base = queryset_base.select_related(champs_temp[0])
                     else:
@@ -264,21 +305,38 @@ class Liste_commun():
                     if filtre["condition"] == "*EST_PAS_VIDE": resultats = [objet.pk for objet in tous_objets if Get_objet(objet) not in ("", None)]
                     if filtre["condition"] == "*EST_NUL": resultats = [objet.pk for objet in tous_objets if Get_objet(objet) == None]
                     if filtre["condition"] == "*EST_PAS_NUL": resultats = [objet.pk for objet in tous_objets if Get_objet(objet) != None]
-                    conditions &= Q(pk__in=resultats)
+                    condition_filtre &= Q(pk__in=resultats)
+
+                # Combinaison avec les filtres précédents
+                conditions_filtres.append(condition_filtre)
+                if condition_filtre:
+                    if mode_filtres == "OU":
+                        conditions = (conditions | condition_filtre) if conditions else condition_filtre
+                    elif mode_filtres == "ET":
+                        conditions &= condition_filtre
+
+            # Formule avancée : 1 ET (2 OU 3)...
+            if mode_filtres == "FORMULE":
+                arbre = self.Get_arbre_formule()
+                if not arbre:
+                    return reduce(operator.and_, conditions_filtres, Q())
+                # Un filtre sans condition est toujours vrai
+                return utils_formule_filtres.Evaluer(arbre, feuille=lambda numero: conditions_filtres[numero - 1] or Q(pk__isnull=False), et=operator.and_, ou=operator.or_)
 
             return conditions
         else:
             return self.filtres_liste
 
     def Get_filtres_custom(self):
-        """ Pour les CustomListe : renvoie (conditions Q des filtres spéciaux, filtres de colonnes).
+        """ Pour les CustomListe : renvoie (conditions Q des filtres spéciaux, filtres à transmettre à CustomDatatable).
         Les filtres spéciaux (fpresent:, fscolarise:, fadherent:, iquestion...) ne correspondent à aucune colonne
-        et doivent être appliqués en SQL, les autres sont appliqués sur les lignes par CustomDatatable. """
+        et doivent être appliqués en SQL, les autres sont appliqués sur les lignes par CustomDatatable.
+        Tous les filtres sont transmis à CustomDatatable (qui ignore les filtres spéciaux) pour conserver
+        les numéros de la formule avancée. """
         filtres = self.Get_filtres()
         filtres_speciaux = [copy.deepcopy(filtre) for filtre in filtres if ":" in filtre["champ"]]
-        filtres_colonnes = [filtre for filtre in filtres if ":" not in filtre["champ"]]
         conditions = self.Get_filtres(mode="Q", filtres=filtres_speciaux) if filtres_speciaux else Q()
-        return conditions, filtres_colonnes
+        return conditions, filtres
 
     def appliquer_condition(self, valeur=None, criteres=[], filtre=None):
         """ Sert aux filtres spéciaux date de naissance, âge et questionnaire """
@@ -328,6 +386,9 @@ class Liste_commun():
         context['active_deplacements'] = False
         context['colonne_regroupement'] = None
         context['filtres_liste'] = self.Get_filtres()
+        context['mode_filtres'] = self.Get_mode_filtres()
+        context['formule_filtres'] = self.Get_texte_formule() if len(context['filtres_liste']) > 1 else ""
+        context['nom_liste_filtres'] = self.Get_nom_liste_filtres()
         return context
 
 
