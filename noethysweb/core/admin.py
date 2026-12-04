@@ -8,7 +8,7 @@ from django.contrib.auth.admin import UserAdmin, GroupAdmin
 from django.contrib.auth.forms import UserChangeForm
 from django.contrib.auth.models import Permission, Group
 from django.contrib.admin.widgets import FilteredSelectMultiple, RelatedFieldWidgetWrapper
-from core.models import Utilisateur, Structure
+from core.models import Utilisateur, Structure, ModeleTableauBord
 
 
 # --------------------------- Groupes d'utilisateurs ----------------------------
@@ -17,14 +17,28 @@ class GroupAdminForm(forms.ModelForm):
     permissions = forms.ModelMultipleChoiceField(
         queryset=Permission.objects.exclude(name__startswith='Can').order_by("name"), label="Permissions",
         widget=FilteredSelectMultiple('permissions', False))
+    modele_tableau_bord = forms.ModelChoiceField(
+        queryset=ModeleTableauBord.objects.all().order_by("nom"), label="Modèle de tableau de bord", required=False,
+        help_text="Sélectionnez un modèle de tableau de bord pour les membres de ce groupe. Il est utilisé pour les utilisateurs qui n'ont ni modèle personnel ni disposition personnalisée.")
 
     class Meta:
         model = Group
         exclude = ()
 
+    def __init__(self, *args, **kwargs):
+        super(GroupAdminForm, self).__init__(*args, **kwargs)
+        if self.instance.pk:
+            self.fields["modele_tableau_bord"].initial = self.instance.modeles_tableau_bord.first()
+
 
 class MyGroupAdmin(admin.ModelAdmin):
     form = GroupAdminForm
+
+    def save_related(self, request, form, formsets, change):
+        super(MyGroupAdmin, self).save_related(request, form, formsets, change)
+        # Un seul modèle de tableau de bord par groupe
+        modele = form.cleaned_data.get("modele_tableau_bord")
+        form.instance.modeles_tableau_bord.set([modele] if modele else [])
 
 
 admin.site.unregister(Group)
@@ -78,7 +92,7 @@ class UtilisateurAdmin(UserAdmin):
         ('Activation du compte', {'fields': ('is_active',)}),
         ('Permissions accordées', {'fields': ('is_staff', 'is_superuser', 'groups', 'user_permissions', 'voir_iban')}),
         ('Structures accessibles', {'fields': ('structures',), 'description': "Sélectionnez les structures accessibles par cet utilisateur."}),
-        ('Options', {'fields': ('adresse_exp', 'signature')}),
+        ('Options', {'fields': ('adresse_exp', 'signature', 'modele_tableau_bord')}),
         ('Dates importantes', {'fields': ('last_login', 'date_joined')})
     )
 

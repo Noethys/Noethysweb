@@ -9,6 +9,7 @@ from django.views.generic import TemplateView
 from django.conf import settings
 from core.views.base import CustomView
 from outils.utils import utils_update
+from core.utils import utils_accueil
 
 
 class Accueil(CustomView, TemplateView):
@@ -27,7 +28,7 @@ class Accueil(CustomView, TemplateView):
             context['alerte_update'] = utils_update.Get_alerte_accueil(request=self.request)
 
         # Configuration accueil
-        context['configuration_accueil'] = json.loads(context["options_interface"]["configuration_accueil"])
+        context['configuration_accueil'] = utils_accueil.Get_configuration_accueil(utilisateur=self.request.user, options_interface=context["options_interface"])
         liste_widgets = []
         for ligne in context['configuration_accueil']:
             for colonne in ligne:

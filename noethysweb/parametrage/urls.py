@@ -17,7 +17,7 @@ from parametrage.views import organisateur, structures, \
     activites_renseignements, activites_unites_conso, activites_unites_remplissage, activites_calendrier, \
     activites_ouvertures, activites_evenements, activites_evenements_tarifs, activites_categories_tarifs, activites_noms_tarifs, \
     activites_tarifs, activites_portail_parametres, activites_portail_periodes, \
-    modeles_documents, modeles_emails, modeles_sms, modeles_rappels, signatures_emails, \
+    modeles_documents, modeles_emails, modeles_sms, modeles_rappels, signatures_emails, modeles_tableau_bord, \
     questionnaires, questionnaires_groupes, adresses_mail, activites_assistant, activites_assistant_sejour, activites_assistant_cantine, \
     activites_assistant_sorties, activites_assistant_stage, activites_assistant_annuelle, \
     portail_parametres, types_regimes_alimentaires, assureurs, categories_compte_internet, modeles_pes, \
@@ -494,6 +494,13 @@ urlpatterns = [
     path('parametrage/modeles_prestations/ajouter', modeles_prestations.Ajouter.as_view(), name='modeles_prestations_ajouter'),
     path('parametrage/modeles_prestations/modifier/<int:pk>', modeles_prestations.Modifier.as_view(), name='modeles_prestations_modifier'),
     path('parametrage/modeles_prestations/supprimer/<int:pk>', modeles_prestations.Supprimer.as_view(), name='modeles_prestations_supprimer'),
+
+    # Modèles de tableau de bord
+    path('parametrage/modeles_tableau_bord/liste', modeles_tableau_bord.Liste.as_view(), name='modeles_tableau_bord_liste'),
+    path('parametrage/modeles_tableau_bord/ajouter', modeles_tableau_bord.Ajouter.as_view(), name='modeles_tableau_bord_ajouter'),
+    path('parametrage/modeles_tableau_bord/modifier/<int:pk>', modeles_tableau_bord.Modifier.as_view(), name='modeles_tableau_bord_modifier'),
+    path('parametrage/modeles_tableau_bord/supprimer/<int:pk>', modeles_tableau_bord.Supprimer.as_view(), name='modeles_tableau_bord_supprimer'),
+    path('parametrage/modeles_tableau_bord/dupliquer/<int:pk>', modeles_tableau_bord.Dupliquer.as_view(), name='modeles_tableau_bord_dupliquer'),
 
     # Questions des questionnaires
     path('parametrage/questions/liste/deplacer_lignes', secure_ajax(questionnaires.Deplacer.as_view()), name='ajax_deplacer_lignes_questionnaires_bis'),

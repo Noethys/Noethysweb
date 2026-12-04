@@ -49,6 +49,7 @@ def GetMenuPrincipal(organisateur=None, user=None, force_permissions=False):
     menu_modeles.Add(code="modeles_rappels_liste", titre="Modèles de lettres de rappel", icone="file-text-o")
     menu_modeles.Add(code="modeles_pes_liste", titre="Modèles d'exports vers le Trésor Public", icone="file-text-o")
     menu_modeles.Add(code="modeles_prestations_liste", titre="Modèles de prestations", icone="file-text-o")
+    menu_modeles.Add(code="modeles_tableau_bord_liste", titre="Modèles de tableau de bord", icone="file-text-o")
     menu_modeles.Add(code="modeles_prelevements_liste", titre="Modèles de prélèvements", icone="file-text-o")
     menu_modeles.Add(code="modeles_aides_liste", titre="Modèles d'aides", icone="file-text-o")
 

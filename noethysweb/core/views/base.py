@@ -176,6 +176,7 @@ class CustomView(LoginRequiredMixin, UserPassesTestMixin): #, PermissionRequired
                 "contraste-renforce": False,
                 "couleur-principale": "bleu",
                 "configuration_accueil": json.dumps(settings.CONFIG_ACCUEIL_DEFAUT),
+                "configuration_accueil_personnalisee": "",
                 "menu_favoris": "[]",
                 "menu_affichage_condense": False,
                 "menu_affichage": "",
