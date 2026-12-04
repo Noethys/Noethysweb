@@ -7,6 +7,7 @@ from django.urls import reverse_lazy, reverse
 from django.db.models import Q
 from core.views.mydatatableview import MyDatatable, columns, helpers
 from core.views import crud
+from core.utils import utils_texte
 from core.models import Mandat
 from fiche_famille.forms.famille_mandat import Formulaire
 from fiche_famille.views.famille import Onglet
@@ -63,6 +64,7 @@ class Liste(Page, crud.Liste):
     class datatable_class(MyDatatable):
         filtres = ["idmandat", "date", "rum", "iban", "bic", "actif", "sequence"]
         actions = columns.TextColumn("Actions", sources=None, processor='Get_actions_speciales')
+        iban = columns.TextColumn("IBAN", sources=["iban"], processor='Get_iban')
         actif = columns.TextColumn("Etat", sources=["actif"], processor='Get_actif')
 
         class Meta:
@@ -73,6 +75,9 @@ class Liste(Page, crud.Liste):
                 'date': helpers.format_date('%d/%m/%Y'),
             }
             hidden_columns = ["sequence"]
+
+        def Get_iban(self, instance, *args, **kwargs):
+            return utils_texte.Masquer_iban(instance.iban)
 
         def Get_actif(self, instance, *args, **kwargs):
             return "<small class='badge badge-success'>Activé</small>" if instance.actif else "<small class='badge badge-danger'>Désactivé</small>"

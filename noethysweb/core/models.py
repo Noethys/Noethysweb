@@ -378,6 +378,7 @@ class Utilisateur(AbstractUser):
     adresse_exp = models.ForeignKey(AdresseMail, verbose_name="Adresse d'expédition d'emails", related_name="utilisateur_adresse_exp", blank=True, null=True, on_delete=models.PROTECT, help_text="Sélectionnez une adresse d'expédition d'emails favorite dans la liste. Il est possible de créer de nouvelles adresses depuis le menu Paramétrage > Adresses d'expédition.")
     signature = models.ForeignKey(SignatureEmail, verbose_name="Signature d'emails", related_name="utilisateur_signature", blank=True, null=True, on_delete=models.PROTECT, help_text="Sélectionnez une signature d'emails favorite dans la liste. Il est possible de créer de nouvelles signatures depuis le menu Paramétrage > Signatures d'emails.")
     token_api_particulier = encrypt(models.TextField(verbose_name="Token API Particulier", blank=True, null=True))
+    voir_iban = models.BooleanField(verbose_name="Voir les IBAN", default=False, help_text="Cochez cette case pour autoriser cet utilisateur à voir les IBAN complets : impression des mandats SEPA, exports de prélèvements et exports vers le Trésor Public.")
     objects = CustomUserManager()
 
     class Meta:

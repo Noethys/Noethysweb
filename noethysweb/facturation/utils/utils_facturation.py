@@ -637,7 +637,7 @@ class Facturation():
                 if prelevement:
                     verbe = "a été" if prelevement.lot.date < facture.date_edition else "sera"
                     if prelevement.mandat.iban:
-                        dictCompte["prelevement"] = "La somme de %.2f %s %s prélevée le %s sur le compte ***%s" % (prelevement.montant, utils_preferences.Get_symbole_monnaie(), verbe, utils_dates.ConvertDateToFR(prelevement.lot.date), prelevement.mandat.iban[-7:])
+                        dictCompte["prelevement"] = "La somme de %.2f %s %s prélevée le %s sur le compte ***%s" % (prelevement.montant, utils_preferences.Get_symbole_monnaie(), verbe, utils_dates.ConvertDateToFR(prelevement.lot.date), prelevement.mandat.iban[-4:])
                     else :
                         dictCompte["prelevement"] = "La somme de %.2f %s %s prélevée le %s" % (prelevement.montant, utils_preferences.Get_symbole_monnaie(), verbe, utils_dates.ConvertDateToFR(prelevement.lot.date))
                     if prelevement.mandat.rum:
@@ -649,7 +649,7 @@ class Facturation():
                 if piece_pes and piece_pes.prelevement:
                     verbe = "a été" if piece_pes.lot.date_prelevement < facture.date_edition else "sera"
                     if piece_pes.prelevement_mandat.iban:
-                        dictCompte["prelevement"] = "La somme de %.2f %s %s prélevée le %s sur le compte ***%s" % (piece_pes.montant, utils_preferences.Get_symbole_monnaie(), verbe, utils_dates.ConvertDateToFR(piece_pes.lot.date_prelevement), piece_pes.prelevement_mandat.iban[-7:])
+                        dictCompte["prelevement"] = "La somme de %.2f %s %s prélevée le %s sur le compte ***%s" % (piece_pes.montant, utils_preferences.Get_symbole_monnaie(), verbe, utils_dates.ConvertDateToFR(piece_pes.lot.date_prelevement), piece_pes.prelevement_mandat.iban[-4:])
                     else :
                         dictCompte["prelevement"] = "La somme de %.2f %s %s prélevée le %s" % (piece_pes.montant, utils_preferences.Get_symbole_monnaie(), verbe, utils_dates.ConvertDateToFR(piece_pes.lot.date_prelevement))
                     if piece_pes.prelevement_mandat.rum:

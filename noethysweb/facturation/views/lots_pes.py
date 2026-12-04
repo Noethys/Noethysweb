@@ -12,7 +12,7 @@ from django.http import HttpResponseRedirect, JsonResponse
 from core.views.mydatatableview import MyDatatable, columns, helpers
 from core.views import crud
 from core.models import PesLot, PesPiece, Facture, FiltreListe, Reglement, Payeur, Ventilation, Prestation
-from core.utils import utils_texte
+from core.utils import utils_texte, utils_iban
 from facturation.forms.lots_pes import Formulaire, Formulaire_creation, Formulaire_piece
 
 
@@ -258,10 +258,10 @@ class Consulter(Page, crud.Liste):
             return self.Create_boutons_actions(html)
 
         def Get_iban(self, instance, *args, **kwargs):
-            return instance.prelevement_mandat.iban[:-5] + "*****" if instance.prelevement_mandat else None
+            return utils_texte.Masquer_iban(instance.prelevement_mandat.iban) if instance.prelevement_mandat else None
 
         def Get_bic(self, instance, *args, **kwargs):
-            return instance.prelevement_mandat.bic[:-5] + "*****" if instance.prelevement_mandat else None
+            return instance.prelevement_mandat.bic if instance.prelevement_mandat else None
 
         def Formate_prelevement_statut(self, instance, **kwargs):
             return instance.get_prelevement_statut_display()
@@ -318,6 +318,8 @@ class Supprimer_plusieurs_pieces(Page, crud.Supprimer_plusieurs):
 
 def Exporter(request):
     """ Générer le fichier d'export """
+    if not utils_iban.Peut_voir_iban(request.user):
+        return utils_iban.Refus_ajax(cle="erreurs", html=True)
     time.sleep(1)
     lot = PesLot.objects.get(pk=int(request.POST["idlot"]))
     module_export = importlib.import_module("facturation.utils.utils_export_%s" % lot.modele.format)

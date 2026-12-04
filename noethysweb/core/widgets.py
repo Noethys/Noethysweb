@@ -810,7 +810,28 @@ class Selection_avec_description(Widget):
 
 
 class IbanWidget(TextInput):
+    """ Champ IBAN. Si un IBAN est déjà enregistré (valeur_actuelle), il n'est jamais envoyé au navigateur :
+        seuls ses 4 derniers caractères sont affichés en lecture seule et un bouton Modifier permet d'en saisir un nouveau. """
     template_name = "core/widgets/champ_iban.html"
+    valeur_actuelle = None
+
+    def value_from_datadict(self, data, files, name):
+        # Champ masqué non modifié : il n'est pas posté, on conserve l'IBAN enregistré
+        if self.valeur_actuelle and name not in data:
+            return self.valeur_actuelle
+        return super().value_from_datadict(data, files, name)
+
+    def get_context(self, name, value, attrs):
+        context = super().get_context(name, value, attrs)
+        masque = bool(self.valeur_actuelle) and context["widget"]["value"] == str(self.valeur_actuelle)
+        context["widget"]["masque"] = masque
+        if masque:
+            from core.utils import utils_texte
+            from facturation.utils import utils_prelevements
+            context["widget"]["value"] = None
+            context["widget"]["valeur_masquee"] = utils_texte.Masquer_iban(self.valeur_actuelle, caractere="•")
+            context["widget"]["valide"] = utils_prelevements.CheckIBAN(self.valeur_actuelle)
+        return context
 
 
 class BicWidget(TextInput):

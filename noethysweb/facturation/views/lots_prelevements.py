@@ -14,7 +14,7 @@ from django.template import Template, RequestContext
 from core.views.mydatatableview import MyDatatable, columns, helpers
 from core.views import crud
 from core.models import PrelevementsLot, Prelevements, Facture, FiltreListe, Reglement, Payeur, Prestation, Ventilation, Mandat
-from core.utils import utils_texte
+from core.utils import utils_texte, utils_iban
 from facturation.forms.lots_prelevements import Formulaire, Formulaire_creation, Formulaire_piece, Formulaire_piece_manuelle
 
 
@@ -254,7 +254,7 @@ class Consulter(Page, crud.Liste):
             return self.Create_boutons_actions(html)
 
         def Get_iban(self, instance, *args, **kwargs):
-            return instance.mandat.iban if instance.mandat else None
+            return utils_texte.Masquer_iban(instance.mandat.iban) if instance.mandat else None
 
         def Get_bic(self, instance, *args, **kwargs):
             return instance.mandat.bic if instance.mandat else None
@@ -346,6 +346,8 @@ class Supprimer_plusieurs_pieces(Page, crud.Supprimer_plusieurs):
 
 def Exporter(request):
     """ Générer le fichier d'export """
+    if not utils_iban.Peut_voir_iban(request.user):
+        return utils_iban.Refus_ajax(cle="erreurs", html=True)
     time.sleep(1)
     lot = PrelevementsLot.objects.get(pk=int(request.POST["idlot"]))
     from facturation.utils import utils_export_prelevements

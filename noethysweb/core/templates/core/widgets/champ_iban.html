@@ -1,9 +1,18 @@
+{% if widget.masque %}<div class="d-flex">{% endif %}
 <div class="input-group">
+    {% if widget.masque %}
+    <input type="text" value="{{ widget.valeur_masquee }}" class="{{ widget.attrs.class }}" id="{{ widget.attrs.id }}"{% if widget.attrs.maxlength %} maxlength="{{ widget.attrs.maxlength }}"{% endif %} readonly autocomplete="off">
+    {% else %}
     <input type="{{ widget.type }}" name="{{ widget.name }}"{% if widget.value != None %} value="{{ widget.value }}"{% endif %} class="{{ widget.attrs.class }}" id="{{ widget.attrs.id }}"{% if widget.attrs.maxlength %} maxlength="{{ widget.attrs.maxlength }}"{% endif %}{% if widget.attrs.required %} required{% endif %}>
+    {% endif %}
     <div class="input-group-append">
         <span class="input-group-text" id="{{ widget.attrs.id }}_feedback"></span>
     </div>
 </div>
+{% if widget.masque %}
+    <button type="button" class="btn btn-default ml-2 text-nowrap" id="{{ widget.attrs.id }}_modifier" title="Saisir un nouvel IBAN"><i class="fa fa-pencil margin-r-5"></i>Modifier</button>
+</div>
+{% endif %}
 <script>
 (function() {
     function ValiderIBAN(valeur) {
@@ -41,11 +50,43 @@
     var champ = document.getElementById("{{ widget.attrs.id }}");
     var feedback = document.getElementById("{{ widget.attrs.id }}_feedback");
     champ.addEventListener("input", function() {
+        if (champ.readOnly) return;
         var position = champ.selectionStart;
         champ.value = champ.value.toUpperCase();
         champ.setSelectionRange(position, position);
         AfficherEtat(ValiderIBAN(champ.value));
     });
+
+    {% if widget.masque %}
+    // IBAN enregistré : affiché masqué en lecture seule. Il n'a pas d'attribut name, il n'est donc pas posté.
+    var valeurMasquee = champ.value;
+    var etatEnregistre = {{ widget.valide|yesno:"true,false" }};
+    var bouton = document.getElementById("{{ widget.attrs.id }}_modifier");
+    bouton.addEventListener("click", function() {
+        if (champ.readOnly) {
+            // Saisie d'un nouvel IBAN
+            champ.readOnly = false;
+            champ.name = "{{ widget.name }}";
+            champ.required = true;
+            champ.value = "";
+            AfficherEtat(null);
+            bouton.innerHTML = '<i class="fa fa-undo margin-r-5"></i>Annuler';
+            bouton.title = "Conserver l'IBAN enregistré";
+            champ.focus();
+        } else {
+            // Retour à l'IBAN enregistré
+            champ.readOnly = true;
+            champ.removeAttribute("name");
+            champ.required = false;
+            champ.value = valeurMasquee;
+            AfficherEtat(etatEnregistre);
+            bouton.innerHTML = '<i class="fa fa-pencil margin-r-5"></i>Modifier';
+            bouton.title = "Saisir un nouvel IBAN";
+        }
+    });
+    AfficherEtat(etatEnregistre);
+    {% else %}
     champ.dispatchEvent(new Event("input"));
+    {% endif %}
 })();
 </script>

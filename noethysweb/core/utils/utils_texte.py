@@ -8,6 +8,13 @@ from django.utils.html import strip_tags
 from core.utils import utils_preferences
 
 
+def Masquer_iban(iban="", caractere="*"):
+    """ Masque un IBAN pour ne laisser apparaître que ses 4 derniers caractères """
+    if not iban:
+        return ""
+    iban = str(iban).replace(" ", "")
+    return caractere * max(len(iban) - 4, 0) + iban[-4:]
+
 def Convert_liste_to_texte_virgules(liste=[]):
     """ Convertit un liste ['a', 'b', 'c'] en un texte 'a, b et c' """
     if len(liste) == 0:

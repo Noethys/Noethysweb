@@ -18,6 +18,9 @@ from django.forms import Form
 from core.views.base import CustomView
 from core.views.mydatatableview import MyDatatableView, MyMultipleDatatableView
 from core.utils import utils_texte, utils_historique, utils_dates
+
+# Champs dont seuls les 4 derniers caractères sont mémorisés dans l'historique et les logs
+CHAMPS_IBAN = ("iban", "dft_iban")
 from core.models import FiltreListe, Consommation, Inscription, Scolarite, Individu, LISTE_ETATS_CONSO, QuestionnaireReponse, Cotisation, Rattachement
 
 
@@ -390,6 +393,8 @@ class BaseView():
                         try:
                             label_champ = form.instance._meta.get_field(nom_champ).verbose_name
                             valeur_champ = getattr(form.instance, nom_champ)
+                            if nom_champ in CHAMPS_IBAN:
+                                valeur_champ = utils_texte.Masquer_iban(valeur_champ)
                             details.append("%s=%s" % (label_champ, valeur_champ))
                         except:
                             pass

@@ -6,9 +6,14 @@
 from django.views.generic import TemplateView
 from django.http import JsonResponse
 from fiche_famille.views.famille import Onglet
+from core.utils import utils_iban
 
 
 def Impression_pdf(request):
+    # Le mandat imprimé contient l'IBAN complet
+    if not utils_iban.Peut_voir_iban(request.user):
+        return utils_iban.Refus_ajax()
+
     # Récupération des données du formulaire
     idmandat = int(request.POST.get("idmandat"))
     idfamille = int(request.POST.get("idfamille"))

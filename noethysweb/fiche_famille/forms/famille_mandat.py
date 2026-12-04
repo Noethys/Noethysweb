@@ -90,6 +90,11 @@ class Formulaire(FormulaireBase, ModelForm):
             # Titulaire du compte
             self.fields["individu"].initial = rattachements.first().individu_id
 
+        # IBAN existant : affiché masqué en lecture seule, avec un bouton pour en saisir un nouveau
+        if self.instance.pk and self.instance.iban:
+            self.fields["iban"].widget.valeur_actuelle = self.instance.iban
+            self.fields["iban"].help_text = "Pour des raisons de sécurité, seuls les 4 derniers caractères de l'IBAN enregistré sont affichés. Cliquez sur Modifier pour saisir un nouvel IBAN."
+
         # Structures
         if self.instance.pk and self.instance.structures.all():
             self.fields["type_structures"].initial = "SELECTION"
@@ -150,7 +155,7 @@ class Formulaire(FormulaireBase, ModelForm):
                 self.add_error("individu_nom", "Vous devez spécifier un nom pour le titulaire du compte")
 
         # IBAN
-        if not utils_prelevements.CheckIBAN(self.cleaned_data["iban"]):
+        if "iban" in self.cleaned_data and not utils_prelevements.CheckIBAN(self.cleaned_data["iban"]):
             self.add_error("iban", "Vous devez saisir un IBAN valide")
 
         # BIC

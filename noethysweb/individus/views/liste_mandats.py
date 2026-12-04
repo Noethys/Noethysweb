@@ -7,6 +7,7 @@ from django.urls import reverse_lazy, reverse
 from django.http import HttpResponseRedirect
 from core.views.mydatatableview import MyDatatable, columns, helpers
 from core.views import crud
+from core.utils import utils_texte
 from core.models import Mandat
 from fiche_famille.forms.famille_mandat import Formulaire, Formulaire_creation
 
@@ -61,10 +62,10 @@ class Liste(Page, crud.Liste):
             return "<small class='badge badge-success'>Activé</small>" if instance.actif else "<small class='badge badge-danger'>Désactivé</small>"
 
         def Get_iban(self, instance, *args, **kwargs):
-            return instance.iban[:-5] + "*****"
+            return utils_texte.Masquer_iban(instance.iban)
 
         def Get_bic(self, instance, *args, **kwargs):
-            return instance.bic[:-5] + "*****"
+            return instance.bic
 
         def Get_actions_speciales(self, instance, *args, **kwargs):
             html = [
