@@ -188,9 +188,14 @@ DATABASES = {
 # Password validation
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',},
-    {'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',},
+    {'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator', 'OPTIONS': {'min_length': 12}},
     {'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator',},
     {'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',},
+    # Refuse le nom de l'application, de l'organisateur et de sa commune
+    {'NAME': 'core.utils.utils_validateurs_mdp.ContextWordsValidator',},
+    # Refuse les mots de passe ayant fuité (API Pwned Passwords, k-anonymity). Nécessite un accès HTTPS sortant
+    # vers api.pwnedpasswords.com : si l'API est injoignable, la vérification est ignorée (le mot de passe est accepté).
+    {'NAME': 'core.utils.utils_validateurs_mdp.PwnedPasswordValidator', 'OPTIONS': {'timeout': 2}},
 ]
 
 # Internationalization

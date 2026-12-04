@@ -7,7 +7,7 @@ import logging
 logger = logging.getLogger(__name__)
 from django import forms
 from django.forms import ValidationError
-from django.contrib.auth.password_validation import get_password_validators
+from django.contrib.auth.password_validation import get_password_validators, validate_password
 from django.conf import settings
 from django.utils.translation import gettext as _
 from django.utils.safestring import mark_safe
@@ -15,7 +15,7 @@ from django.core.validators import validate_email
 from crispy_forms.helper import FormHelper
 from crispy_forms.layout import Layout
 from crispy_forms.bootstrap import Field
-from core.models import Individu
+from core.models import Individu, Utilisateur
 from core.utils.utils_captcha import CaptchaField, CustomCaptchaTextInput_bs5
 from portail.forms.fiche import FormulaireBase
 
@@ -76,5 +76,15 @@ class FormCreerCompte(FormulaireBase, forms.Form):
         # Vérifie que les deux mots de passe sont identiques
         if self.cleaned_data["mdp1"] != self.cleaned_data["mdp2"]:
             raise ValidationError(_("Les deux mots de passe saisis ne sont pas identiques."))
+
+        # Vérifie que le mot de passe respecte les exigences de sécurité (AUTH_PASSWORD_VALIDATORS)
+        # Utilisateur fictif non enregistré pour que le validateur de similarité compare avec le nom, le prénom et l'email
+        utilisateur_provisoire = Utilisateur(username="", first_name=self.cleaned_data.get("prenom", ""),
+                                             last_name=self.cleaned_data.get("nom", ""), email=self.cleaned_data.get("email", ""))
+        try:
+            validate_password(self.cleaned_data["mdp1"], user=utilisateur_provisoire)
+        except ValidationError as erreurs:
+            # Erreurs ajoutées en non_field_errors car le template n'affiche que celles-ci
+            self.add_error(None, erreurs)
 
         return self.cleaned_data
