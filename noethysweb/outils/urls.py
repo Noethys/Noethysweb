@@ -11,7 +11,7 @@ from outils.views import editeur_emails, editeur_emails_express, historique, upd
                         editeur_emails_saisie_libre, emails, notes_versions, messages_portail, messagerie_portail, notes, calendrier_annuel, \
                         demandes_portail, liste_conso_sans_presta, statistiques_portail, correcteur, editeur_sms, editeur_sms_familles, \
                         editeur_sms_individus, editeur_sms_collaborateurs, editeur_sms_saisie_libre, sms, utilisateurs_bloques, procedures, editeur_sms_express, taches, \
-                        suivi_reservations, commandes, desk_creer, rapport_activite, nettoyeur
+                        suivi_reservations, commandes, desk_creer, rapport_activite, nettoyeur, mdp_impose
 
 urlpatterns = [
 
@@ -112,6 +112,7 @@ urlpatterns = [
 
     # Nettoyeur
     path('outils/nettoyeur', nettoyeur.View.as_view(), name='nettoyeur'),
+    path('outils/mdp_impose', mdp_impose.View.as_view(), name='mdp_impose'),
     path('outils/nettoyeur/registre', nettoyeur.Registre.as_view(), name='nettoyeur_registre'),
     path('outils/liste_conso_sans_presta', liste_conso_sans_presta.Liste.as_view(), name='liste_conso_sans_presta'),
     path('outils/liste_conso_sans_presta_supprimer_plusieurs/<str:listepk>', liste_conso_sans_presta.Supprimer_plusieurs.as_view(), name='liste_conso_sans_presta_supprimer_plusieurs'),
@@ -133,6 +134,8 @@ urlpatterns = [
     path('outils/portail/demandes/', secure_ajax(demandes_portail.Appliquer_modification), name='ajax_appliquer_modification_portail'),
     path('outils/portail/tout_valider/', secure_ajax(demandes_portail.Tout_valider), name='ajax_tout_valider_portail'),
     path('outils/sauvegarder_db/', secure_ajax(sauvegarde_creer.Sauvegarder_db), name='ajax_sauvegarder_db'),
+    path('outils/mdp_impose/imposer', secure_ajax(mdp_impose.Imposer), name='ajax_mdp_impose_imposer'),
+    path('outils/mdp_impose/lever', secure_ajax(mdp_impose.Lever), name='ajax_mdp_impose_lever'),
     path('outils/nettoyeur/analyser', secure_ajax(nettoyeur.Analyser), name='ajax_nettoyeur_analyser'),
     path('outils/nettoyeur/nettoyer', secure_ajax(nettoyeur.Nettoyer), name='ajax_nettoyeur_nettoyer'),
     path('outils/nettoyeur/alerte_accueil', secure_ajax(nettoyeur.Get_alerte_accueil), name='ajax_nettoyeur_alerte_accueil'),

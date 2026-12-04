@@ -101,13 +101,19 @@ class MyPasswordResetConfirmView(ClassCommuneLogin, auth_views.PasswordResetConf
         AccessAttempt.objects.filter(username__iexact=self.user.username).delete()
 
         reponse = super().form_valid(form)
-        if self.user.categorie == "collaborateur" and getattr(self.user, "collaborateur", None):
-            # Mot de passe personnalisé : il n'est plus consultable dans la fiche du collaborateur
+        # Mot de passe personnalisé (y compris après une invalidation ou un changement imposé) :
+        # plus de changement obligatoire et il n'est plus consultable dans la fiche
+        fiche = None
+        if self.user.categorie == "collaborateur":
+            fiche = getattr(self.user, "collaborateur", None)
+        elif self.user.categorie == "famille":
+            fiche = getattr(self.user, "famille", None)
+        if fiche:
             self.user.force_reset_password = False
             self.user.date_expiration_mdp = None
             self.user.save()
-            self.user.collaborateur.internet_mdp = "*****"
-            self.user.collaborateur.save()
+            fiche.internet_mdp = "*****"
+            fiche.save()
         return reponse
 
 

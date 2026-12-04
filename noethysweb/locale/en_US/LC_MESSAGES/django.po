@@ -2091,3 +2091,27 @@ msgstr "Add a document"
 
 #~ msgid "Fiche"
 #~ msgstr "Form"
+
+#: .\portail\templates\portail\password_change_form.html
+msgid "Pour des raisons de sécurité, l'organisme vous demande de choisir un nouveau mot de passe. Veuillez saisir le mot de passe de votre choix"
+msgstr "For security reasons, the organization asks you to choose a new password. Please enter the password of your choice"
+
+#: .\portail\views\change_password.py
+msgid "Le nouveau mot de passe doit être différent du mot de passe actuel."
+msgstr "The new password must be different from the current password."
+
+#: .\core\utils\utils_validateurs_mdp.py
+msgid "Ce mot de passe apparaît dans des fuites de données connues. Choisissez-en un autre."
+msgstr "This password appears in known data breaches. Please choose another one."
+
+#: .\core\utils\utils_validateurs_mdp.py
+msgid "Votre mot de passe ne doit pas figurer dans une fuite de données connue."
+msgstr "Your password must not appear in a known data breach."
+
+#: .\core\utils\utils_validateurs_mdp.py
+msgid "Le mot de passe ne doit pas contenir le nom de l'application, de la structure ou de la commune."
+msgstr "The password must not contain the name of the application, the organization or the town."
+
+#: .\core\utils\utils_validateurs_mdp.py
+msgid "Votre mot de passe ne doit pas contenir le nom de l'application, de la structure ou de la commune."
+msgstr "Your password must not contain the name of the application, the organization or the town."

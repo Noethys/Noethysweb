@@ -27,9 +27,19 @@ class View(CustomView, TemplateView, auth_views.PasswordChangeView):
         context['box_titre'] = "Modification du mot de passe"
         context['box_introduction'] = "Saisissez à deux reprises le mot de passe souhaité en tenant compte des caractéristiques énoncées ci-dessous."
         context['texte_validateurs'] = password_validators_help_text_html()
+        context['changement_impose'] = self.request.user.force_reset_password
+        if self.request.user.force_reset_password:
+            context['box_introduction'] = "Pour des raisons de sécurité, un administrateur vous demande de choisir un nouveau mot de passe. Saisissez-le à deux reprises en tenant compte des caractéristiques énoncées ci-dessous. Vous pourrez ensuite utiliser de nouveau l'application."
         return context
 
     def form_valid(self, form):
+        # Le nouveau mot de passe doit être différent de l'actuel
+        if form.user.check_password(form.cleaned_data["new_password1"]):
+            form.add_error("new_password1", "Le nouveau mot de passe doit être différent du mot de passe actuel.")
+            return self.form_invalid(form)
+
+        changement_impose = form.user.force_reset_password
+        form.user.force_reset_password = False
         form.save()
         utilisateur = form.user
 
@@ -39,4 +49,8 @@ class View(CustomView, TemplateView, auth_views.PasswordChangeView):
         # Confirmation
         messages.add_message(self.request, messages.SUCCESS, "Le mot de passe a été modifié avec succès")
 
+        # Après un changement imposé, retour à l'accueil (la page profil n'était pas forcément la page demandée)
+        if changement_impose:
+            from django.shortcuts import redirect
+            return redirect("accueil")
         return super().form_valid(form)

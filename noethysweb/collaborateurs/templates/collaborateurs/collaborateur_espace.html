@@ -28,6 +28,26 @@
                 error: function (xhr) { toastr.error((xhr.responseJSON && xhr.responseJSON.erreur) || "Erreur"); }});
         }
 
+        function imposer_changement_mdp() {
+            bootbox.dialog({
+                title: "Imposer un changement de mot de passe",
+                message: "<p>Le collaborateur pourra toujours se connecter avec son mot de passe actuel, mais devra en choisir un nouveau avant de pouvoir utiliser son espace. S'il est déjà connecté, il sera concerné immédiatement.</p>" +
+                         "<div class='custom-control custom-checkbox'><input type='checkbox' class='custom-control-input' id='invalider_mdp_collaborateur'>" +
+                         "<label class='custom-control-label font-weight-normal' for='invalider_mdp_collaborateur'><strong>Invalider aussi le mot de passe actuel</strong> (en cas de fuite avérée)<br><small class='text-muted'>Le collaborateur est déconnecté et devra utiliser la fonction « Mot de passe oublié » du portail.</small></label></div>",
+                buttons: {
+                    ok: {
+                        label: "<i class='fa fa-check'></i> Imposer le changement", className: "btn-primary",
+                        callback: function () {
+                            $.ajax({type: "POST", url: "{% url 'ajax_collaborateur_espace_imposer_changement_mdp' %}", data: {idcollaborateur: {{ idcollaborateur }}, invalider: $("#invalider_mdp_collaborateur").is(":checked"), csrfmiddlewaretoken: "{{ csrf_token }}"},
+                                success: function (data) { window.location.href = data.url; },
+                                error: function (xhr) { toastr.error((xhr.responseJSON && xhr.responseJSON.erreur) || "Erreur"); }});
+                        }
+                    },
+                    cancel: {label: "<i class='fa fa-ban'></i> Annuler", className: "btn-danger"}
+                }
+            });
+        }
+
         function envoyer_codes() {
             {% if form.mode == "EDITION" %}
                 toastr.warning("Enregistrez d'abord les modifications avant d'envoyer les codes.");

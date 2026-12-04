@@ -3,7 +3,7 @@
 #  Distribué sous licence GNU GPL.
 
 from django import forms
-from django.contrib import admin
+from django.contrib import admin, messages
 from django.contrib.auth.admin import UserAdmin, GroupAdmin
 from django.contrib.auth.forms import UserChangeForm
 from django.contrib.auth.models import Permission, Group
@@ -76,20 +76,53 @@ class UserEditForm(UserChangeForm):
         model = Utilisateur
         exclude = []
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if "force_reset_password" in self.fields:
+            self.fields["force_reset_password"].label = "Changement de mot de passe imposé"
+            self.fields["force_reset_password"].help_text = "Cochez cette case pour obliger l'utilisateur à choisir un nouveau mot de passe. Il pourra se connecter avec son mot de passe actuel, mais ne pourra pas utiliser l'application avant de l'avoir changé."
+
 
 # --------------------------- Utilisateurs ----------------------------
 
+@admin.action(description="Imposer un changement de mot de passe aux utilisateurs sélectionnés")
+def imposer_changement_mdp(modeladmin, request, queryset):
+    from core.utils import utils_mdp_impose
+    nbre = utils_mdp_impose.Imposer(comptes=queryset.filter(is_active=True), utilisateur=request.user)
+    modeladmin.message_user(request, "Le changement de mot de passe a été imposé à %d utilisateurs. Ils devront choisir un nouveau mot de passe avant de pouvoir utiliser l'application." % nbre, messages.SUCCESS)
+
+
+@admin.action(description="Invalider le mot de passe (fuite avérée) et imposer un changement")
+def invalider_mdp(modeladmin, request, queryset):
+    from core.utils import utils_mdp_impose
+    comptes = utils_mdp_impose.Get_comptes().filter(pk__in=queryset.values("pk")).exclude(pk=request.user.pk)
+    nbre = utils_mdp_impose.Imposer(comptes=comptes, utilisateur=request.user, invalider=True)
+    modeladmin.message_user(request, "Le mot de passe de %d utilisateurs a été invalidé et leurs sessions fermées. Attribuez-leur un nouveau mot de passe provisoire (bouton « Modifier le mot de passe » de la fiche) : ils devront le changer à leur connexion. Votre propre compte n'est jamais invalidé." % nbre, messages.WARNING)
+
+
+@admin.action(description="Lever l'obligation de changement de mot de passe")
+def lever_changement_mdp(modeladmin, request, queryset):
+    from core.utils import utils_mdp_impose
+    nbre = utils_mdp_impose.Lever(comptes=queryset, utilisateur=request.user)
+    modeladmin.message_user(request, "L'obligation de changement de mot de passe a été levée pour %d utilisateurs." % nbre, messages.SUCCESS)
+
+
 class UtilisateurAdmin(UserAdmin):
     form = UserEditForm
+    actions = [imposer_changement_mdp, invalider_mdp, lever_changement_mdp]
 
-    # Ajoute la colonne is_active dans la liste des utilisateurs
-    list_display = UserAdmin.list_display + ('is_active',)
+    # Ajoute les colonnes is_active et force_reset_password dans la liste des utilisateurs
+    list_display = UserAdmin.list_display + ('is_active', 'changement_mdp')
+
+    @admin.display(description="Mdp à changer", boolean=True, ordering="force_reset_password")
+    def changement_mdp(self, obj):
+        return obj.force_reset_password
 
     # Affichage des champs
     fieldsets = (
         (None, {'fields': ('username', 'password')}),
         ('Informations personnelles', {'fields': ('first_name', 'last_name', 'email')}),
-        ('Activation du compte', {'fields': ('is_active',)}),
+        ('Activation du compte', {'fields': ('is_active', 'force_reset_password')}),
         ('Permissions accordées', {'fields': ('is_staff', 'is_superuser', 'groups', 'user_permissions', 'voir_iban')}),
         ('Structures accessibles', {'fields': ('structures',), 'description': "Sélectionnez les structures accessibles par cet utilisateur."}),
         ('Options', {'fields': ('adresse_exp', 'signature', 'modele_tableau_bord')}),

@@ -13,8 +13,26 @@ from core.views.mydatatableview import MyDatatable, columns, helpers
 from core.views import crud
 from core.models import Famille, Mail, Utilisateur, Destinataire, ModeleEmail
 from fiche_famille.utils import utils_internet
+from core.utils import utils_mdp_impose
 
 
+def secure_comptes_internet(function):
+    """ Réserve les actions de la liste aux utilisateurs ayant accès à la liste des comptes internet
+        et valide la liste des familles cochées """
+    def _function(request, *args, **kwargs):
+        if not request.user.has_perm("core.liste_comptes_internet"):
+            return JsonResponse({"erreur": "Vous n'avez pas l'autorisation d'effectuer cette action"}, status=403)
+        try:
+            coches = json.loads(request.POST.get("coches", "[]"))
+            if not isinstance(coches, list) or not all(isinstance(idfamille, int) and not isinstance(idfamille, bool) for idfamille in coches):
+                raise ValueError
+        except (TypeError, ValueError):
+            return JsonResponse({"erreur": "Sélection invalide"}, status=400)
+        return function(request, *args, **kwargs)
+    return _function
+
+
+@secure_comptes_internet
 def Envoyer_email(request):
     time.sleep(1)
 
@@ -78,6 +96,7 @@ def Envoyer_email(request):
     return JsonResponse({"url": url})
 
 
+@secure_comptes_internet
 def Desactiver(request):
     time.sleep(1)
 
@@ -97,6 +116,7 @@ def Desactiver(request):
     return JsonResponse({"url": reverse_lazy("liste_comptes_internet")})
 
 
+@secure_comptes_internet
 def Activer(request):
     time.sleep(1)
 
@@ -116,6 +136,7 @@ def Activer(request):
     return JsonResponse({"url": reverse_lazy("liste_comptes_internet")})
 
 
+@secure_comptes_internet
 def Reinitialiser_mdp(request):
     time.sleep(1)
 
@@ -147,6 +168,29 @@ def Reinitialiser_mdp(request):
     return JsonResponse({"url": reverse_lazy("liste_comptes_internet")})
 
 
+@secure_comptes_internet
+def Imposer_changement_mdp(request):
+    time.sleep(1)
+
+    # Récupération des comptes cochés
+    coches = json.loads(request.POST.get("coches"))
+    if not coches:
+        return JsonResponse({"erreur": "Veuillez cocher au moins un compte internet dans la liste"}, status=401)
+
+    # Le mot de passe actuel reste valable pour se connecter, mais la famille doit en choisir un nouveau
+    comptes = utils_mdp_impose.Get_comptes("famille").filter(famille__pk__in=coches)
+    nbre = utils_mdp_impose.Imposer(comptes=comptes, utilisateur=request.user)
+
+    # Réactualisation de la page
+    nbre_ignores = len(coches) - nbre
+    texte = "Le changement de mot de passe a été imposé à %d comptes" % nbre
+    if nbre_ignores:
+        texte += " (%d comptes ignorés : compte désactivé, sans mot de passe ou changement déjà demandé)" % nbre_ignores
+    messages.add_message(request, messages.SUCCESS, texte)
+    return JsonResponse({"url": reverse_lazy("liste_comptes_internet")})
+
+
+@secure_comptes_internet
 def Reinitialiser_identifiant(request):
     time.sleep(1)
 
@@ -193,7 +237,7 @@ class Liste(Page, crud.Liste):
         context = super(Liste, self).get_context_data(**kwargs)
         context['page_titre'] = "Comptes internet"
         context['box_titre'] = "Liste des comptes internet"
-        context['box_introduction'] = "Gérez ici les comptes d'accès des familles au portail : cochez des comptes puis cliquez sur le bouton d'action souhaité pour les activer, les désactiver, les réinitialiser ou envoyer les codes d'accès par email. La colonne Dernière action indique la date de la dernière action enregistrée pour la famille, ce qui permet de repérer celles qui ne fréquentent plus la structure."
+        context['box_introduction'] = "Gérez ici les comptes d'accès des familles au portail : cochez des comptes puis cliquez sur le bouton d'action souhaité pour les activer, les désactiver, les réinitialiser, leur imposer un changement de mot de passe ou envoyer les codes d'accès par email. La colonne Dernière action indique la date de la dernière action enregistrée pour la famille, ce qui permet de repérer celles qui ne fréquentent plus la structure."
         context['onglet_actif'] = "liste_comptes_internet"
         context['impression_introduction'] = ""
         context['impression_conclusion'] = ""
@@ -210,15 +254,21 @@ class Liste(Page, crud.Liste):
         internet_identifiant = columns.TextColumn("Identifiant", sources=[], processor='Get_internet_identifiant')
         internet_mdp = columns.TextColumn("Mot de passe", sources=[], processor='Get_internet_mdp')
         date_expiration_mdp = columns.TextColumn("Expiration mdp", sources=["utilisateur__date_expiration_mdp"], processor=helpers.format_date("%d/%m/%Y %H:%M"))
+        changement_mdp = columns.TextColumn("Changement demandé", sources=["utilisateur__force_reset_password"], processor='Get_changement_mdp')
         derniere_action = columns.TextColumn("Dernière action", sources=None, processor=helpers.format_date('%d/%m/%Y'))
 
         class Meta:
             structure_template = MyDatatable.structure_template
-            columns = ['check', 'idfamille', 'nom', "internet_actif", "internet_identifiant", "internet_mdp", "date_expiration_mdp", "derniere_action"]
+            columns = ['check', 'idfamille', 'nom', "internet_actif", "internet_identifiant", "internet_mdp", "date_expiration_mdp", "changement_mdp", "derniere_action"]
             ordering = ["nom"]
 
         def Get_internet_actif(self, instance, *args, **kwargs):
             return "<i class='fa fa-check margin-r-5 text-green'></i>" if instance.internet_actif else "<i class='fa fa-close margin-r-5 text-red'></i>"
+
+        def Get_changement_mdp(self, instance, *args, **kwargs):
+            if instance.utilisateur and instance.utilisateur.force_reset_password:
+                return "<span class='badge badge-warning' title='La famille devra choisir un nouveau mot de passe à sa prochaine visite sur le portail'><i class='fa fa-lock margin-r-5'></i>En attente</span>"
+            return ""
 
         def Get_internet_identifiant(self, instance, *args, **kwargs):
             return instance.internet_identifiant

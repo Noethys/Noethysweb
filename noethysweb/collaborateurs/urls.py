@@ -141,6 +141,7 @@ urlpatterns = [
     # Congés et absences
     path('collaborateurs/collaborateurs/espace/regenerer_identifiant', secure_ajax(collaborateur_espace.Regenerer_identifiant), name='ajax_collaborateur_espace_regenerer_identifiant'),
     path('collaborateurs/collaborateurs/espace/regenerer_mdp', secure_ajax(collaborateur_espace.Regenerer_mdp), name='ajax_collaborateur_espace_regenerer_mdp'),
+    path('collaborateurs/collaborateurs/espace/imposer_changement_mdp', secure_ajax(collaborateur_espace.Imposer_changement_mdp), name='ajax_collaborateur_espace_imposer_changement_mdp'),
     path('collaborateurs/collaborateurs/espace/envoyer_codes', secure_ajax(collaborateur_espace.Envoyer_codes), name='ajax_collaborateur_espace_envoyer_codes'),
     path('collaborateurs/collaborateurs/agenda/action', secure_ajax(collaborateur_agenda.Action), name='ajax_collaborateur_agenda_action'),
     path('collaborateurs/heures_declarees/decider', secure_ajax(heures_declarees.Decider), name='ajax_heures_declarees_decider'),

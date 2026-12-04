@@ -109,6 +109,23 @@ def Regenerer_mdp(request):
     return JsonResponse({"mdp": mdp, "date_expiration_mdp": str(date_expiration_mdp)})
 
 
+def Imposer_changement_mdp(request):
+    """ Oblige le collaborateur à choisir un nouveau mot de passe lors de sa prochaine visite """
+    from core.utils import utils_mdp_impose
+    collaborateur = Get_collaborateur(request)
+    if not collaborateur or not collaborateur.utilisateur_id:
+        return JsonResponse({"erreur": "Collaborateur introuvable"}, status=404)
+    invalider = request.POST.get("invalider") == "true"
+    nbre = utils_mdp_impose.Imposer(comptes=utils_mdp_impose.Get_comptes("collaborateur").filter(pk=collaborateur.utilisateur_id), utilisateur=request.user, invalider=invalider)
+    if not nbre:
+        return JsonResponse({"erreur": "Impossible d'imposer le changement : l'accès est désactivé, aucun mot de passe n'a encore été défini ou un changement est déjà demandé."}, status=400)
+    if invalider:
+        messages.add_message(request, messages.SUCCESS, "Le mot de passe du collaborateur a été invalidé : il devra utiliser la fonction « Mot de passe oublié » du portail")
+    else:
+        messages.add_message(request, messages.SUCCESS, "Le collaborateur devra choisir un nouveau mot de passe lors de sa prochaine visite")
+    return JsonResponse({"url": reverse("collaborateur_espace", kwargs={"idcollaborateur": collaborateur.pk})})
+
+
 def Envoyer_codes(request):
     """ Prépare un email avec les codes d'accès et ouvre l'éditeur d'emails """
     collaborateur = Get_collaborateur(request)

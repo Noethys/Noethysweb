@@ -19,6 +19,8 @@ class MyPasswordChangeView(ClassCommuneLogin, auth_views.PasswordChangeView):
 
     def get_context_data(self, **kwargs):
         context = super(MyPasswordChangeView, self).get_context_data(**kwargs)
+        # Changement imposé par l'organisme (et non mot de passe provisoire à personnaliser)
+        context["changement_impose"] = self.request.user.force_reset_password and not self.request.user.date_expiration_mdp
         return context
 
     def form_valid(self, form):
@@ -27,6 +29,11 @@ class MyPasswordChangeView(ClassCommuneLogin, auth_views.PasswordChangeView):
             if self.request.user.categorie != "famille" or not utils_secquest.Check_secquest(famille=self.request.user.famille, reponse=form.cleaned_data["secquest"]):
                 form.add_error(None, _("La réponse à la question est erronée"))
                 return self.render_to_response(self.get_context_data(form=form))
+
+        # Le nouveau mot de passe doit être différent de l'actuel (changement imposé)
+        if form.user.check_password(form.cleaned_data["new_password1"]):
+            form.add_error("new_password1", _("Le nouveau mot de passe doit être différent du mot de passe actuel."))
+            return self.render_to_response(self.get_context_data(form=form))
 
         form.save()
         utilisateur = form.user

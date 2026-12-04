@@ -44,6 +44,8 @@ class Formulaire(FormulaireBase, ModelForm):
         self.fields["internet_mdp"].widget.attrs["date_expiration_mdp"] = date_expiration_mdp
 
         autres_commandes = [HTML("""<a type='button' class='btn btn-default' title="Envoyer les codes par email" onclick="envoyer_codes()"><i class="fa fa-send-o margin-r-5"></i>Envoyer les codes par email</a>""")]
+        if self.mode == "CONSULTATION" and collaborateur.utilisateur and collaborateur.utilisateur.has_usable_password():
+            autres_commandes.append(HTML("""<a type='button' class='btn btn-default' title="Obliger le collaborateur à choisir un nouveau mot de passe lors de sa prochaine visite" onclick="imposer_changement_mdp()"><i class="fa fa-lock margin-r-5"></i>Imposer un changement de mot de passe</a>"""))
         if self.mode == "CONSULTATION":
             commandes = Commandes(modifier_url="collaborateur_espace_modifier", modifier_args="idcollaborateur=idcollaborateur", modifier=True,
                                   enregistrer=False, annuler=False, ajouter=False, autres_commandes=autres_commandes)
@@ -51,6 +53,12 @@ class Formulaire(FormulaireBase, ModelForm):
         else:
             commandes = Commandes(annuler_url="{% url 'collaborateur_espace' idcollaborateur=idcollaborateur %}", ajouter=False, autres_commandes=autres_commandes)
 
+        if collaborateur.utilisateur and not collaborateur.utilisateur.has_usable_password():
+            etat_mdp = "<span class='badge badge-danger'><i class='fa fa-ban margin-r-5'></i>Invalidé</span> Le collaborateur doit utiliser la fonction « Mot de passe oublié » du portail."
+        elif collaborateur.utilisateur and collaborateur.utilisateur.force_reset_password:
+            etat_mdp = "<span class='badge badge-warning'><i class='fa fa-lock margin-r-5'></i>En attente</span> Le collaborateur devra choisir un nouveau mot de passe lors de sa prochaine visite."
+        else:
+            etat_mdp = "Aucun changement demandé"
         derniere_connexion = collaborateur.utilisateur.last_login.strftime("le %d/%m/%Y à %Hh%M") if collaborateur.utilisateur and collaborateur.utilisateur.last_login else "Jamais connecté"
         self.helper.layout = Layout(
             commandes,
@@ -64,6 +72,7 @@ class Formulaire(FormulaireBase, ModelForm):
                 Field("internet_identifiant"),
                 Field("internet_mdp"),
                 Field("date_expiration_mdp", type="hidden"),
+                HTML("""<div class="form-group row"><label class="col-form-label col-md-2">Changement de mot de passe</label><div class="col-md-10"><p class="form-control-plaintext">%s</p></div></div>""" % etat_mdp),
             ),
             Fieldset("Notifications",
                 Field("notifier_planning"),

@@ -198,6 +198,7 @@ def GetMenuPrincipal(organisateur=None, user=None, force_permissions=False):
     # Administration
     menu_administration = menu_outils.Add(titre="Administration")
     menu_administration.Add(code="utilisateurs_bloques_liste", titre="Utilisateurs bloqués", icone="file-text-o")
+    menu_administration.Add(code="mdp_impose", titre="Changement de mot de passe imposé", icone="file-text-o", compatible_demo=False, superutilisateur_only=True)
     menu_administration.Add(code="sauvegarde_creer", titre="Créer une sauvegarde", icone="file-text-o", compatible_demo=False)
     menu_administration.Add(code="desk_creer", titre="Récupérer les données", icone="file-text-o", compatible_demo=False, superutilisateur_only=True, masquer=not settings.SECRET_EXPORT_DESK)
     menu_administration.Add(code="update", titre="Mise à jour de l'application", icone="file-text-o")

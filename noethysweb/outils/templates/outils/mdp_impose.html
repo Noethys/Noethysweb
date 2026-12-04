@@ -1,0 +1,290 @@
+{% extends "core/page.html" %}
+{% load static %}
+
+{% block styles %}
+    {{ block.super }}
+    <style>
+        .mdp-barre {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+        #parametres_mdp fieldset legend {
+            text-align: left;
+            margin-bottom: 8px;
+        }
+        .mdp-categorie {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            padding: 14px 16px;
+            border-bottom: 1px solid #dee2e6;
+        }
+        .mdp-categorie:last-child {
+            border-bottom: none;
+        }
+        .mdp-categorie.decochee {
+            opacity: .5;
+        }
+        .mdp-icone {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background-color: rgba(60, 141, 188, .12);
+            color: #3c8dbc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+        .mdp-corps {
+            flex: 1;
+            min-width: 0;
+        }
+        .mdp-titre {
+            font-weight: bold;
+        }
+        .mdp-description {
+            font-size: 0.875rem;
+            color: #6c757d;
+        }
+        .mdp-progression {
+            width: 260px;
+            flex-shrink: 0;
+            font-size: 0.875rem;
+        }
+        .mdp-progression .progress {
+            height: 8px;
+            margin-top: 4px;
+        }
+        .mdp-chiffres {
+            min-width: 110px;
+            text-align: right;
+            flex-shrink: 0;
+        }
+        .mdp-chiffres .valeur {
+            font-size: 1.4rem;
+            font-weight: bold;
+            line-height: 1.1;
+        }
+        .mdp-chiffres .label {
+            font-size: 0.75rem;
+            color: #6c757d;
+        }
+        .mdp-total {
+            background-color: #fff3e0;
+            color: #8a4b00;
+            border-radius: 6px;
+            padding: 10px 12px;
+        }
+        .mdp-total .valeur {
+            font-size: 1.5rem;
+            font-weight: bold;
+            line-height: 1.2;
+        }
+    </style>
+{% endblock styles %}
+
+{% block contenu_page %}
+    <div class="row">
+
+        {# Paramètres #}
+        <div class="col-lg-3">
+            <div class="card card-default">
+                <div class="card-header with-border">
+                    <h3 class="card-title"><i class="fa fa-gear margin-r-5" aria-hidden="true"></i> Paramètres</h3>
+                </div>
+                <div class="card-body" id="parametres_mdp">
+                    <fieldset class="form-group">
+                        <legend>Comptes concernés</legend>
+                        {% for stat in stats %}
+                            <div class="custom-control custom-checkbox">
+                                <input type="checkbox" class="custom-control-input coche-categorie" id="categorie_{{ stat.code }}" value="{{ stat.code }}"
+                                       data-nbre="{{ stat.nbre_comptes }}" data-attente="{{ stat.nbre_en_attente }}" {% if stat.code == "utilisateur" %}checked{% endif %} {% if not stat.nbre_comptes %}disabled{% endif %}>
+                                <label class="custom-control-label font-weight-normal" for="categorie_{{ stat.code }}">{{ stat.label }} <span class="text-muted">({{ stat.nbre_comptes }})</span></label>
+                            </div>
+                        {% endfor %}
+                    </fieldset>
+                    <fieldset class="form-group">
+                        <legend>Options</legend>
+                        <div class="custom-control custom-checkbox">
+                            <input type="checkbox" class="custom-control-input" id="option_exclure_moi" checked>
+                            <label class="custom-control-label font-weight-normal" for="option_exclure_moi">Exclure mon propre compte</label>
+                        </div>
+                        <div class="custom-control custom-checkbox mt-2">
+                            <input type="checkbox" class="custom-control-input" id="option_invalider">
+                            <label class="custom-control-label font-weight-normal" for="option_invalider">Invalider aussi le mot de passe actuel
+                                <br><small class="text-muted">En cas de fuite avérée : les comptes sont déconnectés et ne peuvent plus se connecter avec l'ancien mot de passe.</small>
+                            </label>
+                        </div>
+                    </fieldset>
+                    <div class="mdp-total mb-3" aria-live="polite">
+                        <div>Comptes sélectionnés</div>
+                        <div class="valeur" id="total_selection">0</div>
+                        <div id="total_detail"></div>
+                    </div>
+                    <p class="small text-muted mb-0">
+                        <i class="fa fa-info-circle" aria-hidden="true"></i>
+                        Seuls les comptes actifs disposant d'un mot de passe sont concernés. Les comptes ayant encore un mot de passe provisoire doivent déjà le personnaliser.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        {# Etat des comptes #}
+        <div class="col-lg-9">
+            <div class="alert alert-info">
+                <i class="icon fa fa-info-circle" aria-hidden="true"></i>
+                Cochez les comptes concernés puis cliquez sur <strong>Imposer le changement</strong>. Les utilisateurs pourront toujours se connecter avec leur mot de passe actuel,
+                mais devront en choisir un nouveau avant de pouvoir continuer. Les personnes déjà connectées sont concernées immédiatement.
+                Utilisez cette fonction après un incident de sécurité ou en cas de doute sur la confidentialité des mots de passe.
+            </div>
+
+            {# Boutons d'action #}
+            <div class="mdp-barre">
+                <button type="button" class="btn btn-primary" onclick="confirmer('imposer')">
+                    <i class="fa fa-lock margin-r-5" aria-hidden="true"></i> Imposer le changement
+                </button>
+                <button type="button" class="btn btn-default" onclick="confirmer('lever')">
+                    <i class="fa fa-unlock margin-r-5" aria-hidden="true"></i> Lever l'obligation
+                </button>
+            </div>
+
+            <div class="card card-default">
+                <div class="card-header with-border">
+                    <h3 class="card-title"><i class="fa fa-bar-chart margin-r-5" aria-hidden="true"></i> Etat des comptes</h3>
+                </div>
+                <div class="card-body p-0">
+                    {% for stat in stats %}
+                        <div class="mdp-categorie" id="ligne_{{ stat.code }}">
+                            <div class="mdp-icone"><i class="fa {{ stat.icone }}" aria-hidden="true"></i></div>
+                            <div class="mdp-corps">
+                                <div class="mdp-titre">{{ stat.label }}</div>
+                                <div class="mdp-description">{{ stat.description }}</div>
+                            </div>
+                            <div class="mdp-progression">
+                                {% if stat.nbre_en_attente %}
+                                    <span class="text-warning"><i class="fa fa-lock margin-r-5" aria-hidden="true"></i>{{ stat.nbre_en_attente }} changement{{ stat.nbre_en_attente|pluralize }} en attente</span>
+                                {% else %}
+                                    <span class="text-success"><i class="fa fa-check margin-r-5" aria-hidden="true"></i>Aucun changement en attente</span>
+                                {% endif %}
+                                {% if stat.nbre_invalides %}
+                                    <br><span class="text-danger"><i class="fa fa-ban margin-r-5" aria-hidden="true"></i>{{ stat.nbre_invalides }} mot{{ stat.nbre_invalides|pluralize }} de passe invalidé{{ stat.nbre_invalides|pluralize }}</span>
+                                {% endif %}
+                                <div class="progress" title="{{ stat.pourcentage }} % des comptes doivent encore changer leur mot de passe">
+                                    <div class="progress-bar bg-warning" role="progressbar" style="width: {{ stat.pourcentage }}%" aria-valuenow="{{ stat.pourcentage }}" aria-valuemin="0" aria-valuemax="100"></div>
+                                </div>
+                            </div>
+                            <div class="mdp-chiffres">
+                                <div class="valeur">{{ stat.nbre_comptes }}</div>
+                                <div class="label">comptes actifs</div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="card card-default">
+                <div class="card-header with-border">
+                    <h3 class="card-title"><i class="fa fa-history margin-r-5" aria-hidden="true"></i> Dernières opérations</h3>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-sm mb-0">
+                        <tbody>
+                            {% for action in dernieres_actions %}
+                                <tr>
+                                    <td class="pl-3" style="width: 150px;">{{ action.horodatage|date:"d/m/Y H:i" }}</td>
+                                    <td>{{ action.titre }}</td>
+                                    <td class="text-muted">{{ action.detail }}</td>
+                                    <td class="text-muted pr-3 text-right">{{ action.utilisateur|default:"" }}</td>
+                                </tr>
+                            {% empty %}
+                                <tr><td class="pl-3 text-muted">Aucune opération effectuée à ce jour.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        function get_categories() {
+            return $(".coche-categorie:checked").map(function () { return this.value; }).get();
+        }
+
+        function maj_total() {
+            var total = 0, attente = 0;
+            $(".coche-categorie").each(function () {
+                $("#ligne_" + this.value).toggleClass("decochee", !this.checked);
+                if (this.checked) {
+                    total += parseInt($(this).data("nbre"));
+                    attente += parseInt($(this).data("attente"));
+                }
+            });
+            var invalider = $("#option_invalider").is(":checked");
+            $("#option_exclure_moi").prop("disabled", invalider);
+            if (invalider) { $("#option_exclure_moi").prop("checked", true); }
+            if ($("#option_exclure_moi").is(":checked") && $("#categorie_utilisateur").is(":checked") && total > 0) { total -= 1; }
+            $("#total_selection").text(total);
+            $("#total_detail").text(attente ? attente + " déjà en attente" : "");
+        }
+
+        function confirmer(action) {
+            var categories = get_categories();
+            if (!categories.length) {
+                toastr.error("Veuillez cocher au moins une catégorie de comptes");
+                return;
+            }
+            var labels = $(".coche-categorie:checked").map(function () { return $("label[for='" + this.id + "']").text().trim(); }).get().join(", ");
+            var message, label_bouton, url;
+            var invalider = $("#option_invalider").is(":checked");
+            if (action === "imposer" && invalider) {
+                message = "<div class='alert alert-danger'><i class='fa fa-warning margin-r-5'></i><strong>Le mot de passe actuel de " + $("#total_selection").text() + " comptes sera invalidé</strong> (" + labels + ").</div>" +
+                          "<ul class='mb-0 pl-3'><li>Les personnes concernées sont déconnectées immédiatement et ne peuvent plus se connecter avec leur ancien mot de passe.</li>" +
+                          "<li>Familles et collaborateurs : ils devront utiliser la fonction « Mot de passe oublié » du portail (un email valide est indispensable).</li>" +
+                          "<li>Utilisateurs : attribuez-leur un mot de passe provisoire depuis l'administration, ils devront le changer à leur connexion.</li>" +
+                          "<li>Votre propre compte n'est jamais invalidé.</li></ul>";
+                label_bouton = "Invalider les mots de passe";
+                url = "{% url 'ajax_mdp_impose_imposer' %}";
+            } else if (action === "imposer") {
+                message = "<p><strong>" + $("#total_selection").text() + " comptes</strong> devront choisir un nouveau mot de passe (" + labels + ").</p>" +
+                          "<p class='mb-0'>Ils pourront toujours se connecter avec leur mot de passe actuel, mais ne pourront plus rien faire avant de l'avoir changé. Pensez à prévenir les personnes concernées.</p>";
+                label_bouton = "Imposer le changement";
+                url = "{% url 'ajax_mdp_impose_imposer' %}";
+            } else {
+                message = "<p class='mb-0'>L'obligation de changer de mot de passe sera levée pour : <strong>" + labels + "</strong>. Les comptes ayant un mot de passe provisoire devront toujours le personnaliser.</p>";
+                label_bouton = "Lever l'obligation";
+                url = "{% url 'ajax_mdp_impose_lever' %}";
+            }
+            bootbox.dialog({
+                title: action === "imposer" ? "Imposer un changement de mot de passe" : "Lever l'obligation de changement",
+                message: message,
+                buttons: {
+                    ok: {
+                        label: "<i class='fa fa-check'></i> " + label_bouton,
+                        className: (action === "imposer" && invalider) ? "btn-warning" : "btn-primary",
+                        callback: function () {
+                            $.ajax({
+                                type: "POST", url: url,
+                                data: {categories: JSON.stringify(categories), exclure_moi: $("#option_exclure_moi").is(":checked"), invalider: invalider, csrfmiddlewaretoken: "{{ csrf_token }}"},
+                                success: function (data) { window.location.href = data.url; },
+                                error: function (xhr) { toastr.error((xhr.responseJSON && xhr.responseJSON.erreur) || "Erreur"); }
+                            });
+                        }
+                    },
+                    cancel: {label: "<i class='fa fa-ban'></i> Annuler", className: "btn-danger"}
+                }
+            });
+        }
+
+        $(function () {
+            $(".coche-categorie, #option_exclure_moi, #option_invalider").on("change", maj_total);
+            maj_total();
+        });
+    </script>
+{% endblock contenu_page %}
