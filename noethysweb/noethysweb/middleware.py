@@ -20,7 +20,10 @@ class CustomMiddleware:
         user = getattr(request, "user", None)
         if user is not None and user.is_authenticated and user.categorie in ("famille", "collaborateur") and user.force_reset_password:
             url_change_password = reverse("password_change")
-            if request.path not in (url_change_password, reverse("portail_deconnexion")):
+            chemins_autorises = (url_change_password, reverse("portail_deconnexion"), reverse("portail_pwa_manifest"), reverse("portail_pwa_sw"))
+            # Les fichiers static et media (image de fond, logo...) ne doivent pas être redirigés
+            prefixes_autorises = tuple(prefixe for prefixe in (settings.STATIC_URL, settings.MEDIA_URL) if prefixe and prefixe != "/")
+            if request.path not in chemins_autorises and not (prefixes_autorises and request.path.startswith(prefixes_autorises)):
                 if request.headers.get("x-requested-with") == "XMLHttpRequest":
                     return HttpResponseForbidden()
                 if user.categorie == "famille":
