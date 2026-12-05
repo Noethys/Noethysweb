@@ -27,7 +27,8 @@ from parametrage.views import organisateur, structures, \
     types_contrats_collaborateurs, valeurs_defaut_collaborateurs, types_qualifications_collaborateurs, types_pieces_collaborateurs, types_evenements_collaborateurs, types_postes_collaborateurs, affectations_collaborateurs, \
     modeles_plannings_collaborateurs, groupes_collaborateurs, profils_reglementaires_collaborateurs, types_conges_collaborateurs, modeles_aides, transports, compagnies, lignes, lieux, arrets, modeles_impressions, \
     modeles_word, releves_bancaires, sondages, achats_categories, achats_fournisseurs, modeles_commandes, modeles_commandes_colonnes, \
-    activites_evenements_categories, activites_import_export, api_particulier, activites_controle_ia, activites_tarifs_formule, activites_evenements_import, modeles_documents_import_export
+    activites_evenements_categories, activites_import_export, api_particulier, activites_controle_ia, activites_tarifs_formule, activites_evenements_import, modeles_documents_import_export, \
+    double_authentification
 
 
 urlpatterns = [
@@ -43,6 +44,9 @@ urlpatterns = [
     path('parametrage/structures/liste', structures.Liste.as_view(), name='structures_liste'),
     path('parametrage/structures/ajouter', structures.Ajouter.as_view(), name='structures_ajouter'),
     path('parametrage/structures/modifier/<int:pk>', structures.Modifier.as_view(), name='structures_modifier'),
+
+    # Double authentification
+    path('parametrage/double_authentification', double_authentification.View.as_view(), name='double_authentification'),
     path('parametrage/structures/supprimer/<int:pk>', structures.Supprimer.as_view(), name='structures_supprimer'),
 
     # Groupes d'activités

@@ -1,0 +1,9 @@
+{% autoescape off %}Bonjour{% if user.first_name %} {{ user.first_name }}{% endif %},
+
+Pour renforcer la sécurité des données, la double authentification est obligatoire pour les utilisateurs de Noethysweb{% if organisateur.nom %} ({{ organisateur.nom }}){% endif %}{% if date_limite %} à partir du {{ date_limite|date:"d/m/Y" }}{% endif %}.
+
+Pour l'activer, connectez-vous puis ouvrez la page Profil > Double authentification :
+{{ url }}
+
+Vous aurez besoin d'une application d'authentification sur votre téléphone (Google Authenticator, Microsoft Authenticator, FreeOTP...).
+{% endautoescape %}

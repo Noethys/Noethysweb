@@ -1,0 +1,206 @@
+{% extends "core/page.html" %}
+{% load static %}
+{% load embed %}
+
+{% block styles %}
+    {{ block.super }}
+    <style>
+        #parametres_double_auth fieldset legend {
+            text-align: left;
+            margin-bottom: 8px;
+        }
+        #table_comptes_double_auth td, #table_comptes_double_auth th {
+            white-space: nowrap;
+            vertical-align: middle;
+        }
+        .da-barre {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 15px;
+        }
+    </style>
+{% endblock styles %}
+
+{% block contenu_page %}
+    {% embed 'core/box.html' %}
+        {% block box_theme %}card-outline card-lightblue{% endblock %}
+        {% block box_titre %}{{ box_titre }}{% endblock %}
+        {% block box_introduction %}{{ box_introduction|safe }}{% endblock %}
+        {% block box_contenu %}
+
+            {% if erreur %}
+                <div class="alert alert-danger" role="alert"><i class="icon fa fa-ban" aria-hidden="true"></i> {{ erreur }}</div>
+            {% endif %}
+
+            {# Boutons d'action #}
+            <div class="da-barre">
+                <button type="submit" form="form_parametres_double_auth" class="btn btn-primary"><i class="fa fa-check margin-r-5" aria-hidden="true"></i>Enregistrer</button>
+                <a class="btn btn-danger" href="{% url 'parametrage_toc' %}"><i class="fa fa-ban margin-r-5" aria-hidden="true"></i>Annuler</a>
+            </div>
+
+            <div class="row">
+
+                {# Politique #}
+                <div class="col-lg-4">
+                    <div class="card card-default">
+                        <div class="card-header"><h3 class="card-title"><i class="fa fa-gear margin-r-5" aria-hidden="true"></i> Politique</h3></div>
+                        <div class="card-body" id="parametres_double_auth">
+                            <form method="post" id="form_parametres_double_auth">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="enregistrer">
+
+                                <fieldset class="form-group">
+                                    <legend>Double authentification</legend>
+                                    {% for code, label in politiques %}
+                                        <div class="custom-control custom-radio">
+                                            <input class="custom-control-input" type="radio" id="politique_{{ code }}" name="politique" value="{{ code }}" {% if parametres.politique == code %}checked{% endif %}>
+                                            <label class="custom-control-label font-weight-normal" for="politique_{{ code }}">{{ label }}</label>
+                                        </div>
+                                    {% endfor %}
+                                </fieldset>
+
+                                <div class="form-group">
+                                    <label for="id_delai_grace">Période de grâce</label>
+                                    <div class="input-group">
+                                        <input type="number" min="0" max="365" class="form-control" id="id_delai_grace" name="delai_grace" value="{{ parametres.delai_grace }}" aria-describedby="aide_delai_grace">
+                                        <div class="input-group-append"><span class="input-group-text">jours</span></div>
+                                    </div>
+                                    <small class="form-text text-muted" id="aide_delai_grace">
+                                        Délai laissé aux utilisateurs pour activer la double authentification avant qu'elle ne soit imposée.
+                                        {% if date_limite %}<br>Activation imposée à partir du <strong>{{ date_limite|date:"d/m/Y" }}</strong>.{% endif %}
+                                    </small>
+                                </div>
+
+                                <fieldset class="form-group">
+                                    <legend>Méthodes autorisées</legend>
+                                    <div class="custom-control custom-checkbox">
+                                        <input type="checkbox" class="custom-control-input" id="methode_totp" checked disabled>
+                                        <label class="custom-control-label font-weight-normal" for="methode_totp">Application d'authentification (TOTP)</label>
+                                    </div>
+                                    <div class="custom-control custom-checkbox">
+                                        <input type="checkbox" class="custom-control-input" id="methode_secours" checked disabled>
+                                        <label class="custom-control-label font-weight-normal" for="methode_secours">Codes de secours</label>
+                                    </div>
+                                    <div class="custom-control custom-checkbox">
+                                        <input type="checkbox" class="custom-control-input" id="id_autoriser_email" name="autoriser_email" {% if parametres.autoriser_email %}checked{% endif %} aria-describedby="aide_email">
+                                        <label class="custom-control-label font-weight-normal" for="id_autoriser_email">Code par email (solution de repli)</label>
+                                    </div>
+                                    <small class="form-text text-muted" id="aide_email">Moins sûr que l'application : à réserver aux utilisateurs sans smartphone. Utilise l'adresse d'expédition de l'utilisateur ou, à défaut, celle de la connexion au portail.</small>
+                                </fieldset>
+
+                                <div class="form-group mb-0">
+                                    <label for="id_duree_confiance">Appareils de confiance</label>
+                                    <select class="form-control" id="id_duree_confiance" name="duree_confiance" aria-describedby="aide_confiance">
+                                        {% for valeur, label in durees_confiance %}
+                                            <option value="{{ valeur }}" {% if parametres.duree_confiance == valeur %}selected{% endif %}>{{ label }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <small class="form-text text-muted" id="aide_confiance">Durée pendant laquelle le code n'est plus demandé sur un appareil, si l'utilisateur le souhaite.</small>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                {# Etat des comptes #}
+                <div class="col-lg-8">
+                    <div class="card card-default">
+                        <div class="card-header">
+                            <h3 class="card-title">État des comptes utilisateurs</h3>
+                            <div class="card-tools">
+                                <span class="badge badge-success">{{ stats.active }} activée{{ stats.active|pluralize }}</span>
+                                {% if stats.attente %}<span class="badge badge-warning">{{ stats.attente }} en attente</span>{% endif %}
+                                {% if stats.bloquee %}<span class="badge badge-danger">{{ stats.bloquee }} bloqué{{ stats.bloquee|pluralize }}</span>{% endif %}
+                            </div>
+                        </div>
+                        <div class="card-body p-0 table-responsive">
+                            <table class="table table-sm table-striped mb-0" id="table_comptes_double_auth">
+                                <thead>
+                                    <tr>
+                                        <th scope="col" class="pl-3">Utilisateur</th>
+                                        <th scope="col">Profil</th>
+                                        <th scope="col">Double authentification</th>
+                                        <th scope="col">Dernière vérification</th>
+                                        <th scope="col" class="text-right pr-3">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for compte in comptes %}
+                                        {% with u=compte.utilisateur da=compte.double_auth %}
+                                        <tr>
+                                            <td class="pl-3">{% if u.get_full_name %}{{ u.get_full_name }} <span class="text-muted">({{ u.username }})</span>{% else %}{{ u.username }}{% endif %}</td>
+                                            <td>{% if u.is_superuser %}Superutilisateur{% else %}Utilisateur{% endif %}</td>
+                                            <td>
+                                                {% if compte.etat == "bloquee" %}<span class="badge badge-danger">Bloqué</span>
+                                                {% elif compte.etat == "active" %}<span class="badge badge-success">Activée</span>
+                                                {% elif compte.etat == "attente" %}<span class="badge badge-warning">En attente</span>
+                                                {% else %}<span class="badge badge-light">Non activée</span>{% endif %}
+                                                {% if compte.est_active and compte.nbre_codes_secours <= 3 %}<small class="text-muted">{{ compte.nbre_codes_secours }} code{{ compte.nbre_codes_secours|pluralize }} de secours</small>{% endif %}
+                                            </td>
+                                            <td>
+                                                {% if compte.etat == "bloquee" %}<span class="text-muted">Bloqué le {{ da.date_blocage|date:"d/m/Y H:i" }}</span>
+                                                {% elif da.date_derniere_verification %}{{ da.date_derniere_verification|date:"d/m/Y H:i" }}
+                                                {% elif compte.etat == "attente" and da.date_relance %}<span class="text-muted">Relancé le {{ da.date_relance|date:"d/m/Y" }}</span>
+                                                {% else %}<span class="text-muted">-</span>{% endif %}
+                                            </td>
+                                            <td class="text-right pr-3">
+                                                {% if compte.etat == "bloquee" %}
+                                                    <button type="button" class="btn btn-xs btn-default action-compte" data-action="debloquer" data-id="{{ u.pk }}" data-nom="{{ u.username }}"><i class="fa fa-unlock margin-r-5" aria-hidden="true"></i>Débloquer</button>
+                                                {% endif %}
+                                                {% if compte.est_active %}
+                                                    <button type="button" class="btn btn-xs btn-default action-compte" data-action="reinitialiser" data-id="{{ u.pk }}" data-nom="{{ u.username }}"><i class="fa fa-undo margin-r-5" aria-hidden="true"></i>Réinitialiser</button>
+                                                {% elif compte.etat == "attente" %}
+                                                    <button type="button" class="btn btn-xs btn-default action-compte" data-action="relancer" data-id="{{ u.pk }}" data-nom="{{ u.username }}" {% if not u.email %}disabled title="Aucune adresse email"{% endif %}><i class="fa fa-envelope margin-r-5" aria-hidden="true"></i>Relancer</button>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                        {% endwith %}
+                                    {% empty %}
+                                        <tr><td colspan="5" class="text-center text-muted">Aucun compte utilisateur</td></tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="card-footer small text-muted">
+                            <i class="fa fa-history margin-r-5" aria-hidden="true"></i>Chaque activation, réinitialisation, blocage et utilisation d'un code de secours est enregistrée dans l'Historique.
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <form method="post" id="form_action_compte" class="d-none">
+                {% csrf_token %}
+                <input type="hidden" name="action" id="action_compte_action">
+                <input type="hidden" name="idutilisateur" id="action_compte_id">
+            </form>
+
+        {% endblock %}
+    {% endembed %}
+
+    <script>
+        $(function () {
+            var textes = {
+                reinitialiser: ["Réinitialiser la double authentification", "La configuration actuelle du compte <b>%s</b> (application, codes de secours, appareils de confiance) sera supprimée. Utilisez cette fonction en cas de perte ou de changement de téléphone."],
+                debloquer: ["Débloquer le compte", "Confirmez-vous le déblocage de la double authentification du compte <b>%s</b> ?"],
+                relancer: ["Relancer l'utilisateur", "Un email invitant <b>%s</b> à activer la double authentification va lui être envoyé."]
+            };
+            $(".action-compte").on("click", function () {
+                var action = $(this).data("action"), id = $(this).data("id"), nom = $("<div>").text($(this).data("nom")).html();
+                bootbox.dialog({
+                    title: textes[action][0],
+                    message: textes[action][1].replace("%s", nom),
+                    buttons: {
+                        ok: {label: "<i class='fa fa-check'></i> Valider", className: "btn-primary", callback: function () {
+                            $("#action_compte_action").val(action);
+                            $("#action_compte_id").val(id);
+                            $("#form_action_compte").submit();
+                        }},
+                        cancel: {label: "<i class='fa fa-ban'></i> Annuler", className: "btn-danger"}
+                    }
+                });
+            });
+        });
+    </script>
+{% endblock %}

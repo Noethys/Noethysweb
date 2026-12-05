@@ -10,6 +10,10 @@
     <form name="LoginForm" method="post">
         {% csrf_token %}
 
+        {% for message in messages %}
+            <div class="alert alert-warning" role="status">{{ message }}</div>
+        {% endfor %}
+
         {% if form.errors %}
             {% for error in form.non_field_errors %}
                 <div class="alert alert-danger">

@@ -1,0 +1,10 @@
+{% autoescape off %}Bonjour{% if user.first_name %} {{ user.first_name }}{% endif %},
+
+Voici votre code de vérification pour vous connecter à Noethysweb{% if organisateur.nom %} ({{ organisateur.nom }}){% endif %} :
+
+{{ code }}
+
+Ce code est valable {{ duree }} minutes et ne peut être utilisé qu'une seule fois.
+
+Si vous n'êtes pas à l'origine de cette demande, quelqu'un connaît peut-être votre mot de passe : modifiez-le dès que possible et prévenez l'administrateur de votre structure.
+{% endautoescape %}

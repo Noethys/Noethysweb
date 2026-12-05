@@ -455,6 +455,48 @@ class Utilisateur(AbstractUser):
         return liste_configurations_possibles
 
 
+class DoubleAuthentification(models.Model):
+    """ Double authentification (TOTP + codes de secours) d'un compte utilisateur """
+    iddouble_authentification = models.AutoField(verbose_name="ID", db_column="IDdouble_authentification", primary_key=True)
+    utilisateur = models.OneToOneField(Utilisateur, verbose_name="Utilisateur", related_name="double_authentification", on_delete=models.CASCADE)
+    active = models.BooleanField(verbose_name="Activée", default=False)
+    secret = encrypt(models.TextField(verbose_name="Secret TOTP", blank=True, null=True))
+    date_activation = models.DateTimeField(verbose_name="Date d'activation", blank=True, null=True)
+    dernier_pas = models.BigIntegerField(verbose_name="Dernier pas TOTP utilisé", blank=True, null=True)
+    codes_secours = models.TextField(verbose_name="Empreintes des codes de secours", blank=True, null=True)
+    date_derniere_verification = models.DateTimeField(verbose_name="Dernière vérification", blank=True, null=True)
+    methode_derniere_verification = models.CharField(verbose_name="Méthode de la dernière vérification", max_length=50, blank=True, null=True)
+    nbre_echecs = models.IntegerField(verbose_name="Nombre d'échecs consécutifs", default=0)
+    date_blocage = models.DateTimeField(verbose_name="Date de blocage", blank=True, null=True)
+    date_relance = models.DateTimeField(verbose_name="Date de la dernière relance", blank=True, null=True)
+
+    class Meta:
+        db_table = "double_authentification"
+        verbose_name = "double authentification"
+        verbose_name_plural = "doubles authentifications"
+
+    def __str__(self):
+        return "Double authentification de %s" % self.utilisateur
+
+
+class AppareilConfiance(models.Model):
+    """ Appareil dispensé de la double authentification pendant une durée limitée """
+    idappareil = models.AutoField(verbose_name="ID", db_column="IDappareil", primary_key=True)
+    utilisateur = models.ForeignKey(Utilisateur, verbose_name="Utilisateur", related_name="appareils_confiance", on_delete=models.CASCADE)
+    empreinte_jeton = models.CharField(verbose_name="Empreinte du jeton", max_length=64, db_index=True)
+    description = models.CharField(verbose_name="Description", max_length=250, blank=True, null=True)
+    date_creation = models.DateTimeField(verbose_name="Date de création", auto_now_add=True)
+    date_expiration = models.DateTimeField(verbose_name="Date d'expiration")
+
+    class Meta:
+        db_table = "appareils_confiance"
+        verbose_name = "appareil de confiance"
+        verbose_name_plural = "appareils de confiance"
+
+    def __str__(self):
+        return "Appareil de confiance ID%d" % self.idappareil if self.idappareil else "Nouveau"
+
+
 class Assureur(models.Model):
     idassureur = models.AutoField(verbose_name="ID", db_column='IDassureur', primary_key=True)
     nom = models.CharField(verbose_name="Nom", max_length=300)

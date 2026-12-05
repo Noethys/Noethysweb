@@ -18,8 +18,8 @@ from core.utils import utils_portail
 
 def Envoyer_email(utilisateur=None, domain_override=None,
         nom_template_sujet=None, nom_template_texte=None, nom_template_html=None,
-        request=None, token=None, extra_email_context=None, adresse=None):
-    """ Envoi d'un email avec un token """
+        request=None, token=None, extra_email_context=None, adresse=None, adresse_exp=None):
+    """ Envoi d'un email avec un token. adresse_exp : adresse d'expédition à utiliser à la place de celle du portail """
 
     if not domain_override:
         current_site = get_current_site(request)
@@ -41,8 +41,7 @@ def Envoyer_email(utilisateur=None, domain_override=None,
 
     # Importation de l'adresse d'expédition d'emails
     idadresse_exp = utils_portail.Get_parametre(code="connexion_adresse_exp")
-    adresse_exp = None
-    if idadresse_exp:
+    if not adresse_exp and idadresse_exp:
         adresse_exp = AdresseMail.objects.get(pk=idadresse_exp, actif=True)
     if not adresse_exp:
         logger.debug("Erreur : Pas d'adresse d'expédition paramétrée pour l'envoi du mail.")

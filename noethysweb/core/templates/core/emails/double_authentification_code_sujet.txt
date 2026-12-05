@@ -1,0 +1,1 @@
+{% autoescape off %}Votre code de vérification Noethysweb : {{ code }}{% endautoescape %}

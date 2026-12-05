@@ -1,0 +1,98 @@
+{% extends "core/base_login.html" %}
+{% load static %}
+
+{% block titre_contenu %}
+    Vérification en deux étapes
+{% endblock titre_contenu %}
+
+{% block extra_head %}
+    <style>
+        .code-verification {
+            font-family: monospace;
+            font-size: 1.6rem !important;
+            letter-spacing: .4rem;
+            text-align: center;
+        }
+        .liens-verification {
+            font-size: 14px;
+        }
+        .liens-verification .btn-link {
+            padding: 0;
+            font-size: 14px;
+            vertical-align: baseline;
+        }
+        .liens-verification li {
+            margin-bottom: 6px;
+        }
+    </style>
+{% endblock extra_head %}
+
+{% block contenu_page %}
+
+    {% if mode_secours %}
+        <p id="aide_code">Saisissez l'un de vos codes de secours (8 caractères). Chaque code ne peut être utilisé qu'une seule fois.</p>
+    {% elif email_envoye %}
+        <p id="aide_code">Saisissez le code à 6 chiffres affiché dans votre application d'authentification ou celui reçu par email.</p>
+    {% else %}
+        <p id="aide_code">Saisissez le code à 6 chiffres affiché dans votre application d'authentification.</p>
+    {% endif %}
+
+    {% if erreur %}
+        <div class="alert alert-danger" role="alert"><strong>{{ erreur }}</strong></div>
+    {% endif %}
+    {% if info %}
+        <div class="alert alert-info" role="status">{{ info }}</div>
+    {% endif %}
+
+    <form method="post" action="{% url 'connexion_verification' %}">
+        {% csrf_token %}
+        <input type="hidden" name="mode" value="{% if mode_secours %}secours{% endif %}">
+
+        <div class="ligne">
+            <label for="id_code" class="sr-only">{% if mode_secours %}Code de secours{% else %}Code de vérification{% endif %}</label>
+            <input type="text" name="code" id="id_code" class="form-control code-verification" required autofocus
+                   aria-describedby="aide_code"
+                   {% if mode_secours %}
+                       maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX"
+                   {% else %}
+                       maxlength="7" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9 ]*" placeholder="000000"
+                   {% endif %}>
+        </div>
+
+        {% if duree_confiance %}
+            <div class="custom-control custom-checkbox ligne">
+                <input type="checkbox" class="custom-control-input" id="id_confiance" name="confiance">
+                <label class="custom-control-label" for="id_confiance">Faire confiance à cet appareil pendant {{ duree_confiance }} jours</label>
+            </div>
+        {% endif %}
+
+        <button type="submit" class="btn btn-block btn-primary login-btn mb-3" style="margin-top: 10px;">
+            <i class="fa fa-check" aria-hidden="true"></i> Valider
+        </button>
+    </form>
+
+    <ul class="list-unstyled liens-verification">
+        <li>
+            {% if mode_secours %}
+                <a href="{% url 'connexion_verification' %}"><i class="fa fa-fw fa-mobile" aria-hidden="true"></i> Utiliser l'application d'authentification</a>
+            {% else %}
+                <a href="{% url 'connexion_verification' %}?mode=secours"><i class="fa fa-fw fa-key" aria-hidden="true"></i> Utiliser un code de secours</a>
+            {% endif %}
+        </li>
+        {% if autoriser_email and not mode_secours %}
+            <li>
+                <form method="post" action="{% url 'connexion_verification' %}" class="d-inline">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="envoyer_email">
+                    <button type="submit" class="btn btn-link"><i class="fa fa-fw fa-envelope" aria-hidden="true"></i> {% if email_envoye %}Renvoyer un code par email{% else %}Recevoir un code par email{% endif %} ({{ email_masque }})</button>
+                </form>
+            </li>
+        {% endif %}
+        <li>
+            <a href="{% url 'connexion' %}" class="text-muted"><i class="fa fa-fw fa-arrow-left" aria-hidden="true"></i> Retour à la connexion</a>
+        </li>
+    </ul>
+
+    <p class="text-muted small mb-0">Vous avez perdu votre téléphone et vos codes de secours ? Contactez l'administrateur de votre structure.</p>
+
+{% endblock contenu_page %}

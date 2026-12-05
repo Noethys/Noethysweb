@@ -4,7 +4,7 @@
 
 from django.urls import include, path
 from django.contrib.auth import views as auth_views
-from core.views import login, accueil, accueil_configuration, recherche, base, profil_configuration, profil_utilisateur, change_password_utilisateur, select_avec_commandes_advanced, menu_favoris
+from core.views import login, accueil, accueil_configuration, recherche, base, profil_configuration, profil_utilisateur, change_password_utilisateur, select_avec_commandes_advanced, menu_favoris, double_authentification
 from core.forms import filtre_liste
 from core.decorators import secure_ajax
 from core.utils import utils_graphique_individus, utils_factures_impayees, utils_quotients_manquants
@@ -14,6 +14,7 @@ urlpatterns = [
     path('', accueil.Accueil.as_view(), name='accueil'),
     path('accueil_configuration', accueil_configuration.View.as_view(), name='accueil_configuration'),
     path('connexion', login.LoginViewUtilisateur.as_view(), name='connexion'),
+    path('connexion/verification', login.VerificationViewUtilisateur.as_view(), name='connexion_verification'),
     path('deconnexion', auth_views.LogoutView.as_view(next_page='connexion'), name='deconnexion'),
 
     # Recherche
@@ -22,6 +23,7 @@ urlpatterns = [
     # Profil utilisateur
     path('core/profil', profil_utilisateur.View.as_view(), name='profil_utilisateur'),
     path('core/change_password_utilisateur', change_password_utilisateur.View.as_view(), name='change_password_utilisateur'),
+    path('core/double_authentification', double_authentification.View.as_view(), name='double_authentification_profil'),
 
     # AJAX
     path('core/filtre_liste', secure_ajax(filtre_liste.Get_form_filtres), name='ajax_get_form_filtre_liste'),

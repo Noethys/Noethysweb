@@ -31,4 +31,7 @@ class View(CustomView, TemplateView):
         context['page_titre'] = "Profil"
         context['box_titre'] = "Profil de l'utilisateur"
         context['box_introduction'] = ""
+        from core.utils import utils_double_authentification
+        context['double_authentification_disponible'] = utils_double_authentification.Est_activee()
+        context['double_authentification_active'] = utils_double_authentification.Est_active(utils_double_authentification.Get_double_auth(self.request.user))
         return context

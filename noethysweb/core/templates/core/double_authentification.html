@@ -1,0 +1,254 @@
+{% extends "core/page.html" %}
+{% load static %}
+{% load embed %}
+
+{% block styles %}
+    {{ block.super }}
+    <style>
+        .da-qrcode img {
+            width: 240px;
+            max-width: 100%;
+            height: auto;
+            background: #fff;
+        }
+        .da-code {
+            font-family: monospace;
+            font-size: 1.3rem;
+            letter-spacing: .35rem;
+            text-align: center;
+            max-width: 220px;
+        }
+        .da-secret {
+            font-family: monospace;
+        }
+        .da-codes-secours {
+            font-family: monospace;
+            font-size: 1.05rem;
+            background: #f4f6f9;
+            border: 1px dashed #adb5bd;
+            border-radius: 4px;
+            padding: 10px 14px;
+            columns: 2;
+            margin: 0;
+            list-style: none;
+        }
+        .dark-mode .da-codes-secours {
+            background: #3a3f44;
+            border-color: #6c757d;
+        }
+        /* Rubriques : même rendu que les legend des formulaires */
+        .da-rubrique {
+            display: block;
+            width: 100%;
+            padding: 5px;
+            margin: 0 0 15px 0;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: normal;
+            line-height: inherit;
+            color: #333;
+            background-color: #f1f0f0;
+            text-transform: uppercase;
+        }
+        .dark-mode .da-rubrique {
+            color: inherit;
+            background-color: #6c6c6c;
+        }
+        .da-etat dt {
+            font-weight: normal;
+            color: #6c757d;
+        }
+        @media print {
+            .main-sidebar, .main-header, .content-header, .da-non-imprimable, .main-footer {
+                display: none !important;
+            }
+        }
+    </style>
+{% endblock styles %}
+
+{% block contenu_page %}
+    {% embed 'core/box.html' %}
+        {% block box_theme %}card-outline card-lightblue{% endblock %}
+        {% block box_titre %}{{ box_titre }}{% endblock %}
+        {% block box_introduction %}{{ box_introduction|safe }}{% endblock %}
+        {% block box_contenu %}
+
+            {% if erreur %}
+                <div class="alert alert-danger" role="alert"><i class="icon fa fa-ban" aria-hidden="true"></i> {{ erreur }}</div>
+            {% endif %}
+
+            {% if not fonction_activee %}
+
+                {# Fonctionnalité désactivée dans l'instance #}
+                <div class="alert alert-info mb-0">
+                    <i class="icon fa fa-info-circle" aria-hidden="true"></i>
+                    La double authentification n'est pas disponible dans votre structure. Un superutilisateur peut l'activer depuis le menu Paramétrage > Double authentification.
+                </div>
+
+            {% elif codes_secours %}
+
+                {# Affichage unique des codes de secours (après l'activation ou une régénération) #}
+                {% if vient_activer %}
+                    <div class="alert alert-success" role="status">
+                        <i class="icon fa fa-check-circle" aria-hidden="true"></i>
+                        <strong>La double authentification est activée sur votre compte.</strong> Le code vous sera demandé à votre prochaine connexion.
+                    </div>
+                {% else %}
+                    <div class="alert alert-success" role="status">
+                        <i class="icon fa fa-check-circle" aria-hidden="true"></i>
+                        <strong>De nouveaux codes de secours ont été générés.</strong> Les anciens codes ne sont plus valables.
+                    </div>
+                {% endif %}
+
+                <h3 class="da-rubrique">Vos codes de secours</h3>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <ul class="da-codes-secours" id="codes_secours" aria-label="Codes de secours">
+                                    {% for code in codes_secours %}<li>{{ code }}</li>{% endfor %}
+                                </ul>
+                                <div class="mt-3 da-non-imprimable">
+                                    <button type="button" class="btn btn-default btn-sm" onclick="window.print()"><i class="fa fa-print margin-r-5" aria-hidden="true"></i>Imprimer</button>
+                                    <button type="button" class="btn btn-default btn-sm" id="bouton_telecharger_codes"><i class="fa fa-download margin-r-5" aria-hidden="true"></i>Télécharger (.txt)</button>
+                                    <button type="button" class="btn btn-default btn-sm" id="bouton_copier_codes"><i class="fa fa-copy margin-r-5" aria-hidden="true"></i>Copier</button>
+                                </div>
+                            </div>
+                            <div class="col-md-6 da-non-imprimable">
+                                <p class="mt-3 mt-md-0">Ces codes vous permettent de vous connecter si vous n'avez plus accès à votre téléphone. Chaque code ne peut servir <strong>qu'une seule fois</strong>.</p>
+                                <p class="text-danger"><i class="fa fa-exclamation-triangle margin-r-5" aria-hidden="true"></i>Ils ne seront <strong>plus jamais affichés</strong>. Conservez-les en lieu sûr (imprimés ou dans un gestionnaire de mots de passe).</p>
+                                <div class="custom-control custom-checkbox mb-3">
+                                    <input type="checkbox" class="custom-control-input" id="coche_codes_conserves">
+                                    <label class="custom-control-label font-weight-normal" for="coche_codes_conserves">J'ai conservé mes codes de secours</label>
+                                </div>
+                                <a class="btn btn-primary disabled" id="bouton_terminer" href="{% url 'double_authentification_profil' %}" aria-disabled="true"><i class="fa fa-check margin-r-5" aria-hidden="true"></i>Terminer</a>
+                            </div>
+                        </div>
+
+            {% elif est_active %}
+
+                {# Double authentification active #}
+                <div class="alert alert-success" role="status">
+                    <i class="icon fa fa-shield" aria-hidden="true"></i>
+                    <strong>La double authentification est activée sur votre compte</strong>{% if double_auth.date_activation %} depuis le {{ double_auth.date_activation|date:"d/m/Y" }}{% endif %}.
+                </div>
+
+                <div class="row">
+                    <div class="col-lg-5 mb-3 mb-lg-0">
+                            <h3 class="da-rubrique">État</h3>
+                            <div>
+                                <dl class="row da-etat mb-0">
+                                    <dt class="col-sm-7">Codes de secours restants</dt>
+                                    <dd class="col-sm-5">{% if nbre_codes_secours <= 3 %}<span class="badge badge-warning">{{ nbre_codes_secours }}</span>{% else %}{{ nbre_codes_secours }}{% endif %}</dd>
+                                    <dt class="col-sm-7">Appareils de confiance</dt>
+                                    <dd class="col-sm-5">{{ nbre_appareils }}</dd>
+                                    <dt class="col-sm-7">Dernière vérification</dt>
+                                    <dd class="col-sm-5">{% if double_auth.date_derniere_verification %}{{ double_auth.date_derniere_verification|date:"d/m/Y H:i" }}{% else %}-{% endif %}</dd>
+                                    <dt class="col-sm-7">Code par email</dt>
+                                    <dd class="col-sm-5 mb-0">{% if autoriser_email %}{% if request.user.email %}Disponible{% else %}Aucune adresse email{% endif %}{% else %}Non autorisé{% endif %}</dd>
+                                </dl>
+                                {% if nbre_codes_secours <= 3 %}
+                                    <p class="text-warning small mt-3 mb-0"><i class="fa fa-exclamation-triangle margin-r-5" aria-hidden="true"></i>Il vous reste peu de codes de secours : pensez à en générer de nouveaux.</p>
+                                {% endif %}
+                            </div>
+                    </div>
+                    <div class="col-lg-7">
+                            <h3 class="da-rubrique">Gérer la double authentification</h3>
+                            <div>
+                                <form method="post" id="form_gestion">
+                                    {% csrf_token %}
+                                    <label for="id_code_gestion">Pour confirmer, saisissez le code affiché dans votre application d'authentification (ou un code de secours)</label>
+                                    <input type="text" name="code" id="id_code_gestion" class="form-control da-code mb-3" required autocomplete="one-time-code" maxlength="12" placeholder="000000">
+                                    <button type="submit" name="action" value="regenerer_codes" class="btn btn-default mb-1"><i class="fa fa-refresh margin-r-5" aria-hidden="true"></i>Générer de nouveaux codes de secours</button>
+                                    <button type="submit" name="action" value="revoquer_appareils" class="btn btn-default mb-1" {% if not nbre_appareils %}disabled{% endif %}><i class="fa fa-laptop margin-r-5" aria-hidden="true"></i>Révoquer les appareils de confiance</button>
+                                    {% if not est_requise %}
+                                        <button type="submit" name="action" value="desactiver" class="btn btn-danger mb-1"><i class="fa fa-ban margin-r-5" aria-hidden="true"></i>Désactiver</button>
+                                    {% endif %}
+                                </form>
+                                {% if est_requise %}
+                                    <p class="text-muted small mt-2 mb-0"><i class="fa fa-info-circle margin-r-5" aria-hidden="true"></i>La double authentification est obligatoire dans votre structure : elle ne peut pas être désactivée. En cas de changement de téléphone, demandez à un superutilisateur de la réinitialiser.</p>
+                                {% endif %}
+                            </div>
+                    </div>
+                </div>
+
+            {% else %}
+
+                {# Activation #}
+                {% if grace_terminee %}
+                    <div class="alert alert-warning" role="alert">
+                        <i class="icon fa fa-lock" aria-hidden="true"></i>
+                        <strong>Activation obligatoire.</strong> L'accès à l'application est suspendu jusqu'à l'activation de la double authentification sur votre compte.
+                    </div>
+                {% elif est_requise %}
+                    <div class="alert alert-warning" role="alert">
+                        <i class="icon fa fa-exclamation-triangle" aria-hidden="true"></i>
+                        La double authentification est <strong>obligatoire</strong> pour les utilisateurs de votre structure à partir du <strong>{{ date_limite|date:"d/m/Y" }}</strong>.
+                    </div>
+                {% endif %}
+
+                <h3 class="da-rubrique">Activer la double authentification</h3>
+                        <div class="row">
+                            <div class="col-md-4 text-center da-qrcode mb-3">
+                                <img src="{{ qrcode }}" alt="QR code à scanner avec votre application d'authentification. Si vous ne pouvez pas le scanner, utilisez la clé affichée à côté.">
+                            </div>
+                            <div class="col-md-8">
+                                <ol class="pl-3">
+                                    <li>Ouvrez votre application d'authentification (Google Authenticator, Microsoft Authenticator, FreeOTP...).</li>
+                                    <li>Ajoutez un compte et scannez ce QR code.</li>
+                                    <li>Saisissez ci-dessous le code affiché pour confirmer.</li>
+                                </ol>
+                                <label for="id_secret" class="text-muted small font-weight-normal mb-1">Impossible de scanner ? Saisissez cette clé manuellement :</label>
+                                <div class="input-group input-group-sm mb-3">
+                                    <input type="text" id="id_secret" class="form-control da-secret" value="{{ secret }}" readonly>
+                                    <div class="input-group-append">
+                                        <button type="button" class="btn btn-default" id="bouton_copier_secret" title="Copier la clé"><i class="fa fa-copy" aria-hidden="true"></i><span class="sr-only">Copier la clé</span></button>
+                                    </div>
+                                </div>
+                                <form method="post">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="activer">
+                                    <label for="id_code_activation">Code de confirmation</label>
+                                    <div class="input-group" style="max-width: 360px;">
+                                        <input type="text" name="code" id="id_code_activation" class="form-control da-code" style="max-width: none;" required autocomplete="one-time-code" inputmode="numeric" maxlength="7" placeholder="000000">
+                                        <div class="input-group-append">
+                                            <button type="submit" class="btn btn-primary"><i class="fa fa-check margin-r-5" aria-hidden="true"></i>Activer</button>
+                                        </div>
+                                    </div>
+                                </form>
+                                <p class="text-muted small mt-3 mb-0"><i class="fa fa-info-circle margin-r-5" aria-hidden="true"></i>Vos codes de secours s'afficheront sur cette page après l'activation.</p>
+                            </div>
+                        </div>
+
+            {% endif %}
+
+        {% endblock %}
+    {% endembed %}
+
+    <script>
+        $(function () {
+            // Bouton Terminer actif uniquement si les codes ont été conservés
+            $("#coche_codes_conserves").on("change", function () {
+                $("#bouton_terminer").toggleClass("disabled", !this.checked).attr("aria-disabled", this.checked ? "false" : "true");
+            });
+
+            function Get_codes() {
+                return $("#codes_secours li").map(function () { return $(this).text(); }).get().join("\n");
+            }
+            function Copier(texte) {
+                if (navigator.clipboard) {
+                    navigator.clipboard.writeText(texte).then(function () { toastr.success("Copié dans le presse-papiers"); });
+                }
+            }
+            $("#bouton_copier_codes").on("click", function () { Copier(Get_codes()); });
+            $("#bouton_copier_secret").on("click", function () { Copier($("#id_secret").val().replace(/\s/g, "")); });
+            $("#bouton_telecharger_codes").on("click", function () {
+                var contenu = "Codes de secours Noethysweb ({{ request.user.username|escapejs }})\n\n" + Get_codes() + "\n\nChaque code ne peut être utilisé qu'une seule fois.\n";
+                var lien = document.createElement("a");
+                lien.href = URL.createObjectURL(new Blob([contenu], {type: "text/plain;charset=utf-8"}));
+                lien.download = "noethysweb_codes_secours.txt";
+                document.body.appendChild(lien);
+                lien.click();
+                document.body.removeChild(lien);
+            });
+        });
+    </script>
+{% endblock %}

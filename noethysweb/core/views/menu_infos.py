@@ -47,6 +47,7 @@ DESCRIPTIONS_MENUS = {
 
 ICONES_RUBRIQUES = {
     "Généralités": "building-o",
+    "Utilisateurs": "user-circle-o",
     "Activités": "cubes",
     "Adhésions": "id-card-o",
     "Questionnaires": "question-circle-o",
@@ -132,6 +133,9 @@ COMMANDES = {
     "organisateur_modifier": ("building-o", "a", "Nom, coordonnées et logo de l'organisateur."),
     "organisateur_ajouter": ("building-o", "a", "Nom, coordonnées et logo de l'organisateur."),
     "structures_liste": ("sitemap", "a", "Définir les structures et leurs utilisateurs."),
+
+    # Utilisateurs
+    "double_authentification": ("shield", "a", "Protéger la connexion des utilisateurs par un code à usage unique."),
 
     # Activités
     "types_groupes_activites_liste": ("object-group", "a", "Regrouper les activités pour faciliter les sélections."),
@@ -558,6 +562,7 @@ COMMANDES = {
 DUREE_NOUVEAUTE = 90
 
 NOUVEAUTES = {
+    "double_authentification": "2026-12-05",
     "export_ecritures_sage": "2026-09-07",
     "etat_transports": "2026-09-10",
     "liste_assurances": "2026-09-13",
