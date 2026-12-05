@@ -206,6 +206,8 @@
                                 <form method="post">
                                     {% csrf_token %}
                                     <input type="hidden" name="action" value="activer">
+                                    <label for="id_mdp_activation">Mot de passe actuel</label>
+                                    <input type="password" name="mot_de_passe" id="id_mdp_activation" class="form-control mb-3" style="max-width: 360px;" required autocomplete="current-password">
                                     <label for="id_code_activation">Code de confirmation</label>
                                     <div class="input-group" style="max-width: 360px;">
                                         <input type="text" name="code" id="id_code_activation" class="form-control da-code" style="max-width: none;" required autocomplete="one-time-code" inputmode="numeric" maxlength="7" placeholder="000000">

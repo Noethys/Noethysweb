@@ -86,12 +86,24 @@ class View(CustomView, TemplateView):
             "politique": politique,
             "delai_grace": delai_grace,
             "date_debut_obligation": anciens["date_debut_obligation"],
+            "date_debut_superutilisateurs": anciens["date_debut_superutilisateurs"],
             "autoriser_email": request.POST.get("autoriser_email") == "on",
             "duree_confiance": duree_confiance,
         }
-        # La période de grâce démarre quand l'obligation est mise en place ou étendue
-        if politique in ("superutilisateurs", "tous") and politique != anciens["politique"]:
-            parametres["date_debut_obligation"] = datetime.date.today().isoformat()
+        # La période de grâce démarre quand l'obligation est mise en place ou étendue.
+        # Les superutilisateurs gardent leur propre date de début : étendre l'obligation à tous les utilisateurs,
+        # ou la restreindre aux superutilisateurs, ne leur rouvre pas de période de grâce.
+        obligation_avant = anciens["politique"] in ("superutilisateurs", "tous")
+        if politique in ("superutilisateurs", "tous"):
+            if not obligation_avant or not anciens["date_debut_superutilisateurs"]:
+                parametres["date_debut_superutilisateurs"] = anciens["date_debut_obligation"] if obligation_avant and anciens["date_debut_obligation"] else datetime.date.today().isoformat()
+            if politique == "tous" and anciens["politique"] != "tous":
+                parametres["date_debut_obligation"] = datetime.date.today().isoformat()
+            elif politique == "superutilisateurs":
+                parametres["date_debut_obligation"] = parametres["date_debut_superutilisateurs"]
+        else:
+            parametres["date_debut_obligation"] = ""
+            parametres["date_debut_superutilisateurs"] = ""
         utils_2fa.Set_parametres(parametres)
 
         # Les appareils de confiance sont supprimés si l'option est désactivée
@@ -126,7 +138,7 @@ class View(CustomView, TemplateView):
                 messages.add_message(request, messages.ERROR, "Aucune adresse email n'est renseignée pour le compte %s" % utilisateur.username)
                 return HttpResponseRedirect(reverse("double_authentification"))
             resultat = utils_2fa.Envoyer_email(request=request, utilisateur=utilisateur, nom_template="relance", contexte={
-                "date_limite": utils_2fa.Get_date_limite(), "url": request.build_absolute_uri(reverse("double_authentification_profil"))})
+                "date_limite": utils_2fa.Get_date_limite(utilisateur=utilisateur), "url": request.build_absolute_uri(reverse("double_authentification_profil"))})
             if resultat == 1:
                 double_auth = utils_2fa.Get_double_auth(utilisateur, creer=True)
                 double_auth.date_relance = timezone.now()

@@ -71,7 +71,7 @@ class CustomMiddleware:
             return None
 
         # Fin de la période de grâce : l'activation est imposée
-        if utils_2fa.Periode_grace_terminee(parametres):
+        if utils_2fa.Periode_grace_terminee(parametres, user):
             url_activation = reverse("double_authentification_profil")
             chemins_autorises = (url_activation, reverse("deconnexion"), reverse("change_password_utilisateur"))
             prefixes_autorises = tuple(prefixe for prefixe in (settings.STATIC_URL, settings.MEDIA_URL) if prefixe and prefixe != "/")
@@ -85,6 +85,6 @@ class CustomMiddleware:
         if not est_ajax and not request.session.get(utils_2fa.CLE_SESSION_RAPPEL):
             from django.contrib import messages
             request.session[utils_2fa.CLE_SESSION_RAPPEL] = True
-            date_limite = utils_2fa.Get_date_limite(parametres)
+            date_limite = utils_2fa.Get_date_limite(parametres, user)
             messages.add_message(request, messages.WARNING, "La double authentification sera obligatoire à partir du %s. Activez-la dès maintenant depuis votre profil (rubrique Double authentification)." % date_limite.strftime("%d/%m/%Y"))
         return None

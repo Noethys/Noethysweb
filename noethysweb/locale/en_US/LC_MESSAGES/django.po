@@ -2109,9 +2109,10 @@ msgid "Votre mot de passe ne doit pas figurer dans une fuite de données connue.
 msgstr "Your password must not appear in a known data breach."
 
 #: .\core\utils\utils_validateurs_mdp.py
-msgid "Le mot de passe ne doit pas contenir le nom de l'application, de la structure ou de la commune."
-msgstr "The password must not contain the name of the application, the organization or the town."
+#, python-format
+msgid "Le mot de passe repose trop sur « %(mot)s » (nom de l'application, de la structure ou de la commune). Ajoutez d'autres mots ou caractères."
+msgstr "The password relies too much on “%(mot)s” (name of the application, the organization or the town). Add other words or characters."
 
 #: .\core\utils\utils_validateurs_mdp.py
-msgid "Votre mot de passe ne doit pas contenir le nom de l'application, de la structure ou de la commune."
-msgstr "Your password must not contain the name of the application, the organization or the town."
+msgid "Votre mot de passe ne doit pas reposer principalement sur le nom de l'application, de la structure ou de la commune."
+msgstr "Your password must not rely mainly on the name of the application, the organization or the town."

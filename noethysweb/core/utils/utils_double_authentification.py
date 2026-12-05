@@ -23,6 +23,7 @@ PARAMETRES_DEFAUT = {
     "politique": "facultative",
     "delai_grace": 14,
     "date_debut_obligation": "",
+    "date_debut_superutilisateurs": "",
     "autoriser_email": False,
     "duree_confiance": 30,
 }
@@ -75,6 +76,7 @@ def Get_parametres():
         parametres["duree_confiance"] = int(parametres.get("duree_confiance") or 0)
         parametres["autoriser_email"] = bool(parametres.get("autoriser_email"))
         parametres["date_debut_obligation"] = parametres.get("date_debut_obligation") or ""
+        parametres["date_debut_superutilisateurs"] = parametres.get("date_debut_superutilisateurs") or ""
         if parametres.get("politique") not in dict(POLITIQUES):
             parametres["politique"] = "facultative"
         cache.set(CLE_CACHE_PARAMETRES, parametres, 300)
@@ -105,20 +107,30 @@ def Est_requise(utilisateur=None, parametres=None):
     return False
 
 
-def Get_date_limite(parametres=None):
-    """ Date à partir de laquelle l'activation est imposée (fin de la période de grâce) """
+def Get_date_debut(valeur=""):
+    try:
+        return datetime.date.fromisoformat(valeur)
+    except (TypeError, ValueError):
+        return None
+
+
+def Get_date_limite(parametres=None, utilisateur=None):
+    """ Date à partir de laquelle l'activation est imposée (fin de la période de grâce).
+        Pour un superutilisateur, l'obligation déjà en place pour les superutilisateurs est conservée
+        quand elle est étendue à tous les utilisateurs (pas de nouvelle période de grâce). """
     parametres = parametres or Get_parametres()
     if parametres["politique"] not in ("superutilisateurs", "tous"):
         return None
-    try:
-        date_debut = datetime.date.fromisoformat(parametres["date_debut_obligation"])
-    except (TypeError, ValueError):
-        date_debut = datetime.date.today()
+    date_debut = Get_date_debut(parametres["date_debut_obligation"]) or datetime.date.today()
+    if utilisateur is not None and utilisateur.is_superuser:
+        date_debut_superutilisateurs = Get_date_debut(parametres["date_debut_superutilisateurs"])
+        if date_debut_superutilisateurs:
+            date_debut = min(date_debut, date_debut_superutilisateurs)
     return date_debut + datetime.timedelta(days=parametres["delai_grace"])
 
 
-def Periode_grace_terminee(parametres=None):
-    date_limite = Get_date_limite(parametres)
+def Periode_grace_terminee(parametres=None, utilisateur=None):
+    date_limite = Get_date_limite(parametres, utilisateur)
     return date_limite is not None and datetime.date.today() >= date_limite
 
 

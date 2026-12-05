@@ -37,8 +37,8 @@ class View(CustomView, TemplateView):
         context["box_introduction"] = "En plus de votre mot de passe, un code à usage unique vous est demandé à chaque connexion. Même si votre mot de passe est dérobé, personne ne peut accéder à votre compte sans votre téléphone."
         context["fonction_activee"] = utils_2fa.Est_activee(parametres)
         context["est_requise"] = utils_2fa.Est_requise(utilisateur, parametres)
-        context["date_limite"] = utils_2fa.Get_date_limite(parametres) if context["est_requise"] else None
-        context["grace_terminee"] = context["est_requise"] and utils_2fa.Periode_grace_terminee(parametres)
+        context["date_limite"] = utils_2fa.Get_date_limite(parametres, utilisateur) if context["est_requise"] else None
+        context["grace_terminee"] = context["est_requise"] and utils_2fa.Periode_grace_terminee(parametres, utilisateur)
         context["est_active"] = est_active
         context["double_auth"] = double_auth
         context["codes_secours"] = kwargs.get("codes_secours", None)
@@ -72,6 +72,14 @@ class View(CustomView, TemplateView):
         if action == "activer":
             if utils_2fa.Est_active(double_auth):
                 return HttpResponseRedirect(reverse("double_authentification_profil"))
+            # Le mot de passe est redemandé : une session laissée ouverte ou dérobée ne doit pas permettre
+            # d'associer une autre application d'authentification au compte
+            if utils_2fa.Est_bloquee(double_auth):
+                return self.render_to_response(self.get_context_data(erreur="Ce compte est temporairement bloqué. Contactez l'administrateur de votre structure."))
+            if not utilisateur.check_password(request.POST.get("mot_de_passe", "")):
+                if utils_2fa.Enregistrer_echec(utils_2fa.Get_double_auth(utilisateur, creer=True)):
+                    utils_2fa.Historiser(titre="Compte bloqué", detail="Trop de mots de passe erronés lors de l'activation.", utilisateur=utilisateur)
+                return self.render_to_response(self.get_context_data(erreur="Le mot de passe saisi est incorrect."))
             secret = request.session.get(utils_2fa.CLE_SESSION_SECRET_ENROLEMENT)
             pas = utils_2fa.Verifier_totp(secret, code)
             if pas is None:

@@ -8,8 +8,9 @@ Validateurs de mot de passe complémentaires (à déclarer dans AUTH_PASSWORD_VA
 - PwnedPasswordValidator : refuse les mots de passe présents dans les fuites de données connues
   (API Pwned Passwords de Have I Been Pwned, modèle k-anonymity : seuls les 5 premiers caractères
   du hash SHA-1 sont transmis, le mot de passe ne quitte jamais le serveur).
-- ContextWordsValidator : refuse les mots de passe contenant le nom de l'application,
-  de l'organisateur ou de sa commune (y compris avec accents retirés ou en « leet speak »).
+- ContextWordsValidator : refuse les mots de passe construits principalement autour du nom de l'application,
+  de l'organisateur ou de sa commune (y compris avec accents retirés ou en « leet speak »). Un de ces mots
+  reste accepté au sein d'une phrase de passe suffisamment longue (ex : « Ma famille est super 2024 »).
 """
 
 import hashlib, logging, re, unicodedata
@@ -76,13 +77,16 @@ def Normaliser_brut(texte):
 
 
 class ContextWordsValidator:
-    """ Refuse les mots de passe contenant le nom de l'application, de l'organisateur ou de sa commune """
+    """ Refuse les mots de passe construits principalement autour du nom de l'application, de l'organisateur ou de sa commune.
+        Le mot de passe est refusé s'il contient un mot interdit et si les caractères restants, une fois ce mot retiré,
+        sont moins nombreux que reste_min : « Noethys2024! » est refusé, « Ma famille est super 2024 » est accepté. """
 
     MOTS_DEFAUT = ("noethys", "noethysweb", "portail", "famille", "mairie", "motdepasse", "password")
 
-    def __init__(self, mots=None, longueur_min=4, inclure_organisateur=True):
+    def __init__(self, mots=None, longueur_min=4, inclure_organisateur=True, reste_min=8):
         self.mots = list(mots) if mots is not None else list(self.MOTS_DEFAUT)
         self.longueur_min = longueur_min
+        self.reste_min = reste_min
         self.inclure_organisateur = inclure_organisateur
 
     def Get_mots_organisateur(self):
@@ -114,11 +118,14 @@ class ContextWordsValidator:
 
     def validate(self, password, user=None):
         variantes = {Normaliser_brut(password), Normaliser(password)}
-        for mot in self.Get_mots_interdits():
-            if any(mot in variante for variante in variantes):
+        # Caractères significatifs du mot de passe (les espaces ne comptent pas)
+        longueur = len("".join((password or "").split()))
+        # Les mots les plus longs sont testés en premier (ex : « saintmartin » avant « martin »)
+        for mot in sorted(self.Get_mots_interdits(), key=len, reverse=True):
+            if any(mot in variante for variante in variantes) and longueur - len(mot) < self.reste_min:
                 raise ValidationError(
-                    _("Le mot de passe ne doit pas contenir le nom de l'application, de la structure ou de la commune."),
-                    code="password_context")
+                    _("Le mot de passe repose trop sur « %(mot)s » (nom de l'application, de la structure ou de la commune). Ajoutez d'autres mots ou caractères."),
+                    code="password_context", params={"mot": mot})
 
     def get_help_text(self):
-        return _("Votre mot de passe ne doit pas contenir le nom de l'application, de la structure ou de la commune.")
+        return _("Votre mot de passe ne doit pas reposer principalement sur le nom de l'application, de la structure ou de la commune.")
