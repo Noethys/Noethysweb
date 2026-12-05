@@ -9,7 +9,7 @@
 {% endif %}
 
 <div class="input-group">
-    <input id="nom_fichier" type="text" class="form-control" style="height: calc(2.25rem - 1px);" value="{{ value }}" readonly>
+    <input id="nom_fichier_{{ name }}" type="text" class="form-control" style="height: calc(2.25rem - 1px);" value="{{ value }}" readonly>
     <label class="input-group-append">
         <span class="btn btn-default text-sm" title="Sélectionner une image">
             <i class="fa fa-folder-open-o margin-r-5"></i> Sélectionner
@@ -22,7 +22,7 @@
     $(function() {
         // Affiche la liste des fichiers
         $("#{{ id }}").on('change', function() {
-            $('#nom_fichier').val(this.files[0].name + " (" + formatBytes(this.files[0].size) + ")");
+            $('#nom_fichier_{{ name }}').val(this.files[0].name + " (" + formatBytes(this.files[0].size) + ")");
         });
 
         // Formate la taille des fichiers

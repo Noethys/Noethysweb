@@ -1,0 +1,48 @@
+{% load i18n %}{% if actif %}
+{# Masqué par défaut : pwa.js l'affiche seulement si l'installation est possible (Android) ou expliquable (iPhone/iPad) #}
+{% if variante == "carte" %}
+    <div class="card mb-3 pwa-installation" data-pwa-carte hidden>
+        <div class="card-body d-flex flex-wrap align-items-center gap-3">
+            <i class="bi bi-phone fs-2 text-primary" aria-hidden="true"></i>
+            <div class="flex-grow-1">
+                <h2 class="h6 mb-1">{% trans "Installez le portail sur votre téléphone" %}</h2>
+                <p class="mb-0 small">{% trans "Retrouvez le portail en un geste depuis votre écran d'accueil, comme une application." %}</p>
+            </div>
+            <div class="d-flex gap-2">
+                <button type="button" class="btn btn-primary btn-sm" data-pwa-installer>
+                    <i class="bi bi-download me-1" aria-hidden="true"></i>{% trans "Installer l'application" %}
+                </button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-pwa-masquer>{% trans "Plus tard" %}</button>
+            </div>
+        </div>
+    </div>
+{% else %}
+    <button type="button" class="btn btn-link p-0 border-0 align-baseline text-decoration-none pwa-installation" style="font-size:inherit;" data-pwa-installer hidden>
+        <i class="bi bi-phone" aria-hidden="true"></i>
+        {% trans "Installer l'application" %}
+    </button>
+{% endif %}
+
+{# Aide pour iPhone / iPad : Safari ne propose pas d'installation automatique #}
+<div class="modal fade" id="modal_pwa_ios" tabindex="-1" aria-labelledby="modal_pwa_ios_titre" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title h5" id="modal_pwa_ios_titre">{% trans "Installer l'application sur iPhone ou iPad" %}</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% trans 'Fermer' %}"></button>
+            </div>
+            <div class="modal-body">
+                <ol class="mb-0">
+                    <li class="mb-2">{% trans "Ouvrez le portail dans Safari." %}</li>
+                    <li class="mb-2">{% blocktrans %}Appuyez sur le bouton <strong>Partager</strong> (le carré avec une flèche vers le haut).{% endblocktrans %}</li>
+                    <li class="mb-2">{% blocktrans %}Choisissez <strong>Sur l'écran d'accueil</strong>.{% endblocktrans %}</li>
+                    <li>{% blocktrans %}Appuyez sur <strong>Ajouter</strong>.{% endblocktrans %}</li>
+                </ol>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-bs-dismiss="modal">{% trans "J'ai compris" %}</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}

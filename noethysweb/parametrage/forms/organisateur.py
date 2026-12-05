@@ -3,7 +3,9 @@
 #  Noethysweb, application de gestion multi-activités.
 #  Distribué sous licence GNU GPL.
 
+import json
 from django import forms
+from PIL import Image
 from django.forms import ModelForm
 from crispy_forms.helper import FormHelper
 from crispy_forms.layout import Layout, HTML, Div, Fieldset
@@ -11,15 +13,17 @@ from crispy_forms.bootstrap import Field
 from core.forms.base import FormulaireBase
 from core.utils.utils_commandes import Commandes
 from core.models import Organisateur
-from core.widgets import Telephone, CodePostal, Ville, Rue, Selection_image
+from core.widgets import Telephone, CodePostal, Ville, Rue, Selection_image, Crop_image
+from core.utils import utils_images
 
 
 class Formulaire(FormulaireBase, ModelForm):
+    cropper_data = forms.CharField(widget=forms.HiddenInput(), required=False)
 
     class Meta:
         model = Organisateur
         fields = ['nom', 'rue', 'cp', 'ville', 'tel', 'fax', 'mail', 'site',
-                  'num_agrement', 'num_siret', 'code_ape', 'logo']
+                  'num_agrement', 'num_siret', 'code_ape', 'logo', 'icone_application']
         widgets = {
             'tel': Telephone(),
             'fax': Telephone(),
@@ -27,6 +31,7 @@ class Formulaire(FormulaireBase, ModelForm):
             'cp': CodePostal(attrs={"id_ville": "id_ville"}),
             'ville': Ville(attrs={"id_codepostal": "id_cp"}),
             'logo': Selection_image(),
+            'icone_application': Crop_image(attrs={"largeur_min": 512, "hauteur_min": 512, "ratio": "1/1"}),
         }
         help_texts = {
             "nom": "Saisissez le nom de l'organisateur. Exemples : Mairie de Noethys, Association Les Petits Loups...",
@@ -56,6 +61,7 @@ class Formulaire(FormulaireBase, ModelForm):
 
         self.helper.layout = Layout(
             Commandes(annuler_url="{% url 'parametrage_toc' %}", ajouter=False),
+            Field('cropper_data'),
             Fieldset("Généralités",
                 Field('nom'),
             ),
@@ -78,5 +84,38 @@ class Formulaire(FormulaireBase, ModelForm):
                     Field('logo'),
                 ),
             ),
+            Fieldset("Application mobile du portail",
+                Field('icone_application'),
+            ),
             HTML("<br>"),
         )
+
+    def Securiser_cropper_data(self, cropper_data, image):
+        """ Borne les données de recadrage envoyées par le navigateur : taille de sortie imposée à 512 px,
+            zone carrée limitée à l'image. Données invalides : recadrage carré centré """
+        with Image.open(image.path) as img:
+            largeur_img, hauteur_img = img.size
+        try:
+            donnees = json.loads(cropper_data)
+            rotation = int(float(donnees.get("rotate", 0))) % 360
+            if rotation not in (0, 90, 180, 270):
+                rotation = 0
+            if rotation in (90, 270):
+                largeur_img, hauteur_img = hauteur_img, largeur_img
+            x = min(max(int(float(donnees.get("x", 0))), 0), largeur_img - 1)
+            y = min(max(int(float(donnees.get("y", 0))), 0), hauteur_img - 1)
+            cote = min(max(int(float(donnees.get("width", 1))), 1), largeur_img - x, hauteur_img - y)
+        except (ValueError, TypeError, AttributeError):
+            rotation, cote = 0, min(largeur_img, hauteur_img)
+            x, y = (largeur_img - cote) // 2, (hauteur_img - cote) // 2
+        return json.dumps({"x": x, "y": y, "width": cote, "height": cote, "rotate": rotation, "largeur": 512, "ratio": 1})
+
+    def save(self, *args, **kwargs):
+        instance = super(Formulaire, self).save(*args, **kwargs)
+
+        # Recadrage de l'icône de l'application
+        cropper_data = self.cleaned_data.get("cropper_data")
+        if cropper_data and instance.icone_application:
+            utils_images.Recadrer_image_form(self.Securiser_cropper_data(cropper_data, instance.icone_application), instance.icone_application)
+
+        return instance

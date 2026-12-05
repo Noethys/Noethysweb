@@ -54,6 +54,15 @@
 
         <ul class="navbar-nav ml-auto" role="list">
 
+            {# Actualiser : visible uniquement dans l'application installée (pas de bouton du navigateur) #}
+            <li class="nav-item" role="listitem" data-pwa-actualiser-item hidden>
+                <button type="button" class="nav-link btn btn-link border-0 p-0 px-3" data-pwa-actualiser
+                        title="{% trans "Actualiser la page" %}" aria-label="{% trans "Actualiser la page" %}">
+                    <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+                    <span class="d-none d-md-inline ms-1">{% trans "Actualiser" %}</span>
+                </button>
+            </li>
+
             {# Utilisateur en cours #}
             <li class="nav-item dropdown user-menu">
                 {% if request.user.categorie == "collaborateur" %}

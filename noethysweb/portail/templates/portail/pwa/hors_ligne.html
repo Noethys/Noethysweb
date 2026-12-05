@@ -1,0 +1,36 @@
+{% load i18n %}<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>{% trans "Hors connexion" %} — {{ organisateur.nom|default:"Portail famille" }}</title>
+    {# Page autonome : elle doit s'afficher sans réseau, donc sans aucune ressource externe #}
+    <style>
+        :root { color-scheme: light dark; }
+        body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+               font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #f4f6f9; color: #212529; }
+        main { max-width: 26rem; padding: 2rem 1.5rem; text-align: center; }
+        h1 { font-size: 1.5rem; margin: 1rem 0 .75rem; }
+        p { line-height: 1.5; margin: 0 0 1.5rem; }
+        a { display: inline-block; padding: .75rem 1.5rem; border-radius: .375rem; background: #1a5f8a; color: #fff;
+            text-decoration: none; font-weight: 600; }
+        a:focus-visible { outline: 3px solid #f0ad4e; outline-offset: 2px; }
+        svg { width: 4rem; height: 4rem; color: #1a5f8a; }
+        @media (prefers-color-scheme: dark) {
+            body { background: #1e2125; color: #e9ecef; }
+            svg { color: #7ab8d8; }
+        }
+    </style>
+</head>
+<body>
+<main>
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M2 8.8a15 15 0 0 1 20 0"/><path d="M5.5 12.5a10 10 0 0 1 13 0"/><path d="M9 16.2a5 5 0 0 1 6 0"/><path d="M12 20h.01"/><path d="M3 3l18 18"/>
+    </svg>
+    <h1>{% trans "Vous êtes hors connexion" %}</h1>
+    <p>{% trans "Le portail famille nécessite une connexion à internet. Vérifiez votre réseau (Wi-Fi ou données mobiles) puis réessayez." %}</p>
+    <a href="{% url 'portail_accueil' %}">{% trans "Réessayer" %}</a>
+</main>
+</body>
+</html>

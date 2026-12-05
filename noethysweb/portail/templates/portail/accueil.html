@@ -3,6 +3,7 @@
 {% load crispy_forms_tags %}
 {% load static %}
 {% load embed %}
+{% load pwa %}
 
 {% block styles %}
     {{ block.super }}
@@ -139,6 +140,8 @@
 {% endblock %}
 
 {% block contenu_page %}
+
+    {% pwa_bouton_installation "carte" %}
 <div>
 
     {#  Bienvenue #}

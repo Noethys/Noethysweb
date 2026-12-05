@@ -667,6 +667,8 @@ class Organisateur(models.Model):
     logo = ResizedImageField(verbose_name="Logo", upload_to=get_uuid_path, blank=True, null=True)
     gps = models.CharField(verbose_name="GPS", max_length=200, blank=True, null=True)
     logo_update = models.DateTimeField(verbose_name="Date MAJ Logo", max_length=200, blank=True, null=True)
+    icone_application = models.ImageField(verbose_name="Icône de l'application", upload_to=get_uuid_path, blank=True, null=True,
+                                          help_text="Image carrée affichée sur l'écran d'accueil des téléphones lorsque les familles installent le portail comme une application. A défaut, le logo ou l'icône de Noethysweb est utilisé selon le paramétrage du portail.")
 
     class Meta:
         db_table = 'organisateur'

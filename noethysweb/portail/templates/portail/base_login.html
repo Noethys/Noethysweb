@@ -1,5 +1,6 @@
 {% load static %}
 {% load i18n %}
+{% load pwa %}
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -12,6 +13,7 @@
     {% endblock meta %}
 
     <link rel="shortcut icon" href="{% static 'images/icone.png' %}"/>
+    {% pwa_head %}
 
     {# RGAA : titre de page explicite et unique #}
     <title>{% block page_title %}Connexion{% endblock page_title %} — Noethysweb</title>

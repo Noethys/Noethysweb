@@ -1,0 +1,9 @@
+{% load static %}{% if actif %}
+    <link rel="manifest" href="{% url 'portail_pwa_manifest' %}">
+    <meta name="theme-color" content="{{ couleur_theme }}">
+    <link rel="apple-touch-icon" href="{{ url_icone_apple }}">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="{{ nom_court }}">
+    <script src="{% static 'portail/pwa/pwa.js' %}" data-sw="{% url 'portail_pwa_sw' %}" data-scope="{% url 'portail_accueil' %}" defer></script>
+{% endif %}

@@ -1,6 +1,7 @@
 {% extends "portail/base_login.html" %}
 {% load i18n %}
 {% load static %}
+{% load pwa %}
 
 {% block page_title %}{% trans "Connexion" %}{% endblock page_title %}
 
@@ -115,6 +116,8 @@
     {# ---- Liens secondaires ---- #}
     <nav aria-label="{% trans 'Actions secondaires' %}" style="font-size: 0.8rem;">
         <div class="d-flex flex-wrap column-gap-4 row-gap-0">
+
+            {% pwa_bouton_installation "lien" %}
 
             {% if parametres_portail.connexion_adresse_exp %}
                 <a href="{% url 'reset_password' %}" class="btn btn-link p-0 border-0 align-baseline text-decoration-none" style="font-size:inherit;">

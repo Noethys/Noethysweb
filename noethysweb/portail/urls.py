@@ -12,7 +12,7 @@ from portail.views import reset_password, change_password, reservations, plannin
                             individu_regimes_alimentaires, individu_coords, individu_medecin, individu_informations, individu_assurances, individu_vaccinations, \
                             famille_caisse, profil, profil_password_change, facturation, reglements, mentions, contact, messagerie, individu_maladies, album, documents, \
                             transmettre_piece, activites, inscrire_activite, attente_paiement, cotisations, sondage, famille_questionnaire, famille_parametres, pages_speciales, \
-                            creer_compte, creer_individu, accessibilite
+                            creer_compte, creer_individu, accessibilite, pwa
 from portail.utils.paiements import payfip, payzen, helloasso
 
 
@@ -34,6 +34,14 @@ urlpatterns = [
     path('collaborateur/ajax/envoyer_demande', espace_collaborateur.Ajax_envoyer_demande, name='ajax_portail_collaborateur_envoyer_demande'),
     path('collaborateur/ajax/annuler_demande', espace_collaborateur.Ajax_annuler_demande, name='ajax_portail_collaborateur_annuler_demande'),
     path('collaborateur/ajax/enregistrer_heures', espace_collaborateur.Ajax_enregistrer_heures, name='ajax_portail_collaborateur_enregistrer_heures'),
+
+    # Application installable (PWA)
+    path('manifest.webmanifest', pwa.manifest, name='portail_pwa_manifest'),
+    path('sw.js', pwa.service_worker, name='portail_pwa_sw'),
+    path('hors_ligne', pwa.hors_ligne, name='portail_pwa_hors_ligne'),
+    path('pwa/icone-<int:taille>.png', pwa.icone, name='portail_pwa_icone'),
+    path('pwa/icone-maskable-<int:taille>.png', pwa.icone, {"variante": "maskable"}, name='portail_pwa_icone_maskable'),
+    path('pwa/apple-touch-icon.png', pwa.icone, {"taille": 180, "variante": "apple"}, name='portail_pwa_icone_apple'),
 
     # Connexion
     path('connexion', login.LoginViewFamille.as_view(), name='portail_connexion'),

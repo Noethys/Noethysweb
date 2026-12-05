@@ -1,5 +1,6 @@
 {% load static %}
 {% load i18n %}
+{% load pwa %}
 <!DOCTYPE html>
 <html lang="fr" data-lte-color-mode="off">
 <head>
@@ -12,6 +13,7 @@
     {% endblock meta %}
 
     <link rel="shortcut icon" href="{% static 'images/icone.png' %}"/>
+    {% pwa_head %}
     <title>Noethysweb | {% block page_titre %}{% endblock %}</title>
 
     {% block styles %}

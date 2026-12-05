@@ -37,6 +37,7 @@ LISTE_RUBRIQUES = [
                               "collaborateurs_saisie_realise", "collaborateurs_notifier_planning", "collaborateurs_adresse_exp", "collaborateurs_email_responsables"]),
     ("Page des mentions légales", ["mentions_afficher_page", "mentions_intro", "mentions_type", "mentions_html"]),
     ("Accessibilité", ["accessibilite_declaration_type", "accessibilite_declaration_html"]),
+    ("Application mobile", ["pwa_actif", "pwa_nom_court", "pwa_icone_source"]),
 ]
 
 

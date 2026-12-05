@@ -186,6 +186,11 @@ LISTE_PARAMETRES = [
     Parametre(code="accessibilite_declaration_type", label="Déclaration d'accessibilité", type="choix", valeur="DEFAUT", choix=[("DEFAUT", "Déclaration par défaut"), ("PERSO", "Déclaration personnalisée")], help_text="Vous pouvez choisir d'utiliser la déclaration d'accessibilité par défaut fournie avec Noethysweb ou saisir une déclaration personnalisée."),
     Parametre(code="accessibilite_declaration_html", label="Déclaration personnalisée", type="html", valeur="", help_text="Vous pouvez insérer dans le texte les mots-clés suivants : {ORGANISATEUR_NOM},  {ORGANISATEUR_RUE}, {ORGANISATEUR_CP}, {ORGANISATEUR_VILLE}, {URL_PORTAIL}."),
 
+    # Application mobile (PWA)
+    Parametre(code="pwa_actif", label="Permettre l'installation du portail comme une application", type="boolean", valeur=False, help_text="Les familles pourront installer le portail sur l'écran d'accueil de leur téléphone ou tablette (Android et iPhone), sans passer par un store."),
+    Parametre(code="pwa_nom_court", label="Nom affiché sous l'icône", type="char_1ligne", valeur="", help_text="12 caractères maximum conseillés. A défaut, le nom de l'organisateur est utilisé."),
+    Parametre(code="pwa_icone_source", label="Icône de l'application", type="choix", valeur="LOGO", choix=[("LOGO", "Logo de l'organisateur"), ("NOETHYSWEB", "Icône de Noethysweb")], help_text="Utilisée si aucune icône spécifique n'a été chargée dans le paramétrage de l'organisateur."),
+
 ]
 
 
