@@ -1,3 +1,21 @@
+Version 1.3.7.6 (05/12/2026) :
+
+Nouveautés
+- Sécurité : double authentification des utilisateurs (application TOTP, codes de secours, appareils de confiance)
+- Sécurité : changement de mot de passe imposé par un superutilisateur aux utilisateurs, familles ou collaborateurs
+- Sécurité : nouvelles règles de validation des mots de passe (notamment refus des mots de passe présents dans des fuites connues)
+- Sécurité : nouvelle permission spéciale « Voir les IBAN » ; les IBAN sont masqués pour les autres utilisateurs
+- Portail : installation du portail comme une application sur téléphone et tablette (PWA), avec icône et nom court paramétrables
+- Paramétrage > Modèles de tableau de bord : configurations de la page d'accueil prêtes à l'emploi, avec un éditeur de disposition
+- Listes : combinaison des filtres avec ET ou OU et formules avancées
+
+Améliorations
+- Profil utilisateur : nouvelle présentation
+- Consommations > Pointeuse compacte : affichage forcé sur une seule colonne
+
+Corrections
+- Portail : accès aux fichiers statiques
+
 Version 1.3.7.5 (03/12/2026) :
 
 Nouveautés
