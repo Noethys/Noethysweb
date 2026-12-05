@@ -5,56 +5,37 @@
 {% block styles %}
     {{ block.super }}
     <style>
-        /* Papier et étiquettes (même présentation que les pages Résumé) */
-        .caracteristiques_papier {
-            padding: 26px 20px 20px;
-            background-color: #fdfdfa;
-            background-image: linear-gradient(rgba(70,130,190,0.18) 1px, transparent 1px), linear-gradient(90deg, rgba(70,130,190,0.18) 1px, transparent 1px);
-            background-size: 20px 20px;
-            box-shadow: inset 0 0 0 1px #e3e3dc;
-            border-radius: .25rem;
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-            gap: 26px 20px;
+        /* En-tête du profil (même présentation que les pages Résumé) */
+        .entete-profil { display: flex; flex-wrap: wrap; gap: 20px 24px; align-items: center; padding: 20px; }
+        .entete-profil .avatar { flex: 0 0 128px; width: 128px; height: 128px; border-radius: 8px; background: #dfe6ee; color: #1f4f8a; display: flex; align-items: center; justify-content: center; font-size: 46px; font-weight: 700; letter-spacing: .02em; user-select: none; }
+        .entete-profil .identite { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+        .entete-profil .nom-profil { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+        .entete-profil h2 { margin: 0; font-size: 1.6rem; font-weight: 700; line-height: 1.2; }
+        .entete-profil .sous-titre { font-size: 15px; color: #495057; }
+        .entete-profil .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+        .entete-profil .chip { padding: 2px 9px; border-radius: 4px; font-size: 13px; font-weight: 600; background: #e8f0fb; color: #1f4f8a; }
+        .entete-profil .chip.gris { background: #eef0f2; color: #3e4a56; }
+        .entete-profil .coords { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 24px; margin: 0; padding: 0; list-style: none; font-size: 15px; }
+        .entete-profil .coords li { display: flex; align-items: baseline; gap: 8px; min-width: 0; overflow-wrap: anywhere; }
+        .entete-profil .coords i { width: 16px; flex-shrink: 0; text-align: center; color: #6c757d; }
+        .entete-profil .indicateurs { flex: 1 1 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px 24px; margin: 0 -20px -20px; padding: 14px 20px; border-top: 1px solid #e9ecef; background: rgba(0,0,0,.02); }
+        .entete-profil .ind-libelle { display: block; font-size: 12px; font-weight: 600; color: #6c757d; text-transform: uppercase; letter-spacing: .04em; }
+        .entete-profil .ind-valeur { display: block; font-size: 16px; font-weight: 600; }
+        .entete-profil .ind-sous { display: block; font-size: 13px; color: #6c757d; }
+        .entete-profil .ind-valeur.positif { color: #1e7e34; }
+        .entete-profil .ind-valeur.attention { color: #a15c07; }
+        .dark-mode .entete-profil .sous-titre { color: #ced4da; }
+        .dark-mode .entete-profil .avatar { background: #3a3f44; color: #cfe2f7; }
+        .dark-mode .entete-profil .chip { background: #2d4561; color: #cfe2f7; }
+        .dark-mode .entete-profil .chip.gris { background: #454d55; color: #e9ecef; }
+        .dark-mode .entete-profil .coords i, .dark-mode .entete-profil .ind-libelle, .dark-mode .entete-profil .ind-sous { color: #adb5bd; }
+        .dark-mode .entete-profil .indicateurs { border-color: #4b545c; background: rgba(255,255,255,.03); }
+        .dark-mode .entete-profil .ind-valeur.positif { color: #6fd08c; }
+        .dark-mode .entete-profil .ind-valeur.attention { color: #ffc46b; }
+        @media (max-width: 575px) {
+            .entete-profil .identite { flex-basis: 100%; }
+            .entete-profil .coords { grid-template-columns: 1fr; }
         }
-        .dark-mode .caracteristiques_papier {
-            background-color: #2b2f33;
-            background-image: linear-gradient(rgba(120,170,220,0.16) 1px, transparent 1px), linear-gradient(90deg, rgba(120,170,220,0.16) 1px, transparent 1px);
-            box-shadow: inset 0 0 0 1px #3d4247;
-        }
-        .etiquette-carac {
-            position: relative; background: #fffdf8; border-radius: 6px; padding: 12px 14px 10px;
-            display: flex; flex-direction: column; gap: 2px; min-width: 0; margin: 0;
-            box-shadow: 0 5px 10px rgba(50,25,5,0.34);
-            transform: rotate(var(--inclinaison, 0deg));
-        }
-        .etiquette-carac.large { grid-column: span 2; }
-        .etiquette-carac .libelle { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #4f7fae; }
-        .etiquette-carac .valeur { font-size: 15px; overflow-wrap: anywhere; }
-        .dark-mode .etiquette-carac { background: #3a3f44; color: #f1f1f1; }
-        .dark-mode .etiquette-carac .libelle { color: #9cc3e8; }
-        .etiquette-carac .scotch {
-            position: absolute; top: -6px; left: 50%; z-index: 2; pointer-events: none;
-            transform: translateX(-50%) rotate(var(--angle-scotch, 0deg));
-            filter: drop-shadow(0 1px 1px rgba(0,0,0,0.15));
-        }
-        .etiquette-carac .scotch::before {
-            content: ""; display: block; width: 36px; height: 12px;
-            background: linear-gradient(180deg, rgba(240,236,220,0.40), rgba(226,219,196,0.30));
-            clip-path: polygon(3% 0,97% 0,100% 14%,96% 30%,100% 48%,97% 66%,100% 84%,97% 100%,3% 100%,0 84%,4% 66%,0 48%,3% 30%,0 14%);
-        }
-        .dark-mode .etiquette-carac .scotch::before { background: linear-gradient(180deg, rgba(255,255,250,0.30), rgba(240,234,212,0.22)); }
-        .etiquette-carac:nth-child(7n+1) { --inclinaison: -0.7deg; --angle-scotch:  3deg; }
-        .etiquette-carac:nth-child(7n+2) { --inclinaison:  0.5deg; --angle-scotch: -4deg; }
-        .etiquette-carac:nth-child(7n+3) { --inclinaison:  0.8deg; --angle-scotch: -2deg; }
-        .etiquette-carac:nth-child(7n+4) { --inclinaison: -0.4deg; --angle-scotch:  5deg; }
-        .etiquette-carac:nth-child(7n+5) { --inclinaison:  0.6deg; --angle-scotch: -3deg; }
-        .etiquette-carac:nth-child(7n+6) { --inclinaison: -0.8deg; --angle-scotch:  2deg; }
-        .etiquette-carac:nth-child(7n+7) { --inclinaison:  0.3deg; --angle-scotch: -5deg; }
-        .etiquette-carac .pictos { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
-        .etiquette-carac .picto { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 16px; font-size: 13px; font-weight: 600; background: #e8f0fb; color: #1f4f8a; }
-        .dark-mode .etiquette-carac .picto { background: #2f4a66; color: #dbe9f7; }
-        @media (max-width: 575px) { .etiquette-carac.large { grid-column: auto; } }
 
         /* Boutons de paramètres en tuiles */
         .tuile-action {
@@ -82,23 +63,66 @@
         <div class="col-12">
             <div class="card card-outline card-lightblue">
                 <div class="card-body p-0" style="min-height: 0">
-                    <div class="caracteristiques_papier">
-                        <dl class="etiquette-carac"><span class="scotch" aria-hidden="true"></span><dt class="libelle">Nom d'utilisateur</dt><dd class="valeur mb-0">{{ u.username }}</dd></dl>
-                        {% if u.last_name %}<dl class="etiquette-carac"><span class="scotch" aria-hidden="true"></span><dt class="libelle">Nom</dt><dd class="valeur mb-0">{{ u.last_name }}</dd></dl>{% endif %}
-                        {% if u.first_name %}<dl class="etiquette-carac"><span class="scotch" aria-hidden="true"></span><dt class="libelle">Prénom</dt><dd class="valeur mb-0">{{ u.first_name }}</dd></dl>{% endif %}
-                        {% if u.email %}<dl class="etiquette-carac large"><span class="scotch" aria-hidden="true"></span><dt class="libelle">Email</dt><dd class="valeur mb-0">{{ u.email }}</dd></dl>{% endif %}
-                        <dl class="etiquette-carac"><span class="scotch" aria-hidden="true"></span><dt class="libelle">Dernière connexion</dt><dd class="valeur mb-0">{% if u.last_login %}{{ u.last_login|date:"j F Y à H:i" }}{% else %}Première connexion{% endif %}</dd></dl>
-                        <dl class="etiquette-carac"><span class="scotch" aria-hidden="true"></span><dt class="libelle">Utilisateur depuis</dt><dd class="valeur mb-0">{{ u.date_joined|date:"j F Y" }}</dd></dl>
-                        <dl class="etiquette-carac"><span class="scotch" aria-hidden="true"></span><dt class="libelle">ID utilisateur</dt><dd class="valeur mb-0">{{ u.pk }}</dd></dl>
-                        <div class="etiquette-carac large"><span class="scotch" aria-hidden="true"></span>
-                            <span class="libelle">Structures associées</span>
-                            {% with structures=u.structures.all %}
-                                {% if structures %}
-                                    <div class="pictos">{% for structure in structures %}<span class="picto">{{ structure }}</span>{% endfor %}</div>
-                                {% else %}
-                                    <span class="valeur">Aucune structure associée</span>
-                                {% endif %}
-                            {% endwith %}
+                    <div class="entete-profil">
+                        {# Avatar #}
+                        <div class="avatar" aria-hidden="true">{{ initiales }}</div>
+
+                        {# Identité #}
+                        <div class="identite">
+                            <div>
+                                <div class="nom-profil">
+                                    <h2>{% if u.last_name or u.first_name %}{{ u.last_name|upper }} {{ u.first_name }}{% else %}{{ u.username }}{% endif %}</h2>
+                                    {% if u.is_active %}<span class="badge badge-success">Compte actif</span>{% else %}<span class="badge badge-secondary">Compte inactif</span>{% endif %}
+                                    {% if u.is_superuser %}<span class="badge badge-dark">Administrateur</span>{% endif %}
+                                </div>
+                                <div class="sous-titre">Identifiant : {{ u.username }} · Utilisateur depuis le {{ u.date_joined|date:"j F Y" }}</div>
+                            </div>
+                            <div class="chips">
+                                {% for structure in structures %}<span class="chip" title="Structure">{{ structure.nom }}</span>{% empty %}<span class="chip gris">Aucune structure associée</span>{% endfor %}
+                                {% for groupe in groupes %}<span class="chip gris" title="Groupe">Groupe : {{ groupe.name }}</span>{% endfor %}
+                            </div>
+                            <ul class="coords">
+                                {% if u.email %}<li><i class="fa fa-envelope-o" aria-hidden="true"></i><a href="mailto:{{ u.email }}">{{ u.email }}</a></li>{% endif %}
+                                {% if adresse_exp %}<li><i class="fa fa-paper-plane-o" aria-hidden="true"></i><span>Expédition : {{ adresse_exp.adresse }}</span></li>{% endif %}
+                                {% if u.signature %}<li><i class="fa fa-pencil" aria-hidden="true"></i><span>Signature : {{ u.signature.nom }}</span></li>{% endif %}
+                                {% if modele_tableau_bord %}<li><i class="fa fa-th-large" aria-hidden="true"></i><span>Tableau de bord : {{ modele_tableau_bord.nom }}</span></li>{% endif %}
+                            </ul>
+                        </div>
+
+                        {# Indicateurs #}
+                        <div class="indicateurs">
+                            <div>
+                                <span class="ind-libelle">Dernière connexion</span>
+                                <span class="ind-valeur">{% if u.last_login %}{{ u.last_login|date:"j F Y à H:i" }}{% else %}Première connexion{% endif %}</span>
+                            </div>
+                            <div>
+                                <span class="ind-libelle">Mot de passe</span>
+                                <span class="ind-valeur {{ etat_mdp.classe }}">{{ etat_mdp.texte }}</span>
+                                <a class="ind-sous" href="{% url 'change_password_utilisateur' %}">Modifier le mot de passe</a>
+                            </div>
+                            {% if double_authentification_disponible %}
+                                <div>
+                                    <span class="ind-libelle">Double authentification</span>
+                                    {% if double_authentification_active %}
+                                        <span class="ind-valeur positif"><i class="fa fa-check" aria-hidden="true"></i> Activée</span>
+                                    {% elif double_authentification_requise %}
+                                        <span class="ind-valeur attention"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i> À activer</span>
+                                    {% else %}
+                                        <span class="ind-valeur">Non activée</span>
+                                    {% endif %}
+                                    <a class="ind-sous" href="{% url 'double_authentification_profil' %}">Gérer</a>
+                                </div>
+                            {% endif %}
+                            <div>
+                                <span class="ind-libelle">Structures</span>
+                                <span class="ind-valeur">{{ structures|length }} accessible{{ structures|length|pluralize }}</span>
+                                <span class="ind-sous">Sur {{ nbre_structures_total }} structure{{ nbre_structures_total|pluralize }}</span>
+                            </div>
+                            <div>
+                                <span class="ind-libelle">Accès IBAN</span>
+                                {% if u.voir_iban %}<span class="ind-valeur positif">Autorisé</span>{% else %}<span class="ind-valeur">Non autorisé</span>{% endif %}
+                                <span class="ind-sous">ID utilisateur : {{ u.pk }}</span>
+                            </div>
                         </div>
                     </div>
                 </div>

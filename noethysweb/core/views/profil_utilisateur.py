@@ -34,4 +34,28 @@ class View(CustomView, TemplateView):
         from core.utils import utils_double_authentification
         context['double_authentification_disponible'] = utils_double_authentification.Est_activee()
         context['double_authentification_active'] = utils_double_authentification.Est_active(utils_double_authentification.Get_double_auth(self.request.user))
+        context['double_authentification_requise'] = utils_double_authentification.Est_requise(self.request.user)
+
+        # Données de l'en-tête
+        from django.utils import timezone
+        from core.models import Structure
+        utilisateur = self.request.user
+        context['initiales'] = "".join([texte[0] for texte in (utilisateur.first_name, utilisateur.last_name) if texte]).upper() or utilisateur.username[:2].upper()
+        context['structures'] = utilisateur.structures.all().order_by("nom")
+        context['nbre_structures_total'] = Structure.objects.count()
+        context['groupes'] = utilisateur.groups.all().order_by("name")
+        context['adresse_exp'] = utilisateur.Get_adresse_exp_defaut()
+        context['modele_tableau_bord'] = utilisateur.Get_modele_tableau_bord()
+
+        # Etat du mot de passe
+        if utilisateur.force_reset_password:
+            context['etat_mdp'] = {"texte": "Changement demandé", "classe": "attention"}
+        elif utilisateur.date_expiration_mdp:
+            jours = (utilisateur.date_expiration_mdp - timezone.now()).days
+            if jours < 0:
+                context['etat_mdp'] = {"texte": "Expiré", "classe": "attention"}
+            else:
+                context['etat_mdp'] = {"texte": "Expire dans %d jour%s" % (jours, "s" if jours > 1 else ""), "classe": "attention" if jours <= 15 else ""}
+        else:
+            context['etat_mdp'] = {"texte": "À jour", "classe": "positif"}
         return context
