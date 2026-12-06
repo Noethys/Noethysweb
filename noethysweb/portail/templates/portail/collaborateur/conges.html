@@ -16,6 +16,8 @@
                 <span class="ec-compteur-detail">sur {{ compteur.droits_txt }} · posés {{ compteur.poses_txt }}{% if compteur.attente %} · en attente {{ compteur.attente_txt }}{% endif %}</span>
             </div>
         </div>
+    {% empty %}
+        <div class="col-12"><p class="text-body-secondary mb-0">Aucun compteur de congés n'est utilisé sur la période en cours.</p></div>
     {% endfor %}
 </div>
 {% if autoriser_demandes %}<a class="btn btn-primary mb-3 ec-btn-mobile" href="{% url 'portail_collaborateur_demande' %}"><i class="bi bi-plus-lg me-2" aria-hidden="true"></i>Demander une absence</a>{% endif %}

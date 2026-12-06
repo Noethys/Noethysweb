@@ -81,3 +81,102 @@
     .ec-heures-table td.ec-col-prevu, .ec-heures-table td.ec-col-etat {grid-column: 1 / -1;}
     .ec-heures-table input[type=time] {max-width: none;}
 }
+
+/* Planning annuel (reprise en lecture seule de la vue « Colonnes » de la fiche collaborateur) */
+.ec-an-box {overflow: auto; max-height: calc(100vh - 250px); min-height: 360px; border: 1px solid var(--bs-border-color); border-radius: var(--bs-border-radius);}
+.ec-an {border-collapse: separate; border-spacing: 0; width: 100%; min-width: 980px; table-layout: fixed; font-size: 12px;}
+.ec-an th, .ec-an td {padding: 0; border-bottom: 1px solid var(--bs-border-color-translucent); border-left: 1px solid var(--bs-border-color-translucent);}
+.ec-an th:first-child, .ec-an td:first-child {border-left: 0;}
+.ec-an thead th {position: sticky; top: 0; z-index: 2; background: var(--bs-tertiary-bg); height: 28px; border-bottom: 1px solid var(--bs-border-color); text-align: center; padding: 0 6px; font-weight: 700; text-transform: capitalize; white-space: nowrap;}
+.ec-an thead th.courant {color: #1a6fa8; box-shadow: inset 0 -2px 0 #1a6fa8;}
+.ec-an tbody td {height: 19px; position: relative;}
+.ec-an td.nx, .ec-an td.masque {background: repeating-linear-gradient(135deg, rgba(148, 163, 184, 0.16) 0 4px, transparent 4px 8px);}
+.ec-an td.masque {background-color: var(--bs-secondary-bg);}
+.ec-an td.we {background-color: var(--bs-tertiary-bg);}
+.ec-an td.ferie {background-color: #fde7ea;}
+.ec-an td.hors {background-image: repeating-linear-gradient(135deg, rgba(148, 163, 184, 0.2) 0 4px, transparent 4px 8px);}
+.ec-an td.vac {box-shadow: inset 3px 0 0 #ffc107;}
+.ec-an td.auj {box-shadow: inset 0 0 0 2px #1a6fa8;}
+.ec-an td.vac.auj {box-shadow: inset 3px 0 0 #ffc107, inset 0 0 0 2px #1a6fa8;}
+.ec-an td.lundi {border-top: 1px solid var(--bs-border-color);}
+.ec-an-c {display: flex; align-items: center; gap: 3px; height: 100%; padding: 0 3px; min-width: 0;}
+.ec-an-jl {width: 9px; font-size: 9px; font-weight: 700; color: var(--bs-secondary-color); text-align: center; flex-shrink: 0;}
+.ec-an-n {width: 14px; font-size: 10.5px; font-weight: 700; font-variant-numeric: tabular-nums; flex-shrink: 0;}
+.ec-an td.we .ec-an-jl, .ec-an td.we .ec-an-n {color: #8a94a3;}
+.ec-an td.ferie .ec-an-jl, .ec-an td.ferie .ec-an-n {color: #a3172b;}
+.ec-an-pastille {flex: 1 1 0; min-width: 0; height: 15px; line-height: 15px; border-radius: 4px; color: #fff; font-size: 10px; font-weight: 700; display: block; text-align: center;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 3px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);}
+.ec-an-pastille.ferie {background: transparent; color: #a3172b; box-shadow: none;}
+.ec-an-pastille.multi {background-image: linear-gradient(90deg, transparent 0 calc(100% - 6px), rgba(255, 255, 255, 0.45) calc(100% - 6px));}
+.ec-an tfoot td {position: sticky; bottom: 0; z-index: 1; background: var(--bs-tertiary-bg); height: 34px; border-top: 2px solid var(--bs-border-color); padding: 2px 6px; font-weight: 700;
+    text-align: center; font-variant-numeric: tabular-nums;}
+.ec-an tfoot td small {display: block; font-size: 11px; font-weight: 600; color: var(--bs-secondary-color);}
+.ec-an-legende {display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 10px; font-size: 0.8rem; color: var(--bs-secondary-color);}
+.ec-an-badge {display: inline-block; padding: 1px 8px; border-radius: 4px; font-weight: 600;}
+.ec-an-badge.vac {background: #fff3cd; color: #5c4300; box-shadow: inset 3px 0 0 #ffc107;}
+.ec-an-badge.ferie {background: #fde7ea; color: #a3172b;}
+.ec-an-badge.hors {background: repeating-linear-gradient(135deg, rgba(148, 163, 184, 0.3) 0 4px, transparent 4px 8px); color: var(--bs-body-color);}
+[data-bs-theme="dark"] .ec-an td.ferie, [data-bs-theme="dark"] .ec-an-badge.ferie {background-color: #4a1d24;}
+[data-bs-theme="dark"] .ec-an td.ferie .ec-an-jl, [data-bs-theme="dark"] .ec-an td.ferie .ec-an-n, [data-bs-theme="dark"] .ec-an-pastille.ferie, [data-bs-theme="dark"] .ec-an-badge.ferie {color: #ffb3bc;}
+[data-bs-theme="dark"] .ec-an-badge.vac {background: #4d3d12; color: #ffe08a;}
+@media print {.ec-an-box {max-height: none; overflow: visible;} .ec-an tfoot td, .ec-an thead th {position: static;}}
+
+/* Infobulle détaillée d'une journée du planning annuel */
+.ec-an td[data-jour] {cursor: pointer;}
+.ec-an td[data-jour]:focus-visible, .ec-an td.ec-bulle-actif {outline: 2px solid #1a6fa8; outline-offset: -2px;}
+.ec-mois-c[data-jour] {cursor: pointer;}
+.ec-mois-c[data-jour]:focus-visible, .ec-mois-c.ec-bulle-actif {outline: 2px solid #1a6fa8; outline-offset: -2px;}
+.ec-bulle {position: absolute; z-index: 1080; width: 300px; max-width: calc(100vw - 16px); padding: 12px 14px; background: var(--bs-body-bg); color: var(--bs-body-color);
+    border: 1px solid var(--bs-border-color); border-radius: 12px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16); font-size: 0.85rem; line-height: 1.4; pointer-events: none;}
+.ec-bulle::before {content: ""; position: absolute; width: 10px; height: 10px; background: var(--bs-body-bg); border: 1px solid var(--bs-border-color); transform: rotate(45deg);}
+.ec-bulle[data-cote="droite"]::before {left: -6px; top: calc(var(--ec-fleche, 28px) - 5px); border-top: 0; border-right: 0;}
+.ec-bulle[data-cote="gauche"]::before {right: -6px; top: calc(var(--ec-fleche, 28px) - 5px); border-bottom: 0; border-left: 0;}
+.ec-bulle[data-cote="dessous"]::before {top: -6px; left: calc(var(--ec-fleche, 50%) - 5px); border-bottom: 0; border-right: 0;}
+.ec-bulle-date {font-weight: 600; font-size: 0.92rem;}
+.ec-bulle-badges {display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px;}
+.ec-bulle-badge {font-size: 0.72rem; font-weight: 600; padding: 1px 7px; border-radius: 4px;}
+.ec-bulle-badge.vac {background: #fff3cd; color: #5c4300;}
+.ec-bulle-badge.ferie {background: #fde7ea; color: #a3172b;}
+.ec-bulle-badge.hors {background: var(--bs-secondary-bg); color: var(--bs-secondary-color);}
+.ec-bulle-vide {margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--bs-border-color-translucent); color: var(--bs-secondary-color);}
+.ec-bulle-evt {display: flex; gap: 10px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--bs-border-color-translucent);}
+.ec-bulle-barre {width: 4px; border-radius: 2px; flex-shrink: 0;}
+.ec-bulle-corps {flex: 1; min-width: 0;}
+.ec-bulle-tete {display: flex; justify-content: space-between; gap: 8px;}
+.ec-bulle-horaire {font-weight: 600; font-variant-numeric: tabular-nums;}
+.ec-bulle-duree {color: var(--bs-secondary-color); font-variant-numeric: tabular-nums;}
+.ec-bulle-cat {overflow-wrap: anywhere;}
+.ec-bulle-aff {font-size: 0.78rem; color: var(--bs-secondary-color); overflow-wrap: anywhere;}
+.ec-bulle-total {display: flex; justify-content: space-between; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--bs-border-color-translucent); color: var(--bs-secondary-color);}
+.ec-bulle-total strong {color: var(--bs-body-color);}
+[data-bs-theme="dark"] .ec-bulle {box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);}
+[data-bs-theme="dark"] .ec-bulle-badge.vac {background: #4d3d12; color: #ffe08a;}
+[data-bs-theme="dark"] .ec-bulle-badge.ferie {background: #4a1d24; color: #ffb3bc;}
+@media print {.ec-bulle {display: none !important;}}
+
+/* Légende des catégories du planning annuel */
+.ec-an-categories {display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 0.85rem;}
+.ec-an-categories li {display: inline-flex; align-items: center; gap: 6px;}
+.ec-an-puce {width: 22px; height: 12px; border-radius: 3px; flex-shrink: 0; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);}
+
+/* Vacances scolaires (bandeau continu) et jours fériés dans les vues semaine et mois */
+.ec-ruban {display: block; height: 16px; line-height: 16px; font-size: 0.7rem; font-weight: 600; background: #fac775; color: #633806; padding: 0 6px; overflow: hidden;}
+.ec-ruban-nom {white-space: nowrap; display: block; overflow: hidden; text-overflow: ellipsis;}
+.ec-ruban:not(.debut) .ec-ruban-nom {visibility: hidden;}
+.ec-ruban.debut {border-top-left-radius: 4px; border-bottom-left-radius: 4px;}
+.ec-ruban.fin {border-top-right-radius: 4px; border-bottom-right-radius: 4px;}
+.ec-mois-c .ec-ruban {margin: 0 -5px;}
+.ec-mois-c .ec-ruban.debut {margin-left: 0;}
+.ec-mois-c .ec-ruban.fin {margin-right: 0;}
+.ec-jour .ec-ruban {margin: 0 -9px 6px;}
+.ec-jour .ec-ruban.debut {margin-left: 0;}
+.ec-jour .ec-ruban.fin {margin-right: 0;}
+.ec-mois-n {display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+.ec-mois-c.ec-ferie .ec-mois-n {color: #a32d2d;}
+.ec-mois-ferie {font-weight: 600;}
+[data-bs-theme="dark"] .ec-ruban {background: #7a5a12; color: #ffe08a;}
+[data-bs-theme="dark"] .ec-mois-c.ec-ferie .ec-mois-n {color: #ffb3bc;}
+/* Jours empilés (semaine sur écran étroit) : chaque jour porte le nom des vacances */
+@media (max-width: 1100px) {.ec-jour .ec-ruban {margin: 0 0 6px; border-radius: 4px;} .ec-jour .ec-ruban .ec-ruban-nom {visibility: visible;}}
+/* Mois sur mobile : simple trait, comme les évènements */
+@media (max-width: 576px) {.ec-mois-c .ec-ruban {height: 5px; font-size: 0; padding: 0;} .ec-mois-ferie {display: none;}}
