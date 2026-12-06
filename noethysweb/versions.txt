@@ -1,3 +1,15 @@
+Version 1.3.7.8 (06/12/2026) :
+
+Nouveautés
+- Portail > Espace collaborateur : nouvelle vue « Année » du planning
+- Portail > Espace collaborateur : export PDF du planning annuel
+
+Améliorations
+- Outils > Mise à jour : nouvelle fenêtre d'installation avec barre de progression
+- Portail > Espace collaborateur : affichage des vacances scolaires et des jours fériés dans le planning
+- Portail > Espace collaborateur : détail de chaque jour au survol dans la vue « Mois »
+- Portail > Espace collaborateur : seuls les compteurs de congés utilisés sur la période en cours sont affichés sur la page d'accueil
+
 Version 1.3.7.7 (06/12/2026) :
 
 Améliorations
