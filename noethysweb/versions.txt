@@ -1,3 +1,15 @@
+Version 1.3.7.7 (06/12/2026) :
+
+Améliorations
+- Consommations > Grille des consommations : la ligne d'entêtes et la barre de boutons restent visibles pendant le défilement
+- Portail > Réservations : les boutons secondaires sont regroupés dans un menu « Plus » quand la largeur ne suffit pas (smartphones, zoom)
+- Portail > Réservations : la colonne Date passe automatiquement au libellé court quand la place manque
+
+Corrections
+- Mise à jour : le fichier wsgi.py est maintenant écrit en dernier
+- Portail : affichage d'un nom d'utilisateur long dans l'entête
+- Portail : réduction de la taille du pied de page
+
 Version 1.3.7.6 (05/12/2026) :
 
 Nouveautés
