@@ -70,6 +70,32 @@ h1 {
     box-shadow: 0 0 0 5px #000000 !important;
     border-radius: 3px;
 }
+/* Nom de l'utilisateur dans la barre supérieure : toujours sur une seule ligne.
+   S'il ne tient pas dans la place disponible, il passe sur une 2e ligne masquée
+   (le pseudo-élément ::before occupe la 1re ligne : 1px de large pour être pris
+   en compte par le navigateur, et toute la hauteur pour repousser la 2e ligne). */
+.app-header .navbar-nav,
+.app-header .user-menu {
+    min-width: 0;
+}
+.app-header .navbar-nav:first-child {
+    flex-shrink: 0;
+}
+.app-header .nom-utilisateur {
+    flex-wrap: wrap;
+    line-height: 1.5;
+    height: 1.5em;
+    overflow: hidden;
+}
+.app-header .nom-utilisateur::before {
+    content: "";
+    flex: 0 0 1px;
+    height: 100%;
+}
+.app-header .nom-utilisateur-texte {
+    white-space: nowrap;
+}
+
 .stat-card-portail a:focus-visible {
     outline: none !important;
     box-shadow: inset 0 0 0 3px #000 !important;

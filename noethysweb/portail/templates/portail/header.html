@@ -67,14 +67,10 @@
             <li class="nav-item dropdown user-menu">
                 {% if request.user.categorie == "collaborateur" %}
                 <a href="{% url 'password_change' %}" class="nav-link" title="{{ request.user.collaborateur }} – {% trans "Changer mon mot de passe" %}">
-                    <span class="d-none d-sm-inline">
-                        {{ request.user.collaborateur }}
-                    </span>
+                    <span class="nom-utilisateur d-none d-sm-flex"><span class="nom-utilisateur-texte">{{ request.user.collaborateur }}</span></span>
                 {% else %}
                 <a href="{% url 'portail_profil' %}" class="nav-link" title="{{ request.user.famille }} – {% trans "Paramètres du compte" %}">
-                    <span class="d-none d-sm-inline">
-                        {{ request.user.famille }}
-                    </span>
+                    <span class="nom-utilisateur d-none d-sm-flex"><span class="nom-utilisateur-texte">{{ request.user.famille }}</span></span>
                 {% endif %}
                     <span class="visually-hidden"> – {% trans "Paramètres du compte" %}</span>
                 </a>
