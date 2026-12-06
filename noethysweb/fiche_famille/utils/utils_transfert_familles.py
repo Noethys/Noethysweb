@@ -330,7 +330,7 @@ def Get_rep_temp():
     """ Répertoire privé des archives en attente : refusé s'il a été créé par un autre utilisateur système """
     os.makedirs(REP_TEMP, mode=0o700, exist_ok=True)
     infos = os.lstat(REP_TEMP)
-    if not stat.S_ISDIR(infos.st_mode) or infos.st_uid != os.getuid() or stat.S_IMODE(infos.st_mode) & 0o077:
+    if not stat.S_ISDIR(infos.st_mode) or (os.name == "posix" and (infos.st_uid != os.getuid() or stat.S_IMODE(infos.st_mode) & 0o077)):
         raise Erreur_transfert("Le répertoire temporaire d'import n'est pas sûr (%s). Contactez l'administrateur." % REP_TEMP)
     return REP_TEMP
 
@@ -374,8 +374,9 @@ class Archive():
         self.fichiers = {}
         try:
             with py7zr.SevenZipFile(chemin, "r", password=mot_de_passe) as archive:
-                infos = archive.list()
-                if len(infos) > NBRE_MAX_FICHIERS or any(info.is_symlink for info in infos):
+                # archive.files (ArchiveFile) et non archive.list() (FileInfo, sans is_symlink)
+                infos = list(archive.files)
+                if len(infos) > NBRE_MAX_FICHIERS or any(info.is_symlink or info.is_junction or info.is_socket for info in infos):
                     raise Erreur_transfert("L'archive contient des éléments non autorisés.")
                 noms = [info.filename for info in infos if not info.is_directory]
                 taille = sum(info.uncompressed or 0 for info in infos)

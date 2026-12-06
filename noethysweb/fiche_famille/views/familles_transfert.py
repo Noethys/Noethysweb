@@ -139,15 +139,30 @@ class Executer(Page):
         except transfert.Erreur_transfert as err:
             return self.Erreur(err)
 
-        familles = request.POST.getlist("familles")
+        # Les choix sont envoyés dans un seul champ JSON : avec beaucoup de familles, de doublons et de
+        # correspondances, des champs séparés dépasseraient DATA_UPLOAD_MAX_NUMBER_FIELDS
+        try:
+            donnees = json.loads(request.POST.get("donnees") or "{}")
+            familles = [str(idfamille) for idfamille in donnees.get("familles", [])]
+            choix = donnees.get("choix", {})
+            if not isinstance(choix, dict):
+                raise ValueError
+        except (ValueError, TypeError, AttributeError):
+            messages.add_message(request, messages.ERROR, "Les choix d'import envoyés ne sont pas valides. Veuillez recommencer.")
+            return redirect("familles_importer_analyse")
+
         if not familles:
             messages.add_message(request, messages.ERROR, "Veuillez cocher au moins une famille à importer.")
             return redirect("familles_importer_analyse")
 
-        decisions_doublons = {idindividu: request.POST.get("doublon_%s" % idindividu, "ignorer") for idindividu in analyse.doublons}
+        def Get_choix(nom, defaut=None):
+            valeur = choix.get(nom)
+            return valeur if isinstance(valeur, str) and valeur else defaut
+
+        decisions_doublons = {idindividu: Get_choix("doublon_%s" % idindividu, "ignorer") for idindividu in analyse.doublons}
         decisions_refs = {}
         for cle in analyse.references:
-            valeur = request.POST.get("ref_%s" % cle.replace(":", "_"))
+            valeur = Get_choix("ref_%s" % cle.replace(":", "_"))
             if valeur:
                 decisions_refs[cle] = valeur
 

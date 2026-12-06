@@ -63,6 +63,7 @@
 
                 <form method="post" action="{% url 'familles_importer_executer' %}" id="form_import">
                     {% csrf_token %}
+                    <input type="hidden" name="donnees" id="champ_donnees">
 
                     {# Familles #}
                     <div class="transfert-titre"><span>Familles à importer</span><span id="compteur_familles"></span></div>
@@ -228,10 +229,23 @@
                     toastr.error("Veuillez cocher au moins une famille à importer.");
                     return;
                 }
+                // Envoi des choix dans un seul champ JSON (limite DATA_UPLOAD_MAX_NUMBER_FIELDS de Django)
+                var donnees = {familles: [], choix: {}};
+                $(".coche_famille:checked").each(function() { donnees.familles.push($(this).val()); });
+                $(this).find("select[name]").each(function() { donnees.choix[this.name] = $(this).val(); });
+                $("#champ_donnees").val(JSON.stringify(donnees));
+                $(this).find("input[name], select[name]").not("[name='csrfmiddlewaretoken'], #champ_donnees").prop("disabled", true);
                 $(this).hide();
                 $("#loader_import").show();
             });
             if ($("#table_familles").length) { maj_analyse(); maj_parents(); }
+
+            // Retour arrière du navigateur après envoi : réactive le formulaire
+            $(window).on("pageshow", function() {
+                $("#form_import").show().find(":disabled").not("#bouton_importer").prop("disabled", false);
+                $("#loader_import").hide();
+                if ($("#table_familles").length) { maj_analyse(); maj_parents(); }
+            });
         });
 
         function cocher_familles(etat) {
