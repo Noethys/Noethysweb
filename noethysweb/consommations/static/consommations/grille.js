@@ -1264,8 +1264,8 @@ $(function () {
     const STORAGE_KEY = "noethysweb_planning_aides_visuelles";
 
     function setAidesVisuelles(active) {
-        $("#btn_aides_visuelles").attr("aria-checked", String(active));
-        $("#badge_aides_visuelles")
+        $("#btn_aides_visuelles, #menu_aides_visuelles").attr("aria-checked", String(active));
+        $(".badge_aides_visuelles")
             .text(active ? "ON" : "OFF")
             .toggleClass("bg-danger", !active)
             .toggleClass("bg-success", active);
@@ -2402,3 +2402,161 @@ $(document).on('click', function (event) {
         $('#popover_badge_information').hide();
     }
 });
+
+
+// Panneau de commandes collant : garde les entêtes de colonnes visibles sous le panneau
+// quand la page défile et que le haut de la grille passe sous celui-ci.
+(function () {
+    var en_attente = false;
+    // Animations liées au défilement disponibles : l'entête suit le défilement sans décalage d'image (pas de sursaut)
+    var SUIVI_CSS = !!(window.CSS && CSS.supports && CSS.supports("animation-timeline: view()"));
+    // Plus proche ancêtre qui défile verticalement (null = la fenêtre)
+    function conteneur_defilement(element) {
+        var parent = element.parentElement;
+        while (parent && parent !== document.body && parent !== document.documentElement) {
+            var overflow_y = window.getComputedStyle(parent).overflowY;
+            if (overflow_y === "auto" || overflow_y === "scroll" || overflow_y === "hidden") {return parent;}
+            parent = parent.parentElement;
+        }
+        return null;
+    }
+    function maj_decalage_entete() {
+        en_attente = false;
+        var panneau = document.getElementById("panneau_commandes");
+        var grille = document.getElementById("table_grille");
+        if (!panneau || !grille) {return;}
+        // Entête fixe de la page (portail : .app-header collant) : le panneau se colle juste en dessous.
+        // Calculé par rapport au conteneur qui défile réellement ; ignoré en carte agrandie (qui recouvre l'entête).
+        var decalage_haut = 0;
+        var entete_page = document.querySelector(".fixed-header .app-header");
+        if (entete_page && !panneau.closest(".maximized-card")) {
+            var conteneur = conteneur_defilement(panneau);
+            var haut_conteneur = conteneur ? conteneur.getBoundingClientRect().top : 0;
+            decalage_haut = Math.max(0, Math.round(entete_page.getBoundingClientRect().bottom - haut_conteneur));
+        }
+        if (panneau.dataset.top !== String(decalage_haut)) {
+            panneau.style.top = decalage_haut + "px";
+            panneau.dataset.top = String(decalage_haut);
+        }
+        var rect_panneau = panneau.getBoundingClientRect();
+        var rect_grille = grille.getBoundingClientRect();
+        var entete = grille.querySelector("thead");
+        var hauteur_entete = entete ? entete.offsetHeight : 0;
+        // -2 px : compense la bordure de la grille pour que l'entête glisse légèrement sous le panneau (aucun interstice)
+        var decalage = Math.floor(rect_panneau.bottom - rect_grille.top) - 2;
+        // Bornes : pas de décalage si la grille n'est pas recouverte, et jamais au-delà de sa hauteur visible
+        decalage = Math.max(0, Math.min(decalage, grille.clientHeight - hauteur_entete));
+        if (SUIVI_CSS) {
+            // Le navigateur déplace lui-même l'entête pendant le défilement (grille.css, animation-timeline) :
+            // on ne fournit que les dimensions, qui ne changent qu'au redimensionnement.
+            definir(grille, "--zone-masquee", (decalage_haut + panneau.offsetHeight - 2) + "px");
+            definir(grille, "--course-entete", Math.max(0, grille.offsetHeight - hauteur_entete) + "px");
+        } else {
+            definir(grille, "--decalage-entete", decalage + "px");
+        }
+        panneau.classList.toggle("panneau_colle", decalage > 0);
+    }
+    function definir(element, propriete, valeur) {
+        if (element.style.getPropertyValue(propriete) !== valeur) {element.style.setProperty(propriete, valeur);}
+    }
+    function planifier() {
+        if (!en_attente) {
+            en_attente = true;
+            window.requestAnimationFrame(maj_decalage_entete);
+        }
+    }
+    // capture = true : capte aussi le défilement d'un conteneur (ex. carte agrandie)
+    document.addEventListener("scroll", planifier, true);
+    window.addEventListener("resize", planifier);
+    document.addEventListener("DOMContentLoaded", function () {
+        planifier();
+        // La hauteur du panneau change (boutons sur plusieurs lignes, mode compact) : recalcul sans attendre un défilement
+        var panneau = document.getElementById("panneau_commandes");
+        if (panneau && window.ResizeObserver) {new ResizeObserver(planifier).observe(panneau);}
+    });
+})();
+
+
+// Barre de commandes du portail : passe en mode compact (menu « Plus ») quand les boutons
+// ne tiennent pas sur une ligne dans la largeur réellement disponible.
+(function () {
+    function initialiser() {
+        var barre = document.querySelector(".commandes_grille");
+        if (!barre || !barre.querySelector(".commande_plus")) {return;}
+        var derniere_largeur = null;
+        function maj_mode_compact() {
+            var largeur = barre.clientWidth;
+            if (largeur === derniere_largeur) {return;}
+            derniere_largeur = largeur;
+            // Mesure en mode complet sur une seule ligne (aucun rendu intermédiaire : tout est synchrone)
+            barre.classList.remove("commandes_compactes");
+            barre.classList.add("commandes_mesure");
+            var deborde = barre.scrollWidth > barre.clientWidth + 1;
+            barre.classList.remove("commandes_mesure");
+            barre.classList.toggle("commandes_compactes", deborde);
+        }
+        maj_mode_compact();
+        if (window.ResizeObserver) {
+            new ResizeObserver(maj_mode_compact).observe(barre);
+        } else {
+            window.addEventListener("resize", maj_mode_compact);
+        }
+        // Les polices web chargées après coup modifient la largeur des libellés : nouvelle mesure
+        function remesurer() {derniere_largeur = null; maj_mode_compact();}
+        window.addEventListener("load", remesurer);
+        if (document.fonts && document.fonts.ready) {document.fonts.ready.then(remesurer);}
+    }
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initialiser);
+    } else {
+        initialiser();
+    }
+})();
+
+
+// Colonne « Date » : bascule sur le libellé court dès que les dates longues ne laissent plus assez de place
+// aux colonnes des unités, selon la largeur réellement disponible (et non selon la largeur de la fenêtre).
+(function () {
+    // Largeur minimale confortable d'une colonne d'unité avec les dates longues (à ajuster si besoin)
+    var LARGEUR_MIN_UNITE = 90;
+    function initialiser() {
+        var grille = document.getElementById("table_grille");
+        if (!grille || !grille.querySelector(".texte_entete_ligne_large")) {return;}
+        var derniere_largeur = null;
+        // Les dates les plus longues suffisent pour le test (évite de mesurer toutes les lignes)
+        var echantillon = Array.prototype.slice.call(grille.querySelectorAll(".texte_entete_ligne_large"))
+            .sort(function (a, b) {return b.textContent.length - a.textContent.length;})
+            .slice(0, 5);
+        function maj_dates_courtes() {
+            var largeur = grille.clientWidth;
+            if (largeur === 0 || largeur === derniere_largeur) {return;}
+            derniere_largeur = largeur;
+            grille.classList.remove("dates_courtes");
+            grille.classList.add("dates_mesure");
+            var table = grille.querySelector("table");
+            var colonnes = grille.querySelectorAll("thead th:not(:first-child)");
+            var plus_etroite = Infinity;
+            for (var i = 0; i < colonnes.length; i++) {plus_etroite = Math.min(plus_etroite, colonnes[i].getBoundingClientRect().width);}
+            var trop_long = plus_etroite < LARGEUR_MIN_UNITE                                      // unités trop serrées
+                || (table && table.scrollWidth > grille.clientWidth + 1)                         // défilement horizontal
+                || echantillon.some(function (span) {return span.getClientRects().length > 1;}); // date sur 2 lignes
+            grille.classList.remove("dates_mesure");
+            grille.classList.toggle("dates_courtes", trop_long);
+        }
+        if (window.ResizeObserver) {
+            // Se déclenche aussi quand la grille devient visible (classe « masquer » retirée)
+            new ResizeObserver(maj_dates_courtes).observe(grille);
+        } else {
+            window.addEventListener("resize", maj_dates_courtes);
+            maj_dates_courtes();
+        }
+        function remesurer() {derniere_largeur = null; maj_dates_courtes();}
+        window.addEventListener("load", remesurer);
+        if (document.fonts && document.fonts.ready) {document.fonts.ready.then(remesurer);}
+    }
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initialiser);
+    } else {
+        initialiser();
+    }
+})();

@@ -8,18 +8,45 @@
         <button type="button" id="annuler" name="bouton_annuler" class="btn btn-danger" style="margin-right: 5px;">
             <i class="fa fa-ban me-2" aria-hidden="true"></i>{% trans "Annuler" %}
         </button>
-        <button type="button" id="appliquer_semaine_type" class="btn btn-secondary" onclick="$('#modal_appliquer_semaine_type').modal('show');" style="margin-right: 5px;">
+        <button type="button" id="appliquer_semaine_type" class="btn btn-secondary commande_secondaire" onclick="$('#modal_appliquer_semaine_type').modal('show');" style="margin-right: 5px;">
             <i class="fa fa-calendar-check-o me-2" aria-hidden="true"></i>{% blocktrans %}Appliquer une semaine-type{% endblocktrans %}
         </button>
         {% if not data.selection_activite.portail_masquer_capacite %}
-            <button type="button" id="btn_aides_visuelles" class="btn btn-secondary" role="switch" aria-checked="false" style="margin-right: 5px;">
+            <button type="button" id="btn_aides_visuelles" class="btn btn-secondary commande_secondaire" role="switch" aria-checked="false" style="margin-right: 5px;">
                 <i class="fa fa-eye me-2" aria-hidden="true"></i>
                 <span>{% trans "Aides visuelles" %}</span>
-                <span id="badge_aides_visuelles" class="badge bg-danger" aria-hidden="true">OFF</span>
+                <span id="badge_aides_visuelles" class="badge bg-danger badge_aides_visuelles" aria-hidden="true">OFF</span>
             </button>
         {% endif %}
-        <button type="button" id="btn_imprimer_reservations" class="btn btn-secondary" onclick="imprimer_reservations_portail();" style="margin-right: 5px;">
+        <button type="button" id="btn_imprimer_reservations" class="btn btn-secondary commande_secondaire" onclick="imprimer_reservations_portail();" style="margin-right: 5px;">
             <i class="fa fa-print me-2" aria-hidden="true"></i>
             <span>{% trans "Imprimer" %}</span>
         </button>
+
+        {# Place insuffisante : les actions secondaires sont regroupées dans un menu « Plus » (voir grille.js) #}
+        <div class="dropdown commande_plus ms-auto">
+            <button type="button" id="btn_plus_commandes" class="btn btn-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                {% trans "Plus" %}
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="btn_plus_commandes">
+                <li>
+                    <button type="button" class="dropdown-item" onclick="$('#modal_appliquer_semaine_type').modal('show');">
+                        <i class="fa fa-calendar-check-o fa-fw me-2" aria-hidden="true"></i>{% trans "Semaine-type" %}
+                    </button>
+                </li>
+                {% if not data.selection_activite.portail_masquer_capacite %}
+                    <li>
+                        <button type="button" id="menu_aides_visuelles" class="dropdown-item d-flex align-items-center" role="menuitemcheckbox" aria-checked="false" onclick="$('#btn_aides_visuelles').trigger('click');">
+                            <i class="fa fa-eye fa-fw me-2" aria-hidden="true"></i><span class="me-3">{% trans "Aides visuelles" %}</span>
+                            <span class="badge bg-danger ms-auto badge_aides_visuelles" aria-hidden="true">OFF</span>
+                        </button>
+                    </li>
+                {% endif %}
+                <li>
+                    <button type="button" class="dropdown-item" onclick="imprimer_reservations_portail();">
+                        <i class="fa fa-print fa-fw me-2" aria-hidden="true"></i>{% trans "Imprimer" %}
+                    </button>
+                </li>
+            </ul>
+        </div>
     </div>

@@ -158,8 +158,69 @@
     position: sticky;
     top: 0;
     z-index: 5;
-    /*background-color: white;*/
+    /* Opaque : la grille ne transparaît plus lors du défilement. Suit le thème Bootstrap 5
+       (mode sombre du portail) ; blanc sur l'admin (Bootstrap 4, zone toujours claire). */
+    background-color: var(--bs-card-bg, var(--bs-body-bg, #fff));
     padding: 5px 0px 10px 0px;
+    transition: box-shadow .15s;
+}
+/* Entêtes de colonnes qui suivent le panneau de commandes lorsque la page défile.
+   Le navigateur calcule le déplacement dans le même fil que le défilement : aucun sursaut,
+   même en défilement rapide. grille.js fournit --zone-masquee (bas du panneau collé) et
+   --course-entete (déplacement maximal). Sans cette prise en charge, grille.js utilise
+   --decalage-entete à la place. */
+@supports (animation-timeline: view()) {
+    #table_grille {
+        view-timeline: --defilement-grille block;
+        view-timeline-inset: var(--zone-masquee, 0px) 0px;
+    }
+    #table_grille thead th {
+        animation: suivi-entete-grille linear both;
+        animation-timeline: --defilement-grille;
+        animation-range: exit 0px exit var(--course-entete, 0px);
+    }
+}
+@keyframes suivi-entete-grille {
+    from { translate: 0 0; }
+    to { translate: 0 var(--course-entete, 0px); }
+}
+
+/* Portail (AdminLTE 4, >= 576 px) : .app-main est en overflow:auto sans jamais défiler, ce qui
+   empêche le panneau de commandes et les entêtes de rester collés. overflow:clip garde le rognage
+   sans créer de conteneur de défilement. */
+.layout-fixed .app-main:has(#panneau_commandes) {
+    overflow: clip;
+}
+/* Barre de commandes adaptative (portail) : mode compact quand les boutons ne tiennent pas sur une ligne.
+   Basé sur la largeur réelle de la barre (et non de la fenêtre), donc indépendant du menu latéral. */
+.commandes_grille .commande_plus {
+    display: none;
+}
+.commandes_grille.commandes_compactes .commande_secondaire {
+    display: none !important;
+}
+.commandes_grille.commandes_compactes .commande_plus {
+    display: block;
+}
+.commandes_grille.commandes_mesure {
+    flex-wrap: nowrap !important;
+}
+.commandes_grille.commandes_mesure > * {
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+/* Ombre discrète quand le panneau est collé en haut et recouvre la grille */
+#panneau_commandes.panneau_colle {
+    box-shadow: 0 4px 6px -4px rgba(0, 0, 0, .25);
+}
+/* Partie utilisateurs (AdminLTE 3, Bootstrap 4) : le mode sombre passe par la classe .dark-mode du body,
+   sans variable --bs-card-bg ; on reprend le fond des cartes AdminLTE en mode sombre. */
+.dark-mode #panneau_commandes {
+    background-color: #343a40;
+}
+.dark-mode #panneau_commandes.panneau_colle,
+[data-bs-theme="dark"] #panneau_commandes.panneau_colle {
+    box-shadow: 0 4px 6px -4px rgba(0, 0, 0, .6);
 }
 
 
@@ -182,9 +243,11 @@
     z-index: 0;
 }
 .table-grille thead tr th {
+    vertical-align: middle;
     position: sticky;
     position: -webkit-sticky;
-    top: -1px;
+    /* --decalage-entete : hauteur de grille masquée par le panneau de commandes (calculée dans grille.js) */
+    top: calc(var(--decalage-entete, 0px) - 1px);
     background-color: white;
     z-index: 3;
     border: 1px solid #dee2e6;
@@ -224,6 +287,26 @@
         display: none;
     }
 
+}
+
+/* Dates condensées selon la place réellement disponible (grille.js) : activées dès qu'une date
+   longue ne tient plus sur une ligne, quelle que soit la largeur de la fenêtre ou du menu latéral. */
+#table_grille.dates_courtes .texte_entete_ligne_large {
+    display: none;
+}
+#table_grille.dates_courtes .texte_entete_ligne_court {
+    display: inline !important;
+}
+/* Annule la largeur minimale de 190 px prévue pour les dates longues (modes individu et portail) */
+#table_grille.dates_courtes #table-grille tbody th {
+    min-width: 0;
+}
+/* Mesure ponctuelle : dates longues forcées le temps d'un calcul (aucun rendu intermédiaire) */
+#table_grille.dates_mesure .texte_entete_ligne_large {
+    display: inline !important;
+}
+#table_grille.dates_mesure .texte_entete_ligne_court {
+    display: none !important;
 }
 
 .dark-mode .table-grille th {
@@ -756,7 +839,7 @@ td.colonne_informations {
 
 /* En-têtes de colonnes */
 .grille-moderne #table-grille thead th {
-    top: 0;
+    top: var(--decalage-entete, 0px);
     background: #f8f9fb;
     color: var(--gr-texte-doux);
     font-size: 12px;
@@ -764,7 +847,11 @@ td.colonne_informations {
     padding: 8px 6px;
     text-align: center;
     border-bottom: 1px solid var(--gr-bordure);
-    white-space: nowrap;
+    /* Nom de l'unité sur plusieurs lignes plutôt que tronqué, centré verticalement */
+    white-space: normal;
+    overflow-wrap: break-word;
+    hyphens: auto;
+    vertical-align: middle;
 }
 
 /* Première colonne (individu ou date) */
