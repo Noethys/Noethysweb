@@ -47,6 +47,13 @@ class View(CustomView, TemplateView):
         cache.delete('last_check_update')
         cache.delete('last_check_update_user%d' % request.user.pk)
 
+        # Appel depuis la modale de mise à jour : réponse JSON
+        if request.headers.get("x-requested-with") == "XMLHttpRequest":
+            if resultat == True:
+                messages.add_message(self.request, messages.SUCCESS, "Mise à jour effectuée avec succès")
+                return JsonResponse({"succes": True})
+            return JsonResponse({"succes": False, "message": "La mise à jour a échoué. Consultez le journal du serveur pour connaître la cause."})
+
         if resultat == True:
             messages.add_message(self.request, messages.SUCCESS, "Mise à jour effectuée avec succès")
         else:

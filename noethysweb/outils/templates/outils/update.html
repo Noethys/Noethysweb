@@ -3,6 +3,7 @@
 
 {% block styles %}
     {{ block.super }}
+    <link rel="stylesheet" href="{% static 'outils/update_modale.css' %}">
     <style>
         .update-versions {
             display: flex;
@@ -158,7 +159,7 @@
                             <span class="update-info-icone"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i></span>
                             <span class="update-info-texte">Évitez de lancer l'installation pendant une saisie importante (facturation, pointage).</span>
                         </div>
-                        <div class="text-muted small">Vérification effectuée le {{ date_verification|date:"d/m/Y à H:i" }} · <a href="{% url 'update' %}">Vérifier à nouveau</a></div>
+                        <div class="text-muted small text-center">Vérification effectuée le {{ date_verification|date:"d/m/Y à H:i" }} · <a href="{% url 'update' %}">Vérifier à nouveau</a></div>
                     </div>
                 </div>
 
@@ -247,14 +248,22 @@
         });
 
         // Lancement de la mise à jour
-        $('#id_form_update').submit(function() {
-            $("#id_bouton_update").html("<p class='text-warning text-center mb-0'><i class='fa fa-refresh fa-spin' aria-hidden='true'></i> <strong>&nbsp;&nbsp;Installation en cours...</strong></p>");
-            bootbox.dialog({
-                message: "<p class='text-center mb-0'><h4><i class='fa fa-spin fa-cog' aria-hidden='true'></i> Installation en cours</h4><br>Veuillez patienter environ 30 secondes...</p>",
-                closeButton: false
+        $('#id_form_update').submit(function(event) {
+            event.preventDefault();
+            $("#id_bouton_update button").prop("disabled", true);
+            ModaleMiseAJour.lancer({
+                url: "{% url 'update' %}",
+                csrf: $(this).find("[name=csrfmiddlewaretoken]").val(),
+                apresSucces: function() {window.location.href = "{% url 'update' %}";}
             });
-            return true;
+            $("#modal-maj").one("hidden.bs.modal", function() {
+                $("#id_bouton_update button").prop("disabled", false);
+            });
         });
     </script>
+
+    {% if version_disponible %}
+        {% include "outils/update_modale.html" %}
+    {% endif %}
 
 {% endblock %}

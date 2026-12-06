@@ -1,0 +1,61 @@
+{% load static %}
+{# Modale d'attente affichée pendant l'installation d'une mise à jour #}
+
+<div class="modal fade" id="modal-maj" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="modal-maj-titre">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+
+            <div class="maj-entete">
+                <div class="maj-anneau" aria-hidden="true">
+                    <svg class="maj-rotation" width="56" height="56" viewBox="0 0 56 56">
+                        <circle class="maj-fond" cx="28" cy="28" r="25" fill="none" stroke-width="4"/>
+                        <circle class="maj-trait" cx="28" cy="28" r="25" fill="none" stroke-width="4" stroke-linecap="round" stroke-dasharray="40 200"/>
+                    </svg>
+                    <svg class="maj-fleche" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/>
+                    </svg>
+                </div>
+                <div>
+                    <h2 id="modal-maj-titre" class="maj-titre">Mise à jour en cours</h2>
+                    <p class="maj-sous-titre">Installation de Noethysweb {{ version_disponible }}</p>
+                </div>
+            </div>
+
+            <ul class="maj-etapes">
+                <li class="is-todo"><span>Préparation de la mise à jour</span></li>
+                <li class="is-todo"><span>Téléchargement de la nouvelle version</span></li>
+                <li class="is-todo"><span>Installation des fichiers</span></li>
+                <li class="is-todo"><span>Mise à jour de la base de données</span></li>
+                <li class="is-todo"><span>Finalisation de la mise à jour</span></li>
+            </ul>
+
+            <div class="maj-progression">
+                <div class="maj-progression-ligne">
+                    <span class="maj-statut" aria-live="polite">Étape 1 sur 5</span>
+                    <span class="maj-pourcentage">0 %</span>
+                </div>
+                <div class="maj-barre" role="progressbar" aria-label="Progression de la mise à jour" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                    <div class="maj-barre-remplissage"></div>
+                </div>
+            </div>
+
+            <p class="maj-note">Merci de ne pas fermer cette page. L'application redémarrera automatiquement à la fin de l'installation.</p>
+
+            <div class="maj-erreur" role="alert">
+                <p class="maj-erreur-message">La mise à jour a échoué.</p>
+                <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal">Fermer</button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+{# Icônes des étapes, insérées dans chaque ligne par update_modale.js #}
+<template id="modal-maj-icones">
+    <svg class="i-todo" width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle class="maj-cercle-vide" cx="11" cy="11" r="9" fill="none" stroke-width="2"/></svg>
+    <svg class="i-active" width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle class="maj-fond" cx="11" cy="11" r="9" fill="none" stroke-width="3"/><circle class="maj-trait" cx="11" cy="11" r="9" fill="none" stroke-width="3" stroke-linecap="round" stroke-dasharray="16 60"/></svg>
+    <svg class="i-done" width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="11" fill="#16a34a"/><path d="M6.5 11.5l3 3 6-6.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <svg class="i-error" width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="11" fill="#dc3545"/><path d="M7.5 7.5l7 7M14.5 7.5l-7 7" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>
+</template>
+
+<script src="{% static 'outils/update_modale.js' %}"></script>
