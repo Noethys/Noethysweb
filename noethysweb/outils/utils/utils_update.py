@@ -15,6 +15,10 @@ from django.core.cache import cache
 # dans la nouvelle version (anciennes librairies JS, etc.) sont ainsi supprimés.
 REPERTOIRES_REMPLACES = ("core/static/lib/",)
 
+# Fichier wsgi.py : sa modification déclenche le redémarrage du processus mod_wsgi qui exécute la mise à jour.
+# Il n'est donc pas écrit avec les autres fichiers mais à la toute fin, par AutoReloadWSGI().
+FICHIER_WSGI = "noethysweb/wsgi.py"
+
 # Catégorie des paramètres utilisateur liés à la mise à jour
 CATEGORIE_PARAMETRES = "update"
 
@@ -214,7 +218,7 @@ def Update():
         return False
 
     try:
-        Installer_fichiers(zfile, liste_fichiers, prefixe, chemin_dest, version_online_txt)
+        contenu_wsgi = Installer_fichiers(zfile, liste_fichiers, prefixe, chemin_dest, version_online_txt)
     except Exception as err:
         logger.error("Erreur lors de l'installation des nouveaux fichiers : %s" % err)
         Restaurer_repertoires(sauvegardes)
@@ -267,17 +271,22 @@ def Update():
 
     # AutoReloadWSGI : toujours en dernier
     logger.debug("AutoReloadWSGI...")
-    AutoReloadWSGI()
+    AutoReloadWSGI(contenu=contenu_wsgi)
 
     logger.debug("Mise a jour terminee." if resultat else "Mise a jour terminee avec des erreurs.")
     return resultat
 
 
 def Installer_fichiers(zfile=None, liste_fichiers=[], prefixe="", chemin_dest="", version_online_txt=""):
-    """ Copie les fichiers du zip dans le répertoire de l'application """
+    """ Copie les fichiers du zip dans le répertoire de l'application.
+        Renvoie le contenu du nouveau wsgi.py, qui n'est pas écrit ici (voir FICHIER_WSGI) """
     logger.debug("Installation des nouveaux fichiers...")
+    contenu_wsgi = None
     for i in liste_fichiers:
         d = i.replace(prefixe, "")
+        if d == FICHIER_WSGI:
+            contenu_wsgi = zfile.read(i)
+            continue
         if len(d) > 1 and not d.startswith("Noethysweb-%s" % version_online_txt):
             if i.endswith('/'):
                 try:
@@ -296,6 +305,7 @@ def Installer_fichiers(zfile=None, liste_fichiers=[], prefixe="", chemin_dest=""
                 fp = open(nom_fichier_temp, "wb")
                 fp.write(data)
                 fp.close()
+    return contenu_wsgi
 
 
 
@@ -310,13 +320,17 @@ def Restaurer_repertoires(sauvegardes=[]):
             logger.error("Impossible de restaurer le repertoire %s : %s" % (chemin_repertoire, err))
 
 
-def AutoReloadWSGI():
-    nom_fichier = os.path.join(settings.BASE_DIR, "noethysweb/wsgi.py")
+def AutoReloadWSGI(contenu=None):
+    """ Réécrit wsgi.py pour recharger mod_wsgi. contenu : nouveau wsgi.py issu du zip (sinon l'actuel est conservé) """
+    nom_fichier = os.path.join(settings.BASE_DIR, FICHIER_WSGI)
 
-    # Ouverture du fichier
-    fichier_wsgi = open(nom_fichier, "r")
-    liste_lignes_wsgi = fichier_wsgi.readlines()
-    fichier_wsgi.close()
+    # Lecture du nouveau contenu ou du fichier actuel
+    if contenu:
+        liste_lignes_wsgi = contenu.decode("utf-8").splitlines(keepends=True)
+    else:
+        fichier_wsgi = open(nom_fichier, "r")
+        liste_lignes_wsgi = fichier_wsgi.readlines()
+        fichier_wsgi.close()
 
     # Modification du fichier
     fichier_wsgi = codecs.open(nom_fichier, encoding='utf-8', mode='w')
