@@ -31,7 +31,7 @@ class Formulaire(FormulaireBase, ModelForm):
 
     class Meta:
         model = PieceCollaborateur
-        fields = "__all__"
+        exclude = ["statut", "date_depot"]
         widgets = {
             "observations": forms.Textarea(attrs={'rows': 3}),
         }
