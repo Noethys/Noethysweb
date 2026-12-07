@@ -1,3 +1,14 @@
+Version 1.3.7.9 (07/12/2026) :
+
+Améliorations
+- Outils > Procédures : ajout des colonnes Activité, Unité et Ville à l'export Excel des consommations
+
+Corrections
+- Familles > Importer des familles : contrôle des archives et du répertoire temporaire
+- Collaborateurs > Pièces : erreur à la saisie d'une pièce
+- Listes : export PDF des listes de type bootstrap-table
+- Sauvegardes : erreur sur le chemin
+
 Version 1.3.7.8 (06/12/2026) :
 
 Nouveautés
