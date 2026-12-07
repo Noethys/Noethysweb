@@ -135,13 +135,11 @@ class Desk:
 
     def Get_storage(self):
         """ Ouverture du storage """
-        # Copie pour ne pas modifier les settings (django-dbbackup >= 5 : options dans STORAGES["dbbackup"])
-        options = getattr(settings, "DBBACKUP_STORAGE_OPTIONS", None)
-        if options is None:
-            options = getattr(settings, "STORAGES", {}).get("dbbackup", {}).get("OPTIONS", {})
-        options = dict(options)
-        options["root_path"] += "/" + self.repertoire
-        return get_storage(options=options)
+        # Les options des settings écrasent celles passées à get_storage() : on ajuste donc
+        # le sous-répertoire directement sur l'instance, sans modifier les settings.
+        storage = get_storage()
+        storage.storage.root_path = storage.storage.root_path.rstrip("/") + "/" + self.repertoire
+        return storage
 
     def Envoyer_storage(self):
         """ Envoi du fichier desk sur le storage """
