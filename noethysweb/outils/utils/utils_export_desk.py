@@ -135,7 +135,11 @@ class Desk:
 
     def Get_storage(self):
         """ Ouverture du storage """
-        options = settings.DBBACKUP_STORAGE_OPTIONS
+        # Copie pour ne pas modifier les settings (django-dbbackup >= 5 : options dans STORAGES["dbbackup"])
+        options = getattr(settings, "DBBACKUP_STORAGE_OPTIONS", None)
+        if options is None:
+            options = getattr(settings, "STORAGES", {}).get("dbbackup", {}).get("OPTIONS", {})
+        options = dict(options)
         options["root_path"] += "/" + self.repertoire
         return get_storage(options=options)
 

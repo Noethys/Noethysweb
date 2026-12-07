@@ -126,17 +126,13 @@ class PcloudStorage(Storage):
     def _save(self, name, content):
         logger.debug("PcloudStorage > _save...")
         content.open()
-        self.client.uploadfile(data=content.read(), filename=name, path=self.root_path)
+        self.client.uploadfile(data=content.read(), filename=os.path.basename(name), path=self.root_path)
         content.close()
-        return name.lstrip(self.root_path)
+        return name
 
     def get_available_name(self, name, max_length=None):
-        """Overwrite existing file with the same name."""
-        name = self._full_path(name)
-        # Incompatible sur django-storages 1.14.4
-        # if self.write_mode == 'overwrite':
-        #     return get_available_overwrite_name(name, max_length)
-        return super().get_available_name(name, max_length)
+        """ Ecrase un fichier existant du même nom (nom relatif, validé par Django) """
+        return name
 
 
 try:
