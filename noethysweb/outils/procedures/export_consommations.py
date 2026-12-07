@@ -5,7 +5,7 @@
 import logging, datetime, re, operator
 logger = logging.getLogger(__name__)
 from django.db.models import Q
-from core.models import Consommation
+from core.models import Consommation, Individu
 from core.utils import utils_dates
 from outils.views.procedures import BaseProcedure
 from facturation.utils.utils_export_ecritures import BaseExporter
@@ -43,7 +43,19 @@ class Exporter(BaseExporter):
             conditions &= Q(unite_id__in=[int(idunite) for idunite in self.options.unites.split(";")])
         if self.options.idgroupe:
             conditions &= Q(groupe_id=self.options.idgroupe)
-        consommations = Consommation.objects.select_related("individu", "activite").filter(conditions).order_by("date")
+        consommations = Consommation.objects.select_related("individu", "activite", "unite").filter(conditions).order_by("date")
+
+        # Ville de résidence (en tenant compte des adresses rattachées à un autre individu)
+        dict_villes = {}
+        def Get_ville(individu=None):
+            idindividu = individu.adresse_auto or individu.pk
+            if idindividu not in dict_villes:
+                if individu.adresse_auto:
+                    individu_adresse = Individu.objects.filter(pk=individu.adresse_auto).only("pk", "ville_resid").first()
+                    dict_villes[idindividu] = individu_adresse.ville_resid if individu_adresse else individu.ville_resid
+                else:
+                    dict_villes[idindividu] = individu.ville_resid
+            return dict_villes[idindividu] or ""
 
         # Filtre sur l'âge
         filtre_age = None
@@ -53,7 +65,7 @@ class Exporter(BaseExporter):
                 self.erreurs.append("Le critère d'âge '%s' n'est pas valide. Exemples : >6, <=6, =10" % self.options.age)
                 return False
 
-        lignes = [{"date": "Date", "individu": "Individu", "age": "Age", "heure_debut": "Début", "heure_fin": "Fin", "duree": "Durée"}]
+        lignes = [{"date": "Date", "activite": "Activité", "unite": "Unité", "individu": "Individu", "ville": "Ville de résidence", "age": "Age", "heure_debut": "Début", "heure_fin": "Fin", "duree": "Durée"}]
         for conso in consommations:
             duree = utils_dates.SoustractionHeures(conso.heure_fin, conso.heure_debut) if conso.heure_fin else None
             age = (conso.date.year - conso.individu.date_naiss.year) - int((conso.date.month, conso.date.day) < (conso.individu.date_naiss.month, conso.individu.date_naiss.day)) if conso.individu.date_naiss else None
@@ -64,7 +76,10 @@ class Exporter(BaseExporter):
 
             lignes.append({
                 "date": conso.date,
+                "activite": conso.activite.nom if conso.activite else "",
+                "unite": conso.unite.nom if conso.unite else "",
                 "individu": conso.individu.Get_nom(),
+                "ville": Get_ville(conso.individu),
                 "age": age,
                 "heure_debut": conso.heure_debut,
                 "heure_fin": conso.heure_fin,
@@ -73,7 +88,7 @@ class Exporter(BaseExporter):
 
         # Définition des colonnes
         colonnes = [
-            ("date", format_date), ("individu", None), ("age", None), ("heure_debut", format_heure),
+            ("date", format_date), ("activite", None), ("unite", None), ("individu", None), ("ville", None), ("age", None), ("heure_debut", format_heure),
             ("heure_fin", format_heure), ("duree", format_duree),
         ]
 
