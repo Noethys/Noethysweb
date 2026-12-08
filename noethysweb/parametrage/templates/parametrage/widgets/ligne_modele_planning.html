@@ -2,6 +2,9 @@
 {% load embed %}
 
 <style>
+    .mp-s2-parent {color: #6b7280;}
+    .mp-s2-sep {margin: 0 0.35em; color: #9ca3af;}
+    .select2-results__option--highlighted .mp-s2-parent, .select2-results__option--highlighted .mp-s2-sep {color: inherit; opacity: 0.8;}
     .mp-barre {display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px; border-bottom: 1px solid #dee2e6; margin-bottom: 8px;}
     .mp-onglet {border: 1px solid #dee2e6; border-bottom: 0; border-radius: 4px 4px 0 0; background: #f4f6f9; padding: 6px 12px; margin-bottom: -1px; color: #495057; cursor: pointer;}
     .mp-onglet[aria-selected="true"] {background: #fff; font-weight: bold; color: #212529;}
@@ -84,6 +87,42 @@
 
     function Echapper(texte) {
         return $("<div>").text(texte === null || texte === undefined ? "" : String(texte)).html();
+    }
+
+    // Affectation : arborescence indentée dans la liste, chemin complet dans le champ et dans les résultats de recherche
+    function Html_chemin_affectation(chemin) {
+        var noms = String(chemin).split(" › ");
+        return noms.map(function(nom, index) {
+            return index < noms.length - 1 ? "<span class='mp-s2-parent'>" + Echapper(nom) + "</span><span class='mp-s2-sep' aria-hidden='true'>›</span>" : Echapper(nom);
+        }).join("");
+    }
+    function Normaliser(texte) { return String(texte || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
+    function Select2_affectation($select) {
+        if (!$.fn.select2 || !$select.length) { return; }
+        var recherche = false;
+        $select.select2({
+            language: "fr", width: "100%", theme: "bootstrap4", dropdownParent: $("#modal_ligne"),
+            placeholder: "---------", allowClear: true, escapeMarkup: function(m) { return m; },
+            matcher: function(params, option) {
+                var terme = $.trim(params.term || "");
+                recherche = !!terme;
+                if (!terme) { return option; }
+                return Normaliser(dict_affectations[option.id] || option.text).indexOf(Normaliser(terme)) >= 0 ? option : null;
+            },
+            templateResult: function(option) {
+                var chemin = dict_affectations[option.id];
+                if (!chemin) { return Echapper(option.text); }
+                if (recherche) { return Html_chemin_affectation(chemin); }
+                var noms = chemin.split(" › ");
+                return "<span style='padding-left:" + ((noms.length - 1) * 14) + "px'>" + Echapper(noms[noms.length - 1]) + "</span>";
+            },
+            templateSelection: function(option) {
+                var chemin = dict_affectations[option.id];
+                return chemin ? Html_chemin_affectation(chemin) : Echapper(option.text);
+            }
+        });
+        $select.on("select2:closing", function() { recherche = false; });
+        $select.data("select2").$dropdown.on("keydown", function(e) { if (e.key === "Escape") { e.stopPropagation(); } });
     }
 
     function Minutes(heure) {
@@ -265,6 +304,7 @@
             success: function (data) {
                 $("#ligne_form").remove();
                 $("#id_div_form_ligne").append(data['form_html']);
+                Select2_affectation($("#ligne_form #id_affectation"));
                 // Bouton supprimer dans la fenêtre de modification
                 $("#modal_ligne .mp-supprimer").remove();
                 if (action === "modifier") {

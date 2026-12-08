@@ -152,7 +152,7 @@
         S.affOrdre.forEach(function(id) {
             var a = S.affs.get(id);
             if (actives_seulement && !a.actif && id !== valeur) { return; }
-            html += "<option value='" + id + "' data-niveau='" + a.niveau + "'" + (id === valeur ? " selected" : "") + ">" + " ".repeat(a.niveau) + Echapper(a.nom) + (a.actif ? "" : " (inactive)") + "</option>";
+            html += "<option value='" + id + "' data-niveau='" + a.niveau + "' title='" + Echapper(Chemin_aff(id)) + "'" + (id === valeur ? " selected" : "") + ">" + " ".repeat(a.niveau) + Echapper(a.nom) + (a.actif ? "" : " (inactive)") + "</option>";
         });
         return html;
     }
@@ -1335,7 +1335,7 @@
             html += "<label><input type='checkbox' data-filtre-cat='" + cat.id + "'" + (coche ? " checked" : "") + "><span class='pl-pastille' style='background:" + Echapper(cat.couleur) + "'></span>" + Echapper(cat.nom) + "</label>";
         });
         $("#pl_filtre_cats").html(html);
-        $("#pl_filtre_aff").html(Options_affectations(V.filtres.aff, false, "Toutes les affectations"));
+        $("#pl_filtre_aff").html(Options_affectations(V.filtres.aff, false, "Toutes les affectations")).trigger("change.select2");
         var options = "<option value=''>Toutes</option>";
         S.qualifs.forEach(function(q) { options += "<option value='" + q.id + "'" + (q.id === V.filtres.qualif ? " selected" : "") + ">" + Echapper(q.nom) + "</option>"; });
         $("#pl_filtre_qualif").html(options);
@@ -1776,6 +1776,9 @@
         var s = Math.max(debut - jour * 1440, M.plage.debut), e = Math.min(fin - jour * 1440, M.plage.fin);
         element.style.left = Pct(s) + "%";
         element.style.width = "calc(" + Math.max(0.5, Pct(e) - Pct(s)) + "% - 1px)";
+        // Horaires affichés de part et d'autre de la barre pendant le glisser
+        element.setAttribute("data-h-debut", Heure(debut));
+        element.setAttribute("data-h-fin", Heure(fin));
     }
 
     function Pointer_down(e) {
@@ -2882,12 +2885,12 @@
         if (!evts.length) { return; }
         $("#pl_lot_intro").text(evts.length + " évènement" + (evts.length > 1 ? "s" : "") + " sélectionné" + (evts.length > 1 ? "s" : "") + ". Seuls les champs renseignés seront modifiés.");
         $("#pl_lot_cat").html(Options_categories(null, "— Inchangée —"));
-        $("#pl_lot_aff").html("<option value='inchange'>— Inchangée —</option>" + Options_affectations(null, true));
+        $("#pl_lot_aff").html("<option value='inchange'>— Inchangée —</option>" + Options_affectations(null, true)).trigger("change.select2");
         $("#pl_lot_titre_coche").prop("checked", false);
         $("#pl_lot_titre").val("").prop("disabled", true);
         $("#pl_lot_decalage, #pl_lot_duree").val(0);
         $("#pl_modal_lot").modal("show");
-        if (focus === "aff") { $("#pl_modal_lot").one("shown.bs.modal", function() { $("#pl_lot_aff").focus(); }); }
+        if (focus === "aff") { $("#pl_modal_lot").one("shown.bs.modal", function() { var s2 = $("#pl_lot_aff").data("select2"); if (s2) { s2.$selection.focus(); } else { $("#pl_lot_aff").focus(); } }); }
     }
 
     function Valider_lot() {
@@ -3569,6 +3572,45 @@
     function Html_pastille(couleur) {
         return "<span class='pl-s2-pastille' style='background:" + Echapper(couleur || "#94a3b8") + "' aria-hidden='true'></span>";
     }
+    function Normaliser(texte) { return String(texte || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
+    function Html_chemin_aff(id) {
+        // Chemin complet : affectations parentes en grisé, affectation choisie en clair
+        var ids = Ancetres_aff(id);
+        return ids.map(function(i, index) {
+            var nom = Echapper(S.affs.get(i).nom);
+            return index < ids.length - 1 ? "<span class='pl-s2-parent'>" + nom + "</span><span class='pl-s2-sep' aria-hidden='true'>›</span>" : nom;
+        }).join("");
+    }
+    function Select2_affectation($select, options) {
+        // Liste : arborescence indentée. Recherche et champ sélectionné : chemin complet (ex. Centre de loisirs › Direction)
+        if (!$.fn.select2 || !$select.length) { return; }
+        if ($select.data("select2")) { $select.select2("destroy"); }
+        var recherche = false;
+        function Rendu(d, mode) {
+            var aff = d.id ? S.affs.get(+d.id) : null;
+            if (!aff) { return Echapper($.trim(d.text)); }
+            var niveau = mode === "liste" && d.element ? (+$(d.element).data("niveau") || 0) : 0;
+            var texte = (mode === "liste" ? Echapper(aff.nom) : Html_chemin_aff(aff.id)) + (aff.actif ? "" : " (inactive)");
+            return "<span class='pl-s2-ligne' style='padding-left:" + (niveau * 1.1) + "em'>" + Html_pastille(aff.couleur) + "<span>" + texte + "</span></span>";
+        }
+        $select.select2($.extend({
+            language: "fr", width: "100%", theme: "bootstrap4", escapeMarkup: function(m) { return m; },
+            matcher: function(params, d) {
+                var terme = $.trim(params.term || "");
+                recherche = !!terme;
+                if (!terme) { return d; }
+                var aff = d.id ? S.affs.get(+d.id) : null;
+                return Normaliser(aff ? Chemin_aff(aff.id) : d.text).indexOf(Normaliser(terme)) >= 0 ? d : null;
+            },
+            templateResult: function(d) { return Rendu(d, recherche ? "recherche" : "liste"); },
+            templateSelection: function(d) { return Rendu(d, "champ"); }
+        }, options || {}));
+        // Échap dans la liste déroulante : fermer la liste sans fermer la modale
+        $select.data("select2").$dropdown.on("keydown", function(e) { if (e.key === "Escape") { e.stopPropagation(); } });
+        // La recherche est réinitialisée à chaque ouverture
+        $select.on("select2:closing", function() { recherche = false; });
+    }
+
     function Init_select2_evt() {
         var $modal = $("#pl_modal_evt");
         var options = {language: "fr", width: "100%", theme: "bootstrap4", dropdownParent: $modal, escapeMarkup: function(m) { return m; }};
@@ -3589,27 +3631,19 @@
         }
         $("#pl_evt_cat").select2($.extend({}, options, {templateResult: Rendu_cat, templateSelection: Rendu_cat}));
 
-        // Affectation : arborescence indentée dans la liste + pastille, effaçable
-        function Rendu_aff(d, dans_liste) {
-            if (!d.id) { return Texte(d); }
-            var aff = S.affs.get(+d.id);
-            var niveau = dans_liste && d.element ? (+$(d.element).data("niveau") || 0) : 0;
-            return "<span class='pl-s2-ligne' style='padding-left:" + (niveau * 1.1) + "em'>" + Html_pastille(aff && aff.couleur) + "<span>" + Texte(d) + "</span></span>";
-        }
-        $("#pl_evt_aff").select2($.extend({}, options, {
-            placeholder: "Aucune affectation", allowClear: true,
-            templateResult: function(d) { return Rendu_aff(d, true); },
-            templateSelection: function(d) { return Rendu_aff(d, false); }
-        }));
+        // Affectation : arborescence indentée dans la liste, chemin complet dans le champ, effaçable
+        Select2_affectation($("#pl_evt_aff"), {dropdownParent: $modal, placeholder: "Aucune affectation", allowClear: true});
 
         // Échap dans la liste déroulante : fermer la liste sans fermer la modale
-        $("#pl_evt_collab, #pl_evt_cat, #pl_evt_aff").each(function() {
+        $("#pl_evt_collab, #pl_evt_cat").each(function() {
             $(this).data("select2").$dropdown.on("keydown", function(e) { if (e.key === "Escape") { e.stopPropagation(); } });
         });
     }
 
     function Brancher_modales() {
         Init_select2_evt();
+        Select2_affectation($("#pl_lot_aff"), {dropdownParent: $("#pl_modal_lot")});
+        Select2_affectation($("#pl_filtre_aff"));
         $("#pl_anomalies_btn").on("click", function() { Ouvrir_anomalies(); });
         $("#pl_anomalies_liste").on("click", ".pl-anom-item", function() {
             var a = Anomalies.liste[+this.getAttribute("data-index")];

@@ -166,8 +166,20 @@
         var couleur = option.element.getAttribute("data-couleur") || "#888";
         return $("<span class='pi-s2-cat'>").append($("<span class='pl-pastille'>").css("background", couleur)).append($("<span>").text(option.text));
     }
+    function Chemin_aff_noeud(id) {
+        // Chemin complet : affectations parentes en grisé, affectation choisie en clair
+        var noms = [], a = S.affs.get(id), garde = 0;
+        while (a && garde < 50) { noms.unshift(a.nom); a = S.affs.get(a.parent); garde++; }
+        var $span = $("<span>");
+        noms.forEach(function(nom, index) {
+            if (index < noms.length - 1) { $span.append($("<span class='pl-s2-parent'>").text(nom), $("<span class='pl-s2-sep' aria-hidden='true'>").text("›")); }
+            else { $span.append(document.createTextNode(nom)); }
+        });
+        if (S.affs.get(id) && !S.affs.get(id).actif) { $span.append(document.createTextNode(" (inactive)")); }
+        return $span;
+    }
     function Format_affectation(option) {
-        if (!option.id || !option.element) { return option.text; }
+        if (!option.id || !option.element || !S.affs.get(+option.id)) { return option.text; }
         return $("<span>").css("padding-left", (+(option.element.getAttribute("data-niveau") || 0) * 14) + "px").text(option.text);
     }
     function Normaliser(texte) { return String(texte || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); }
@@ -186,7 +198,15 @@
         Select2($select, {dropdownParent: $modal, templateResult: Format_categorie, templateSelection: Format_categorie});
     }
     function Select2_affectation($select, $modal) {
-        Select2($select, {dropdownParent: $modal, templateResult: Format_affectation, matcher: Recherche_affectation});
+        // Liste : arborescence indentée. Recherche et champ sélectionné : chemin complet (ex. Centre de loisirs › Direction)
+        var recherche = false;
+        Select2($select, {
+            dropdownParent: $modal,
+            matcher: function(params, option) { recherche = !!(params.term && params.term.trim()); return Recherche_affectation(params, option); },
+            templateResult: function(option) { return recherche && option.id && S.affs.get(+option.id) ? Chemin_aff_noeud(+option.id) : Format_affectation(option); },
+            templateSelection: function(option) { return option.id && S.affs.get(+option.id) ? Chemin_aff_noeud(+option.id) : option.text; }
+        });
+        $select.on("select2:closing", function() { recherche = false; });
     }
     function Proteger_echap(id) {
         // Échap sur une liste select2 ouverte ferme seulement la liste, pas la fenêtre
