@@ -209,6 +209,35 @@
     .dark-mode .recherche_activites .effacer_recherche {color: #ced4da}
     .dark-mode .recherche_activites .effacer_recherche:hover {background: #4b545c; color: #ffffff}
     .dark-mode .table_activites mark {background: rgba(255, 193, 7, .3)}
+
+    /* Poignée de redimensionnement vertical de la liste */
+    .poignee_activites {
+        position: relative;
+        height: 9px;
+        border-left: 1px solid #e5e5e5;
+        border-right: 1px solid #e5e5e5;
+        background: #fafbfc;
+        cursor: ns-resize;
+        touch-action: none;
+        outline: none;
+    }
+    .poignee_activites::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: 2px;
+        width: 32px;
+        height: 4px;
+        margin-left: -16px;
+        border-top: 1px solid #c3cad1;
+        border-bottom: 1px solid #c3cad1;
+    }
+    .poignee_activites:hover::after, .poignee_activites:focus::after, .poignee_activites.en_cours::after {border-color: var(--couleur-principale, #3c8dbc)}
+    .poignee_activites:focus-visible {background: #eef4f8}
+    .poignee_activites.masquer {display: none !important}
+    body.redimensionnement_activites, body.redimensionnement_activites * {cursor: ns-resize !important; user-select: none !important}
+    .dark-mode .poignee_activites {background: #3a4047; border-color: #4b545c}
+    .dark-mode .poignee_activites::after {border-color: #6c757d}
 </style>
 
 {% endblock styles %}
@@ -301,6 +330,8 @@
 
 {% endif %}
 
+<div class="poignee_activites" id="poignee_activites_{{ id }}" tabindex="0" role="separator" aria-orientation="horizontal" aria-valuemin="100" aria-label="Redimensionner la liste des activités" title="Glisser pour agrandir la liste (double-clic : taille par défaut)"></div>
+
 <div class="recherche_activites" id="div_recherche_activites_{{ id }}">
     <i class="fa fa-search icone_recherche" aria-hidden="true"></i>
     <input type="text" id="recherche_activites_{{ id }}" class="form-control form-control-sm" placeholder="Rechercher..." aria-label="Rechercher dans la liste" autocomplete="off">
@@ -341,7 +372,7 @@ $(document).ready(function() {
         {% endif %}
         // "Toutes les activités" : aucune liste ni recherche à afficher
         var toutes = $("#radio_choix_toutes_{{ id }}").prop("checked") === true;
-        $("#div_recherche_activites_{{ id }}, #actions_recherche_{{ id }}").toggleClass("masquer", toutes);
+        $("#div_recherche_activites_{{ id }}, #actions_recherche_{{ id }}, #poignee_activites_{{ id }}").toggleClass("masquer", toutes);
     });
 
     // Affichage des activités obsolètes (bouton "Terminées" de la barre de recherche)
@@ -518,6 +549,56 @@ $(document).ready(function() {
     }
     $("#cocher_resultats_{{ id }}").on("click", function () {cocher_resultats_{{ id }}(true)});
     $("#decocher_resultats_{{ id }}").on("click", function () {cocher_resultats_{{ id }}(false)});
+
+    // ---------------- Poignée de redimensionnement ----------------
+
+    var hauteur_min_activites = 100, hauteur_defaut_activites = 180;
+
+    function appliquer_hauteur_{{ id }}(hauteur) {
+        var hauteur_max = Math.max(hauteur_min_activites, Math.round(window.innerHeight * 0.8));
+        hauteur = Math.round(Math.min(Math.max(hauteur, hauteur_min_activites), hauteur_max));
+        $(conteneurs_lignes_{{ id }}).css("height", hauteur + "px");
+        $("#poignee_activites_{{ id }}").attr({"aria-valuenow": hauteur, "aria-valuemax": hauteur_max});
+    }
+
+    function get_hauteur_{{ id }}() {
+        return $(conteneurs_lignes_{{ id }}).not(".masquer").first().outerHeight() || hauteur_defaut_activites;
+    }
+
+    appliquer_hauteur_{{ id }}(hauteur_defaut_activites);
+
+    // Glisser à la souris ou au doigt
+    $("#poignee_activites_{{ id }}").on("pointerdown", function (event) {
+        var evt = event.originalEvent;
+        if (evt.button !== 0) {return}
+        event.preventDefault();
+        var poignee = this, depart_y = evt.clientY, depart_hauteur = get_hauteur_{{ id }}();
+        poignee.setPointerCapture(evt.pointerId);
+        $(poignee).addClass("en_cours");
+        $("body").addClass("redimensionnement_activites");
+        $(poignee).on("pointermove.redim", function (e) {
+            appliquer_hauteur_{{ id }}(depart_hauteur + e.originalEvent.clientY - depart_y);
+        });
+        $(poignee).on("pointerup.redim pointercancel.redim", function () {
+            $(poignee).off(".redim").removeClass("en_cours");
+            $("body").removeClass("redimensionnement_activites");
+        });
+    });
+
+    // Double-clic : retour à la hauteur par défaut
+    $("#poignee_activites_{{ id }}").on("dblclick", function () {
+        appliquer_hauteur_{{ id }}(hauteur_defaut_activites);
+    });
+
+    // Clavier : flèches haut/bas, Début = hauteur par défaut
+    $("#poignee_activites_{{ id }}").on("keydown", function (event) {
+        var pas = event.shiftKey ? 100 : 20;
+        if (event.key === "ArrowDown") {appliquer_hauteur_{{ id }}(get_hauteur_{{ id }}() + pas)}
+        else if (event.key === "ArrowUp") {appliquer_hauteur_{{ id }}(get_hauteur_{{ id }}() - pas)}
+        else if (event.key === "Home") {$(this).trigger("dblclick")}
+        else {return}
+        event.preventDefault();
+    });
 
 });
 
