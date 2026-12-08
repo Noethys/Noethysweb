@@ -273,3 +273,53 @@
 .pi-recup-credit {padding: 8px 10px; margin-bottom: 12px; border-radius: 8px; background: #e0f2fe; color: #075985; font-size: 13px;}
 .pi-recup-credit .erreur {color: #991b1b;}
 .dark-mode .pi-recup-credit {background: #0c3a52; color: #bae6fd;}
+
+/* Fenêtre "Saisir des évènements" (même présentation que la fenêtre d'évènement) */
+/* Rubriques : même rendu que les libellés de la fenêtre d'évènement (annule le style global "fieldset legend" de core/styles.html) */
+.pl-evt-corps fieldset legend.pi-per-legende {display: flex; align-items: center; gap: 6px; width: auto; padding: 0; margin-bottom: 5px; border: 0; background: none;
+    color: inherit; font-size: 13px; font-weight: 600; line-height: 1.5; text-transform: none;}
+.pl-evt-corps fieldset legend.pi-per-legende .fa {width: 14px; text-align: center; color: var(--pl-muted, #5b6472);}
+.pi-per-actions {display: flex; flex-wrap: wrap; align-items: center; column-gap: 14px;}
+.pi-per-modeles {font-size: 12px; color: var(--pl-muted, #5b6472);}
+.pi-per-ou {margin-right: 3px;}
+.pi-per-modele {padding: 0; border: 0; background: none; color: var(--pl-primaire, #2c6e94); font-size: 12px; cursor: pointer;}
+.pi-per-modele:hover, .pi-per-modele:focus-visible {text-decoration: underline;}
+.pi-per-bloc {margin-bottom: 4px; border: 1px solid var(--pl-bordure, #e2e6ec); border-radius: 10px; overflow: hidden;}
+.pi-per-frise {padding: 10px 12px 4px; background: var(--pl-fond-doux, #f6f8fb);}
+.pi-per-frise-piste {position: relative; height: 28px; border: 1px solid var(--pl-bordure, #e2e6ec); border-radius: 6px; background: var(--pl-carte, #fff);}
+.pi-per-frise-barre {position: absolute; top: 3px; bottom: 3px; display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: 5px;
+    color: #fff; font-size: 11px; font-weight: 600; white-space: nowrap; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);}
+.pi-per-frise-barre.erreur {background: #fde2e2; color: #991b1b; text-shadow: none; box-shadow: inset 0 0 0 2px #b91c1c;}
+.pi-per-frise-axe {position: relative; height: 18px; margin-top: 3px; font-size: 11px; color: var(--pl-muted, #5b6472);}
+.pi-per-frise-axe span {position: absolute; transform: translateX(-50%);}
+.pi-per-frise-axe span:first-child {transform: none;}
+.pi-per-frise-axe span:last-child {transform: translateX(-100%);}
+.pi-per-ligne {display: grid; grid-template-columns: 90px minmax(0, 140px) minmax(0, 140px) 1fr 40px; gap: 10px; align-items: center; padding: 6px 12px; border-top: 1px solid var(--pl-bordure-legere, #eef0f3);}
+.pi-per-entetes {padding-top: 5px; padding-bottom: 5px; border-top-color: var(--pl-bordure, #e2e6ec); background: var(--pl-fond-doux, #fbfcfd);
+    font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--pl-muted, #5b6472);}
+.pi-per-plage-nom {display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600;}
+.pi-per-pastille {width: 9px; height: 9px; border-radius: 3px; background: #3c8dbc; flex: none;}
+.pi-per-duree {font-weight: 700; color: #1d4f6d;}
+.dark-mode .pi-per-duree, .dark-mode #pi_per_total {color: #cfe6f5;}
+.pi-per-retirer {width: 34px; height: 34px; padding: 0; border: 0; background: none; color: #9aa4b2;}
+.pi-per-retirer:hover:not(:disabled), .pi-per-retirer:focus-visible {color: #b91c1c;}
+.pi-per-plage .invalid-feedback {grid-column: 1 / -1; margin-top: -2px;}
+.pi-per-total {border-top-color: var(--pl-bordure, #e2e6ec); background: var(--pl-fond-doux, #fbfcfd); font-size: 13px;}
+.pi-per-total > span:first-child {grid-column: 1 / 4; color: var(--pl-muted, #5b6472);}
+#pi_per_total {color: #1d4f6d;}
+.pi-per-ajouter {padding-left: 0;}
+.pi-per-apercu {font-size: 14px;}
+.pl-evt-corps fieldset.pi-per-conflit {display: flex; gap: 10px; align-items: flex-start; margin-bottom: 1rem; font-size: 13px;}
+.pi-per-conflit[hidden] {display: none !important;}
+.pi-per-conflit > .fa {margin-top: 3px;}
+.pi-per-conflit-titre {margin: 0 0 6px;}
+.pi-per-conflit-choix {display: flex; flex-wrap: wrap; gap: 4px 20px;}
+.pl-evt-corps .pi-per-conflit-choix label.custom-control-label {font-weight: 400;}
+.pi-per-conflit-detail {opacity: 0.8;}
+@media (max-width: 575px) {
+    /* Écran étroit : le nom de la plage passe sur sa propre ligne, les heures prennent toute la largeur */
+    .pi-per-ligne {grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 48px 34px; gap: 4px 6px; padding: 6px 8px;}
+    .pi-per-plage-nom {grid-column: 1 / -1;}
+    .pi-per-entetes > span:first-child {display: none;}
+    .pi-per-total > span:first-child {grid-column: 1 / 3;}
+}

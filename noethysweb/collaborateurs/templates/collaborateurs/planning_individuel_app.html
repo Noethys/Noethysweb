@@ -198,48 +198,68 @@
 
 {% include "collaborateurs/modale_evenement.html" with p="pi" classe_modale="pi-modal" %}
 
-<div class="modal fade pi-modal" id="pi_modal_periode" tabindex="-1" role="dialog" aria-labelledby="pi_modal_periode_titre">
+<div class="modal fade pi-modal pl-modal-evt" id="pi_modal_periode" tabindex="-1" role="dialog" aria-labelledby="pi_modal_periode_titre">
     <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
-            <div class="modal-header bg-lightblue">
-                <h5 class="modal-title" id="pi_modal_periode_titre"><strong>Saisir des évènements</strong></h5>
+            <div class="modal-header bg-lightblue pl-evt-entete">
+                <div class="pl-evt-entete-textes">
+                    <h5 class="modal-title" id="pi_modal_periode_titre">Saisir des évènements</h5>
+                    <p class="pl-evt-soustitre" id="pi_per_intro"></p>
+                </div>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Fermer la fenêtre"><span aria-hidden="true">&times;</span></button>
             </div>
-            <div class="modal-body">
-                <p class="font-weight-bold" id="pi_per_intro"></p>
+            <div class="modal-body pl-evt-corps">
                 <div class="form-row">
-                    <div class="form-group col-md-6"><label for="pi_per_cat">Catégorie</label><select id="pi_per_cat" class="form-control"></select></div>
-                    <div class="form-group col-md-6"><label for="pi_per_aff">Affectation</label><select id="pi_per_aff" class="form-control"></select></div>
+                    <div class="form-group col-md-6"><label for="pi_per_collab"><i class="fa fa-user" aria-hidden="true"></i>Collaborateur</label><select id="pi_per_collab" class="form-control" disabled></select></div>
+                    <div class="form-group col-md-6"><label for="pi_per_cat"><i class="fa fa-tag" aria-hidden="true"></i>Catégorie</label><select id="pi_per_cat" class="form-control"></select></div>
+                    <div class="form-group col-12"><label for="pi_per_aff"><i class="fa fa-map-marker" aria-hidden="true"></i>Affectation</label><select id="pi_per_aff" class="form-control"></select></div>
                 </div>
-                <fieldset>
-                    <legend class="pl-label">Sur chaque jour</legend>
-                    <div class="pi-modes">
-                        <label class="pl-radio-carte"><input type="radio" name="pi_per_mode" value="journee"><span><strong>Journée entière</strong>
-                            <span class="pl-inline-champs">De <input type="time" id="pi_per_journee_debut" step="300" aria-label="Début de la journée"> à <input type="time" id="pi_per_journee_fin" step="300" aria-label="Fin de la journée"></span></span></label>
-                        <label class="pl-radio-carte"><input type="radio" name="pi_per_mode" value="journee_coupee"><span><strong>Journée avec pause</strong><small>Un évènement le matin et un l'après-midi, selon les horaires ci-dessous</small></span></label>
-                        <label class="pl-radio-carte"><input type="radio" name="pi_per_mode" value="matin"><span><strong>Matin</strong>
-                            <span class="pl-inline-champs">De <input type="time" id="pi_per_matin_debut" step="300" aria-label="Début du matin"> à <input type="time" id="pi_per_matin_fin" step="300" aria-label="Fin du matin"></span></span></label>
-                        <label class="pl-radio-carte"><input type="radio" name="pi_per_mode" value="am"><span><strong>Après-midi</strong>
-                            <span class="pl-inline-champs">De <input type="time" id="pi_per_am_debut" step="300" aria-label="Début de l'après-midi"> à <input type="time" id="pi_per_am_fin" step="300" aria-label="Fin de l'après-midi"></span></span></label>
-                        <label class="pl-radio-carte"><input type="radio" name="pi_per_mode" value="perso"><span><strong>Horaires personnalisés</strong>
-                            <span class="pl-inline-champs">De <input type="time" id="pi_per_perso_debut" step="300" aria-label="Début personnalisé"> à <input type="time" id="pi_per_perso_fin" step="300" aria-label="Fin personnalisée"></span></span></label>
+
+                <fieldset class="form-group">
+                    <legend class="pi-per-legende"><i class="fa fa-clock-o" aria-hidden="true"></i>Plages horaires sur chaque jour</legend>
+                    <div class="pi-per-bloc">
+                        <div class="pi-per-frise" id="pi_per_frise" role="img"></div>
+                        <div class="pi-per-ligne pi-per-entetes" aria-hidden="true"><span></span><span>Début</span><span>Fin</span><span>Durée</span><span></span></div>
+                        <div id="pi_per_plages"></div>
+                        <div class="pi-per-ligne pi-per-total"><span>Total par jour</span><strong id="pi_per_total" aria-live="polite"></strong><span></span></div>
+                    </div>
+                    <div class="pi-per-actions">
+                        <button type="button" class="btn btn-link btn-sm pi-per-ajouter" id="pi_per_ajouter"><i class="fa fa-plus margin-r-5" aria-hidden="true"></i>Ajouter une plage</button>
+                        <span class="pi-per-modeles"><span class="pi-per-ou">ou appliquer :</span><span class="sr-only">Modèles de plages :</span>
+                            <button type="button" class="pi-per-modele" data-modele="journee">Journée</button>,
+                            <button type="button" class="pi-per-modele" data-modele="journee_coupee">Journée avec pause</button>,
+                            <button type="button" class="pi-per-modele" data-modele="matin">Matin</button>,
+                            <button type="button" class="pi-per-modele" data-modele="am">Après-midi</button>
+                        </span>
                     </div>
                 </fieldset>
-                <div class="form-group mt-3"><label for="pi_per_titre">Titre <span class="pl-muted">(facultatif)</span></label><input type="text" id="pi_per_titre" class="form-control" maxlength="200"></div>
-                <div class="custom-control custom-checkbox"><input type="checkbox" class="custom-control-input" id="pi_per_non_ouvres"><label class="custom-control-label" for="pi_per_non_ouvres">Ignorer les week-ends et les jours fériés</label></div>
-                <fieldset class="mt-2">
-                    <legend class="pl-label">Si un jour a déjà des évènements</legend>
-                    <div class="pi-modes">
-                        <label class="pl-radio-carte"><input type="radio" name="pi_per_conflit" value="ignorer"><span><strong>Conserver l'existant</strong><small>Les plages en chevauchement ne sont pas créées</small></span></label>
-                        <label class="pl-radio-carte"><input type="radio" name="pi_per_conflit" value="remplacer"><span><strong>Remplacer</strong><small>Supprime les évènements des jours concernés (congés, absence…)</small></span></label>
+
+                <div class="form-group">
+                    <div class="custom-control custom-checkbox"><input type="checkbox" class="custom-control-input" id="pi_per_non_ouvres"><label class="custom-control-label" for="pi_per_non_ouvres">Ignorer les week-ends et les jours fériés</label></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="pi_per_titre"><i class="fa fa-pencil" aria-hidden="true"></i>Titre <span class="pl-muted">(facultatif)</span></label>
+                    <input type="text" id="pi_per_titre" class="form-control" maxlength="200" placeholder="Ex. : Séjour ski">
+                </div>
+
+                <fieldset class="pl-alerte attention pi-per-conflit" id="pi_per_conflit_bloc" aria-labelledby="pi_per_conflit_titre pi_per_conflit_jours" hidden>
+                    <i class="fa fa-exclamation-triangle" aria-hidden="true"></i>
+                    <div>
+                        <p class="pi-per-conflit-titre"><strong id="pi_per_conflit_titre"></strong> <span id="pi_per_conflit_jours"></span></p>
+                        <div class="pi-per-conflit-choix">
+                            <div class="custom-control custom-radio"><input type="radio" class="custom-control-input" name="pi_per_conflit" value="ignorer" id="pi_per_conflit_ignorer"><label class="custom-control-label" for="pi_per_conflit_ignorer">Les conserver <span class="pi-per-conflit-detail">(plages en chevauchement ignorées)</span></label></div>
+                            <div class="custom-control custom-radio"><input type="radio" class="custom-control-input" name="pi_per_conflit" value="remplacer" id="pi_per_conflit_remplacer"><label class="custom-control-label" for="pi_per_conflit_remplacer">Les remplacer</label></div>
+                        </div>
                     </div>
                 </fieldset>
-                <div class="pi-apercu" id="pi_per_apercu" aria-live="polite"></div>
+
+                <div class="pl-alerte pi-per-apercu" id="pi_per_apercu" aria-live="polite"></div>
             </div>
             <div class="modal-footer">
-                <div class="custom-control custom-checkbox mr-auto"><input type="checkbox" class="custom-control-input" id="pi_per_memoriser"><label class="custom-control-label" for="pi_per_memoriser">Mémoriser ces horaires par défaut</label></div>
-                <button type="button" class="btn btn-primary" id="pi_per_valider"><i class="fa fa-check margin-r-5"></i>Appliquer</button>
-                <button type="button" class="btn btn-danger" data-dismiss="modal"><i class="fa fa-times margin-r-5"></i>Annuler</button>
+                <div class="custom-control custom-checkbox mr-auto"><input type="checkbox" class="custom-control-input" id="pi_per_memoriser"><label class="custom-control-label" for="pi_per_memoriser">Mémoriser ces plages par défaut</label></div>
+                <button type="button" class="btn btn-primary" id="pi_per_valider"><i class="fa fa-check margin-r-5" aria-hidden="true"></i><span id="pi_per_valider_texte">Créer les évènements</span></button>
+                <button type="button" class="btn btn-danger" data-dismiss="modal"><i class="fa fa-times margin-r-5" aria-hidden="true"></i>Annuler</button>
             </div>
         </div>
     </div>

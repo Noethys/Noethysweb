@@ -23,7 +23,8 @@ PERMISSION = "core.planning_individuel"
 CATEGORIE_PREFERENCES = "planning_individuel"
 PREFERENCES_DEFAUT = {"vue": "calendrier", "journee_debut": "09:00", "journee_fin": "17:00", "matin_debut": "08:30", "matin_fin": "12:00",
                       "am_debut": "13:30", "am_fin": "17:00", "ignorer_non_ouvres": True,
-                      "synthese_repliee": False, "diff_pieces": False, "diff_pieces_expir": True, "diff_pieces_delai": 30}
+                      "synthese_repliee": False, "diff_pieces": False, "diff_pieces_expir": True, "diff_pieces_delai": 30,
+                      "plages_defaut": []}
 VUES = ("calendrier", "colonnes", "mois")
 
 
@@ -70,6 +71,21 @@ def Get_periode_demandee(request, idcollaborateur=None, parametres=None):
     return utils_objectif.Get_periode(annee, type_periode, parametres)
 
 
+def Valider_plages(valeur):
+    plages = []
+    if not isinstance(valeur, list):
+        return plages
+    for plage in valeur[:6]:
+        try:
+            debut, fin = (datetime.datetime.strptime(str(heure), "%H:%M") for heure in plage)
+        except (TypeError, ValueError):
+            return []
+        if fin <= debut:
+            return []
+        plages.append([debut.strftime("%H:%M"), fin.strftime("%H:%M")])
+    return plages
+
+
 def Get_preferences(user=None):
     preferences = dict(PREFERENCES_DEFAUT)
     stockees = utils_parametres.Get(nom="preferences", categorie=CATEGORIE_PREFERENCES, utilisateur=user, valeur={}) or {}
@@ -78,6 +94,10 @@ def Get_preferences(user=None):
         if valeur is None:
             continue
         if nom == "vue" and valeur not in VUES:
+            continue
+        if nom == "plages_defaut":
+            # Plages horaires mémorisées de la fenêtre "Saisir des évènements" : [["08:30", "12:00"], ...]
+            preferences[nom] = Valider_plages(valeur)
             continue
         if nom == "diff_pieces_delai":
             if valeur in (30, 60, 90):

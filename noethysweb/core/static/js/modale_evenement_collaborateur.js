@@ -127,15 +127,19 @@ window.Modale_evt_collab = (function() {
         $frise.prop("hidden", false).attr("aria-label", (options.titre || "") + " : " + (description.length ? description.join(", ") : "aucun évènement")).html(html);
     }
 
-    function Brancher(p, rappel) {
-        // Comportements communs : case "Se termine un autre jour", section repliable du réalisé
+    function Libelles_select2($modal) {
         // Clic sur le libellé d'une liste select2 : ouvre la liste select2 au lieu de la liste native masquée
-        $("#" + p + "_modal_evt").on("click", "label[for]", function(e) {
+        $modal.on("click", "label[for]", function(e) {
             var $select = $("#" + this.getAttribute("for"));
             if (!$select.is("select") || !$select.data("select2")) { return; }
             e.preventDefault();
             if (!$select.prop("disabled")) { $select.select2("open"); }
         });
+    }
+
+    function Brancher(p, rappel) {
+        // Comportements communs : case "Se termine un autre jour", section repliable du réalisé
+        Libelles_select2($("#" + p + "_modal_evt"));
         $("#" + p + "_evt_multi").on("change", function() {
             $("#" + p + "_evt_date_fin_groupe").prop("hidden", !this.checked);
             if (this.checked && !Lire_date(p + "_evt_date_fin")) { Ecrire_date(p + "_evt_date_fin", Lire_date(p + "_evt_date")); }
@@ -152,5 +156,5 @@ window.Modale_evt_collab = (function() {
     }
 
     return {Echapper: Echapper, Duree: Duree, Html_initiales: Html_initiales, Lire_date: Lire_date, Ecrire_date: Ecrire_date, Entete: Entete, Maj_duree: Maj_duree, Maj_realise: Maj_realise,
-            Ouvrir_realise: Ouvrir_realise, Afficher_date_fin: Afficher_date_fin, Frise: Frise, Brancher: Brancher};
+            Ouvrir_realise: Ouvrir_realise, Afficher_date_fin: Afficher_date_fin, Frise: Frise, Brancher: Brancher, Libelles_select2: Libelles_select2};
 })();

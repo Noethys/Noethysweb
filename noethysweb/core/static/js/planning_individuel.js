@@ -1261,60 +1261,181 @@
         toastr.success("Évènement supprimé. Ctrl+Z pour annuler.");
     }
 
-    // ------------------------------------------------------------------ Modale "Créer une période"
+    // ------------------------------------------------------------------ Modale "Saisir des évènements" (période)
+    var PLAGES_MAX = 6;
+    function Plages_modele(modele) {
+        var p = S.prefs;
+        if (modele === "journee_coupee") { return [[p.matin_debut, p.matin_fin], [p.am_debut, p.am_fin]]; }
+        if (modele === "matin") { return [[p.matin_debut, p.matin_fin]]; }
+        if (modele === "am") { return [[p.am_debut, p.am_fin]]; }
+        return [[p.journee_debut, p.journee_fin]];
+    }
+    function Afficher_plages(plages) {
+        // plages : [["08:30", "12:00"], ...]
+        var html = plages.map(function(plage, i) {
+            var n = i + 1;
+            return "<div class='pi-per-ligne pi-per-plage'>" +
+                "<span class='pi-per-plage-nom'><span class='pi-per-pastille' aria-hidden='true'></span>Plage " + n + "</span>" +
+                "<div><label for='pi_per_debut_" + n + "' class='sr-only'>Début de la plage " + n + "</label><input type='time' id='pi_per_debut_" + n + "' class='form-control pi-per-debut' step='300' value='" + Echapper(plage[0] || "") + "'></div>" +
+                "<div><label for='pi_per_fin_" + n + "' class='sr-only'>Fin de la plage " + n + "</label><input type='time' id='pi_per_fin_" + n + "' class='form-control pi-per-fin' step='300' value='" + Echapper(plage[1] || "") + "'></div>" +
+                "<span class='pi-per-duree'></span>" +
+                "<button type='button' class='btn pi-per-retirer' aria-label='Retirer la plage " + n + "' title='Retirer la plage'" + (plages.length === 1 ? " disabled" : "") + "><i class='fa fa-trash' aria-hidden='true'></i></button>" +
+                "<div class='invalid-feedback pi-per-erreur'></div>" +
+                "</div>";
+        }).join("");
+        $("#pi_per_plages").html(html);
+        $("#pi_per_ajouter, #pi_modal_periode .pi-per-ou").prop("hidden", plages.length >= PLAGES_MAX);
+    }
+    function Dessiner_frise_plages(o, couleur) {
+        // Frise de la journée type : 7h-19h par défaut, élargie aux plages saisies
+        var mini = 7 * 60, maxi = 19 * 60;
+        o.plages.forEach(function(plage) { if (plage) { mini = Math.min(mini, plage[0]); maxi = Math.max(maxi, plage[1]); } });
+        mini = Math.floor(mini / 60) * 60; maxi = Math.ceil(maxi / 60) * 60;
+        var etendue = maxi - mini, pas = etendue > 16 * 60 ? 240 : (etendue > 12 * 60 ? 180 : 120), description = [];
+        var html = "<div class='pi-per-frise-piste'>";
+        o.plages.forEach(function(plage, i) {
+            if (!plage) { return; }
+            var erreur = !!o.erreurs[i];
+            description.push("plage " + (i + 1) + " de " + Heure(plage[0]) + " à " + Heure(plage[1]) + (erreur ? " (erreur)" : ""));
+            html += "<div class='pi-per-frise-barre" + (erreur ? " erreur" : "") + "' style='left:" + ((plage[0] - mini) / etendue * 100).toFixed(2) + "%;width:" + Math.max(1, (plage[1] - plage[0]) / etendue * 100).toFixed(2) + "%;" +
+                (erreur ? "" : "background:" + Echapper(couleur) + ";") + "' title='" + Heure(plage[0]) + " – " + Heure(plage[1]) + "'><span>Plage " + (i + 1) + "</span></div>";
+        });
+        html += "</div><div class='pi-per-frise-axe'>";
+        for (var m = mini; m <= maxi; m += pas) { html += "<span style='left:" + ((m - mini) / etendue * 100).toFixed(2) + "%'>" + Math.floor(m / 60) + "h</span>"; }
+        $("#pi_per_frise").html(html + "</div>").attr("aria-label", "Journée type : " + (description.length ? description.join(", ") : "aucune plage valide"));
+    }
+    function Lire_plages_saisies() {
+        return $("#pi_per_plages .pi-per-plage").map(function() { return [[$(this).find(".pi-per-debut").val(), $(this).find(".pi-per-fin").val()]]; }).get();
+    }
     function Ouvrir_periode(cat) {
         if (!Modifiable()) { return; }
         Fermer_menu();
         var jours = Jours_selectionnes();
         if (!jours.length) { return; }
         var p = S.prefs;
-        $("#pi_per_intro").text(jours.length === 1 ? Texte_jour_long(jours[0]) : "Du " + Texte_jour_court(jours[0]) + " au " + Texte_jour_court(jours[jours.length - 1]) + " · " + Pluriel(jours.length, "jour"));
+        var collab = S.collab.nom + (S.collab.prenom ? " " + S.collab.prenom : "");
+        var periode = jours.length === 1 ? Texte_jour_long(jours[0]) : "du " + Texte_jour_court(jours[0]) + " au " + Texte_jour_court(jours[jours.length - 1]);
+        $("#pi_per_intro").text([collab, periode, Pluriel(jours.length, "jour")].join(" · "));
+        var $collab = $("#pi_per_collab").html("<option value='" + S.collab.id + "' selected>" + Echapper(collab) + "</option>").prop("disabled", true);
+        Select2($collab, {dropdownParent: $("#pi_modal_periode"), templateSelection: Format_collab});
         Select2_categorie($("#pi_per_cat").html(Options_categories(cat || S.dernier_cat || S.catOrdre[0])), $("#pi_modal_periode"));
         Select2_affectation($("#pi_per_aff").html(Options_affectations(null)), $("#pi_modal_periode"));
         $("#pi_per_titre").val("");
-        $("input[name='pi_per_mode'][value='journee']").prop("checked", true);
-        $("#pi_per_journee_debut").val(p.journee_debut); $("#pi_per_journee_fin").val(p.journee_fin);
-        $("#pi_per_matin_debut").val(p.matin_debut); $("#pi_per_matin_fin").val(p.matin_fin);
-        $("#pi_per_am_debut").val(p.am_debut); $("#pi_per_am_fin").val(p.am_fin);
-        $("#pi_per_perso_debut").val(p.journee_debut); $("#pi_per_perso_fin").val(p.journee_fin);
+        Afficher_plages(p.plages_defaut && p.plages_defaut.length ? p.plages_defaut : Plages_modele("journee"));
         $("#pi_per_non_ouvres").prop("checked", p.ignorer_non_ouvres !== false);
-        $("input[name='pi_per_conflit'][value='ignorer']").prop("checked", true);
+        $("#pi_per_conflit_ignorer").prop("checked", true);
         $("#pi_per_memoriser").prop("checked", false);
         Maj_apercu_periode();
         $("#pi_modal_periode").modal("show");
     }
     function Options_periode() {
-        var mode = $("input[name='pi_per_mode']:checked").val(), plages;
-        var lire = function(a, b) { var d = Minutes_heure($(a).val()), f = Minutes_heure($(b).val()); return d !== null && f !== null && f > d ? [d, f] : null; };
-        if (mode === "matin") { plages = [lire("#pi_per_matin_debut", "#pi_per_matin_fin")]; }
-        else if (mode === "am") { plages = [lire("#pi_per_am_debut", "#pi_per_am_fin")]; }
-        else if (mode === "journee_coupee") { plages = [lire("#pi_per_matin_debut", "#pi_per_matin_fin"), lire("#pi_per_am_debut", "#pi_per_am_fin")]; }
-        else if (mode === "perso") { plages = [lire("#pi_per_perso_debut", "#pi_per_perso_fin")]; }
-        else { plages = [lire("#pi_per_journee_debut", "#pi_per_journee_fin")]; }
-        return {jours: Jours_selectionnes(), cat: +$("#pi_per_cat").val(), plages: plages, aff: $("#pi_per_aff").val() ? +$("#pi_per_aff").val() : null,
-                titre: $("#pi_per_titre").val().trim(), ignorer_non_ouvres: $("#pi_per_non_ouvres").prop("checked"), conflit: $("input[name='pi_per_conflit']:checked").val(), mode: mode};
+        // Plages lues et contrôlées : fin postérieure au début, pas de chevauchement entre plages
+        var erreurs = [], plages = Lire_plages_saisies().map(function(plage, i) {
+            var d = Minutes_heure(plage[0]), f = Minutes_heure(plage[1]);
+            if (d === null || f === null) { erreurs[i] = "Renseignez l'heure de début et l'heure de fin."; return null; }
+            if (f <= d) { erreurs[i] = "L'heure de fin doit être postérieure à l'heure de début."; return null; }
+            return [d, f];
+        });
+        plages.forEach(function(plage, i) {
+            if (!plage || erreurs[i]) { return; }
+            plages.forEach(function(autre, k) {
+                if (k !== i && autre && plage[0] < autre[1] && plage[1] > autre[0]) { erreurs[i] = "Cette plage chevauche la plage " + (k + 1) + "."; }
+            });
+        });
+        return {jours: Jours_selectionnes(), cat: +$("#pi_per_cat").val(), plages: plages, erreurs: erreurs, aff: $("#pi_per_aff").val() ? +$("#pi_per_aff").val() : null,
+                titre: $("#pi_per_titre").val().trim(), ignorer_non_ouvres: $("#pi_per_non_ouvres").prop("checked"), conflit: $("input[name='pi_per_conflit']:checked").val() || "ignorer"};
+    }
+    function Simuler_periode(o) {
+        // Même règles que Creer_periode, sans rien modifier : nombre d'évènements créés, plages ignorées et jours concernés
+        var resultat = {crees: 0, duree: 0, jours: 0, remplaces: 0, ignores: []}, nouveaux = [], supprimes = new Set();
+        o.jours.forEach(function(j) {
+            if (o.ignorer_non_ouvres && Est_non_ouvre(j)) { return; }
+            resultat.jours++;
+            if (o.conflit === "remplacer") {
+                Evts_du_jour(j, true).forEach(function(evt) { if (!supprimes.has(evt.id) && Jour_de(evt.s) === j) { supprimes.add(evt.id); resultat.remplaces++; } });
+            }
+            o.plages.forEach(function(plage) {
+                var evt = {id: null, c: S.collab.id, cat: o.cat, aff: o.aff, t: "", s: j * 1440 + plage[0], e: j * 1440 + plage[1], rs: null, re: null};
+                var conflits = Conflits(evt, supprimes).concat(nouveaux.filter(function(autre) { return evt.s < autre.e && evt.e > autre.s && !Peut_chevaucher(evt, autre); }));
+                if (conflits.length) { resultat.ignores.push({jour: j, plage: plage}); return; }
+                nouveaux.push(evt); resultat.crees++; resultat.duree += plage[1] - plage[0];
+            });
+        });
+        return resultat;
     }
     function Maj_apercu_periode() {
         var o = Options_periode(), $ap = $("#pi_per_apercu");
-        if (o.plages.some(function(p) { return !p; })) { $ap.html("<span class='text-danger'>Vérifiez les horaires : l'heure de fin doit être postérieure à l'heure de début.</span>"); return; }
-        var jours = o.jours.filter(function(j) { return !(o.ignorer_non_ouvres && Est_non_ouvre(j)); });
-        var occupes = jours.filter(function(j) { return Evts_du_jour(j, true).length; }).length;
-        var duree = o.plages.reduce(function(t, p) { return t + p[1] - p[0]; }, 0);
-        var texte = Pluriel(jours.length * o.plages.length, "évènement") + " de " + Duree(duree / o.plages.length) + " sur " + Pluriel(jours.length, "jour");
-        if (occupes) { texte += " · " + Pluriel(occupes, "jour") + " déjà occupé" + (occupes > 1 ? "s" : "") + (o.conflit === "remplacer" ? " : leurs évènements seront remplacés" : " : les plages en chevauchement seront ignorées"); }
-        $ap.text(texte);
+        // Contrôle de chaque plage, affiché sous la plage concernée
+        $("#pi_per_plages .pi-per-plage").each(function(i) {
+            var plage = o.plages[i], erreur = o.erreurs[i] || "";
+            $(this).find(".pi-per-debut, .pi-per-fin").toggleClass("is-invalid", !!erreur).attr("aria-invalid", erreur ? "true" : null);
+            $(this).find(".pi-per-erreur").text(erreur).toggle(!!erreur);
+            $(this).find(".pi-per-duree").text(plage && !erreur ? Duree(plage[1] - plage[0]) : "—");
+        });
+        var cat = S.cats.get(o.cat), couleur = (cat && cat.couleur) || "#3c8dbc";
+        $("#pi_modal_periode .pi-per-pastille").css("background", couleur);
+        var valides = o.plages.filter(function(plage, i) { return plage && !o.erreurs[i]; });
+        $("#pi_per_total").text(valides.length === o.plages.length ? Duree(valides.reduce(function(t, p) { return t + p[1] - p[0]; }, 0)) : "—");
+        Dessiner_frise_plages(o, couleur);
+        // Question sur les jours déjà occupés : affichée seulement si la sélection en contient
+        var occupes = o.jours.filter(function(j) { return !(o.ignorer_non_ouvres && Est_non_ouvre(j)) && Evts_du_jour(j, true).length; });
+        $("#pi_per_conflit_bloc").prop("hidden", !occupes.length);
+        if (occupes.length) {
+            $("#pi_per_conflit_titre").text(occupes.length > 1 ? occupes.length + " jours ont déjà des évènements" : "1 jour a déjà des évènements");
+            $("#pi_per_conflit_jours").text("(" + occupes.slice(0, 5).map(Texte_jour_court).join(", ") + (occupes.length > 5 ? "…" : "") + ")");
+        }
+        var $valider = $("#pi_per_valider");
+        if (o.erreurs.some(Boolean) || !o.plages.length) {
+            $ap.attr("class", "pl-alerte attention pi-per-apercu").text("Corrigez les plages horaires pour voir le résultat.");
+            $valider.prop("disabled", true); $("#pi_per_valider_texte").text("Créer les évènements");
+            return;
+        }
+        var r = Simuler_periode(o);
+        var html = "<strong>" + (r.crees ? Pluriel(r.crees, "évènement sera créé", "évènements seront créés") : "Aucun évènement ne sera créé") + "</strong>";
+        if (r.crees) { html += " sur " + Pluriel(r.jours, "jour") + " · " + Duree(r.duree) + " au total"; }
+        if (r.remplaces) { html += " · " + Pluriel(r.remplaces, "évènement existant remplacé", "évènements existants remplacés"); }
+        if (r.ignores.length) {
+            var jours_ignores = [];
+            r.ignores.forEach(function(x) { if (jours_ignores.indexOf(x.jour) < 0) { jours_ignores.push(x.jour); } });
+            html += " · " + Pluriel(r.ignores.length, "plage ignorée car déjà occupée", "plages ignorées car déjà occupées") + " (" +
+                Echapper(jours_ignores.slice(0, 4).map(Texte_jour_court).join(", ") + (jours_ignores.length > 4 ? "…" : "")) + ")";
+        }
+        if (!r.jours) { html = "<strong>Aucun jour ouvré dans la sélection.</strong>"; }
+        $ap.attr("class", "pl-alerte " + (r.crees || r.remplaces ? "pl-alerte-info" : "attention") + " pi-per-apercu").html(html);
+        $valider.prop("disabled", !r.crees && !r.remplaces);
+        $("#pi_per_valider_texte").text(r.crees ? "Créer " + Pluriel(r.crees, "évènement") : "Créer les évènements");
     }
     function Valider_periode() {
         var o = Options_periode();
-        if (o.plages.some(function(p) { return !p; })) { Maj_apercu_periode(); return; }
+        if (o.erreurs.some(Boolean) || !o.plages.length) { Maj_apercu_periode(); return; }
         if ($("#pi_per_memoriser").prop("checked")) {
-            var prefs = {journee_debut: $("#pi_per_journee_debut").val(), journee_fin: $("#pi_per_journee_fin").val(), matin_debut: $("#pi_per_matin_debut").val(),
-                         matin_fin: $("#pi_per_matin_fin").val(), am_debut: $("#pi_per_am_debut").val(), am_fin: $("#pi_per_am_fin").val(), ignorer_non_ouvres: o.ignorer_non_ouvres};
+            var prefs = {plages_defaut: Lire_plages_saisies(), ignorer_non_ouvres: o.ignorer_non_ouvres};
             $.extend(S.prefs, prefs);
             Memoriser_preferences(prefs);
         }
         S.dernier_cat = o.cat;
         if (Creer_periode(o)) { $("#pi_modal_periode").modal("hide"); }
+    }
+    function Brancher_periode() {
+        var $m = $("#pi_modal_periode");
+        $m.on("change input", "input, select", Maj_apercu_periode);
+        $m.on("click", "[data-modele]", function() { Afficher_plages(Plages_modele(this.getAttribute("data-modele"))); Maj_apercu_periode(); });
+        $m.on("click", ".pi-per-retirer", function() {
+            var plages = Lire_plages_saisies();
+            plages.splice($(this).closest(".pi-per-plage").index(), 1);
+            Afficher_plages(plages); Maj_apercu_periode();
+            $("#pi_per_plages .pi-per-debut").last().focus();
+        });
+        $("#pi_per_ajouter").on("click", function() {
+            // Nouvelle plage d'une heure, juste après la dernière
+            var plages = Lire_plages_saisies(), derniere = plages.length ? Minutes_heure(plages[plages.length - 1][1]) : null;
+            var debut = derniere !== null ? Math.min(derniere, 1380) : 540;
+            plages.push([Heure(debut), Heure(Math.min(debut + 60, 1439))]);
+            Afficher_plages(plages); Maj_apercu_periode();
+            $("#pi_per_plages .pi-per-debut").last().focus();
+        });
+        $("#pi_per_valider").on("click", Valider_periode);
+        Modale_evt_collab.Libelles_select2($m);
     }
 
     // ------------------------------------------------------------------ Modale "Modifier par lot"
@@ -1889,9 +2010,7 @@
         $("#pi_modal_evt").on("keydown", "input", function(e) { if (e.key === "Enter") { Valider_evt(false); e.preventDefault(); } });
 
         // Modale période
-        $("#pi_modal_periode").on("change input", "input, select", Maj_apercu_periode);
-        $("#pi_modal_periode").on("focus", ".pl-inline-champs input", function() { $(this).closest(".pl-radio-carte").find("input[type=radio]").prop("checked", true); Maj_apercu_periode(); });
-        $("#pi_per_valider").on("click", Valider_periode);
+        Brancher_periode();
 
         // Modale "Modifier par lot"
         $("#pi_lot_titre_coche").on("change", function() { $("#pi_lot_titre").prop("disabled", !this.checked); if (this.checked) { $("#pi_lot_titre").trigger("focus"); } });
