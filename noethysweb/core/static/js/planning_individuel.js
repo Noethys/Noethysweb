@@ -1123,28 +1123,61 @@
         }
         Edition = {id: nouveau ? null : evt.id, avant: nouveau ? null : Copie_evt(evt)};
         var j1 = Jour_de(evt.s), j2 = Jour_de(evt.e - 1);
-        $("#pi_modal_evt_titre").text(nouveau ? "Nouvel évènement" : "Modifier l'évènement");
+        $("#pi_modal_evt").data("titre", nouveau ? "Nouvel évènement" : "Modifier l'évènement");
+        // Le collaborateur est fixé par la page : champ affiché mais grisé, pour garder le même placement que dans le planning général
+        var $collab = $("#pi_evt_collab").html("<option value='" + S.collab.id + "' selected>" + Echapper(S.collab.nom + (S.collab.prenom ? " " + S.collab.prenom : "")) + "</option>").prop("disabled", true);
+        Select2($collab, {dropdownParent: $("#pi_modal_evt"), templateSelection: Format_collab});
+        $("#pi_evt_lecture").prop("hidden", true);
         Select2_categorie($("#pi_evt_cat").html(Options_categories(evt.cat)), $("#pi_modal_evt"));
-        $("#pi_evt_date").val(Iso_jour(j1));
+        Modale_evt_collab.Ecrire_date("pi_evt_date", Iso_jour(j1));
         $("#pi_evt_debut").val(Heure(evt.s));
         $("#pi_evt_fin").val(Heure(evt.e));
-        $("#pi_evt_multi").prop("checked", j2 !== j1);
-        $("#pi_evt_date_fin").val(Iso_jour(Jour_de(evt.e))).closest(".form-group").prop("hidden", j2 === j1);
+        Modale_evt_collab.Ecrire_date("pi_evt_date_fin", Iso_jour(Jour_de(evt.e)));
+        Modale_evt_collab.Afficher_date_fin("pi", j2 !== j1);
         $("#pi_evt_titre").val(evt.t || "");
         Select2_affectation($("#pi_evt_aff").html(Options_affectations(evt.aff)), $("#pi_modal_evt"));
         $("#pi_evt_rdebut").val(evt.rs !== null && evt.rs !== undefined ? Heure(evt.rs) : "");
         $("#pi_evt_rfin").val(evt.re !== null && evt.re !== undefined ? Heure(evt.re) : "");
+        Modale_evt_collab.Ouvrir_realise("pi", evt.rs !== null && evt.rs !== undefined);
         $("#pi_evt_info").text("").removeClass("erreur");
         $("#pi_evt_regles").prop("hidden", true).empty().data("signature", null);
-        $("#pi_evt_supprimer").prop("hidden", nouveau);
+        $("#pi_evt_supprimer, #pi_evt_dupliquer").prop("hidden", nouveau);
+        Maj_resume_evt();
         $("#pi_modal_evt").modal("show");
+    }
+    function Format_collab(option) {
+        if (!option.id) { return option.text; }
+        return $("<span class='pl-s2-ligne'>").append($(Modale_evt_collab.Html_initiales(S.collab.prenom, S.collab.nom, null, true))).append($("<span>").text(option.text));
+    }
+    function Maj_resume_evt() {
+        // En-tête, durée, écart du réalisé et frise de la journée, mis à jour pendant la saisie
+        var date = Modale_evt_collab.Lire_date("pi_evt_date"), j = date ? Parse_jour(date) : null;
+        var cat = S.cats.get(+$("#pi_evt_cat").val()), contrat = j !== null ? Contrat_actif(j) : null;
+        Modale_evt_collab.Entete("pi", {titre: $("#pi_modal_evt").data("titre"),
+                                        sous_titre: [S.collab.nom + (S.collab.prenom ? " " + S.collab.prenom : ""), contrat && contrat.poste, j !== null ? Texte_jour_long(j) : ""].filter(Boolean).join(" · ")});
+        var evt = Lire_evt_modale();
+        if (!evt) { Modale_evt_collab.Maj_duree("pi", null); return; }
+        Modale_evt_collab.Maj_duree("pi", evt.e - evt.s);
+        Modale_evt_collab.Maj_realise("pi", evt.e - evt.s, evt.rs !== null ? evt.re - evt.rs : null);
+        var jour = Jour_de(evt.s), conflits = new Set(Conflits(evt).map(function(autre) { return autre.id; }));
+        var autres = Evts_du_jour(jour, true).filter(function(autre) { return autre.id !== evt.id; });
+        var total = 0;
+        autres.concat([evt]).forEach(function(e) {
+            var c = S.cats.get(e.cat);
+            total += (c && c.type === "ADDITION" ? 1 : (c && c.type === "SOUSTRACTION" ? -1 : 0)) * Minutes_dans_jour(e, jour);
+        });
+        Modale_evt_collab.Frise("pi", {
+            jour: jour, titre: "Journée de " + (S.collab.prenom || S.collab.nom), resume: Modale_evt_collab.Duree(total) + " comptabilisées",
+            courant: {s: evt.s, e: evt.e, couleur: cat && cat.couleur},
+            autres: autres.map(function(autre) { var c = S.cats.get(autre.cat); return {s: autre.s, e: autre.e, libelle: c ? c.nom : "", conflit: conflits.has(autre.id)}; })
+        });
     }
     function Lire_evt_modale() {
         // Evènement saisi dans la fenêtre (sans message d'erreur), pour le contrôle réglementaire avant enregistrement
-        var date = $("#pi_evt_date").val(), debut = Minutes_heure($("#pi_evt_debut").val()), fin = Minutes_heure($("#pi_evt_fin").val());
+        var date = Modale_evt_collab.Lire_date("pi_evt_date"), debut = Minutes_heure($("#pi_evt_debut").val()), fin = Minutes_heure($("#pi_evt_fin").val());
         if (!date || debut === null || fin === null || !Edition) { return null; }
         var j = Parse_jour(date), s = j * 1440 + debut, e = j * 1440 + fin;
-        if ($("#pi_evt_multi").prop("checked")) { if (!$("#pi_evt_date_fin").val()) { return null; } e = Parse_jour($("#pi_evt_date_fin").val()) * 1440 + fin; }
+        if ($("#pi_evt_multi").prop("checked")) { var date_fin = Modale_evt_collab.Lire_date("pi_evt_date_fin"); if (!date_fin) { return null; } e = Parse_jour(date_fin) * 1440 + fin; }
         else if (fin <= debut) { e += 1440; }
         if (e <= s) { return null; }
         var rd = Minutes_heure($("#pi_evt_rdebut").val()), rf = Minutes_heure($("#pi_evt_rfin").val());
@@ -1166,13 +1199,13 @@
         });
     }, 300);
 
-    function Valider_evt() {
-        var date = $("#pi_evt_date").val(), debut = Minutes_heure($("#pi_evt_debut").val()), fin = Minutes_heure($("#pi_evt_fin").val());
+    function Valider_evt(dupliquer) {
+        var date = Modale_evt_collab.Lire_date("pi_evt_date"), debut = Minutes_heure($("#pi_evt_debut").val()), fin = Minutes_heure($("#pi_evt_fin").val());
         var $info = $("#pi_evt_info");
         if (!date || debut === null || fin === null) { $info.text("Saisissez la date et les heures de début et de fin.").addClass("erreur"); return; }
         var j = Parse_jour(date), s = j * 1440 + debut, e;
         if ($("#pi_evt_multi").prop("checked")) {
-            var date_fin = $("#pi_evt_date_fin").val();
+            var date_fin = Modale_evt_collab.Lire_date("pi_evt_date_fin");
             if (!date_fin) { $info.text("Saisissez la date de fin.").addClass("erreur"); return; }
             e = Parse_jour(date_fin) * 1440 + fin;
         } else {
@@ -1187,6 +1220,22 @@
         var rs = rd !== null ? j * 1440 + rd : null, re = rf !== null ? j * 1440 + rf : null;
         if (re !== null && re <= rs) { re += 1440; }
         var cat = +$("#pi_evt_cat").val(), aff = $("#pi_evt_aff").val() ? +$("#pi_evt_aff").val() : null;
+        if (dupliquer === true) {
+            // Copie de l'évènement saisi sur le premier emplacement libre : juste après, puis le lendemain, le surlendemain ou la semaine suivante
+            var modele = {id: null, c: S.collab.id, cat: cat, aff: aff, t: $("#pi_evt_titre").val().trim(), s: s, e: e, rs: null, re: null, v: 1};
+            var copie = null;
+            [e - s, 1440, 2880, 10080].some(function(decalage) {
+                var candidat = $.extend({}, modele, {s: s + decalage, e: e + decalage});
+                if (Dans_periode(Jour_de(candidat.s)) && !Conflits(candidat).length) { copie = candidat; return true; }
+                return false;
+            });
+            if (!copie) { $info.text("Aucun emplacement libre pour la copie dans la période affichée.").addClass("erreur"); return; }
+            copie.id = S.prochain_tmp--;
+            Valider("Dupliquer un évènement", [{type: "create", id: copie.id, apres: copie}]);
+            $("#pi_modal_evt").modal("hide");
+            toastr.success("Évènement dupliqué le " + Texte_jour_fr(Jour_de(copie.s)) + " à " + Heure_courte(copie.s) + ".");
+            return;
+        }
         var apres = {id: Edition.id !== null ? Id_actuel(Edition.id) : S.prochain_tmp--, c: S.collab.id, cat: cat, aff: aff, t: $("#pi_evt_titre").val().trim(), s: s, e: e, rs: rs, re: re, v: 1};
         var conflits = Conflits(apres);
         if (conflits.length) {
@@ -1810,7 +1859,8 @@
         $("#pi_pop").on("keydown", function(e) { if (e.key === "Escape") { Fermer_jour(true); e.stopPropagation(); } });
 
         // Modale évènement
-        $("#pi_evt_valider").on("click", Valider_evt);
+        $("#pi_evt_enregistrer").on("click", function() { Valider_evt(false); });
+        $("#pi_evt_dupliquer").on("click", function() { Valider_evt(true); });
         // Barre d'actions masquée tant qu'une fenêtre est ouverte
         $(document).on("show.bs.modal.pi", ".pi-modal, #modal_pdf", function() { $("#pi_actions").addClass("pi-masque"); });
         $(document).on("hidden.bs.modal.pi", ".pi-modal, #modal_pdf", function() { if (!$(".pi-modal.show, #modal_pdf.show").length) { $("#pi_actions").removeClass("pi-masque"); Positionner_actions(); } });
@@ -1818,9 +1868,8 @@
             if (V.pop_retour !== null && V.pop_retour !== undefined) { var j = V.pop_retour; V.pop_retour = null; Ouvrir_jour(j); }
         });
         $("#pi_evt_supprimer").on("click", function() { if (Edition && Edition.id !== null) { Supprimer_evt(Edition.id); $("#pi_modal_evt").modal("hide"); } });
-        $("#pi_evt_multi").on("change", function() { $("#pi_evt_date_fin").closest(".form-group").prop("hidden", !this.checked); });
-        $("#pi_evt_realise_copier").on("click", function() { $("#pi_evt_rdebut").val($("#pi_evt_debut").val()); $("#pi_evt_rfin").val($("#pi_evt_fin").val()); });
-        $("#pi_modal_evt").on("change input", "input, select", Verifier_evt_modale);
+        Modale_evt_collab.Brancher("pi", function() { Maj_resume_evt(); Verifier_evt_modale(); });
+        $("#pi_modal_evt").on("change input", "input, select", function() { Maj_resume_evt(); Verifier_evt_modale(); });
         $("#pi_modal_evt").on("shown.bs.modal", Verifier_evt_modale);
         $("#pi_anomalies").on("click", "[data-anomalie]", function() { var a = Anomalies.liste[+this.getAttribute("data-anomalie")]; if (a) { Aller_anomalie(a); } });
         $("#pi_bandeau").on("click", "#pi_bandeau_anomalies", function() { if (Anomalies.liste.length) { Aller_anomalie(Anomalies.liste[0]); } });
@@ -1837,7 +1886,7 @@
         $("#pi_aide_pop").on("keydown", function(e) { if (e.key === "Escape") { Fermer_aide(); $("#pi_aide_btn").trigger("focus"); e.preventDefault(); e.stopPropagation(); } });
         $(document).on("mousedown.pi", function(e) { if (!$(e.target).closest("#pi_aide_pop, #pi_aide_btn").length) { Fermer_aide(); } });
         $("#pi_entete_objectif").on("click", "[data-action='aller-anomalie']", function() { if (Anomalies.liste.length) { Aller_anomalie(Anomalies.liste[0]); } });
-        $("#pi_modal_evt").on("keydown", "input", function(e) { if (e.key === "Enter") { Valider_evt(); e.preventDefault(); } });
+        $("#pi_modal_evt").on("keydown", "input", function(e) { if (e.key === "Enter") { Valider_evt(false); e.preventDefault(); } });
 
         // Modale période
         $("#pi_modal_periode").on("change input", "input, select", Maj_apercu_periode);

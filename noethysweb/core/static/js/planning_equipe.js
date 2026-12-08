@@ -1781,6 +1781,27 @@
         element.setAttribute("data-h-fin", Heure(fin));
     }
 
+    function Largeur_bord(e) {
+        // Zone de saisie des bords d'une barre pour la redimensionner
+        return e.pointerType === "touch" ? 12 : 7;
+    }
+
+    function Survol_bord_barre(e) {
+        // Curseur de redimensionnement au survol des bords d'une barre modifiable
+        if (D || e.pointerType === "touch") { return; }
+        var barre = e.target.closest ? e.target.closest(".pl-barre") : null;
+        if (barre !== Survol_bord_barre.barre && Survol_bord_barre.barre) { Survol_bord_barre.barre.classList.remove("redim"); }
+        Survol_bord_barre.barre = barre;
+        if (!barre) { return; }
+        var evt = S.evts.get(+barre.getAttribute("data-id"));
+        var actif = false;
+        if (evt && !barre.classList.contains("fantome") && !barre.classList.contains("lecture") && Est_modifiable(evt.c)) {
+            var rect = barre.getBoundingClientRect(), x = e.clientX - rect.left, bord = Largeur_bord(e);
+            actif = x < bord || x > rect.width - bord;
+        }
+        barre.classList.toggle("redim", actif);
+    }
+
     function Pointer_down(e) {
         if (e.button !== 0) { return; }
         var barre = e.target.closest(".pl-barre");
@@ -1810,7 +1831,7 @@
             if (!Est_modifiable(evt.c)) { return; }
             if (e.pointerType === "touch" && !deja) { return; }
             var rect = barre.getBoundingClientRect(), x = e.clientX - rect.left;
-            var bord = e.pointerType === "touch" ? 12 : 7;
+            var bord = Largeur_bord(e);
             D = {type: "barre", id: id, evt: Copie_evt(evt), mode: x < bord ? "l" : (x > rect.width - bord ? "r" : "move"), x0: e.clientX, y0: e.clientY,
                  demarre: false, piste: piste, cible: piste, copie: e.altKey, clic_simple_multi: deja && V.selection.size > 1, pointer: e.pointerId};
             e.preventDefault();
@@ -1911,8 +1932,8 @@
             D.fantome = Fantome(D.piste.element, D.piste.ligne.jour * 1440 + D.debut, D.piste.ligne.jour * 1440 + D.debut + V.pas, "creation", D.piste.ligne.jour);
             return;
         }
-        // Déplacement multiple : toutes les barres sélectionnées modifiables bougent ensemble (horizontalement)
-        D.multi = D.mode === "move" && V.selection.size > 1 && V.selection.has(D.id);
+        // Déplacement ou redimensionnement multiple : toutes les barres sélectionnées modifiables bougent ensemble (horizontalement)
+        D.multi = V.selection.size > 1 && V.selection.has(D.id);
         D.originaux = D.multi ? Selection_modifiable().map(Copie_evt) : [D.evt];
         D.fantomes = [];
         D.originaux.forEach(function(evt) {
@@ -1986,25 +2007,49 @@
             Afficher_tooltip("<strong>" + (D.copie ? "Copie" : "Déplacement") + " de " + D.originaux.length + " évènements : " + (delta >= 0 ? "+" : "") + Duree(delta) + "</strong>" + (D.valide ? "" : "<br><span class='pl-tt-muted'>Chevauchement impossible</span>"), e.clientX, e.clientY);
             return;
         }
-        // Redimensionnement : limité par les évènements voisins
-        var nouveau_r = Copie_evt(evt);
+        // Redimensionnement (d'une ou de plusieurs barres) : même décalage pour toutes, limité par les évènements voisins
+        var limites = {min: -Infinity, max: Infinity};
+        D.originaux.forEach(function(o) {
+            var l = Limites_redimensionnement(o, D.mode);
+            limites.min = Math.max(limites.min, l.min);
+            limites.max = Math.min(limites.max, l.max);
+        });
+        var delta_r = Math.max(limites.min, Math.min(limites.max, delta));
+        D.resultats = D.originaux.map(function(o) {
+            var apres = Copie_evt(o);
+            if (D.mode === "r") { apres.e = o.e + delta_r; } else { apres.s = o.s + delta_r; }
+            return {avant: o, apres: apres};
+        });
+        D.valide = limites.min <= limites.max && D.resultats.every(function(r) { return r.apres.e > r.apres.s; });
+        D.fantomes.forEach(function(f) {
+            var r = D.resultats.find(function(x) { return x.avant.id === f.evt.id; });
+            f.element.classList.toggle("invalide", !D.valide);
+            f.element.style.backgroundColor = (S.cats.get(f.evt.cat) || {}).couleur || "#999";
+            Positionner_fantome(f.element, r.apres.s, r.apres.e, f.jour);
+        });
+        if (D.resultats.length > 1) {
+            Afficher_tooltip("<strong>Durée de " + D.resultats.length + " évènements : " + (D.mode === "r" ? (delta_r >= 0 ? "+" : "") + Duree(delta_r) : (delta_r <= 0 ? "+" : "-") + Duree(Math.abs(delta_r))) + "</strong>" +
+                (delta_r !== delta ? "<br><span class='pl-tt-muted'>Limité par un évènement voisin</span>" : ""), e.clientX, e.clientY);
+        } else {
+            var apres_r = D.resultats[0].apres;
+            Afficher_tooltip("<strong>" + Heure(apres_r.s) + " → " + Heure(apres_r.e) + "</strong> (" + Duree(apres_r.e - apres_r.s) + ")", e.clientX, e.clientY);
+        }
+    }
+
+    function Limites_redimensionnement(evt, mode) {
+        // Décalage possible du bord droit ("r") ou gauche ("l") d'un évènement : durée minimale d'un pas, sans empiéter sur ses voisins
         var voisins = [];
         for (var j = Jour_de(evt.s) - 1; j <= Jour_de(evt.e) + 1; j++) {
             Evts_de(evt.c, j).forEach(function(autre) { if (autre.id !== evt.id && !Peut_chevaucher(evt, autre) && voisins.indexOf(autre) < 0) { voisins.push(autre); } });
         }
-        if (D.mode === "r") {
-            nouveau_r.e = Math.max(evt.s + V.pas, evt.e + delta);
-            voisins.forEach(function(autre) { if (autre.s >= evt.e && nouveau_r.e > autre.s) { nouveau_r.e = autre.s; } });
-        } else {
-            nouveau_r.s = Math.min(evt.e - V.pas, evt.s + delta);
-            voisins.forEach(function(autre) { if (autre.e <= evt.s && nouveau_r.s < autre.e) { nouveau_r.s = autre.e; } });
+        if (mode === "r") {
+            var max_fin = Infinity;
+            voisins.forEach(function(autre) { if (autre.s >= evt.e) { max_fin = Math.min(max_fin, autre.s); } });
+            return {min: evt.s + V.pas - evt.e, max: max_fin - evt.e};
         }
-        D.resultats = [{avant: evt, apres: nouveau_r}];
-        D.valide = nouveau_r.e > nouveau_r.s;
-        var f0 = D.fantomes[0];
-        f0.element.style.backgroundColor = (S.cats.get(evt.cat) || {}).couleur || "#999";
-        Positionner_fantome(f0.element, nouveau_r.s, nouveau_r.e, f0.jour);
-        Afficher_tooltip("<strong>" + Heure(nouveau_r.s) + " → " + Heure(nouveau_r.e) + "</strong> (" + Duree(nouveau_r.e - nouveau_r.s) + ")", e.clientX, e.clientY);
+        var min_debut = -Infinity;
+        voisins.forEach(function(autre) { if (autre.e <= evt.s) { min_debut = Math.max(min_debut, autre.e); } });
+        return {min: min_debut - evt.s, max: evt.e - V.pas - evt.s};
     }
 
     function Pointer_up(e) {
@@ -2055,7 +2100,8 @@
         });
         if (!changements.length) { Rafraichir_tout(); return; }
         var libelle = etat.copie ? "Copier " + changements.length + " évènement" + (changements.length > 1 ? "s" : "") :
-            (etat.mode === "move" ? "Déplacer " + (changements.length > 1 ? changements.length + " évènements" : "un évènement") : "Modifier la durée d'un évènement");
+            (etat.mode === "move" ? "Déplacer " + (changements.length > 1 ? changements.length + " évènements" : "un évènement") :
+             "Modifier la durée " + (changements.length > 1 ? "de " + changements.length + " évènements" : "d'un évènement"));
         Valider(libelle, changements);
         if (nouveaux_ids.length) { Selectionner(nouveaux_ids.map(Id_actuel), false); }
     }
@@ -2344,10 +2390,14 @@
 
         // Souris / tactile
         $scroll[0].addEventListener("pointerdown", Pointer_down);
+        $scroll[0].addEventListener("pointermove", Survol_bord_barre);
         document.addEventListener("pointermove", Pointer_move);
         document.addEventListener("pointerup", Pointer_up);
         document.addEventListener("pointercancel", function() { if (D) { if (D.element) { D.element.remove(); } D = null; document.body.style.cursor = ""; Masquer_tooltip(); Rafraichir_tout(); } });
-        $scroll.on("pointerleave", function() { if (!D) { Masquer_tooltip(); } });
+        $scroll.on("pointerleave", function() {
+            if (Survol_bord_barre.barre) { Survol_bord_barre.barre.classList.remove("redim"); Survol_bord_barre.barre = null; }
+            if (!D) { Masquer_tooltip(); }
+        });
         $scroll[0].addEventListener("contextmenu", Context_menu);
         $scroll.on("dblclick", function(e) {
             var barre = e.target.closest(".pl-barre");
@@ -2769,7 +2819,6 @@
         if (!base.c) { var premier = Collabs_visibles().find(Est_modifiable); base.c = premier || null; }
         Evt_edite = {id: evt ? evt.id : null, base: base};
         var modifiable = evt ? Est_modifiable(evt.c) : true;
-        $("#pl_modal_evt_titre strong").text(evt ? (modifiable ? "Modifier l'évènement" : "Détail de l'évènement") : "Nouvel évènement");
         $("#pl_evt_lecture").prop("hidden", modifiable);
         $("#pl_evt_collab").html(Options_collabs(base.c, true));
         $("#pl_evt_cat").html(Options_categories(base.cat));
@@ -2777,14 +2826,16 @@
         $("#pl_evt_collab, #pl_evt_cat, #pl_evt_aff").trigger("change.select2");
         $("#pl_evt_titre").val(base.t);
         var jour = Jour_de(base.s);
-        $("#pl_evt_date").val(Iso_jour(jour));
+        Modale_evt_collab.Ecrire_date("pl_evt_date", Iso_jour(jour));
         $("#pl_evt_debut").val(Heure(base.s));
         $("#pl_evt_fin").val(Heure(base.e));
         var multi_jours = Jour_de(base.e - 1) > jour + 1 || (Jour_de(base.e - 1) > jour && (base.e - base.s) > 1440);
-        $("#pl_evt_date_fin_div").prop("hidden", !multi_jours);
-        $("#pl_evt_date_fin").val(Iso_jour(Jour_de(base.e - 1)));
+        Modale_evt_collab.Ecrire_date("pl_evt_date_fin", Iso_jour(Jour_de(base.e - 1)));
+        Modale_evt_collab.Afficher_date_fin("pl", multi_jours);
         $("#pl_evt_rdebut").val(base.rs !== null ? Heure(base.rs) : "");
         $("#pl_evt_rfin").val(base.re !== null ? Heure(base.re) : "");
+        Modale_evt_collab.Ouvrir_realise("pl", base.rs !== null);
+        $("#pl_modal_evt").data("titre", evt ? (modifiable ? "Modifier l'évènement" : "Détail de l'évènement") : "Nouvel évènement");
         $("#pl_modal_evt").find("input, select").not(".select2-search__field").prop("disabled", !modifiable);
         $("#pl_evt_supprimer, #pl_evt_dupliquer").prop("hidden", !evt || !modifiable);
         $("#pl_evt_enregistrer, #pl_evt_realise_copier").prop("hidden", !modifiable);
@@ -2793,12 +2844,13 @@
     }
 
     function Lire_evt_modale() {
-        var jour_txt = $("#pl_evt_date").val();
+        var jour_txt = Modale_evt_collab.Lire_date("pl_evt_date");
         var debut = Lire_heure($("#pl_evt_debut").val()), fin = Lire_heure($("#pl_evt_fin").val());
         if (!jour_txt || debut === null || fin === null) { return {erreur: "Renseignez la date et les heures de début et de fin"}; }
         var jour = Parse_jour(jour_txt);
         var s = jour * 1440 + debut, e;
-        if (!$("#pl_evt_date_fin_div").prop("hidden") && $("#pl_evt_date_fin").val()) { e = Parse_jour($("#pl_evt_date_fin").val()) * 1440 + fin; }
+        var date_fin = Modale_evt_collab.Lire_date("pl_evt_date_fin");
+        if ($("#pl_evt_multi").prop("checked") && date_fin) { e = Parse_jour(date_fin) * 1440 + fin; }
         else { e = jour * 1440 + fin; if (e <= s) { e += 1440; } }
         if (e <= s) { return {erreur: "L'heure de fin doit être postérieure à l'heure de début"}; }
         var rd = Lire_heure($("#pl_evt_rdebut").val()), rf = Lire_heure($("#pl_evt_rfin").val());
@@ -2814,21 +2866,50 @@
         return {evt: {id: Evt_edite.id || 0, c: c, cat: cat, aff: $("#pl_evt_aff").val() ? +$("#pl_evt_aff").val() : null, t: $.trim($("#pl_evt_titre").val()), s: s, e: e, rs: rs, re: re}};
     }
 
+    function Maj_entete_evt() {
+        var c = S.collabs.get(+$("#pl_evt_collab").val());
+        var date = Modale_evt_collab.Lire_date("pl_evt_date"), jour = date ? Parse_jour(date) : null;
+        Modale_evt_collab.Entete("pl", {titre: $("#pl_modal_evt").data("titre"),
+                                        sous_titre: [c ? c.libelle : "", c && c.poste, jour !== null ? Texte_jour_long(jour) : ""].filter(Boolean).join(" · ")});
+    }
+
+    function Maj_frise_evt(evt) {
+        // Journée du collaborateur : ses autres évènements et l'évènement en cours de saisie
+        var c = S.collabs.get(evt.c), jour = Jour_de(evt.s), cat = S.cats.get(evt.cat);
+        var conflits = new Set(Conflits(evt).map(function(autre) { return autre.id; }));
+        var autres = Evts_de(evt.c, jour).filter(function(autre) { return autre.id !== evt.id; });
+        var total = 0;
+        autres.concat([evt]).forEach(function(e) { total += Signe_categorie(e.cat) * Minutes_dans_jour(e, jour); });
+        Modale_evt_collab.Frise("pl", {
+            jour: jour, titre: "Journée de " + (c ? (c.prenom || c.nom) : "ce collaborateur"), resume: Modale_evt_collab.Duree(total) + " comptabilisées",
+            courant: {s: evt.s, e: evt.e, couleur: cat && cat.couleur},
+            autres: autres.map(function(autre) { var cat_autre = S.cats.get(autre.cat); return {s: autre.s, e: autre.e, libelle: cat_autre ? cat_autre.nom : "", conflit: conflits.has(autre.id)}; })
+        });
+    }
+
     function Maj_info_evt() {
+        Maj_entete_evt();
         var lu = Lire_evt_modale(), $info = $("#pl_evt_info");
-        if (lu.erreur) { $info.attr("class", "pl-alerte attention").text(lu.erreur); return lu; }
+        if (lu.erreur) {
+            $info.attr("class", "pl-alerte attention").text(lu.erreur);
+            Modale_evt_collab.Maj_duree("pl", null);
+            return lu;
+        }
         var evt = lu.evt, cat = S.cats.get(evt.cat);
         var conflits = Conflits(evt);
-        var texte = "<strong>Durée : " + Duree(evt.e - evt.s) + "</strong>, " + (cat && cat.type === "ADDITION" ? "temps comptabilisé" : (cat && cat.type === "SOUSTRACTION" ? "temps soustrait" : "temps non comptabilisé")) + ".";
-        if (evt.rs !== null) { texte += " Réalisé : " + Duree(evt.re - evt.rs) + " (écart " + ((evt.re - evt.rs) - (evt.e - evt.s) >= 0 ? "+" : "") + Duree((evt.re - evt.rs) - (evt.e - evt.s)) + ")."; }
+        Modale_evt_collab.Maj_duree("pl", evt.e - evt.s);
+        Modale_evt_collab.Maj_realise("pl", evt.e - evt.s, evt.rs !== null ? evt.re - evt.rs : null);
+        Maj_frise_evt(evt);
+        var messages = [];
+        if (cat && cat.type !== "ADDITION") { messages.push(cat.type === "SOUSTRACTION" ? "Temps soustrait du temps de travail." : "Temps non comptabilisé dans le temps de travail."); }
         var contrat = Contrat_actif(evt.c, Jour_de(evt.s));
-        if (contrat === false) { texte += " <br><i class='fa fa-exclamation-triangle'></i> Cette date est en dehors des contrats du collaborateur."; }
+        if (contrat === false) { messages.push("<i class='fa fa-exclamation-triangle' aria-hidden='true'></i> Cette date est en dehors des contrats du collaborateur."); }
         if (conflits.length) {
-            texte += "<br><i class='fa fa-exclamation-triangle'></i> Chevauchement avec " + conflits.map(function(c) { return Heure(c.s) + "–" + Heure(c.e); }).join(", ") + ".";
-            $info.attr("class", "pl-alerte erreur").html(texte);
+            messages.push("<i class='fa fa-exclamation-triangle' aria-hidden='true'></i> Chevauchement avec " + conflits.map(function(c) { var cat_c = S.cats.get(c.cat); return (cat_c ? "« " + Echapper(cat_c.nom) + " » " : "") + Heure(c.s) + "–" + Heure(c.e); }).join(", ") + ".");
+            $info.attr("class", "pl-alerte erreur").html(messages.join("<br>"));
             lu.conflit = true;
         } else {
-            $info.attr("class", "pl-alerte" + (contrat === false ? " attention" : "")).html(texte);
+            $info.attr("class", "pl-alerte" + (contrat === false ? " attention" : "")).html(messages.join("<br>"));
         }
         Verifier_evt_modale(evt);
         return lu;
@@ -3658,7 +3739,7 @@
             if (evt) { Valider("Supprimer un évènement", [{type: "delete", id: evt.id, avant: Copie_evt(evt)}]); }
             $("#pl_modal_evt").modal("hide");
         });
-        $("#pl_evt_realise_copier").on("click", function() { $("#pl_evt_rdebut").val($("#pl_evt_debut").val()); $("#pl_evt_rfin").val($("#pl_evt_fin").val()); Maj_info_evt(); });
+        Modale_evt_collab.Brancher("pl", Maj_info_evt);
         $("#pl_modal_evt").on("keydown", function(e) { if (e.key === "Enter" && !$(e.target).closest(".select2-container").length && e.target.tagName !== "TEXTAREA" && e.target.tagName !== "BUTTON") { e.preventDefault(); Enregistrer_evt(false); } });
 
         $("#pl_lot_titre_coche").on("change", function() { $("#pl_lot_titre").prop("disabled", !this.checked); if (this.checked) { $("#pl_lot_titre").focus(); } });

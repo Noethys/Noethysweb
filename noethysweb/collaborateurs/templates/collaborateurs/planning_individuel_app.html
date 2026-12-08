@@ -196,45 +196,7 @@
 
 {# ------------------------------ Modales ------------------------------ #}
 
-<div class="modal fade pi-modal" id="pi_modal_evt" tabindex="-1" role="dialog" aria-labelledby="pi_modal_evt_titre">
-    <div class="modal-dialog modal-lg" role="document">
-        <div class="modal-content">
-            <div class="modal-header bg-lightblue">
-                <h5 class="modal-title"><strong id="pi_modal_evt_titre">Évènement</strong></h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Fermer la fenêtre"><span aria-hidden="true">&times;</span></button>
-            </div>
-            <div class="modal-body">
-                <div class="form-row">
-                    <div class="form-group col-md-6"><label for="pi_evt_cat">Catégorie</label><select id="pi_evt_cat" class="form-control"></select></div>
-                    <div class="form-group col-md-6"><label for="pi_evt_aff">Affectation</label><select id="pi_evt_aff" class="form-control"></select></div>
-                    <div class="form-group col-md-4"><label for="pi_evt_date">Date</label><input type="date" id="pi_evt_date" class="form-control"></div>
-                    <div class="form-group col-md-4"><label for="pi_evt_debut">Heure de début</label><input type="time" id="pi_evt_debut" class="form-control" step="300"></div>
-                    <div class="form-group col-md-4"><label for="pi_evt_fin">Heure de fin</label><input type="time" id="pi_evt_fin" class="form-control" step="300"></div>
-                    <div class="form-group col-md-4">
-                        <div class="custom-control custom-checkbox"><input type="checkbox" class="custom-control-input" id="pi_evt_multi"><label class="custom-control-label" for="pi_evt_multi">Se termine un autre jour</label></div>
-                    </div>
-                    <div class="form-group col-md-4" hidden><label for="pi_evt_date_fin">Date de fin</label><input type="date" id="pi_evt_date_fin" class="form-control"></div>
-                    <div class="form-group col-12"><label for="pi_evt_titre">Titre <span class="pl-muted">(facultatif)</span></label><input type="text" id="pi_evt_titre" class="form-control" maxlength="200"></div>
-                </div>
-                <fieldset class="pl-fieldset">
-                    <legend>Heures réalisées <span class="pl-muted">(facultatif)</span></legend>
-                    <div class="form-row align-items-end">
-                        <div class="form-group col-md-4"><label for="pi_evt_rdebut">Début réalisé</label><input type="time" id="pi_evt_rdebut" class="form-control" step="300"></div>
-                        <div class="form-group col-md-4"><label for="pi_evt_rfin">Fin réalisée</label><input type="time" id="pi_evt_rfin" class="form-control" step="300"></div>
-                        <div class="form-group col-md-4"><button type="button" class="btn btn-default btn-block" id="pi_evt_realise_copier">Réalisé = prévu</button></div>
-                    </div>
-                </fieldset>
-                <div class="pl-alerte" id="pi_evt_info" role="alert" aria-live="assertive"></div>
-                <div class="pl-alerte pi-evt-regles" id="pi_evt_regles" aria-live="polite" hidden></div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-outline-danger mr-auto" id="pi_evt_supprimer"><i class="fa fa-trash margin-r-5"></i>Supprimer</button>
-                <button type="button" class="btn btn-primary" id="pi_evt_valider"><i class="fa fa-check margin-r-5"></i>Enregistrer</button>
-                <button type="button" class="btn btn-danger" data-dismiss="modal"><i class="fa fa-times margin-r-5"></i>Annuler</button>
-            </div>
-        </div>
-    </div>
-</div>
+{% include "collaborateurs/modale_evenement.html" with p="pi" classe_modale="pi-modal" %}
 
 <div class="modal fade pi-modal" id="pi_modal_periode" tabindex="-1" role="dialog" aria-labelledby="pi_modal_periode_titre">
     <div class="modal-dialog modal-lg" role="document">
