@@ -225,7 +225,7 @@ class View(CustomView, TemplateView):
                 "nbre_conso": demande["nbre_conso"],
                 "periode": "Du %s au %s" % (demande["date_min"].strftime("%d/%m/%Y"), demande["date_max"].strftime("%d/%m/%Y")),
                 "action": """
-                    <div class="m-2">
+                    <div class="m-2 text-nowrap">
                         <button title='Consulter la demande' class='btn btn-default btn-xs' onclick='ouvre_modal_demande(%d)'><i class='fa fa-fw fa-search'></i></button>
                         <a type="button" class="btn btn-default btn-xs" href="%s" target="_blank" title="Ouvrir la fiche famille dans un nouvel onglet"><i class="fa fa-users"></i></a>
                     </div>""" % (index, reverse("famille_resume", args=[demande["inscription__famille_id"]])),
