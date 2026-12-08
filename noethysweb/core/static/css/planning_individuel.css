@@ -308,14 +308,6 @@
 .pi-per-total > span:first-child {grid-column: 1 / 4; color: var(--pl-muted, #5b6472);}
 #pi_per_total {color: #1d4f6d;}
 .pi-per-ajouter {padding-left: 0;}
-.pi-per-apercu {font-size: 14px;}
-.pl-evt-corps fieldset.pi-per-conflit {display: flex; gap: 10px; align-items: flex-start; margin-bottom: 1rem; font-size: 13px;}
-.pi-per-conflit[hidden] {display: none !important;}
-.pi-per-conflit > .fa {margin-top: 3px;}
-.pi-per-conflit-titre {margin: 0 0 6px;}
-.pi-per-conflit-choix {display: flex; flex-wrap: wrap; gap: 4px 20px;}
-.pl-evt-corps .pi-per-conflit-choix label.custom-control-label {font-weight: 400;}
-.pi-per-conflit-detail {opacity: 0.8;}
 @media (max-width: 575px) {
     /* Écran étroit : le nom de la plage passe sur sa propre ligne, les heures prennent toute la largeur */
     .pi-per-ligne {grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 48px 34px; gap: 4px 6px; padding: 6px 8px;}
@@ -323,3 +315,4 @@
     .pi-per-entetes > span:first-child {display: none;}
     .pi-per-total > span:first-child {grid-column: 1 / 3;}
 }
+

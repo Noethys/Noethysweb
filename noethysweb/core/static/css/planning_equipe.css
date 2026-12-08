@@ -633,7 +633,7 @@
 .pl-evt-entete .modal-title {margin: 0; font-size: 19px; font-weight: 700;}
 .pl-evt-soustitre {margin: 2px 0 0; font-size: 14px; color: rgba(255, 255, 255, 0.9); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
 .pl-evt-entete .close {align-self: flex-start;}
-.pl-evt-corps label:not(.custom-control-label) {display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; margin-bottom: 5px;}
+.pl-evt-corps label:not(.custom-control-label):not(.smp-item) {display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; margin-bottom: 5px;}
 .pl-evt-corps label .fa {width: 14px; text-align: center; color: var(--pl-muted, #5b6472);}
 .pl-evt-horaires {display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap;}
 .pl-evt-champ-date {width: 190px;}
@@ -671,3 +671,20 @@
     .pl-evt-champ-date {width: 100%;}
     .pl-evt-realise-corps {padding-left: 14px;}
 }
+
+/* Éléments communs aux fenêtres de saisie (planning général et individuel) : rubriques, jours déjà occupés, résumé */
+.pi-per-apercu {font-size: 14px;}
+.pl-evt-corps fieldset.pi-per-conflit {display: flex; gap: 10px; align-items: flex-start; margin-bottom: 1rem; font-size: 13px;}
+.pi-per-conflit[hidden] {display: none !important;}
+.pi-per-conflit > .fa {margin-top: 3px;}
+.pi-per-conflit-titre {margin: 0 0 6px;}
+.pi-per-conflit-choix {display: flex; flex-wrap: wrap; gap: 4px 20px;}
+.pl-evt-corps .pi-per-conflit-choix label.custom-control-label {font-weight: 400;}
+.pi-per-conflit-detail {opacity: 0.8;}
+.pl-evt-corps .pi-per-rubrique {display: flex; align-items: center; gap: 6px; margin-bottom: 5px; font-size: 13px; font-weight: 600;}
+.pl-evt-corps .pi-per-rubrique .fa {width: 14px; text-align: center; color: var(--pl-muted, #5b6472);}
+.pl-ls-periode {display: flex; align-items: center; gap: 8px; margin-top: 8px;}
+.pl-ls-periode[hidden] {display: none;}
+.pl-ls-periode span {color: #9aa4b2;}
+.pl-ls-choix {margin: -6px 0 12px; padding: 8px 10px; border: 1px solid var(--pl-bordure, #e2e6ec); border-radius: 10px;}
+.pl-evt-corps .pl-ls-choix label:not(.custom-control-label):not(.smp-item) {margin: 0; font-size: 14px; font-weight: 400;}

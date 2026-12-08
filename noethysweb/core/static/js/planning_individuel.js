@@ -1506,24 +1506,61 @@
         if (!Modifiable()) { return; }
         Fermer_menu();
         var jours = Jours_selectionnes();
-        var portee = jours.length ? (jours.length === 1 ? Texte_jour_long(jours[0]) : "Du " + Texte_jour_court(jours[0]) + " au " + Texte_jour_court(jours[jours.length - 1]) + " (" + Pluriel(jours.length, "jour") + ")")
-                                  : "Toute la période " + S.periode.libelle;
-        $("#pi_mod_intro").text(portee);
+        var portee = jours.length ? (jours.length === 1 ? Texte_jour_long(jours[0]) : "du " + Texte_jour_court(jours[0]) + " au " + Texte_jour_court(jours[jours.length - 1]) + " · " + Pluriel(jours.length, "jour"))
+                                  : "toute la période " + S.periode.libelle;
+        $("#pi_mod_intro").text([S.collab.nom + (S.collab.prenom ? " " + S.collab.prenom : ""), portee].join(" · "));
         Frise_modele().reinitialiser();
         // Présélection du modèle de planning par défaut du contrat en cours au premier jour concerné
         var premier = Jours_modele()[0], contrat = S.contrats.filter(function(c) { return c.d <= premier && (c.f === null || c.f >= premier); })[0];
         Selecteur_modele().reinitialiser(contrat && contrat.modele ? [contrat.modele] : []);
         Frise_modele().maj();
-        $("input[name='pi_mod_conflit'][value='ignorer']").prop("checked", true);
-        $("#pi_mod_apercu").prop("hidden", true).text("");
+        $("#pi_mod_conflit_ignorer").prop("checked", true);
+        Maj_conflits_modele();
+        Afficher_apercu_modele(null);
         $("#pi_modal_modele").modal("show");
+    }
+    function Maj_conflits_modele() {
+        // Question sur les jours déjà occupés : affichée seulement si la période en contient
+        var occupes = Jours_modele().filter(function(j) { return Evts_du_jour(j, true).length; });
+        $("#pi_mod_conflit_bloc").prop("hidden", !occupes.length);
+        if (occupes.length) {
+            $("#pi_mod_conflit_titre").text(occupes.length > 1 ? occupes.length + " jours ont déjà des évènements" : "1 jour a déjà des évènements");
+            $("#pi_mod_conflit_jours").text("(" + occupes.slice(0, 5).map(Texte_jour_court).join(", ") + (occupes.length > 5 ? "…" : "") + ")");
+        }
+    }
+    function Afficher_apercu_modele(etat) {
+        // etat : null (calcul en cours), {erreur}, ou la réponse du serveur en mode aperçu
+        var $ap = $("#pi_mod_apercu"), $valider = $("#pi_mod_valider");
+        if (!Selecteur_modele().selection().length) {
+            $ap.attr("class", "pl-alerte attention pi-per-apercu").text("Cochez au moins un modèle.");
+            $valider.prop("disabled", true); $("#pi_mod_valider_texte").text("Appliquer");
+            return;
+        }
+        if (!etat) { $ap.attr("class", "pl-alerte pl-alerte-info pi-per-apercu").text("Calcul de l'aperçu…"); $valider.prop("disabled", true); return; }
+        if (etat.erreur) { $ap.attr("class", "pl-alerte erreur pi-per-apercu").text(etat.erreur); $valider.prop("disabled", true); return; }
+        var html = "<strong>" + (etat.nbre_crees ? Pluriel(etat.nbre_crees, "évènement sera créé", "évènements seront créés") : "Aucun évènement ne sera créé") + "</strong>";
+        if (etat.nbre_supprimes) { html += " · " + Pluriel(etat.nbre_supprimes, "évènement supprimé", "évènements supprimés"); }
+        if (etat.nbre_ignores) { html += " · " + Pluriel(etat.nbre_ignores, "ignoré") + " (chevauchement)"; }
+        if (etat.nbre_hors_contrat) { html += " · " + etat.nbre_hors_contrat + " hors contrat"; }
+        (etat.messages_restriction || []).forEach(function(message) { html += "<br>" + Echapper(message) + "."; });
+        $ap.attr("class", "pl-alerte " + (etat.nbre_crees || etat.nbre_supprimes ? "pl-alerte-info" : "attention") + " pi-per-apercu").html(html);
+        $valider.prop("disabled", !etat.nbre_crees && !etat.nbre_supprimes);
+        $("#pi_mod_valider_texte").text(etat.nbre_crees ? "Appliquer " + Pluriel(etat.nbre_crees, "évènement") : "Appliquer");
+    }
+    var minuteur_apercu_modele = null, numero_apercu_modele = 0;
+    function Demander_apercu_modele() {
+        // Aperçu recalculé automatiquement (avec un court délai) à chaque changement
+        clearTimeout(minuteur_apercu_modele);
+        Afficher_apercu_modele(null);
+        if (!Selecteur_modele().selection().length) { return; }
+        minuteur_apercu_modele = setTimeout(function() { Envoyer_modele(true); }, 300);
     }
     var selecteur_modele = null;
     function Selecteur_modele() {
         if (!selecteur_modele) {
             selecteur_modele = SelecteurModelesPlanning({conteneur: "#pi_mod_modeles", url: CFG.urls.liste_modeles, csrf: CFG.csrf, parametres: function() {
                 return {collaborateurs: [CFG.idcollaborateur || (S.collab && S.collab.id)].filter(Boolean), date: Iso_jour(Jours_modele()[0])};
-            }, change: function() { Frise_modele().maj(); $("#pi_mod_apercu").prop("hidden", true); }});
+            }, change: function() { Frise_modele().maj(); Demander_apercu_modele(); }});
         }
         return selecteur_modele;
     }
@@ -1535,15 +1572,16 @@
     }
     function Frise_modele() {
         if (!frise_modele) {
-            frise_modele = FriseModelesPlanning({conteneur: "#pi_mod_frise", url: CFG.urls.frise, csrf: CFG.csrf, parametres: function() {
+            frise_modele = FriseModelesPlanning({conteneur: "#pi_mod_frise", url: CFG.urls.frise, csrf: CFG.csrf, titre: false, parametres: function() {
                 return {modeles: Selecteur_modele().selection(), dates: Jours_modele().map(Iso_jour)};
-            }, change: function() { $("#pi_mod_apercu").prop("hidden", true); }});
+            }, change: function() { Demander_apercu_modele(); }, affichage: function(visible) { $("#pi_mod_frise_groupe").prop("hidden", !visible); }});
         }
         return frise_modele;
     }
     function Envoyer_modele(apercu) {
         var modeles = Selecteur_modele().selection();
-        if (!modeles.length) { $("#pi_mod_apercu").prop("hidden", false).text("Cochez au moins un modèle."); return; }
+        if (!modeles.length) { Afficher_apercu_modele(null); return; }
+        var numero = apercu ? ++numero_apercu_modele : numero_apercu_modele;
         var jours = Jours_modele();
         if (!apercu && (envoi_en_cours || File_envoi.length)) { toastr.info("Enregistrement en cours, réessayez dans un instant"); return; }
         Ajax(CFG.urls.modele, {idcollaborateur: CFG.idcollaborateur, modeles: JSON.stringify(modeles), dates: JSON.stringify(jours.map(Iso_jour)),
@@ -1554,11 +1592,11 @@
                         (data.nbre_ignores ? ", " + Pluriel(data.nbre_ignores, "ignoré") + " (chevauchement)" : "") +
                         (data.nbre_hors_contrat ? ", " + data.nbre_hors_contrat + " hors contrat" : "") + ".";
             (data.messages_restriction || []).forEach(function(message) { texte += " " + message + "."; });
-            if (apercu) { $("#pi_mod_apercu").prop("hidden", false).text(texte); return; }
+            if (apercu) { if (numero === numero_apercu_modele) { Afficher_apercu_modele(data); } return; }
             $("#pi_modal_modele").modal("hide");
             toastr.success(texte);
             Charger(S.periode.annee, S.periode.type, true);
-        }).fail(function(xhr) { $("#pi_mod_apercu").prop("hidden", false).text(Message_erreur(xhr)); });
+        }).fail(function(xhr) { if (!apercu || numero === numero_apercu_modele) { Afficher_apercu_modele({erreur: Message_erreur(xhr)}); } });
     }
 
     // ------------------------------------------------------------------ Ajustements, reports et paramètres
@@ -2017,7 +2055,7 @@
         $("#pi_lot_valider").on("click", Valider_lot);
 
         // Modale modèle
-        $("#pi_mod_btn_apercu").on("click", function() { Envoyer_modele(true); });
+        $("#pi_modal_modele").on("change", "input[name='pi_mod_conflit']", Demander_apercu_modele);
 
         $("#pi_mod_valider").on("click", function() { Envoyer_modele(false); });
 

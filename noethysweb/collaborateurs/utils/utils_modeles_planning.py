@@ -161,6 +161,23 @@ class Generateur():
                     resultats.append((date, ligne))
         return resultats
 
+    def Get_detail_semaine(self, modele=None, lundi=None, lignes=[], dates_concernees=set()):
+        """ Evènements qui seront créés chaque jour de la semaine (affichés dans l'infobulle de la frise) """
+        semaine = self.Semaine(modele, lundi)
+        jours = []
+        for numero in range(7):
+            date = lundi + datetime.timedelta(days=numero)
+            if date not in dates_concernees:
+                jours.append({"date": str(date), "hors": True})
+                continue
+            est_ferie = self.calendrier.Est_ferie(date)
+            est_vacances = self.calendrier.Est_vacances(date)
+            jours.append({"date": str(date), "ferie": bool(est_ferie), "lignes": [{
+                "debut": ligne.heure_debut.strftime("%H:%M"), "fin": ligne.heure_fin.strftime("%H:%M"),
+                "categorie": ligne.type_evenement.nom if ligne.type_evenement else "", "couleur": ligne.type_evenement.couleur if ligne.type_evenement else "#3c8dbc",
+                "titre": ligne.titre or ""} for ligne in lignes if Is_ligne_applicable(ligne, date, semaine, est_vacances, est_ferie)]})
+        return {"semaine": semaine, "jours": jours}
+
     def Memoriser_ancrages(self):
         """ Mémorise le repère utilisé pour proposer la suite du cycle lors de la prochaine application """
         for modele in self.modeles:
@@ -174,9 +191,13 @@ class Generateur():
         semaines = [{"lundi": str(lundi), "num": lundi.isocalendar()[1], "annee": lundi.isocalendar()[0],
                      "vacances": self.calendrier.Est_semaine_vacances(lundi),
                      "jours_vacances": sum(1 for n in range(7) if self.calendrier.Est_vacances(lundi + datetime.timedelta(days=n)))} for lundi in lundis]
-        nbre_lignes = {}
-        for ligne in LigneModelePlanningCollaborateur.objects.filter(modele__in=self.modeles).values("modele_id", "periode"):
-            nbre_lignes.setdefault(ligne["modele_id"], []).append(ligne["periode"])
+        nbre_lignes, lignes_modeles = {}, {}
+        dict_modeles = {modele.pk: modele for modele in self.modeles}
+        for ligne in LigneModelePlanningCollaborateur.objects.select_related("type_evenement").filter(modele__in=self.modeles).order_by("heure_debut"):
+            ligne.modele = dict_modeles[ligne.modele_id]
+            nbre_lignes.setdefault(ligne.modele_id, []).append(ligne.periode)
+            lignes_modeles.setdefault(ligne.modele_id, []).append(ligne)
+        dates_concernees = set(self.dates)
 
         modeles, alertes = [], []
         for modele in sorted(self.modeles, key=lambda m: m.nom):
@@ -190,7 +211,7 @@ class Generateur():
                 "id": modele.pk, "nom": modele.nom, "nb_semaines": modele.nb_semaines, "reperage": modele.reperage,
                 "vacances_cycle": modele.vacances_cycle, "libelle_cycle": modele.Get_libelle_cycle(), "noms_semaines": noms,
                 "depart_modifiable": bool(ancrage), "depart": depart, "origine_depart": Get_origine_depart(modele, self.departs.get(modele.pk)),
-                "valeurs": valeurs,
+                "valeurs": valeurs, "details": [self.Get_detail_semaine(modele, lundi, lignes_modeles.get(modele.pk, []), dates_concernees) for lundi in lundis],
             })
 
             # Alertes

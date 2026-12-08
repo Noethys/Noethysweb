@@ -2449,6 +2449,7 @@
         // Barre d'actions de la sélection
         $("#pl_barre_sel").on("click", "[data-sel-action]", function() {
             var action = this.getAttribute("data-sel-action");
+            if (action === "modele") { Ouvrir_lot_serveur("modele", Selection_modifiable()); }
             if (action === "lot") { Ouvrir_lot(); }
             if (action === "dupliquer") { Dupliquer_selection(); }
             if (action === "realise") { Realise_egal_prevu(Selection_modifiable()); }
@@ -3044,22 +3045,39 @@
     }
 
     // ------------------------------------------------------------------ Appliquer un modèle / copier une période (côté serveur)
-    var LS_mode = "modele";
-    function Ouvrir_lot_serveur(mode) {
+    var LS_mode = "modele", LS_cible = null;
+    function Ouvrir_lot_serveur(mode, evts_selection) {
+        // evts_selection : évènements sélectionnés (barre flottante) dont on reprend les collaborateurs et les dates
         LS_mode = mode;
-        var collabs = Collabs_visibles().filter(Est_modifiable);
         if (mode === "modele" && !S.modeles.length) {
             bootbox.alert("Aucun modèle de planning n'a été créé. Vous pouvez en créer dans le menu Paramétrage > Collaborateurs > Modèles de plannings.");
             return;
         }
+        LS_cible = null;
+        if (evts_selection && evts_selection.length) {
+            var jours_sel = new Set(), collabs_sel = new Set();
+            evts_selection.forEach(function(evt) {
+                collabs_sel.add(evt.c);
+                for (var j = Jour_de(evt.s); j <= Jour_de(evt.e - 1); j++) { jours_sel.add(j); }
+            });
+            LS_cible = {jours: Array.from(jours_sel).sort(function(x, y) { return x - y; }), collabs: Array.from(collabs_sel).filter(Est_modifiable)};
+        }
+        var collabs = Collabs_visibles().filter(Est_modifiable);
         $("#pl_ls_titre").text(mode === "modele" ? "Appliquer un modèle de planning" : "Copier une période");
         $("#pl_ls_modele_div").prop("hidden", mode !== "modele");
         $("#pl_ls_copie_div").prop("hidden", mode !== "copie");
         $("#pl_ls_dates_div").prop("hidden", mode !== "modele");
         Frise_ls().reinitialiser();
-        $("#pl_ls_dates_info").text(V.dates.length + " date" + (V.dates.length > 1 ? "s" : "") + (V.dates.length ? " (du " + Texte_jour_fr(V.dates[0]) + " au " + Texte_jour_fr(V.dates[V.dates.length - 1]) + ")" : ""));
-        $("#pl_ls_periode_debut").val(V.dates.length ? Iso_jour(V.dates[0]) : "");
-        $("#pl_ls_periode_fin").val(V.dates.length ? Iso_jour(V.dates[V.dates.length - 1]) : "");
+
+        // Dates
+        var options_dates = "";
+        if (LS_cible) { options_dates += "<option value='selection'>Dates des évènements sélectionnés (" + LS_cible.jours.length + ")</option>"; }
+        options_dates += "<option value='affichees'>Dates affichées (" + V.dates.length + ")</option><option value='periode'>Période personnalisée…</option>";
+        Select2_ls($("#pl_ls_dates").html(options_dates).val(LS_cible ? "selection" : "affichees"));
+        var jours_init = LS_cible ? LS_cible.jours : V.dates;
+        $("#pl_ls_periode_debut").val(jours_init.length ? Iso_jour(jours_init[0]) : "");
+        $("#pl_ls_periode_fin").val(jours_init.length ? Iso_jour(jours_init[jours_init.length - 1]) : "");
+        $("#pl_ls_periode_div").prop("hidden", true);
         if (mode === "copie" && V.dates.length) {
             var debut = V.dates[0], fin = V.dates[V.dates.length - 1];
             $("#pl_ls_source_debut").val(Iso_jour(debut));
@@ -3067,29 +3085,41 @@
             var duree = fin - debut + 1;
             $("#pl_ls_destination").val(Iso_jour(debut + Math.ceil(duree / 7) * 7));
         }
-        $("#pl_ls_collabs_info").text(collabs.length + " collaborateur" + (collabs.length > 1 ? "s" : "") + " modifiable" + (collabs.length > 1 ? "s" : ""));
-        $("#pl_ls_collabs_choix").html(collabs.map(function(c) { return "<label><input type='checkbox' value='" + c + "' checked>" + Echapper(S.collabs.get(c).libelle) + "</label>"; }).join("")).prop("hidden", true);
-        $("input[name='pl_ls_collabs'][value='affiches']").prop("checked", true);
-        $("input[name='pl_ls_dates'][value='selection']").prop("checked", true);
-        $("input[name='pl_ls_conflit'][value='ignorer']").prop("checked", true);
-        $("#pl_ls_apercu").prop("hidden", true).empty();
-        $("#pl_ls_valider").html("<i class='fa fa-check margin-r-5'></i>" + (mode === "modele" ? "Appliquer" : "Copier"));
+
+        // Collaborateurs
+        var options_collabs = "";
+        if (LS_cible) { options_collabs += "<option value='selection'>Collaborateurs des évènements sélectionnés (" + LS_cible.collabs.length + ")</option>"; }
+        options_collabs += "<option value='affiches'>Collaborateurs affichés (" + collabs.length + ")</option><option value='choix'>Choisir…</option>";
+        Select2_ls($("#pl_ls_collabs").html(options_collabs).val(LS_cible ? "selection" : "affiches"));
+        var coches = new Set(LS_cible ? LS_cible.collabs : collabs);
+        $("#pl_ls_collabs_choix").html(collabs.map(function(c) {
+            return "<label><input type='checkbox' value='" + c + "'" + (coches.has(c) ? " checked" : "") + ">" + Echapper(S.collabs.get(c).libelle) + "</label>";
+        }).join("")).prop("hidden", true);
+
+        $("#pl_ls_conflit_ignorer").prop("checked", true);
+        $("#pl_ls_valider").data("verbe", mode === "modele" ? "Appliquer" : "Copier");
         if (mode === "modele") { Selecteur_ls().reinitialiser(); }
+        Maj_lot_serveur();
         $("#pl_modal_lot_serveur").modal("show");
+    }
+    function Select2_ls($select) {
+        if ($select.data("select2")) { $select.select2("destroy"); }
+        $select.select2({theme: "bootstrap4", width: "100%", language: "fr", minimumResultsForSearch: Infinity, dropdownParent: $("#pl_modal_lot_serveur")});
     }
 
     var selecteur_ls = null;
     function Collabs_lot_serveur() {
-        return $("input[name='pl_ls_collabs']:checked").val() === "choix"
-            ? $("#pl_ls_collabs_choix input:checked").map(function() { return +this.value; }).get()
-            : Collabs_visibles().filter(Est_modifiable);
+        var choix = $("#pl_ls_collabs").val();
+        if (choix === "selection" && LS_cible) { return LS_cible.collabs.slice(); }
+        if (choix === "choix") { return $("#pl_ls_collabs_choix input:checked").map(function() { return +this.value; }).get(); }
+        return Collabs_visibles().filter(Est_modifiable);
     }
     function Selecteur_ls() {
         if (!selecteur_ls) {
             selecteur_ls = SelecteurModelesPlanning({conteneur: "#pl_ls_modeles", url: CFG.urls.liste_modeles, csrf: CFG.csrf, parametres: function() {
                 var jours = Jours_lot_serveur();
                 return {collaborateurs: Collabs_lot_serveur(), date: jours.erreur ? "" : Iso_jour(jours[0])};
-            }, change: function() { $("#pl_ls_apercu").prop("hidden", true); Frise_ls().maj(); }});
+            }, change: function() { Frise_ls().maj(); Demander_apercu_ls(); }});
         }
         return selecteur_ls;
     }
@@ -3097,19 +3127,19 @@
     var frise_ls = null;
     function Frise_ls() {
         if (!frise_ls) {
-            frise_ls = FriseModelesPlanning({conteneur: "#pl_ls_frise", url: CFG.urls.frise, csrf: CFG.csrf, parametres: function() {
+            frise_ls = FriseModelesPlanning({conteneur: "#pl_ls_frise", url: CFG.urls.frise, csrf: CFG.csrf, titre: false, parametres: function() {
                 if (LS_mode !== "modele") { return null; }
                 var jours = Jours_lot_serveur();
                 if (jours.erreur) { return null; }
                 return {modeles: Selecteur_ls().selection(), dates: jours.map(Iso_jour)};
-            }, change: function() { $("#pl_ls_apercu").prop("hidden", true); }});
+            }, change: function() { Demander_apercu_ls(); }, affichage: function(visible) { $("#pl_ls_frise_groupe").prop("hidden", !visible); }});
         }
         return frise_ls;
     }
 
     function Jours_lot_serveur() {
-        var jours = V.dates.slice();
-        if ($("input[name='pl_ls_dates']:checked").val() === "periode") {
+        var choix = $("#pl_ls_dates").val(), jours = choix === "selection" && LS_cible ? LS_cible.jours.slice() : V.dates.slice();
+        if (choix === "periode") {
             var d = $("#pl_ls_periode_debut").val(), f = $("#pl_ls_periode_fin").val();
             if (!d || !f || f < d) { return {erreur: "Période incorrecte"}; }
             jours = [];
@@ -3121,11 +3151,9 @@
     }
 
     function Parametres_lot_serveur() {
-        var collabs = $("input[name='pl_ls_collabs']:checked").val() === "choix"
-            ? $("#pl_ls_collabs_choix input:checked").map(function() { return +this.value; }).get()
-            : Collabs_visibles().filter(Est_modifiable);
+        var collabs = Collabs_lot_serveur();
         if (!collabs.length) { return {erreur: "Aucun collaborateur modifiable sélectionné"}; }
-        var p = {collaborateurs: JSON.stringify(collabs), conflit: $("input[name='pl_ls_conflit']:checked").val()};
+        var p = {collaborateurs: JSON.stringify(collabs), conflit: $("input[name='pl_ls_conflit']:checked").val() || "ignorer"};
         if (LS_mode === "modele") {
             var modeles = Selecteur_ls().selection();
             if (!modeles.length) { return {erreur: "Cochez au moins un modèle"}; }
@@ -3145,28 +3173,89 @@
             p.jours = [];
             for (var k = 0; k <= duree; k++) { p.jours.push(debut_dest + k); }
         }
+        p.collabs = collabs;
         return p;
+    }
+
+    function Maj_lot_serveur() {
+        // En-tête, choix affichés, jours déjà occupés, puis aperçu
+        var collabs = Collabs_lot_serveur(), p = Parametres_lot_serveur(), jours = p.jours || (LS_mode === "modele" ? Jours_lot_serveur() : []);
+        $("#pl_ls_periode_div").prop("hidden", $("#pl_ls_dates").val() !== "periode");
+        $("#pl_ls_collabs_choix").prop("hidden", $("#pl_ls_collabs").val() !== "choix");
+        var morceaux = [collabs.length + " collaborateur" + (collabs.length > 1 ? "s" : "")];
+        if (jours.length && !jours.erreur) {
+            var plage = jours.length > 1 ? "du " + Texte_jour_court(jours[0]) + " au " + Texte_jour_court(jours[jours.length - 1]) : Texte_jour_court(jours[0]);
+            morceaux.push(LS_mode === "copie" ? "vers " + (jours.length > 1 ? "la période " : "le ") + plage : plage);
+            morceaux.push(jours.length + " date" + (jours.length > 1 ? "s" : ""));
+        }
+        $("#pl_ls_intro").text(morceaux.join(" · "));
+
+        // Journées déjà occupées (connues seulement pour les dates chargées dans le planning)
+        var $bloc = $("#pl_ls_conflit_bloc");
+        if (!jours.length || jours.erreur || !collabs.length) { $bloc.prop("hidden", true); }
+        else {
+            var non_chargees = jours.some(function(j) { return V.dates.indexOf(j) < 0; });
+            var occupees = [];
+            collabs.forEach(function(c) {
+                var liste = jours.filter(function(j) { return V.dates.indexOf(j) >= 0 && Evts_de(c, j).length; });
+                if (liste.length) { occupees.push({c: c, jours: liste}); }
+            });
+            var total = occupees.reduce(function(t, o) { return t + o.jours.length; }, 0);
+            $bloc.prop("hidden", !total && !non_chargees);
+            if (total) {
+                $("#pl_ls_conflit_titre").text(total > 1 ? total + " journées de collaborateurs ont déjà des évènements" : "1 journée de collaborateur a déjà des évènements");
+                $("#pl_ls_conflit_detail").text("(" + occupees.slice(0, 3).map(function(o) {
+                    return S.collabs.get(o.c).libelle + " : " + o.jours.slice(0, 3).map(Texte_jour_court).join(", ") + (o.jours.length > 3 ? "…" : "");
+                }).join(" ; ") + (occupees.length > 3 ? " ; …" : "") + (non_chargees ? " ; d'autres dates ne sont pas affichées dans le planning" : "") + ")");
+            } else if (non_chargees) {
+                $("#pl_ls_conflit_titre").text("Des évènements existent peut-être déjà");
+                $("#pl_ls_conflit_detail").text("(certaines dates ne sont pas affichées dans le planning)");
+            }
+        }
+        Demander_apercu_ls();
+    }
+
+    var minuteur_apercu_ls = null, numero_apercu_ls = 0;
+    function Afficher_apercu_ls(etat) {
+        // etat : null (calcul en cours), {erreur} ou la réponse du serveur en mode aperçu
+        var $ap = $("#pl_ls_apercu"), $valider = $("#pl_ls_valider"), verbe = $valider.data("verbe") || "Appliquer";
+        if (!etat) { $ap.attr("class", "pl-alerte pi-per-apercu").text("Calcul de l'aperçu…"); $valider.prop("disabled", true); return; }
+        if (etat.erreur) { $ap.attr("class", "pl-alerte attention pi-per-apercu").text(etat.erreur + "."); $valider.prop("disabled", true); $("#pl_ls_valider_texte").text(verbe); return; }
+        var html = "<strong>" + (etat.nbre_crees ? etat.nbre_crees + " évènement" + (etat.nbre_crees > 1 ? "s seront créés" : " sera créé") : "Aucun évènement ne sera créé") + "</strong>";
+        if (etat.nbre_supprimes) { html += " · " + etat.nbre_supprimes + " évènement" + (etat.nbre_supprimes > 1 ? "s existants supprimés" : " existant supprimé"); }
+        if (etat.nbre_ignores) { html += " · " + etat.nbre_ignores + " ignoré" + (etat.nbre_ignores > 1 ? "s" : "") + " (chevauchement)"; }
+        if (etat.nbre_hors_contrat) { html += " · " + etat.nbre_hors_contrat + " hors contrat"; }
+        if (etat.nbre_crees || etat.nbre_supprimes) { html += ". L'opération pourra être annulée (Ctrl+Z)."; }
+        (etat.messages_restriction || []).forEach(function(message) { html += "<br><i class='fa fa-exclamation-triangle margin-r-5' aria-hidden='true'></i>" + Echapper(message) + "."; });
+        $ap.attr("class", "pl-alerte " + (etat.nbre_crees || etat.nbre_supprimes ? "" : "attention ") + "pi-per-apercu").html(html);
+        $valider.prop("disabled", !etat.nbre_crees && !etat.nbre_supprimes);
+        $("#pl_ls_valider_texte").text(etat.nbre_crees ? verbe + " " + etat.nbre_crees + " évènement" + (etat.nbre_crees > 1 ? "s" : "") : verbe);
+    }
+    function Demander_apercu_ls() {
+        // Aperçu recalculé automatiquement (avec un court délai) à chaque changement
+        clearTimeout(minuteur_apercu_ls);
+        var p = Parametres_lot_serveur();
+        if (p.erreur) { Afficher_apercu_ls(p); return; }
+        Afficher_apercu_ls(null);
+        minuteur_apercu_ls = setTimeout(function() { Executer_lot_serveur(true); }, 300);
     }
 
     function Executer_lot_serveur(apercu) {
         var p = Parametres_lot_serveur();
-        if (p.erreur) { toastr.warning(p.erreur); return; }
+        if (p.erreur) { if (apercu) { Afficher_apercu_ls(p); } else { toastr.warning(p.erreur); } return; }
         var jours = p.jours;
         delete p.jours;
+        delete p.collabs;
         p.apercu = apercu ? "true" : "false";
-        var $bouton = apercu ? $("#pl_ls_btn_apercu") : $("#pl_ls_valider");
-        $bouton.prop("disabled", true);
+        var numero = apercu ? ++numero_apercu_ls : numero_apercu_ls;
+        if (!apercu) { $("#pl_ls_valider").prop("disabled", true); }
         Ajax(LS_mode === "modele" ? CFG.urls.modele : CFG.urls.copie, p).done(function(data) {
-            var texte = "<strong>" + data.nbre_crees + " évènement" + (data.nbre_crees > 1 ? "s" : "") + (apercu ? " seront créés" : " créé" + (data.nbre_crees > 1 ? "s" : "")) + "</strong>";
-            if (data.nbre_supprimes) { texte += ", " + data.nbre_supprimes + " évènement" + (data.nbre_supprimes > 1 ? "s" : "") + " existant" + (data.nbre_supprimes > 1 ? "s" : "") + (apercu ? " seront supprimés" : " supprimé" + (data.nbre_supprimes > 1 ? "s" : "")); }
+            if (apercu) { if (numero === numero_apercu_ls) { Afficher_apercu_ls(data); } return; }
+            var texte = data.nbre_crees + " évènement" + (data.nbre_crees > 1 ? "s créés" : " créé");
+            if (data.nbre_supprimes) { texte += ", " + data.nbre_supprimes + " évènement" + (data.nbre_supprimes > 1 ? "s existants supprimés" : " existant supprimé"); }
             if (data.nbre_ignores) { texte += ", " + data.nbre_ignores + " ignoré" + (data.nbre_ignores > 1 ? "s" : "") + " (chevauchement)"; }
             if (data.nbre_hors_contrat) { texte += ", " + data.nbre_hors_contrat + " hors contrat"; }
             texte += ".";
-            (data.messages_restriction || []).forEach(function(message) { texte += "<br><i class='fa fa-exclamation-triangle margin-r-5'></i>" + Echapper(message) + "."; });
-            if (apercu) {
-                $("#pl_ls_apercu").html(texte + " L'opération pourra être annulée (Ctrl+Z).").attr("class", "pl-alerte mt-3" + (data.nbre_supprimes ? " attention" : "")).prop("hidden", false);
-                return;
-            }
             // Mise à jour locale et ajout dans l'historique d'annulation (déjà enregistré côté serveur)
             var changements = [];
             data.supprimes.forEach(function(e) {
@@ -3183,7 +3272,7 @@
             Reindexer();
             Valider(LS_mode === "modele" ? "Appliquer un modèle de planning" : "Copier une période", changements, true);
             $("#pl_modal_lot_serveur").modal("hide");
-            toastr.success(texte.replace(/<[^>]+>/g, ""));
+            toastr.success(texte);
             if (LS_mode === "copie") {
                 var nouvelles = jours.filter(function(j) { return V.dates.indexOf(j) < 0; });
                 if (nouvelles.length && V.dates.length + nouvelles.length <= 62) {
@@ -3192,8 +3281,10 @@
                 }
             }
         }).fail(function(xhr) {
+            if (apercu) { if (numero === numero_apercu_ls) { Afficher_apercu_ls({erreur: Message_erreur(xhr)}); } return; }
             toastr.error(Message_erreur(xhr));
-        }).always(function() { $bouton.prop("disabled", false); });
+            $("#pl_ls_valider").prop("disabled", false);
+        });
     }
 
     // ------------------------------------------------------------------ Notes
@@ -3758,11 +3849,12 @@
         });
         $("#pl_dup_valider").on("click", Valider_dupliquer);
 
-        $("input[name='pl_ls_collabs']").on("change", function() { $("#pl_ls_collabs_choix").prop("hidden", this.value !== "choix"); });
-        $("#pl_modal_lot_serveur").on("change", "input", function() { $("#pl_ls_apercu").prop("hidden", true); });
-        $("#pl_modal_lot_serveur").on("change", "input[name='pl_ls_dates'], #pl_ls_periode_debut, #pl_ls_periode_fin", function() { if (LS_mode === "modele") { Frise_ls().maj(); Selecteur_ls().maj(); } });
-        $("#pl_modal_lot_serveur").on("change", "input[name='pl_ls_collabs'], #pl_ls_collabs_choix input", function() { if (LS_mode === "modele") { Selecteur_ls().maj(); } });
-        $("#pl_ls_btn_apercu").on("click", function() { Executer_lot_serveur(true); });
+        // Fenêtre "Appliquer un modèle / copier une période"
+        $("#pl_modal_lot_serveur").on("change", "#pl_ls_dates, #pl_ls_periode_debut, #pl_ls_periode_fin", function() { if (LS_mode === "modele") { Frise_ls().maj(); Selecteur_ls().maj(); } Maj_lot_serveur(); });
+        $("#pl_modal_lot_serveur").on("change", "#pl_ls_collabs, #pl_ls_collabs_choix input", function() { if (LS_mode === "modele") { Selecteur_ls().maj(); } Maj_lot_serveur(); });
+        $("#pl_modal_lot_serveur").on("change", "#pl_ls_source_debut, #pl_ls_source_fin, #pl_ls_destination", Maj_lot_serveur);
+        $("#pl_modal_lot_serveur").on("change", "input[name='pl_ls_conflit']", Demander_apercu_ls);
+        Modale_evt_collab.Libelles_select2($("#pl_modal_lot_serveur"));
         $("#pl_ls_valider").on("click", function() { Executer_lot_serveur(false); });
 
         $("#pl_note_valider").on("click", function() { Enregistrer_note($.trim($("#pl_note_texte").val())); });

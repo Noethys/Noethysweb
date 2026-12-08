@@ -236,6 +236,7 @@
                     <nav class="pl-minimap" id="pl_minimap" aria-label="Navigation rapide" hidden></nav>
                     <div class="pl-barre-sel" id="pl_barre_sel" role="toolbar" aria-label="Actions sur la sélection" hidden>
                         <span id="pl_bs_texte" aria-live="polite"></span>
+                        <button type="button" class="pl-btn" data-sel-action="modele" title="Appliquer un modèle de planning aux collaborateurs et aux dates des évènements sélectionnés"><i class="fa fa-th-list" aria-hidden="true"></i>Modèle</button>
                         <button type="button" class="pl-btn" data-sel-action="lot" title="Modifier par lot les évènements sélectionnés"><i class="fa fa-pencil-square-o" aria-hidden="true"></i>Modifier</button>
                         <button type="button" class="pl-btn" data-sel-action="dupliquer" title="Ctrl+D"><i class="fa fa-clone" aria-hidden="true"></i>Dupliquer</button>
                         <button type="button" class="pl-btn" data-sel-action="realise"><i class="fa fa-check-square-o" aria-hidden="true"></i>Réalisé = prévu</button>
@@ -337,50 +338,64 @@
     </div>
 </div>
 
-<div class="modal fade" id="pl_modal_lot_serveur" tabindex="-1" role="dialog" aria-labelledby="pl_modal_lot_serveur_titre">
+<div class="modal fade pl-modal-evt" id="pl_modal_lot_serveur" tabindex="-1" role="dialog" aria-labelledby="pl_modal_lot_serveur_titre">
     <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
-            <div class="modal-header bg-lightblue">
-                <h5 class="modal-title" id="pl_modal_lot_serveur_titre"><strong id="pl_ls_titre"></strong></h5>
+            <div class="modal-header bg-lightblue pl-evt-entete">
+                <div class="pl-evt-entete-textes">
+                    <h5 class="modal-title" id="pl_modal_lot_serveur_titre"><span id="pl_ls_titre"></span></h5>
+                    <p class="pl-evt-soustitre" id="pl_ls_intro"></p>
+                </div>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Fermer la fenêtre"><span aria-hidden="true">&times;</span></button>
             </div>
-            <div class="modal-body">
-                <div id="pl_ls_modele_div">
-                    <div class="pl-label">Modèles de planning</div>
+            <div class="modal-body pl-evt-corps">
+                <div class="form-group" id="pl_ls_modele_div" role="group" aria-labelledby="pl_ls_titre_modeles">
+                    <span class="pi-per-rubrique" id="pl_ls_titre_modeles"><i class="fa fa-th-list" aria-hidden="true"></i>Modèles</span>
                     <div id="pl_ls_modeles"></div>
                 </div>
+                <div class="form-group" id="pl_ls_frise_groupe" role="group" aria-labelledby="pl_ls_titre_frise" hidden>
+                    <span class="pi-per-rubrique" id="pl_ls_titre_frise"><i class="fa fa-calendar" aria-hidden="true"></i>Correspondance des semaines</span>
+                    <div id="pl_ls_frise" aria-live="polite" hidden></div>
+                </div>
                 <div id="pl_ls_copie_div" class="form-row">
-                    <div class="form-group col-md-4"><label for="pl_ls_source_debut">Copier du</label><input type="date" id="pl_ls_source_debut" class="form-control"></div>
+                    <div class="form-group col-md-4"><label for="pl_ls_source_debut"><i class="fa fa-calendar" aria-hidden="true"></i>Copier du</label><input type="date" id="pl_ls_source_debut" class="form-control"></div>
                     <div class="form-group col-md-4"><label for="pl_ls_source_fin">au</label><input type="date" id="pl_ls_source_fin" class="form-control"></div>
-                    <div class="form-group col-md-4"><label for="pl_ls_destination">Vers la période commençant le</label><input type="date" id="pl_ls_destination" class="form-control"></div>
+                    <div class="form-group col-md-4"><label for="pl_ls_destination"><i class="fa fa-share" aria-hidden="true"></i>Vers la période commençant le</label><input type="date" id="pl_ls_destination" class="form-control"></div>
                 </div>
                 <div class="form-row">
-                    <div class="col-md-6" id="pl_ls_dates_div">
-                        <div class="pl-label">Dates</div>
-                        <label class="pl-radio-carte"><input type="radio" name="pl_ls_dates" value="selection" checked><span><strong>Dates sélectionnées</strong><small id="pl_ls_dates_info"></small></span></label>
-                        <label class="pl-radio-carte"><input type="radio" name="pl_ls_dates" value="periode"><span><strong>Période</strong>
-                            <span class="pl-inline-champs">du <input type="date" id="pl_ls_periode_debut" aria-label="Début de la période"> au <input type="date" id="pl_ls_periode_fin" aria-label="Fin de la période"></span></span></label>
+                    <div class="form-group col-md-6" id="pl_ls_dates_div">
+                        <label for="pl_ls_dates"><i class="fa fa-calendar-o" aria-hidden="true"></i>Dates</label>
+                        <select id="pl_ls_dates" class="form-control"></select>
+                        <div class="pl-ls-periode" id="pl_ls_periode_div" hidden>
+                            <label for="pl_ls_periode_debut" class="sr-only">Début de la période</label><input type="date" id="pl_ls_periode_debut" class="form-control">
+                            <span aria-hidden="true">→</span>
+                            <label for="pl_ls_periode_fin" class="sr-only">Fin de la période</label><input type="date" id="pl_ls_periode_fin" class="form-control">
+                        </div>
                     </div>
-                    <div class="col-md-6">
-                        <div class="pl-label">Collaborateurs</div>
-                        <label class="pl-radio-carte"><input type="radio" name="pl_ls_collabs" value="affiches" checked><span><strong>Collaborateurs affichés</strong><small id="pl_ls_collabs_info"></small></span></label>
-                        <label class="pl-radio-carte"><input type="radio" name="pl_ls_collabs" value="choix"><span><strong>Choisir…</strong><small>Parmi les collaborateurs affichés</small></span></label>
-                        <div id="pl_ls_collabs_choix" class="pl-grille-coches" hidden></div>
+                    <div class="form-group col-md-6" id="pl_ls_collabs_div">
+                        <label for="pl_ls_collabs"><i class="fa fa-users" aria-hidden="true"></i>Collaborateurs</label>
+                        <select id="pl_ls_collabs" class="form-control"></select>
                     </div>
+                    <div class="col-12"><div id="pl_ls_collabs_choix" class="pl-grille-coches pl-ls-choix" role="group" aria-label="Collaborateurs concernés" hidden></div></div>
                 </div>
-                <div id="pl_ls_frise" aria-live="polite" hidden></div>
-                <div class="pl-label mt-2">Si un évènement existe déjà</div>
-                <div class="pl-grille-3">
-                    <label class="pl-radio-carte"><input type="radio" name="pl_ls_conflit" value="ignorer" checked><span><strong>Ignorer</strong><small>Rien n'est écrasé</small></span></label>
-                    <label class="pl-radio-carte"><input type="radio" name="pl_ls_conflit" value="remplacer"><span><strong>Remplacer</strong><small>Supprime les évènements en conflit</small></span></label>
-                    <label class="pl-radio-carte"><input type="radio" name="pl_ls_conflit" value="effacer"><span><strong>Tout effacer</strong><small>Vide d'abord les dates concernées</small></span></label>
-                </div>
-                <div class="pl-alerte mt-3" id="pl_ls_apercu" aria-live="polite" hidden></div>
+
+                <fieldset class="pl-alerte attention pi-per-conflit" id="pl_ls_conflit_bloc" aria-labelledby="pl_ls_conflit_titre pl_ls_conflit_detail" hidden>
+                    <i class="fa fa-exclamation-triangle" aria-hidden="true"></i>
+                    <div>
+                        <p class="pi-per-conflit-titre"><strong id="pl_ls_conflit_titre"></strong> <span id="pl_ls_conflit_detail"></span></p>
+                        <div class="pi-per-conflit-choix">
+                            <div class="custom-control custom-radio"><input type="radio" class="custom-control-input" name="pl_ls_conflit" value="ignorer" id="pl_ls_conflit_ignorer"><label class="custom-control-label" for="pl_ls_conflit_ignorer">Les conserver <span class="pi-per-conflit-detail">(rien n'est écrasé)</span></label></div>
+                            <div class="custom-control custom-radio"><input type="radio" class="custom-control-input" name="pl_ls_conflit" value="remplacer" id="pl_ls_conflit_remplacer"><label class="custom-control-label" for="pl_ls_conflit_remplacer">Remplacer ceux en conflit</label></div>
+                            <div class="custom-control custom-radio"><input type="radio" class="custom-control-input" name="pl_ls_conflit" value="effacer" id="pl_ls_conflit_effacer"><label class="custom-control-label" for="pl_ls_conflit_effacer">Tout effacer avant</label></div>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <div class="pl-alerte pi-per-apercu" id="pl_ls_apercu" aria-live="polite"></div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-default mr-auto" id="pl_ls_btn_apercu"><i class="fa fa-eye margin-r-5"></i>Aperçu</button>
-                <button type="button" class="btn btn-primary" id="pl_ls_valider"><i class="fa fa-check margin-r-5"></i>Appliquer</button>
-                <button type="button" class="btn btn-danger" data-dismiss="modal"><i class="fa fa-times margin-r-5"></i>Annuler</button>
+                <button type="button" class="btn btn-primary" id="pl_ls_valider"><i class="fa fa-check margin-r-5" aria-hidden="true"></i><span id="pl_ls_valider_texte">Appliquer</span></button>
+                <button type="button" class="btn btn-danger" data-dismiss="modal"><i class="fa fa-times margin-r-5" aria-hidden="true"></i>Annuler</button>
             </div>
         </div>
     </div>
