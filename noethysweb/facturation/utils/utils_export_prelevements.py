@@ -323,7 +323,7 @@ class Exporter():
                         "PstBx": self.lot.modele.compte.adresse_boite,
                         "PstCd": self.lot.modele.compte.adresse_cp,
                         "TwnNm": self.lot.modele.compte.adresse_ville,
-                        "Ctry": self.lot.modele.compte.adresse_pays,
+                        "Ctry": self.lot.modele.compte.adresse_pays or "FR",
                     }
 
                 if self.lot.modele.format == "public_dft":
@@ -337,7 +337,7 @@ class Exporter():
                         "PstBx": self.lot.modele.perception.boite,
                         "PstCd": self.lot.modele.perception.cp_resid,
                         "TwnNm": self.lot.modele.perception.ville_resid,
-                        "Ctry": self.lot.modele.perception.pays,
+                        "Ctry": self.lot.modele.perception.pays or "FR",
                     }
 
                 # Nm
@@ -636,10 +636,9 @@ class Exporter():
                         TwnNm.appendChild(doc.createTextNode(transaction.mandat.individu_ville))
 
                     # Ctry
-                    if transaction.mandat.individu_pays:
-                        Ctry = doc.createElement("Ctry")
-                        PstlAdr.appendChild(Ctry)
-                        Ctry.appendChild(doc.createTextNode(transaction.mandat.individu_pays))
+                    Ctry = doc.createElement("Ctry")
+                    PstlAdr.appendChild(Ctry)
+                    Ctry.appendChild(doc.createTextNode(transaction.mandat.individu_pays or "FR"))
 
                 # DbtrAcct
                 DbtrAcct = doc.createElement("DbtrAcct")
