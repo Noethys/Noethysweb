@@ -130,9 +130,13 @@ class Modifier(Onglet, TemplateView):
         data["liste_inscriptions"] = dict_inscriptions.get(data['selection_activite'], [])
 
         # Définit le titre de la grille
-        data["titre_grille"] = "Aucun activité sélectionnée"
+        data["titre_grille"] = "Aucune activité sélectionnée"
         if data["selection_activite"]:
             data["titre_grille"] = data["selection_activite"].nom
+            # Si un seul individu est affiché, on ajoute son nom au titre (la grille n'affiche alors que des dates)
+            if len(data["liste_inscriptions"]) == 1:
+                individu = data["liste_inscriptions"][0].individu
+                data["titre_grille"] += " - %s" % (individu.prenom or individu.nom)
 
         # Incorpore les données génériques
         data.update(Get_generic_data(data))
