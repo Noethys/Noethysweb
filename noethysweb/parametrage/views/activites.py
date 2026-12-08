@@ -173,6 +173,13 @@ class Resume(Onglet, DetailView):
 
 
 class Dupliquer(Page, crud.Dupliquer):
+    def get_context_data(self, **kwargs):
+        context = super(Dupliquer, self).get_context_data(**kwargs)
+        context["options_duplication_template"] = "parametrage/activite_dupliquer_options.html"
+        context["nbre_ouvertures"] = Ouverture.objects.filter(activite=self.object).count()
+        context["nbre_remplissages"] = Remplissage.objects.filter(activite=self.object).count()
+        return context
+
     def post(self, request, **kwargs):
         # Récupération de l'objet à dupliquer
         activite = self.model.objects.get(pk=kwargs.get("pk", None))
@@ -200,7 +207,11 @@ class Dupliquer(Page, crud.Dupliquer):
 
         # Duplications simples
         tables = [ResponsableActivite, Agrement, Groupe, Unite, Evenement, CategorieTarif, NomTarif,
-                  UniteRemplissage, Tarif, TarifLigne, Ouverture, Remplissage, PortailPeriode]
+                  UniteRemplissage, Tarif, TarifLigne, PortailPeriode]
+
+        # Duplication optionnelle des ouvertures et remplissages (calendrier)
+        if request.POST.get("dupliquer_ouvertures"):
+            tables += [Ouverture, Remplissage]
         correspondances = {}
         for classe in tables:
             for objet in classe.objects.filter(activite=activite):

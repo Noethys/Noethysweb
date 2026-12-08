@@ -4,6 +4,8 @@
     <form method="post">{% csrf_token %}
         <p>Voulez-vous vraiment dupliquer l'élément '{{ object }}' ?</p>
 
+        {% if options_duplication_template %}{% include options_duplication_template %}{% endif %}
+
         <br>
 
         <div class="pull-right">
