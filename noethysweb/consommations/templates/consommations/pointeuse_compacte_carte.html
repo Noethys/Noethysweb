@@ -3,7 +3,7 @@
 {% with individu=inscription.individu %}
 <li class="pc-carte" data-inscription="{{ inscription.pk }}" data-individu="{{ individu.pk }}"
     data-lettre="{% if tri_prenom %}{{ individu.prenom|default:individu.nom|first|upper }}{% else %}{{ individu.nom|first|upper }}{% endif %}"
-    data-recherche="{{ individu.nom }} {{ individu.prenom|default:'' }} {{ inscription.infos|default:'' }}" data-lot="non">
+    data-recherche="{{ individu.nom }} {{ individu.prenom|default:'' }} {{ inscription.infos|default:'' }}" data-prenom="{{ individu.prenom|default:individu.nom }}" data-lot="non">
     <label class="pc-lot-case"><input type="checkbox" aria-label="Pointer {{ individu.prenom|default:'' }} {{ individu.nom }}"></label>
     {% if afficher_photos and individu.photo %}
         <div class="pc-avatar pc-avatar-photo" aria-hidden="true"><img src="{% miniature individu.photo 104 %}" alt="" width="52" height="52" decoding="async"></div>

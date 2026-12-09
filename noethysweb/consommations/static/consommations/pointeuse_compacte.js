@@ -19,7 +19,8 @@
     // États proposés dans la fiche (les autres états restent accessibles par le bouton "Détail")
     var ETATS_FICHE = [["present", "Présent"], ["reservation", "Réservation"], ["absentj", "Abs. justifiée"], ["absenti", "Abs. injustifiée"]];
 
-    var vue = {unite: null, filtre: "tous", recherche: "", fiche: null, reouvrir_fiche: false, pret: false};
+    // vocal : inscriptions trouvées par la recherche vocale (null = pas de filtre vocal)
+    var vue = {unite: null, filtre: "tous", recherche: "", vocal: null, fiche: null, reouvrir_fiche: false, pret: false};
 
     // Pointage par lot : individus décochés (les attendus visibles sont cochés par défaut),
     // dernier lot enregistré (pour le bouton "Annuler") et message à afficher à la fin de l'enregistrement
@@ -353,6 +354,7 @@
             var code = this.getAttribute("data-statut");
             var visible = true;
             if (recherche && normaliser(this.getAttribute("data-recherche")).indexOf(recherche) === -1) {visible = false}
+            if (vue.vocal && !vue.vocal.has(String(this.getAttribute("data-inscription")))) {visible = false}
             if (vue.filtre === "attendus" && code !== "attendu") {visible = false}
             if (vue.filtre === "presents" && code !== "present") {visible = false}
             if (vue.filtre === "absents" && code !== "absentj" && code !== "absenti") {visible = false}
@@ -865,6 +867,202 @@
         };
     });
 
+    // ------------------------------------ Recherche vocale ------------------------------------
+
+    function get_individus_vocal() {
+        return $(".pc-carte").toArray().map(function (carte) {
+            return {id: String(carte.getAttribute("data-inscription")), prenom: carte.getAttribute("data-prenom") || ""};
+        });
+    }
+
+    function afficher_retour_vocal(texte, erreur) {
+        $("#pc_micro_retour").text(texte || "").toggleClass("pc-micro-retour-erreur", !!erreur);
+    }
+
+    function resultat_vocal(individus, texte) {
+        if (!individus.length) {
+            afficher_retour_vocal(texte ? "« " + texte + " » : aucun prénom correspondant." : "Aucun prénom reconnu. Parlez après l'appui, puis relâchez.", true);
+            return;
+        }
+        // Filtre sur les inscriptions trouvées, la recherche texte affiche les prénoms entendus
+        var prenoms = [];
+        individus.forEach(function (individu) {if (prenoms.indexOf(individu.prenom) === -1) {prenoms.push(individu.prenom)}});
+        vue.vocal = new Set(individus.map(function (individu) {return individu.id}));
+        vue.recherche = "";
+        $("#pc_recherche").val(prenoms.join(", "));
+        appliquer_filtres();
+
+        var $visibles = $(".pc-carte").filter(function () {return !this.hidden});
+        afficher_retour_vocal($visibles.length + ($visibles.length > 1 ? " individus trouvés" : " individu trouvé") + " : " + prenoms.join(", "));
+        if ($visibles.length === 0) {
+            afficher_retour_vocal(prenoms.join(", ") + " : masqué par le filtre « " + $(".pc-filtre[aria-pressed='true']").text() + " ».", true);
+        }
+        // Un seul individu : mise en évidence et focus sur son bouton d'action
+        if ($visibles.length === 1) {
+            var $carte = $visibles.first();
+            $carte[0].scrollIntoView({block: "center", behavior: "smooth"});
+            $carte.addClass("pc-surbrillance");
+            setTimeout(function () {$carte.removeClass("pc-surbrillance")}, 1500);
+            var cible = $carte.find(".pc-action:enabled, .pc-plus")[0];
+            if (cible) {cible.focus({preventScroll: true})}
+        }
+    }
+
+    var CLE_VOCAL_UTILISEE = "pc_recherche_vocale_utilisee";
+
+    function memoriser_vocal_utilise() {
+        try {localStorage.setItem(CLE_VOCAL_UTILISEE, "oui")} catch (erreur) {}
+    }
+
+    function vocal_deja_utilise() {
+        try {return localStorage.getItem(CLE_VOCAL_UTILISEE) === "oui"} catch (erreur) {return false}
+    }
+
+    function initialiser_recherche_vocale() {
+        var config = pc_recherche_vocale;
+        var bouton = document.getElementById("pc_micro");
+        if (!bouton) {return}
+
+        // Modèle absent : le bouton ouvre la proposition d'installation
+        if (!config.installe) {
+            bouton.setAttribute("aria-haspopup", "dialog");
+            bouton.setAttribute("aria-label", "Recherche vocale : installer le modèle de reconnaissance vocale");
+            bouton.title = "Recherche vocale : modèle à installer";
+            bouton.addEventListener("click", ouvrir_modal_modele_vocal);
+            return;
+        }
+
+        if (!window.isSecureContext || !navigator.mediaDevices || !window.WebAssembly) {
+            bouton.title = "Recherche vocale indisponible : connexion HTTPS et navigateur récent nécessaires";
+            bouton.addEventListener("click", function () {
+                afficher_retour_vocal("La recherche vocale nécessite une connexion sécurisée (HTTPS) et un navigateur récent.", true);
+            });
+            return;
+        }
+
+        var nbre_individus = $(".pc-carte").length;
+        var vocal = new PointeuseVocale({
+            url_vosk: config.url_vosk,
+            url_modele: config.url_modele,
+            url_vocabulaire: config.url_vocabulaire,
+            individus: get_individus_vocal(),
+            on_resultat: resultat_vocal,
+            on_partiel: function (texte) {afficher_retour_vocal("J'entends : " + texte + "...")},
+            on_etat: function (etat) {
+                bouton.setAttribute("aria-busy", etat === "chargement" ? "true" : "false");
+                bouton.setAttribute("aria-pressed", etat === "ecoute" ? "true" : "false");
+                bouton.classList.toggle("pc-micro-chargement", etat === "chargement");
+                bouton.classList.toggle("pc-micro-ecoute", etat === "ecoute");
+                bouton.classList.toggle("pc-micro-erreur", etat === "erreur");
+                $(bouton).find("i").attr("class", "fa " + ({chargement: "fa-circle-o-notch fa-spin", erreur: "fa-microphone-slash"}[etat] || "fa-microphone"));
+                bouton.title = {
+                    chargement: "Recherche vocale : chargement du modèle...",
+                    erreur: "Recherche vocale indisponible : cliquer pour réessayer",
+                }[etat] || "Maintenir appuyé et dire un prénom";
+                if (etat === "ecoute") {afficher_retour_vocal("J'écoute...")}
+                if (etat === "erreur") {afficher_retour_vocal("Recherche vocale indisponible : micro refusé ou modèle non chargé.", true)}
+            },
+        });
+
+        // Premier appui (ou appui après une erreur) : chargement du moteur et du modèle, sans écoute
+        bouton.addEventListener("pointerdown", function (e) {
+            if (vocal.etat === "inactif" || vocal.etat === "erreur") {
+                e.stopImmediatePropagation();
+                charger_vocal(vocal);
+                return;
+            }
+            // Liste des individus mise à jour si des cartes ont été ajoutées
+            if ($(".pc-carte").length !== nbre_individus) {
+                nbre_individus = $(".pc-carte").length;
+                vocal.set_individus(get_individus_vocal());
+            }
+        }, true);
+        bouton.addEventListener("keydown", function (e) {
+            if ((e.key === " " || e.key === "Enter") && (vocal.etat === "inactif" || vocal.etat === "erreur")) {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                if (!e.repeat) {charger_vocal(vocal)}
+            }
+        }, true);
+        vocal.brancher_bouton(bouton);
+        window.pointeuse_vocale = vocal;
+
+        // Déjà utilisée sur cet appareil : préchargement (le modèle est dans le cache du navigateur)
+        if (vocal_deja_utilise()) {vocal.charger().catch(function () {})}
+    }
+
+    function charger_vocal(vocal) {
+        afficher_retour_vocal(vocal_deja_utilise() ? "Chargement du modèle vocal..." : "Première utilisation : chargement du modèle vocal (environ 45 Mo)...");
+        vocal.charger().then(function () {
+            memoriser_vocal_utilise();
+            afficher_retour_vocal("Recherche vocale prête : maintenez le bouton appuyé et dites un prénom.");
+        }).catch(function () {});
+    }
+
+    // ------------------------------- Installation du modèle vocal -------------------------------
+
+    var suivi_installation = null;
+
+    function afficher_avancement_installation(etat) {
+        var pourcentage = Math.max(0, Math.min(100, etat.progression || 0));
+        $("#pc_modele_vocal_avancement").prop("hidden", false);
+        $("#pc_modele_vocal_barre").attr("aria-valuenow", pourcentage).find(".progress-bar").css("width", pourcentage + "%")
+            .toggleClass("bg-danger", etat.etat === "erreur").toggleClass("bg-success", etat.etat === "installe");
+        $("#pc_modele_vocal_message").text(etat.message || "").toggleClass("pc-micro-retour-erreur", etat.etat === "erreur");
+    }
+
+    function traiter_etat_installation(etat) {
+        if (etat.etat === "installation") {
+            $("#pc_modele_vocal_proposition").prop("hidden", true);
+            $("#pc_modele_vocal_installer").prop("disabled", true).html('<i class="fa fa-circle-o-notch fa-spin margin-r-5" aria-hidden="true"></i>Installation...');
+            // Fermer la fenêtre n'interrompt pas l'installation, qui se poursuit sur le serveur
+            $("#pc_modele_vocal_annuler").html('<i class="fa fa-close margin-r-5" aria-hidden="true"></i>Fermer').attr("title", "L'installation se poursuit en arrière-plan");
+            afficher_avancement_installation(etat);
+            clearTimeout(suivi_installation);
+            suivi_installation = setTimeout(suivre_installation, 1000);
+        } else if (etat.etat === "installe") {
+            clearTimeout(suivi_installation);
+            afficher_avancement_installation({etat: "installe", progression: 100, message: "Modèle installé. Rechargement de la page..."});
+            $("#pc_modele_vocal_installer, #pc_modele_vocal_annuler, #pc_modele_vocal_fermer_x").prop("disabled", true);
+            // Rechargement : la page doit être servie avec les autorisations nécessaires au moteur vocal
+            setTimeout(function () {window.location.reload()}, 1500);
+        } else if (etat.etat === "inconnu" || (etat.etat === "absent" && $("#pc_modele_vocal_installer").prop("disabled"))) {
+            // État momentanément illisible pendant l'installation : nouvelle demande
+            clearTimeout(suivi_installation);
+            suivi_installation = setTimeout(suivre_installation, 1000);
+        } else if (etat.etat === "erreur") {
+            clearTimeout(suivi_installation);
+            afficher_avancement_installation(etat);
+            $("#pc_modele_vocal_proposition").prop("hidden", false);
+            $("#pc_modele_vocal_installer").prop("disabled", false).html('<i class="fa fa-refresh margin-r-5" aria-hidden="true"></i>Réessayer');
+        }
+    }
+
+    function suivre_installation() {
+        $.ajax({type: "GET", url: pc_recherche_vocale.url_etat, dataType: "json", success: traiter_etat_installation,
+            error: function () {suivi_installation = setTimeout(suivre_installation, 3000)}});
+    }
+
+    function ouvrir_modal_modele_vocal() {
+        $("#modal_pc_modele_vocal").modal("show");
+        // Une installation lancée par un autre utilisateur est peut-être en cours ou terminée
+        suivre_installation();
+    }
+
+    function installer_modele_vocal() {
+        $("#pc_modele_vocal_installer").prop("disabled", true);
+        afficher_avancement_installation({etat: "installation", progression: 0, message: "Démarrage de l'installation..."});
+        $.ajax({
+            type: "POST", url: pc_recherche_vocale.url_installer, dataType: "json",
+            data: {csrfmiddlewaretoken: pc_recherche_vocale.csrf},
+            success: traiter_etat_installation,
+            error: function (xhr) {
+                traiter_etat_installation({etat: "erreur", progression: 0, message: xhr.status === 403 ?
+                    "Seul un administrateur peut installer le modèle." : "Le serveur n'a pas pu lancer l'installation."});
+            },
+        });
+    }
+
     $(function () {
         // Couleur des avatars
         $(".pc-carte").each(function () {
@@ -884,8 +1082,10 @@
         });
         $("#pc_recherche").on("input", function () {
             vue.recherche = this.value;
+            vue.vocal = null;
             appliquer_filtres();
         });
+
 
         // Index alphabétique
         $(".pc-index-lettre").on("click", function () {
@@ -998,6 +1198,19 @@
 
         // Rafraîchissement chaque minute (les boutons "Départ" dépendent de l'heure actuelle)
         setInterval(planifier_rendu, 60000);
+
+        // Recherche vocale (option "Recherche vocale des prénoms") : une erreur ne doit pas bloquer la pointeuse
+        if (typeof pc_recherche_vocale !== "undefined") {
+            try {
+                if (!window.PointeuseVocale) {throw new Error("pointeuse_vocale.js non chargé")}
+                initialiser_recherche_vocale();
+                $("#pc_modele_vocal_installer").on("click", installer_modele_vocal);
+                $("#modal_pc_modele_vocal").on("hidden.bs.modal", function () {clearTimeout(suivi_installation)});
+            } catch (erreur) {
+                console.error("Recherche vocale indisponible :", erreur);
+                $("#pc_micro").prop("disabled", true).attr("title", "Recherche vocale indisponible").find("i").attr("class", "fa fa-microphone-slash");
+            }
+        }
 
         // Premier affichage
         vue.pret = true;
