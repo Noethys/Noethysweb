@@ -3,7 +3,7 @@
 #  Noethysweb, application de gestion multi-activités.
 #  Distribué sous licence GNU GPL.
 
-import logging, os, json, time, shutil, struct, tarfile, tempfile, threading, urllib.request, zipfile
+import hashlib, logging, os, json, time, shutil, struct, tarfile, tempfile, threading, urllib.request, zipfile
 logger = logging.getLogger(__name__)
 from django.conf import settings
 
@@ -11,7 +11,17 @@ URL_MODELE = "https://alphacephei.com/vosk/models/vosk-model-small-fr-0.22.zip"
 NOM_MODELE = "vosk-model-small-fr-0.22"
 FICHIER_MODELE = NOM_MODELE + ".tar.gz"
 FICHIER_VOCABULAIRE = "vocabulaire-small-fr-0.22.txt"
-FICHIERS_PUBLICS = (FICHIER_MODELE, FICHIER_VOCABULAIRE)
+
+# Moteur de reconnaissance (vosk-browser, licence Apache 2.0) : téléchargé avec le modèle, contrôlé par son empreinte
+VERSION_VOSK_JS = "0.0.8"
+URLS_VOSK_JS = (
+    "https://cdn.jsdelivr.net/npm/vosk-browser@%s/dist/vosk.js" % VERSION_VOSK_JS,
+    "https://unpkg.com/vosk-browser@%s/dist/vosk.js" % VERSION_VOSK_JS,
+)
+SHA256_VOSK_JS = "29504515526e974f4cb053cf08811c4de5fb2a74007c0a5a957db50eaa8d5d0c"
+FICHIER_VOSK_JS = "vosk-browser-%s.js" % VERSION_VOSK_JS
+
+FICHIERS_PUBLICS = (FICHIER_MODELE, FICHIER_VOCABULAIRE, FICHIER_VOSK_JS)
 
 FICHIER_ETAT = "installation.json"
 DELAI_INSTALLATION_BLOQUEE = 120  # Secondes sans progression au-delà desquelles une installation est considérée comme interrompue
@@ -151,7 +161,7 @@ def _Trouver(racine, nom):
     return None
 
 
-def _Telecharger(url, destination, progression):
+def _Telecharger(url, destination, progression, debut=0, fin=85, libelle="Téléchargement"):
     with urllib.request.urlopen(url, timeout=60) as reponse, open(destination, "wb") as fichier:
         taille = int(reponse.headers.get("Content-Length") or 0)
         recu = 0
@@ -162,15 +172,64 @@ def _Telecharger(url, destination, progression):
             fichier.write(bloc)
             recu += len(bloc)
             if taille:
-                progression(int(recu * 85 / taille), "Téléchargement : %d / %d Mo" % (recu // 1000000, taille // 1000000))
+                progression(debut + int(recu * (fin - debut) / taille), "%s : %d / %d Mo" % (libelle, recu // 1000000, taille // 1000000))
+
+
+def _Empreinte(chemin):
+    sha = hashlib.sha256()
+    with open(chemin, "rb") as fichier:
+        for bloc in iter(lambda: fichier.read(1024 * 1024), b""):
+            sha.update(bloc)
+    return sha.hexdigest()
+
+
+def _Installer_vosk_js(rep_temp, progression):
+    """ Place vosk.js (moteur de reconnaissance) à côté du modèle. Ordre : déjà présent, copie locale dans
+    core/static/lib/vosk (anciennes installations), puis téléchargement (VOSK_URL_JS : miroir éventuel) """
+    if os.path.isfile(Get_chemin(FICHIER_VOSK_JS)):
+        return
+    chemin_temp = os.path.join(rep_temp, FICHIER_VOSK_JS)
+    copie_locale = os.path.join(settings.BASE_DIR, "core", "static", "lib", "vosk", "vosk.js")
+    if os.path.isfile(copie_locale) and _Empreinte(copie_locale) == SHA256_VOSK_JS:
+        shutil.copyfile(copie_locale, chemin_temp)
+    else:
+        urls = [getattr(settings, "VOSK_URL_JS", None)] if getattr(settings, "VOSK_URL_JS", None) else list(URLS_VOSK_JS)
+        erreurs = []
+        for url in urls:
+            try:
+                progression(0, "Téléchargement du moteur de reconnaissance...")
+                _Telecharger(url, chemin_temp, progression, debut=0, fin=5, libelle="Téléchargement du moteur")
+                if _Empreinte(chemin_temp) != SHA256_VOSK_JS:
+                    raise ValueError("fichier différent de vosk-browser %s (empreinte incorrecte)" % VERSION_VOSK_JS)
+                break
+            except Exception as erreur:
+                logger.warning("Téléchargement de vosk.js depuis %s impossible : %s" % (url, erreur))
+                erreurs.append("%s : %s" % (url, erreur))
+                if os.path.isfile(chemin_temp):
+                    os.remove(chemin_temp)
+        else:
+            raise ValueError("Impossible de télécharger le moteur de reconnaissance (%s)." % " ; ".join(erreurs))
+    os.makedirs(Get_repertoire(), exist_ok=True)
+    shutil.move(chemin_temp, Get_chemin(FICHIER_VOSK_JS + ".tmp"))
+    _Remplacer(Get_chemin(FICHIER_VOSK_JS + ".tmp"), Get_chemin(FICHIER_VOSK_JS))
 
 
 def Installer(source=None, progression=None):
-    """ Télécharge (ou lit depuis source : zip ou dossier) le modèle, puis génère dans MEDIA_ROOT/vosk
-    l'archive au format vosk-browser et le vocabulaire du modèle """
+    """ Installe le moteur vosk.js, puis télécharge (ou lit depuis source : zip ou dossier) le modèle et génère
+    dans Get_repertoire() l'archive au format vosk-browser et le vocabulaire du modèle """
     progression = progression or (lambda pourcentage, message: None)
     rep_temp = tempfile.mkdtemp(prefix="vosk_")
     try:
+        # Moteur de reconnaissance
+        _Installer_vosk_js(rep_temp, progression)
+
+        # Modèle déjà en place (installation antérieure sans vosk.js) : rien d'autre à faire
+        if not source and all(os.path.isfile(Get_chemin(nom)) for nom in (FICHIER_MODELE, FICHIER_VOCABULAIRE)):
+            with open(Get_chemin(FICHIER_VOCABULAIRE), encoding="utf-8") as fichier:
+                nbre_mots = sum(1 for ligne in fichier if ligne.strip())
+            progression(100, "Modèle installé")
+            return {"mots": nbre_mots, "taille": os.path.getsize(Get_chemin(FICHIER_MODELE))}
+
         # Récupération
         if source and os.path.isdir(source):
             racine = source
@@ -178,9 +237,9 @@ def Installer(source=None, progression=None):
             archive = source
             if not archive:
                 archive = os.path.join(rep_temp, "modele.zip")
-                progression(0, "Téléchargement du modèle...")
+                progression(5, "Téléchargement du modèle...")
                 # VOSK_URL_MODELE : miroir éventuel (serveur sans accès à alphacephei.com)
-                _Telecharger(getattr(settings, "VOSK_URL_MODELE", URL_MODELE), archive, progression)
+                _Telecharger(getattr(settings, "VOSK_URL_MODELE", URL_MODELE), archive, progression, debut=5, fin=85, libelle="Téléchargement du modèle")
             progression(87, "Décompression...")
             with zipfile.ZipFile(archive) as fichier_zip:
                 fichier_zip.extractall(rep_temp)

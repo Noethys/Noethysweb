@@ -8,7 +8,7 @@
 // du modèle (ex : Maël, Noah, Kylian) sont remplacés par une graphie proche connue du modèle ("mael", "noa", "killian")
 // ou par deux mots qui se prononcent pareil ("li am" pour Liam).
 //
-// lib/vosk/vosk.js (5,8 Mo) et le modèle (45 Mo) ne sont chargés qu'à l'appel de charger(), c'est-à-dire
+// vosk.js (5,8 Mo, installé sur le serveur avec le modèle) et le modèle (45 Mo) ne sont chargés qu'à l'appel de charger(), c'est-à-dire
 // au premier appui sur le micro (puis automatiquement aux visites suivantes, une fois mis en cache par le navigateur).
 //
 //   var vocal = new PointeuseVocale({

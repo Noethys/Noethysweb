@@ -8,7 +8,7 @@ from core.utils import utils_modele_vocal
 
 
 class Command(BaseCommand):
-    help = "Installe le modèle de reconnaissance vocale (Vosk, français) utilisé par la recherche vocale de la pointeuse compacte"
+    help = "Installe le moteur (vosk-browser) et le modèle de reconnaissance vocale (Vosk, français) utilisés par la recherche vocale de la pointeuse compacte"
 
     def add_arguments(self, parser):
         parser.add_argument("--source", default=None, help="Archive .zip ou dossier du modèle déjà téléchargé (sinon téléchargement depuis alphacephei.com)")
