@@ -1,3 +1,23 @@
+Version 1.3.8.0 (09/12/2026) :
+
+Nouveautés
+- Consommations > Pointeuse compacte : recherche vocale des prénoms
+- Outils > Procédures : suppression des ouvertures situées en dehors de la période de validité des activités
+
+Améliorations
+- Consommations > Pointeuse compacte : design plus compact et fixation de la barre de recherche
+- Paramétrage > Activités : option de duplication des ouvertures et des remplissages du calendrier lors de la duplication d'une activité
+- Collaborateurs > Planning : nouveau design des fenêtres de saisie d'un évènement, de saisie de plusieurs évènements et d'application d'un modèle de planning
+- Collaborateurs > Planning : affichage des horaires pendant le déplacement d'un évènement
+- Collaborateurs > Planning : affichage du chemin complet des affectations (ex. Centre de loisirs › Direction)
+- Sélecteur d'activités : on peut maintenant le redimensionner à la main
+- Fiche famille > Consommations : le prénom de l'individu s'affiche dans le titre de la grille quand un seul individu est affiché
+- Facturation > Prélèvements : le pays « FR » est utilisé par défaut dans les adresses de l'export SEPA
+
+Corrections
+- Consommations > Pointeuse compacte : ajout d'un individu
+- Consommations > Liste des demandes : alignement des boutons
+
 Version 1.3.7.9 (07/12/2026) :
 
 Améliorations
