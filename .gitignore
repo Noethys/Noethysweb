@@ -110,6 +110,7 @@ ENV/
 
 # statics
 noethysweb/static/
+noethysweb/modele_vocal/
 
 # =========================
 # Operating System Files
