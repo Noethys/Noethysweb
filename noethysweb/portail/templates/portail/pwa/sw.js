@@ -7,7 +7,9 @@
 
 const SCOPE = "{{ url_portail|escapejs }}";
 const PREFIXE_CACHE = "noethysweb-portail:" + SCOPE + ":";
-const CACHE = PREFIXE_CACHE + "{{ version|escapejs }}";
+// Révision du service worker : à incrémenter pour vider les caches existants sans changer de version
+const REVISION_SW = 2;
+const CACHE = PREFIXE_CACHE + "{{ version|escapejs }}:" + REVISION_SW;
 
 {% if actif %}
 const URL_HORS_LIGNE = "{{ url_hors_ligne|escapejs }}";
@@ -32,6 +34,33 @@ function Est_exclu(chemin) {
     return PREFIXES_EXCLUS.some((prefixe) => chemin === prefixe || chemin.startsWith(prefixe + "/"));
 }
 
+// Page à l'origine de la requête (espace utilisateur, administration...) : le portail étant à la racine,
+// sa portée couvre aussi ces pages, qui ne doivent jamais recevoir de fichiers depuis le cache du portail
+function Referent_exclu(requete) {
+    try {
+        return requete.referrer ? Est_exclu(new URL(requete.referrer).pathname) : false;
+    } catch (erreur) {
+        return false;
+    }
+}
+
+function Page_exclue(event) {
+    if (!event.clientId) return Promise.resolve(Referent_exclu(event.request));
+    return self.clients.get(event.clientId)
+        .then((client) => client ? Est_exclu(new URL(client.url).pathname) : Referent_exclu(event.request))
+        .catch(() => Referent_exclu(event.request));
+}
+
+function Depuis_cache(requete) {
+    return caches.match(requete).then((reponse_cache) => reponse_cache || fetch(requete).then((reponse) => {
+        if (reponse.ok && reponse.type === "basic") {
+            const copie = reponse.clone();
+            caches.open(CACHE).then((cache) => cache.put(requete, copie));
+        }
+        return reponse;
+    }));
+}
+
 self.addEventListener("fetch", (event) => {
     const requete = event.request;
     if (requete.method !== "GET") return;
@@ -51,15 +80,9 @@ self.addEventListener("fetch", (event) => {
     if (url.pathname.startsWith(URL_STATIC)) {
         const parametres = Array.from(url.searchParams.keys());
         if (parametres.some((cle) => cle !== "v")) return;
-        event.respondWith(
-            caches.match(requete).then((reponse_cache) => reponse_cache || fetch(requete).then((reponse) => {
-                if (reponse.ok && reponse.type === "basic") {
-                    const copie = reponse.clone();
-                    caches.open(CACHE).then((cache) => cache.put(requete, copie));
-                }
-                return reponse;
-            }))
-        );
+        // Requête d'une page hors portail : réseau direct (sans passer par le service worker si possible)
+        if (Referent_exclu(requete)) return;
+        event.respondWith(Page_exclue(event).then((exclue) => exclue ? fetch(requete) : Depuis_cache(requete)));
     }
 });
 
