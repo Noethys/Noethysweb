@@ -88,11 +88,15 @@
         {# Recherche et filtres #}
         <div class="pc-outils">
             <div class="pc-recherche-ligne">
-                <label class="pc-recherche">
-                    <span class="sr-only">Rechercher un individu</span>
+                <div class="pc-recherche">
+                    <label for="pc_recherche" class="sr-only">Rechercher un individu</label>
                     <i class="fa fa-search" aria-hidden="true"></i>
                     <input type="search" id="pc_recherche" placeholder="Rechercher un individu..." autocomplete="off">
-                </label>
+                    {# Croix d'effacement : affichée dès qu'un texte est saisi #}
+                    <button type="button" class="pc-recherche-effacer" id="pc_recherche_effacer" aria-label="Effacer la recherche" title="Effacer la recherche" hidden>
+                        <i class="fa fa-times-circle" aria-hidden="true"></i>
+                    </button>
+                </div>
                 {# Recherche vocale : maintenir appuyé, dire un prénom, relâcher (ou installation du modèle si absent) #}
                 <button type="button" class="pc-micro" id="pc_micro" aria-pressed="false"
                         aria-label="Recherche vocale : maintenir appuyé et dire un prénom" title="Maintenir appuyé et dire un prénom">
@@ -240,7 +244,7 @@
                     <div id="pc_modele_vocal_proposition">
                         {% if recherche_vocale.peut_installer %}
                             <ul class="pc-modele-vocal-details">
-                                <li>Téléchargement d'environ 41 Mo depuis alphacephei.com (modèle Vosk français, licence Apache 2.0), puis préparation sur le serveur.</li>
+                                <li>Téléchargement d'environ 47 Mo : le moteur de reconnaissance vosk-browser (6 Mo, depuis jsdelivr.com) et le modèle Vosk français (41 Mo, depuis alphacephei.com), tous deux sous licence Apache 2.0, puis préparation sur le serveur.</li>
                                 <li>Durée : de quelques secondes à quelques minutes selon la connexion du serveur.</li>
                                 <li>La reconnaissance se fait ensuite sur chaque appareil : aucun son n'est envoyé au serveur.</li>
                             </ul>
@@ -318,10 +322,9 @@
         function Get_individus() {return []}
         function Get_inscriptions() {return []}
     </script>
-    {# Recherche vocale : vosk.js (5,8 Mo) n'est chargé qu'à la première utilisation du micro #}
+    {# Recherche vocale : vosk.js (5,8 Mo, installé avec le modèle) n'est chargé qu'à la première utilisation du micro #}
     <script>
         var pc_recherche_vocale = {{ recherche_vocale_json }};
-        pc_recherche_vocale.url_vosk = "{% static 'lib/vosk/vosk.js' %}";
         pc_recherche_vocale.csrf = "{{ csrf_token }}";
     </script>
     <script type="text/javascript" src="{% static 'consommations/pointeuse_vocale.js' %}"></script>

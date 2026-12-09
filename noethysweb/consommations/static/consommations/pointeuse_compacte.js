@@ -875,6 +875,10 @@
         });
     }
 
+    function maj_bouton_effacer() {
+        $("#pc_recherche_effacer").prop("hidden", !$("#pc_recherche").val());
+    }
+
     function afficher_retour_vocal(texte, erreur) {
         $("#pc_micro_retour").text(texte || "").toggleClass("pc-micro-retour-erreur", !!erreur);
     }
@@ -890,6 +894,7 @@
         vue.vocal = new Set(individus.map(function (individu) {return individu.id}));
         vue.recherche = "";
         $("#pc_recherche").val(prenoms.join(", "));
+        maj_bouton_effacer();
         appliquer_filtres();
 
         var $visibles = $(".pc-carte").filter(function () {return !this.hidden});
@@ -1083,7 +1088,26 @@
         $("#pc_recherche").on("input", function () {
             vue.recherche = this.value;
             vue.vocal = null;
+            maj_bouton_effacer();
             appliquer_filtres();
+        });
+
+        // Croix d'effacement de la recherche (texte saisi ou prénoms de la recherche vocale)
+        $("#pc_recherche_effacer").on("click", function () {
+            $("#pc_recherche").val("");
+            vue.recherche = "";
+            vue.vocal = null;
+            afficher_retour_vocal("");
+            maj_bouton_effacer();
+            appliquer_filtres();
+            $("#pc_recherche").trigger("focus");
+        });
+
+        // Le champ n'est plus dans un label : un appui sur la zone (loupe, marges) donne le focus au champ
+        $(".pc-recherche").on("click", function (event) {
+            if (!$(event.target).closest("input, button").length) {
+                $("#pc_recherche").trigger("focus");
+            }
         });
 
 
@@ -1181,10 +1205,33 @@
             }
         });
 
-        // Rechargement après un échec : retour à l'état réel enregistré (même date, même activité)
+        // Rechargement après un échec : retour à l'état réel enregistré avec la même sélection
+        // (date, activité, groupes, classes, options). Les paramètres sont renvoyés en POST, sans les
+        // consommations, mémos et prestations gardés en mémoire : un simple GET perdrait les filtres.
         $("#pc_bouton_recharger").on("click", function () {
             enregistrement.quitter_autorise = true;
-            window.location.href = pc_url_recharger;
+            var formulaire = document.getElementById("form-maj");
+            if (!formulaire) {
+                window.location.href = pc_url_recharger;
+                return;
+            }
+            $("#donnees").val(JSON.stringify({
+                "individus": Get_individus(),
+                "periode": Get_periode(),
+                "activite": Get_activite(),
+                "ancienne_activite": selection_activite,
+                "groupes": Get_groupes(),
+                "classes": Get_classes(),
+                "mode_parametres": Get_mode_parametres(),
+                "consommations": {},
+                "memos": {},
+                "options": Get_options(),
+                "suppressions": {"consommations": [], "prestations": [], "memos": []},
+                "prestations": {},
+            }));
+            $("<input type='hidden' name='type_submit' value='MAJ'>").appendTo(formulaire);
+            // Envoi direct, sans le traitement habituel du formulaire (qui y remettrait les saisies en mémoire)
+            HTMLFormElement.prototype.submit.call(formulaire);
         });
 
         // Avertissement si l'on quitte la page avant la fin d'un enregistrement ou après un échec

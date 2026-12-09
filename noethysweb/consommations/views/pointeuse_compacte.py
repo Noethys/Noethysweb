@@ -64,6 +64,7 @@ class View(pointeuse.View):
             "peut_installer": self.request.user.is_superuser,
             "url_modele": "%s?v=%s" % (reverse("pointeuse_compacte_modele_vocal_fichier", args=[utils_modele_vocal.FICHIER_MODELE]), utils_modele_vocal.Get_version_fichiers()),
             "url_vocabulaire": "%s?v=%s" % (reverse("pointeuse_compacte_modele_vocal_fichier", args=[utils_modele_vocal.FICHIER_VOCABULAIRE]), utils_modele_vocal.Get_version_fichiers()),
+            "url_vosk": reverse("pointeuse_compacte_modele_vocal_fichier", args=[utils_modele_vocal.FICHIER_VOSK_JS]),
             "url_etat": reverse("pointeuse_compacte_modele_vocal_etat"),
             "url_installer": reverse("pointeuse_compacte_modele_vocal_installer"),
         }
@@ -93,7 +94,8 @@ def Get_fichier_modele_vocal(request, nom=""):
         return HttpResponseForbidden()
     if nom not in utils_modele_vocal.FICHIERS_PUBLICS or not os.path.isfile(utils_modele_vocal.Get_chemin(nom)):
         raise Http404
-    reponse = FileResponse(open(utils_modele_vocal.Get_chemin(nom), "rb"), content_type="application/gzip" if nom.endswith(".gz") else "text/plain; charset=utf-8")
-    # URL versionnée par la date du fichier : le navigateur garde le modèle (45 Mo) en cache
+    types = {".gz": "application/gzip", ".js": "text/javascript; charset=utf-8"}
+    reponse = FileResponse(open(utils_modele_vocal.Get_chemin(nom), "rb"), content_type=types.get(os.path.splitext(nom)[1], "text/plain; charset=utf-8"))
+    # URL versionnée (date du modèle, version de vosk.js dans le nom) : le navigateur garde les fichiers en cache
     reponse["Cache-Control"] = "private, max-age=31536000, immutable"
     return reponse

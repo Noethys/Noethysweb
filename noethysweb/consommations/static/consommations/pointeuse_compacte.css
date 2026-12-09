@@ -22,6 +22,7 @@
     color: var(--pc-texte);
     font-size: 15px;
     -webkit-tap-highlight-color: transparent;
+    overflow: hidden; /* seule la liste des individus défile */
 }
 
 .dark-mode.pc-body,
@@ -47,7 +48,8 @@
 .pc-app {
     display: flex;
     flex-direction: column;
-    min-height: 100vh;
+    height: 100vh;
+    height: 100dvh; /* tient compte de la barre d'adresse des navigateurs mobiles */
 }
 
 .pc-app button {
@@ -63,18 +65,18 @@
     outline-offset: 2px;
 }
 
-/* En-tête */
+/* En-tête (fixe : il ne défile pas avec la liste) */
 .pc-entete {
-    position: sticky;
-    top: 0;
+    flex: none;
+    position: relative;
     z-index: 10;
     background: var(--pc-surface);
     border-bottom: 1px solid var(--pc-bordure);
-    padding: 12px 16px;
-    padding-top: max(12px, env(safe-area-inset-top));
+    padding: 8px 16px;
+    padding-top: max(8px, env(safe-area-inset-top));
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 8px;
 }
 
 .pc-entete-ligne {
@@ -89,14 +91,14 @@
 }
 
 .pc-titre h1 {
-    font-size: 18px;
+    font-size: 16px;
     font-weight: 700;
     margin: 0;
     line-height: 1.2;
 }
 
 .pc-titre p {
-    font-size: 13px;
+    font-size: 12px;
     color: var(--pc-texte-doux);
     margin: 0;
     white-space: nowrap;
@@ -118,11 +120,19 @@
     font-size: 18px;
 }
 
+/* Boutons de l'en-tête : version réduite */
+.pc-entete-ligne .pc-bouton-icone {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    font-size: 16px;
+}
+
 /* Onglets des unités */
 .pc-onglets {
     display: flex;
     gap: 4px;
-    padding: 4px;
+    padding: 3px;
     background: var(--pc-neutre-fond);
     border-radius: 12px;
     overflow-x: auto;
@@ -131,13 +141,13 @@
 
 .pc-onglet {
     flex: 1 0 auto;
-    min-height: 40px;
+    min-height: 32px;
     padding: 0 14px;
     border: none;
     border-radius: 9px;
     background: transparent;
     color: var(--pc-texte-doux);
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 600;
     white-space: nowrap;
 }
@@ -154,28 +164,28 @@
     justify-content: space-between;
     align-items: baseline;
     flex-wrap: wrap;
-    gap: 4px 12px;
-    margin: 0 0 6px;
+    gap: 2px 12px;
+    margin: 0 0 4px;
 }
 
 .pc-compteurs-principal {
-    font-size: 15px;
+    font-size: 13px;
     font-weight: 700;
 }
 
 .pc-compteurs-principal strong {
-    font-size: 22px;
+    font-size: 16px;
 }
 
 .pc-compteurs-detail {
-    font-size: 13px;
+    font-size: 12px;
     color: var(--pc-texte-doux);
 }
 
 .pc-progression {
     display: flex;
-    height: 8px;
-    border-radius: 4px;
+    height: 4px;
+    border-radius: 2px;
     background: var(--pc-bordure);
     overflow: hidden;
 }
@@ -191,9 +201,9 @@
 .pc-compteurs-soir {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px 16px;
-    margin: 8px 0 0;
-    font-size: 14px;
+    gap: 2px 16px;
+    margin: 4px 0 0;
+    font-size: 12px;
     color: var(--pc-texte-doux);
 }
 
@@ -203,13 +213,13 @@
 
 .pc-compteurs-soir strong {
     color: var(--pc-texte);
-    font-size: 16px;
+    font-size: 14px;
 }
 
 .pc-legende {
     display: inline-block;
-    width: 12px;
-    height: 12px;
+    width: 10px;
+    height: 10px;
     border-radius: 3px;
     margin-right: 6px;
     vertical-align: -1px;
@@ -234,19 +244,21 @@
     .pc-progression-barre { transition: none; }
 }
 
-/* Recherche et filtres */
+/* Recherche et filtres (fixes : ils ne défilent pas avec la liste) */
 .pc-outils {
-    padding: 12px 16px 8px;
+    flex: none;
+    padding: 8px 16px;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 8px;
+    border-bottom: 1px solid var(--pc-bordure);
 }
 
 .pc-recherche {
     display: flex;
     align-items: center;
     gap: 8px;
-    height: 44px;
+    height: 40px;
     margin: 0;
     padding: 0 12px;
     background: var(--pc-surface);
@@ -266,16 +278,58 @@
     font-size: 16px; /* évite le zoom automatique sur iOS */
 }
 
+/* Croix native des champs de recherche masquée : remplacée par le bouton d'effacement, visible sur tous les navigateurs */
+.pc-recherche input::-webkit-search-cancel-button,
+.pc-recherche input::-webkit-search-decoration {
+    -webkit-appearance: none;
+    appearance: none;
+    display: none;
+}
+
+.pc-recherche-effacer {
+    flex: none;
+    width: 36px;
+    height: 36px;
+    margin-right: -10px;
+    padding: 0;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--pc-texte-doux);
+    font-size: 20px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.pc-recherche-effacer[hidden] {
+    display: none;
+}
+
+.pc-recherche-effacer:hover {
+    color: var(--pc-texte);
+}
+
 .pc-filtres {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap; /* une seule ligne, qui défile horizontalement si besoin */
     gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    /* marges pour que le contour de focus ne soit pas rogné */
+    margin: -3px -16px;
+    padding: 3px 16px;
+}
+
+.pc-filtres::-webkit-scrollbar {
+    display: none;
 }
 
 .pc-filtre {
-    min-height: 36px;
-    padding: 0 14px;
-    border-radius: 18px;
+    flex: none;
+    min-height: 32px;
+    padding: 0 12px;
+    border-radius: 16px;
     border: 1px solid var(--pc-bordure-forte);
     background: var(--pc-surface);
     color: var(--pc-texte);
@@ -294,12 +348,16 @@
     color: var(--pc-accent-texte);
 }
 
-/* Liste */
+/* Liste : seule zone qui défile */
 .pc-corps {
     flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
     display: flex;
     align-items: flex-start;
-    padding: 0 4px 12px 16px;
+    padding: 8px 4px 12px 16px;
 }
 
 .pc-liste {
@@ -321,7 +379,7 @@
     background: var(--pc-surface);
     border: 1px solid var(--pc-bordure);
     border-radius: 14px;
-    scroll-margin-top: 220px;
+    scroll-margin-top: 8px;
 }
 
 .pc-carte[hidden] {
@@ -520,7 +578,7 @@
 /* Index alphabétique */
 .pc-index {
     position: sticky;
-    top: 200px;
+    top: 8px;
     width: 24px;
     flex: none;
     display: flex;
@@ -551,8 +609,8 @@
 
 /* Barre de commandes */
 .pc-barre {
-    position: sticky;
-    bottom: 0;
+    flex: none;
+    position: relative;
     z-index: 10;
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -910,11 +968,12 @@
 /* Pointage par lot */
 .pc-lot-bandeau {
     display: none;
+    flex: none;
     align-items: center;
     gap: 8px;
     flex-wrap: wrap;
-    padding: 10px 12px;
-    margin: 0 12px;
+    padding: 8px 12px;
+    margin: 0 12px 8px;
     border-radius: 12px;
     background: #e3eefb;
     color: #0b3f78;
@@ -1004,8 +1063,8 @@
 /* Barre d'action du mode lot (remplace la barre de commandes) */
 .pc-lot-barre {
     display: none;
-    position: sticky;
-    bottom: 0;
+    flex: none;
+    position: relative;
     z-index: 10;
     gap: 8px;
     padding: 10px 12px;
@@ -1192,8 +1251,8 @@ body.modal-open .pc-etat-enregistrement {
 }
 
 .pc-micro {
-    width: 44px;
-    height: 44px;
+    width: 40px;
+    height: 40px;
     flex: none;
     border-radius: 12px;
     border: 1px solid var(--pc-bordure-forte);
