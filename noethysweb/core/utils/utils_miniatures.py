@@ -19,7 +19,7 @@ def Get_nom_miniature(nom_fichier="", taille=104):
 
 def Creer_miniature(fichier=None, taille=104, qualite=75):
     """ Renvoie l'URL d'une miniature carrée JPEG du fichier image (créée au premier appel).
-    En cas de problème, renvoie l'URL du fichier d'origine. """
+    En cas de problème (fichier absent ou illisible), renvoie une chaîne vide. """
     if not fichier:
         return ""
     storage = fichier.storage
@@ -49,7 +49,5 @@ def Creer_miniature(fichier=None, taille=104, qualite=75):
         return storage.url(nom_miniature)
     except Exception as err:
         logger.warning("Miniature impossible pour %s : %s", fichier.name, err)
-        try:
-            return fichier.url
-        except Exception:
-            return ""
+        # Fichier d'origine absent, vide ou illisible : pas d'URL (le template affiche alors les initiales)
+        return ""

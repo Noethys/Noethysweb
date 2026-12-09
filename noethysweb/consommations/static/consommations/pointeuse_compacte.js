@@ -1068,7 +1068,24 @@
         });
     }
 
+    // Photo introuvable ou illisible côté navigateur : remplacement par les initiales
+    function avatar_initiales(img) {
+        var $avatar = $(img).closest(".pc-avatar-photo");
+        if (!$avatar.length) {return}
+        var idindividu = parseInt($avatar.closest(".pc-carte").attr("data-individu")) || 0;
+        $avatar.removeClass("pc-avatar-photo").addClass("pc-av-" + (idindividu % 4)).text($avatar.attr("data-initiales") || "?");
+    }
+    // L'événement "error" ne remonte pas : écoute en phase de capture, dès le chargement du script
+    document.addEventListener("error", function (event) {
+        if (event.target && event.target.tagName === "IMG") {avatar_initiales(event.target)}
+    }, true);
+
     $(function () {
+        // Images déjà en erreur avant le chargement du script
+        $(".pc-avatar-photo img").each(function () {
+            if (this.complete && this.naturalWidth === 0) {avatar_initiales(this)}
+        });
+
         // Couleur des avatars
         $(".pc-carte").each(function () {
             $(this).find(".pc-avatar:not(.pc-avatar-photo)").addClass("pc-av-" + (parseInt(this.getAttribute("data-individu")) % 4));
