@@ -12,7 +12,7 @@ from core.forms.base import FormulaireBase
 
 
 class Formulaire(FormulaireBase, forms.Form):
-    individu = forms.MultipleChoiceField(label="Recherchez les individus à ajouter", widget=HeavySelect2MultipleWidget({"lang": "fr", "data-width": "100%", "data-ajax--type": "GET"}, data_url="get_individus"), required=False)
+    individu = forms.MultipleChoiceField(label="Recherchez les individus à ajouter", widget=HeavySelect2MultipleWidget({"lang": "fr", "data-width": "100%", "data-ajax--type": "GET"}, data_view="ajax_get_individus"), required=False)
 
     def __init__(self, *args, **kwargs):
         super(Formulaire, self).__init__(*args, **kwargs)
