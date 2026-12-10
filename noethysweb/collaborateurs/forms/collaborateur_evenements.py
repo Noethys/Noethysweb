@@ -125,6 +125,8 @@ class Formulaire(FormulaireBase, ModelForm):
     def clean(self):
         # Période
         if self.cleaned_data["selection_periode"] == "UNIQUE":
+            if self.has_error("date_debut") or self.has_error("date_fin"):
+                return
             if not self.cleaned_data["date_debut"]:
                 self.add_error("date_debut", "Vous devez sélectionner une date de début")
                 return

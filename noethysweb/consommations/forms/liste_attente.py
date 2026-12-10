@@ -86,6 +86,8 @@ class Formulaire_modifier_reservation(FormulaireBase, forms.Form):
         )
 
     def clean(self):
+        if self.has_error("date_saisie"):
+            return
         if self.cleaned_data["date_saisie"].date() < datetime.date(2010, 1, 1):
             raise forms.ValidationError("La date saisie semble erronée")
         return self.cleaned_data

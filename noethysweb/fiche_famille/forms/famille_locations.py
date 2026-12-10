@@ -199,6 +199,8 @@ class Formulaire(FormulaireBase, ModelForm):
 
         # Période de location
         if self.cleaned_data["selection_periode"] == "UNIQUE":
+            if self.has_error("date_debut") or self.has_error("date_fin"):
+                return
             if self.cleaned_data["date_fin"] and self.cleaned_data["date_fin"] < self.cleaned_data["date_debut"]:
                 self.add_error("date_fin", "La date de fin doit être supérieure à la date de début")
                 return

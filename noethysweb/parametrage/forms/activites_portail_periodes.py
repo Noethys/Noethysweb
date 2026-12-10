@@ -114,6 +114,8 @@ class Formulaire(FormulaireBase, ModelForm):
 
         # Affichage
         if self.cleaned_data["affichage"] == "PERIODE":
+            if self.has_error("affichage_date_debut") or self.has_error("affichage_date_fin"):
+                return
             if not self.cleaned_data["affichage_date_debut"]:
                 self.add_error('affichage_date_debut', "Vous devez sélectionner une date de début d'affichage")
                 return
@@ -124,8 +126,10 @@ class Formulaire(FormulaireBase, ModelForm):
                 self.add_error('affichage_date_fin', "La date de fin d'affichage doit être supérieure à la date de début")
                 return
         else:
-            self.cleaned_data["affichage_date_debut"] = None
-            self.cleaned_data["affichage_date_fin"] = None
+            # Dates non utilisées : une saisie invalide dans le bloc masqué ne doit pas bloquer l'enregistrement
+            for champ in ("affichage_date_debut", "affichage_date_fin"):
+                self.errors.pop(champ, None)
+                self.cleaned_data[champ] = None
 
         # Catégories
         if self.cleaned_data["types_categories"] == "SELECTION":
@@ -141,6 +145,8 @@ class Formulaire(FormulaireBase, ModelForm):
 
         # Mode consultation
         if self.cleaned_data["mode_consultation_choix"] == "DATE":
+            if self.has_error("mode_consultation_date"):
+                return
             if not self.cleaned_data["mode_consultation_date"]:
                 self.add_error("mode_consultation_date", "Vous devez saisir une date d'activation valide")
                 return
@@ -148,6 +154,7 @@ class Formulaire(FormulaireBase, ModelForm):
                 self.add_error("mode_consultation_date", "La date d'activation du mode consultation semble erronée")
                 return
         else:
+            self.errors.pop("mode_consultation_date", None)
             self.cleaned_data["mode_consultation_date"] = None
         self.cleaned_data["mode_consultation"] = self.cleaned_data["mode_consultation_choix"] in ("OUI", "DATE")
 

@@ -13,13 +13,9 @@ from crispy_forms.bootstrap import Field, InlineCheckboxes
 from core.utils.utils_commandes import Commandes
 from core.utils.utils_texte import Creation_tout_cocher
 from core.models import Activite, ModeleEmail, JOURS_SEMAINE, JOURS_COMPLETS_SEMAINE
-from core.widgets import DateTimePickerWidget, DatePickerWidget
 
 
 class Formulaire(FormulaireBase, ModelForm):
-    portail_inscriptions_date_debut = forms.DateTimeField(label="Date de début*", required=False, widget=DateTimePickerWidget(), help_text="Saisissez la date et l'heure à partir desquelles les usagers peuvent demander une inscription depuis le portail.")
-    portail_inscriptions_date_fin = forms.DateTimeField(label="Date de fin*", required=False, widget=DateTimePickerWidget(), help_text="Saisissez la date et l'heure jusqu'auxquelles les usagers peuvent demander une inscription depuis le portail.")
-
     # Limite de modification
     liste_choix = [(None, "Aucun"),]
     liste_choix.extend([(1000 + num_jour, "%s précédent" % label_jour) for num_jour, label_jour in JOURS_COMPLETS_SEMAINE])
@@ -64,34 +60,19 @@ class Formulaire(FormulaireBase, ModelForm):
 
     class Meta:
         model = Activite
-        fields = ["portail_inscriptions_affichage", "portail_inscriptions_date_debut", "portail_inscriptions_date_fin", "portail_reservations_affichage",
-                  "portail_reservations_limite", "portail_reservations_limite_suppr", "portail_reservations_limite_absenti", "portail_afficher_dates_passees", "portail_masquer_capacite", "portail_inscriptions_bloquer_si_complet", "portail_inscriptions_imposer_pieces",
-                  "portail_inscriptions_categories", "portail_inscriptions_age_min", "portail_inscriptions_age_max", "portail_inscriptions_age_date",
-                  "portail_inscriptions_age_date_specifique", "portail_inscriptions_non_eligibles",
+        fields = ["portail_reservations_affichage", "portail_reservations_limite", "portail_reservations_limite_suppr", "portail_reservations_limite_absenti",
+                  "portail_afficher_dates_passees", "portail_masquer_capacite",
                   "reattribution_auto", "reattribution_adresse_exp", "reattribution_delai", "reattribution_modele_email",
                   "validation_type", "validation_modele_email",
                   "paiement_delai", "paiement_action", "paiement_modes", "paiement_texte", "paiement_confirmer_prelevement", "paiement_rappel",
                   ]
         widgets = {
-            "portail_inscriptions_categories": forms.CheckboxSelectMultiple,
-            "portail_inscriptions_age_date_specifique": DatePickerWidget(),
-            "portail_inscriptions_age_min": forms.NumberInput(attrs={"min": 0, "max": 120, "placeholder": "Aucun"}),
-            "portail_inscriptions_age_max": forms.NumberInput(attrs={"min": 0, "max": 120, "placeholder": "Aucun"}),
             "paiement_delai": forms.NumberInput(attrs={"min": 0, "max": 60}),
             "paiement_modes": forms.CheckboxSelectMultiple,
             "paiement_texte": forms.Textarea(attrs={"rows": 2}),
         }
         help_texts = {
-            "portail_inscriptions_categories": "Seuls les membres rattachés à la famille dans les catégories cochées pourront être sélectionnés. Aucune case cochée = pas de restriction.",
-            "portail_inscriptions_age_min": "Laissez vide pour ne pas limiter. Âge inclus.",
-            "portail_inscriptions_age_max": "Laissez vide pour ne pas limiter. Âge inclus.",
-            "portail_inscriptions_age_date": "Sélectionnez la date à laquelle l'âge de l'individu est calculé. Si l'activité n'a pas de date de début, la date de la demande est utilisée.",
-            "portail_inscriptions_age_date_specifique": "Saisissez la date à laquelle l'âge est calculé.",
-            "portail_inscriptions_non_eligibles": "Sélectionnez si les membres de la famille qui ne remplissent pas les conditions doivent apparaître grisés avec le motif ou ne pas apparaître du tout.",
-            "portail_inscriptions_affichage": "Sélectionnez Autoriser pour permettre aux usagers de demander une inscription à cette activité depuis le portail. Cette demande devra être validée par un utilisateur.",
             "portail_reservations_affichage": "Sélectionnez Autoriser pour permettre aux usagers de gérer leurs réservations pour cette activité sur le portail.",
-            "portail_inscriptions_bloquer_si_complet": "L'usager ne peut pas envoyer sa demande d'inscription si l'activité est complète.",
-            "portail_inscriptions_imposer_pieces": "Cochez cette case si vous souhaitez que l'usager fournisse obligatoirement les pièces manquantes depuis le portail pour valider sa demande d'inscription.",
             "portail_afficher_dates_passees": "Vous pouvez sélectionner la période passée que l'usager pourra visualiser dans le planning des réservations sur le portail. Ces dates passées seront bien-sûr uniquement en mode lecture.",
             "portail_masquer_capacite": "Cochez cette case pour ne pas afficher, dans le planning du portail famille, les couleurs indiquant la capacité d'accueil (disponible, dernières places, complet) ni les mentions associées. Les cases resteront blanches.",
             "reattribution_adresse_exp": "Sélectionnez l'adresse d'expédition d'emails qui sera utilisée pour envoyer des notifications par email aux familles (réattributions de places, validations manuelles de réservations, réservations à régler).",
@@ -103,7 +84,7 @@ class Formulaire(FormulaireBase, ModelForm):
     def __init__(self, *args, **kwargs):
         super(Formulaire, self).__init__(*args, **kwargs)
         self.helper = FormHelper()
-        self.helper.form_id = 'activites_portail_parametres_form'
+        self.helper.form_id = 'activites_portail_reservations_form'
         self.helper.form_method = 'post'
         self.helper.use_custom_control = False
 
@@ -168,45 +149,23 @@ class Formulaire(FormulaireBase, ModelForm):
 
         # Création des boutons de commande
         if self.mode == "CONSULTATION":
-            commandes = Commandes(modifier_url="activites_portail_parametres_modifier", modifier_args="idactivite=activite.idactivite", modifier=True, enregistrer=False, annuler=False, ajouter=False)
+            commandes = Commandes(modifier_url="activites_portail_reservations_modifier", modifier_args="idactivite=activite.idactivite", modifier=True, enregistrer=False, annuler=False, ajouter=False)
             self.Set_mode_consultation()
         else:
-            commandes = Commandes(annuler_url="{% url 'activites_portail_parametres' idactivite=activite.idactivite %}", ajouter=False)
+            commandes = Commandes(annuler_url="{% url 'activites_portail_reservations' idactivite=activite.idactivite %}", ajouter=False)
 
         # Affichage
         self.helper.layout = Layout(
             commandes,
-            Fieldset("Inscriptions",
-                Field("portail_inscriptions_affichage"),
-                Div(
-                    Field("portail_inscriptions_date_debut"),
-                    Field("portail_inscriptions_date_fin"),
-                    id="bloc_inscriptions_periode"
-                ),
-                Field("portail_inscriptions_bloquer_si_complet"),
-                Field("portail_inscriptions_imposer_pieces"),
-            ),
-            Fieldset("Individus autorisés à l'inscription",
-                InlineCheckboxes("portail_inscriptions_categories"),
-                Field("portail_inscriptions_age_min"),
-                Field("portail_inscriptions_age_max"),
-                Field("portail_inscriptions_age_date"),
-                Div(
-                    Field("portail_inscriptions_age_date_specifique"),
-                    id="bloc_age_date_specifique"
-                ),
-                Field("portail_inscriptions_non_eligibles"),
-            ),
             Fieldset("Réservations",
                 Field("portail_reservations_affichage"),
-
                 Field("portail_afficher_dates_passees"),
                 Field("portail_masquer_capacite"),
-                ),
+            ),
             Fieldset("Délai d'ajout d'une réservation",
                 Field("limite_delai_ajout"),
                 Div(
-                Field("limite_heure_ajout"),
+                    Field("limite_heure_ajout"),
                     Field("exclure_weekends_ajout"),
                     Field("exclure_feries_ajout"),
                     InlineCheckboxes("exclure_jours_ajout"),
@@ -264,33 +223,6 @@ class Formulaire(FormulaireBase, ModelForm):
         )
 
     def clean(self):
-        # Individus autorisés à l'inscription
-        age_min, age_max = self.cleaned_data.get("portail_inscriptions_age_min"), self.cleaned_data.get("portail_inscriptions_age_max")
-        if age_min is not None and age_max is not None and age_min > age_max:
-            self.add_error("portail_inscriptions_age_max", "L'âge maximal doit être supérieur ou égal à l'âge minimal")
-            return
-        if self.cleaned_data.get("portail_inscriptions_age_date") == "DATE":
-            if not self.cleaned_data.get("portail_inscriptions_age_date_specifique"):
-                self.add_error("portail_inscriptions_age_date_specifique", "Vous devez saisir la date de calcul de l'âge")
-                return
-        else:
-            self.cleaned_data["portail_inscriptions_age_date_specifique"] = None
-
-        # Inscriptions
-        if self.cleaned_data["portail_inscriptions_affichage"] == "PERIODE":
-            if not self.cleaned_data["portail_inscriptions_date_debut"]:
-                self.add_error('portail_inscriptions_date_debut', "Vous devez sélectionner une date de début d'affichage")
-                return
-            if not self.cleaned_data["portail_inscriptions_date_fin"]:
-                self.add_error('portail_inscriptions_date_fin', "Vous devez sélectionner une date de fin d'affichage")
-                return
-            if self.cleaned_data["portail_inscriptions_date_debut"] > self.cleaned_data["portail_inscriptions_date_fin"] :
-                self.add_error('portail_inscriptions_date_fin', "La date de fin d'affichage doit être supérieure à la date de début")
-                return
-        else:
-            self.cleaned_data["portail_inscriptions_date_debut"] = None
-            self.cleaned_data["portail_inscriptions_date_fin"] = None
-
         # Délai ajout réservation
         if self.cleaned_data["limite_delai_ajout"]:
             if not self.cleaned_data["limite_heure_ajout"]:
@@ -404,27 +336,6 @@ def Get_html_delais_jours(action="ajout"):
 
 EXTRA_SCRIPT = """
 <script>
-
-// Inscriptions
-function On_change_affichage_inscriptions() {
-    $('#bloc_inscriptions_periode').hide();
-    if($(this).val() == 'PERIODE') {
-        $('#bloc_inscriptions_periode').show();
-    }
-}
-$(document).ready(function() {
-    $('#id_portail_inscriptions_affichage').change(On_change_affichage_inscriptions);
-    On_change_affichage_inscriptions.call($('#id_portail_inscriptions_affichage').get(0));
-});
-
-// Date de calcul de l'âge
-function On_change_age_date() {
-    $('#bloc_age_date_specifique').toggle($(this).val() == 'DATE');
-}
-$(document).ready(function() {
-    $('#id_portail_inscriptions_age_date').change(On_change_age_date);
-    On_change_age_date.call($('#id_portail_inscriptions_age_date').get(0));
-});
 
 // Type de validation
 function On_change_validation_type() {

@@ -6,7 +6,7 @@
 from django.urls import reverse_lazy, reverse
 from core.views import crud
 from core.models import Activite
-from parametrage.forms.activites_portail_parametres import Formulaire
+from parametrage.forms.activites_portail_inscriptions import Formulaire
 from parametrage.views.activites import Onglet
 
 
@@ -17,9 +17,9 @@ class Consulter(Onglet, crud.Modifier):
 
     def get_context_data(self, **kwargs):
         context = super(Consulter, self).get_context_data(**kwargs)
-        context['box_titre'] = "Paramètres du portail"
-        context['box_introduction'] = "Voici les paramètres de l'activité sur le portail famille : inscriptions en ligne, réservations, délais de modification, validation et réattribution des places. Cliquez sur le bouton Modifier pour les changer."
-        context['onglet_actif'] = "portail_parametres"
+        context['box_titre'] = "Inscriptions sur le portail"
+        context['box_introduction'] = "Voici les paramètres des inscriptions en ligne de l'activité sur le portail famille. Cliquez sur le bouton Modifier pour les changer."
+        context['onglet_actif'] = "portail_inscriptions"
         return context
 
     def get_object(self):
@@ -31,8 +31,8 @@ class Modifier(Consulter):
 
     def get_context_data(self, **kwargs):
         context = super(Modifier, self).get_context_data(**kwargs)
-        context['box_introduction'] = "Indiquez si les familles peuvent s'inscrire et réserver depuis le portail, et jusqu'à quand elles peuvent ajouter ou supprimer une réservation. Pour proposer des réservations, vous devez également créer des périodes de réservation."
+        context['box_introduction'] = "Indiquez si les familles peuvent demander une inscription à cette activité depuis le portail, et quels individus sont autorisés."
         return context
 
     def get_success_url(self):
-        return reverse_lazy("activites_portail_parametres", kwargs={'idactivite': self.kwargs['idactivite']})
+        return reverse_lazy("activites_portail_inscriptions", kwargs={'idactivite': self.kwargs['idactivite']})

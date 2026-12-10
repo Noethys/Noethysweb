@@ -3,6 +3,7 @@
 #  Distribué sous licence GNU GPL.
 
 from django.urls import include, path
+from django.views.generic.base import RedirectView
 from core.views import toc
 from core.decorators import secure_ajax
 from parametrage.views import organisateur, structures, \
@@ -16,7 +17,7 @@ from parametrage.views import organisateur, structures, \
     types_groupes_activites, activites, activites_generalites, activites_responsables, activites_agrements, activites_groupes, \
     activites_renseignements, activites_unites_conso, activites_unites_remplissage, activites_calendrier, \
     activites_ouvertures, activites_evenements, activites_evenements_tarifs, activites_categories_tarifs, activites_noms_tarifs, \
-    activites_tarifs, activites_portail_parametres, activites_portail_periodes, \
+    activites_tarifs, activites_portail_inscriptions, activites_portail_reservations, activites_portail_periodes, \
     modeles_documents, modeles_emails, modeles_sms, modeles_rappels, signatures_emails, modeles_tableau_bord, \
     questionnaires, questionnaires_groupes, adresses_mail, activites_assistant, activites_assistant_sejour, activites_assistant_cantine, \
     activites_assistant_sorties, activites_assistant_stage, activites_assistant_annuelle, \
@@ -139,8 +140,13 @@ urlpatterns = [
     path('parametrage/activites/tarifs/supprimer/<int:idactivite>/<int:categorie>/<int:pk>', activites_tarifs.Supprimer.as_view(), name='activites_tarifs_supprimer'),
     path('parametrage/activites/tarifs/dupliquer/<int:idactivite>/<int:categorie>/<int:pk>', activites_tarifs.Dupliquer.as_view(), name='activites_tarifs_dupliquer'),
 
-    path('parametrage/activites/portail_parametres/<int:idactivite>', activites_portail_parametres.Consulter.as_view(), name='activites_portail_parametres'),
-    path('parametrage/activites/portail_parametres/modifier/<int:idactivite>', activites_portail_parametres.Modifier.as_view(), name='activites_portail_parametres_modifier'),
+    path('parametrage/activites/portail_inscriptions/<int:idactivite>', activites_portail_inscriptions.Consulter.as_view(), name='activites_portail_inscriptions'),
+    path('parametrage/activites/portail_inscriptions/modifier/<int:idactivite>', activites_portail_inscriptions.Modifier.as_view(), name='activites_portail_inscriptions_modifier'),
+    path('parametrage/activites/portail_reservations/<int:idactivite>', activites_portail_reservations.Consulter.as_view(), name='activites_portail_reservations'),
+    path('parametrage/activites/portail_reservations/modifier/<int:idactivite>', activites_portail_reservations.Modifier.as_view(), name='activites_portail_reservations_modifier'),
+    # Anciennes URL de la page Portail > Paramètres (scindée en Inscriptions et Réservations)
+    path('parametrage/activites/portail_parametres/<int:idactivite>', RedirectView.as_view(pattern_name='activites_portail_inscriptions'), name='activites_portail_parametres'),
+    path('parametrage/activites/portail_parametres/modifier/<int:idactivite>', RedirectView.as_view(pattern_name='activites_portail_inscriptions_modifier'), name='activites_portail_parametres_modifier'),
 
     # path('parametrage/activites/portail_unites/liste/<int:idactivite>', activites_portail_unites.Liste.as_view(), name='activites_portail_unites_liste'),
     # path('parametrage/activites/portail_unites/ajouter/<int:idactivite>', activites_portail_unites.Ajouter.as_view(), name='activites_portail_unites_ajouter'),

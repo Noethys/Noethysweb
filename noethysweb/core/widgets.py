@@ -4,6 +4,8 @@
 #  Distribué sous licence GNU GPL.
 
 import datetime, json
+from django import forms
+from django.core.exceptions import ValidationError
 from django.forms.utils import flatatt
 from django.forms.widgets import Widget, Textarea, ClearableFileInput, FileInput, SelectMultiple, TextInput
 from django.template import loader
@@ -125,6 +127,13 @@ class DateTimePickerWidget(Widget):
         if attrs is not None:
             context.update(attrs)
         context['name'] = name
+        if isinstance(value, str):
+            # Valeur texte (saisie invalide renvoyée par value_from_datadict ou valeur initiale) : conversion si possible, sinon affichage tel quel
+            try:
+                value = forms.DateTimeField().to_python(value.strip()) if value.strip() else None
+            except ValidationError:
+                context['value_brute'] = value
+                value = None
         if value is not None:
             context['value'] = value
         if 'format' not in context:
@@ -143,8 +152,11 @@ class DateTimePickerWidget(Widget):
         if not date:
             return None
         format = "%d/%m/%Y %H:%M:%S" if len(date) == 19 else "%d/%m/%Y %H:%M"
-        date = datetime.datetime.strptime(date, format)
-        return date
+        try:
+            return datetime.datetime.strptime(date, format)
+        except ValueError:
+            # Saisie invalide : le texte est renvoyé tel quel pour que le champ lève une erreur de validation (au lieu d'une erreur 500)
+            return date
 
 
 class ColorPickerWidget(Widget):

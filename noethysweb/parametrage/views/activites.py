@@ -139,7 +139,8 @@ class Onglet(CustomView):
         {"code": "noms_tarifs", "label": "Noms de tarifs", "icone": "fa-euro", "url": "activites_noms_tarifs_liste"},
         {"code": "tarifs", "label": "Tarifs", "icone": "fa-euro", "url": "activites_tarifs_liste"},
         {"rubrique": "Portail"},
-        {"code": "portail_parametres", "label": "Paramètres", "icone": "fa-gear", "url": "activites_portail_parametres"},
+        {"code": "portail_inscriptions", "label": "Inscriptions", "icone": "fa-user-plus", "url": "activites_portail_inscriptions"},
+        {"code": "portail_reservations", "label": "Réservations", "icone": "fa-calendar-check-o", "url": "activites_portail_reservations"},
         {"code": "portail_periodes", "label": "Périodes de réservation", "icone": "fa-calendar", "url": "activites_portail_periodes_liste"},
     ]
 
