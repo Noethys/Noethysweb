@@ -1,0 +1,82 @@
+{# Séance photo : fenêtre plein écran (caméra, aperçu, enchaînement) #}
+{% load static %}
+{# Caméra, aperçu et enchaînement des personnes à photographier #}
+<div class="modal sp-seance" id="modal_seance_photo" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="sp_nom" data-backdrop="static" data-keyboard="false">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="sp-seance-principal">
+                <div class="sp-seance-entete">
+                    <div class="sp-seance-identite">
+                        <h2 id="sp_nom"></h2>
+                        <p id="sp_infos"></p>
+                    </div>
+                    <span class="sp-seance-rang" id="sp_rang"></span>
+                    <button type="button" class="btn btn-danger" id="sp_terminer"><i class="fa fa-ban margin-r-5" aria-hidden="true"></i><span id="sp_terminer_texte">Terminer</span></button>
+                </div>
+
+                {# Caméra #}
+                <div class="sp-seance-etape" id="sp_etape_camera">
+                    <div class="sp-seance-cadre">
+                        <video id="sp_video" autoplay playsinline muted></video>
+                        <div class="sp-seance-guide" aria-hidden="true"></div>
+                    </div>
+                    <div class="sp-seance-commandes">
+                        <button type="button" class="sp-seance-bouton" id="sp_changer_camera"><i class="fa fa-refresh margin-r-5" aria-hidden="true"></i>Caméra</button>
+                        <button type="button" class="sp-seance-declencheur" id="sp_declencher" aria-label="Prendre la photo" disabled><span></span></button>
+                        <button type="button" class="sp-seance-bouton sp-seance-passer" id="sp_passer_camera">Passer<i class="fa fa-forward" aria-hidden="true"></i></button>
+                    </div>
+                </div>
+
+                {# Aperçu et recadrage #}
+                <div class="sp-seance-etape" id="sp_etape_apercu" hidden>
+                    <div class="sp-seance-apercu">
+                        <div class="sp-seance-recadrage">
+                            <canvas id="sp_apercu" width="360" height="360" aria-label="Aperçu de la photo"></canvas>
+                            <label class="sp-seance-zoom">
+                                <i class="fa fa-search-minus" aria-hidden="true"></i>
+                                <input type="range" id="sp_zoom" min="100" max="300" value="100" aria-label="Zoom">
+                                <i class="fa fa-search-plus" aria-hidden="true"></i>
+                            </label>
+                            <p class="sp-seance-consigne">Glissez pour déplacer, ajustez le zoom si besoin.</p>
+                        </div>
+                        <div class="sp-seance-actions">
+                            <button type="button" class="btn btn-success btn-lg" id="sp_valider"><i class="fa fa-check margin-r-5" aria-hidden="true"></i><span id="sp_valider_texte">Valider et suivant</span></button>
+                            <button type="button" class="btn btn-outline-light" id="sp_reprendre"><i class="fa fa-undo margin-r-5" aria-hidden="true"></i>Reprendre la photo</button>
+                            <p class="sp-seance-suivant" id="sp_suivant"></p>
+                        </div>
+                    </div>
+                </div>
+
+                {# Caméra indisponible #}
+                <div class="sp-seance-etape" id="sp_etape_erreur" hidden>
+                    <p class="sp-seance-erreur" id="sp_erreur" role="alert"></p>
+                </div>
+
+                {# Fin de la séance #}
+                <div class="sp-seance-etape" id="sp_etape_fin" hidden>
+                    <div class="sp-seance-fin">
+                        <i class="fa fa-check-circle" aria-hidden="true"></i>
+                        <h3>Séance terminée</h3>
+                        <p id="sp_bilan"></p>
+                        <button type="button" class="btn btn-primary btn-lg" id="sp_fermer">Fermer</button>
+                    </div>
+                </div>
+            </div>
+
+            {# Progression et file d'attente #}
+            <aside class="sp-seance-file" aria-label="Progression de la séance">
+                <h3>Progression</h3>
+                <div class="sp-seance-progression"><div id="sp_progression"></div></div>
+                <p id="sp_progression_texte"></p>
+                <h3>À suivre</h3>
+                <ol class="sp-seance-liste" id="sp_file"></ol>
+            </aside>
+        </div>
+    </div>
+</div>
+
+<script>
+    var seance_photo = {{ seance_photo_json }};
+    seance_photo.csrf = "{{ csrf_token }}";
+</script>
+<script type="text/javascript" src="{% static 'js/seance_photo.js' %}"></script>

@@ -1,0 +1,39 @@
+{# Séance photo : barre de commandes et trombinoscope (individus ou collaborateurs) #}
+{% load static %}
+{% if personnes is None %}
+    <div class="callout callout-info mb-0"><p>Renseignez les paramètres puis cliquez sur <b>Actualiser les résultats</b>.</p></div>
+{% elif not personnes %}
+    <div class="callout callout-info mb-0"><p>Aucun {{ seance_libelle }} ne correspond à la sélection.</p></div>
+{% else %}
+    {# Barre de commandes #}
+    <div class="sp-barre">
+        <button type="button" class="btn btn-success" id="sp_demarrer" {% if not personnes %}disabled{% endif %}>
+            <i class="fa fa-play margin-r-5" aria-hidden="true"></i>Démarrer la séance photo (<span id="sp_nbre_seance">{{ personnes|length }}</span>)
+        </button>
+        <div class="sp-recherche">
+            <label for="sp_recherche" class="sr-only">Rechercher</label>
+            <input type="search" class="form-control" id="sp_recherche" placeholder="Rechercher..." autocomplete="off">
+        </div>
+        <p class="sp-compteurs" aria-live="polite">
+            <span class="badge badge-light">{{ personnes|length }} {{ seance_libelle }}{{ personnes|length|pluralize }}</span>
+            <span class="badge sp-badge-sans-photo" id="sp_compteur_sans_photo">{{ nbre_sans_photo }} sans photo</span>
+        </p>
+    </div>
+
+    {# Trombinoscope #}
+    <ul class="sp-grille" id="sp_grille" aria-label="{{ seance_titre }}">
+        {% for personne in personnes %}
+            <li class="sp-carte" data-id="{{ personne.id }}" data-recherche="{{ personne.nom }} {{ personne.prenom }}">
+                <button type="button" class="sp-vignette" title="Cliquer pour prendre une photo" aria-label="Prendre une photo de {{ personne.prenom }} {{ personne.nom }}"
+                        data-nom="{{ personne.prenom }} {{ personne.nom }}" data-infos="{{ personne.infos }}" data-initiales="{{ personne.initiales }}">
+                    <span class="sp-photo{% if not personne.url_photo %} sp-photo-vide{% endif %}">
+                        {% if personne.url_photo %}<img src="{{ personne.url_photo }}" alt="" width="200" height="200" loading="lazy">{% else %}{{ personne.initiales }}{% endif %}
+                    </span>
+                    <span class="sp-nom"><span class="sp-prenom">{{ personne.prenom }}</span> {{ personne.nom }}</span>
+                    {% if personne.infos %}<span class="sp-groupe">{{ personne.infos }}</span>{% endif %}
+                </button>
+            </li>
+        {% endfor %}
+    </ul>
+    <p class="sp-vide" id="sp_vide" hidden>Aucun résultat pour cette recherche.</p>
+{% endif %}

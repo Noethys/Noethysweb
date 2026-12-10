@@ -12,7 +12,7 @@ from collaborateurs.views import accueil_widgets, collaborateur, collaborateur_i
                                 collaborateur_emails, collaborateur_sms, appliquer_modele_planning, collaborateur_groupes, collaborateur_voir_contrat, \
                                 fusionner_contrats_word, importer_collaborateurs, planning, planning_individuel, statistiques_evenements, conges, \
                                 collaborateur_espace, heures_declarees, pieces_manquantes, planning_absences, variables_paie, editions, \
-                                collaborateur_agenda, encadrement
+                                collaborateur_agenda, encadrement, seance_photo
 
 
 urlpatterns = [
@@ -97,6 +97,7 @@ urlpatterns = [
     path('collaborateurs/statistiques_evenements', statistiques_evenements.View.as_view(), name='statistiques_evenements_collaborateurs'),
     path('collaborateurs/encadrement', encadrement.View.as_view(), name='encadrement_collaborateurs'),
     path('collaborateurs/pieces_manquantes', pieces_manquantes.View.as_view(), name='pieces_manquantes_collaborateurs'),
+    path('collaborateurs/seance_photo', seance_photo.View.as_view(), name='seance_photo_collaborateurs'),
     path('collaborateurs/planning_absences', planning_absences.View.as_view(), name='planning_absences_collaborateurs'),
     path('collaborateurs/variables_paie', variables_paie.View.as_view(), name='variables_paie_collaborateurs'),
 
@@ -166,6 +167,7 @@ urlpatterns = [
     path('collaborateurs/statistiques_evenements/generer_pdf', secure_ajax(statistiques_evenements.Generer_pdf), name='ajax_statistiques_evenements_collaborateurs_generer_pdf'),
     path('collaborateurs/importer_collaborateurs/importer', secure_ajax(importer_collaborateurs.Importer), name='ajax_importer_collaborateurs_importer'),
     path('collaborateurs/pieces_manquantes/envoyer_emails', secure_ajax(pieces_manquantes.Envoyer_emails), name='ajax_pieces_manquantes_collaborateurs_emails'),
+    path('collaborateurs/seance_photo/enregistrer', secure_ajax(seance_photo.Enregistrer_photo), name='ajax_seance_photo_collaborateurs_enregistrer'),
     path('collaborateurs/editions/generer/<str:code>', secure_ajax(editions.Generer), name='ajax_editions_collaborateurs_generer'),
     path('collaborateurs/variables_paie/exporter_excel', secure_ajax(variables_paie.Exporter_excel), name='ajax_variables_paie_collaborateurs_exporter_excel'),
     path('collaborateurs/accueil/equipe_du_jour', secure_ajax(accueil_widgets.Get_equipe_du_jour), name='ajax_accueil_collaborateurs_equipe_du_jour'),

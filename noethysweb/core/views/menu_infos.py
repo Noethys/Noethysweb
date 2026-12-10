@@ -380,6 +380,7 @@ COMMANDES = {
     # Photos
     "liste_photos_manquantes": ("camera", "l", "Repérer les individus sans photo."),
     "importation_photos": ("upload", "a", "Associer un lot de photos aux fiches."),
+    "seance_photo": ("camera", "a", "Photographier les individus avec une tablette ou un smartphone."),
 
     # Transports
     "progtransports_liste": ("calendar", "a", "Programmer les transports réguliers."),
@@ -544,6 +545,7 @@ COMMANDES = {
     "compteurs_conges_collaborateurs": ("balance-scale", "l", "Consulter les soldes de congés et attribuer les droits."),
     "heures_declarees_collaborateurs": ("clock-o", "a", "Valider les heures réalisées déclarées par les collaborateurs depuis leur espace."),
     "pieces_manquantes_collaborateurs": ("file-text-o", "l", "Repérer les pièces non fournies ou expirées et relancer les collaborateurs."),
+    "seance_photo_collaborateurs": ("camera", "a", "Photographier les collaborateurs avec une tablette ou un smartphone."),
     "planning_absences_collaborateurs": ("calendar", "l", "Visualiser les congés et absences de l'équipe sur le mois."),
     "variables_paie_collaborateurs": ("calculator", "e", "Préparer la paie : heures, majorations, congés et absences du mois."),
     "edition_liste_collaborateurs": ("list", "e", "Imprimer ou exporter une liste en choisissant les colonnes."),
@@ -597,6 +599,8 @@ NOUVEAUTES = {
     "attestations_conges_collaborateurs": "2026-11-15",
     "impression_demandes_absences_collaborateurs": "2026-11-15",
     "encadrement_collaborateurs": "2026-11-24",
+    "seance_photo": "2026-12-10",
+    "seance_photo_collaborateurs": "2026-12-10",
     "inscriptions_fusionner": "2026-11-30",
     "saisie_lot_deductions": "2026-12-02",
     "pointeuse_compacte": "2026-12-02",

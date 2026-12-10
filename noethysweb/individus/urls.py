@@ -11,7 +11,7 @@ from individus.views import liste_pieces_manquantes, liste_pieces_fournies, list
                             inscriptions_scolaires, scolarites, inscriptions_liste, inscriptions_impression, inscriptions_email, liste_comptes_internet, \
                             individus_detaches_liste, liste_mandats, liste_questionnaires_familles, liste_questionnaires_individus, liste_contacts_urgence, \
                             liste_regimes_alimentaires, liste_maladies, liste_informations, individus_doublons_liste, liste_familles_sans_inscriptions, \
-                            edition_contacts, edition_renseignements, edition_informations, liste_photos_manquantes, recherche_avancee, inscriptions_modifier, \
+                            edition_contacts, edition_renseignements, edition_informations, liste_photos_manquantes, seance_photo, recherche_avancee, inscriptions_modifier, \
                             liste_titulaires_helios, inscriptions_activite_liste, effacer_familles, liste_transports, liste_progtransports, inscriptions_changer_groupe, inscriptions_fusionner, \
                             abonnes_listes_diffusion, abonnes_listes_diffusion_ajouter, liste_mails, imprimer_liste_inscrits, sondages_reponses, certifications, \
                             certifications_individus, certifications_familles, inscriptions_saisir_lot, inscriptions_assistant_lot, importer_individus, importer_quotients, \
@@ -148,6 +148,7 @@ urlpatterns = [
     path('individus/liste_photos_manquantes', liste_photos_manquantes.Liste.as_view(), name='liste_photos_manquantes'),
     path('individus/importation_photos', importation_photos.View.as_view(), name='importation_photos'),
     path('individus/importation_photos/<str:uuid_lot>', importation_photos.View.as_view(), name='importation_photos'),
+    path('individus/seance_photo', seance_photo.View.as_view(), name='seance_photo'),
 
     path('individus/liste_comptes_internet', liste_comptes_internet.Liste.as_view(), name='liste_comptes_internet'),
 
@@ -206,6 +207,7 @@ urlpatterns = [
     path('individus/comptes_internet_reinitialiser_identifiant', secure_ajax(liste_comptes_internet.Reinitialiser_identifiant), name='ajax_comptes_internet_reinitialiser_identifiant'),
     path('individus/informations/modifier_diffusion/', secure_ajax(liste_informations.Modifier_diffusion), name='ajax_modifier_diffusion_information'),
     path('individus/importer_photos_individus', secure_ajax(importation_photos.Importer_photos_individus), name="ajax_importer_photos_individus"),
+    path('individus/seance_photo/enregistrer', secure_ajax(seance_photo.Enregistrer_photo), name="ajax_seance_photo_enregistrer"),
     path('individus/edition_contacts/generer_pdf', secure_ajax(edition_contacts.Generer_pdf), name='ajax_edition_contacts_generer_pdf'),
     path('individus/edition_renseignements/generer_pdf', secure_ajax(edition_renseignements.Generer_pdf), name='ajax_edition_renseignements_generer_pdf'),
     path('individus/edition_renseignements/exporter_xlsx', secure_ajax(edition_renseignements.Exporter_xlsx), name='ajax_edition_renseignements_exporter_xlsx'),

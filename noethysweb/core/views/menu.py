@@ -288,6 +288,7 @@ def GetMenuPrincipal(organisateur=None, user=None, force_permissions=False):
     menu_pieces_individus.Add(code="liste_pieces_fournies", titre="Liste des pièces fournies", icone="file-text-o")
     menu_pieces_individus.Add(code="liste_photos_manquantes", titre="Liste des photos manquantes", icone="file-text-o")
     menu_pieces_individus.Add(code="importation_photos", titre="Importer des photos individuelles", icone="file-text-o")
+    menu_pieces_individus.Add(code="seance_photo", titre="Séance photo", icone="file-text-o")
 
     # Questionnaires et formulaires
     menu_questionnaires_individus = menu_individus.Add(titre="Questionnaires et formulaires")
@@ -517,6 +518,7 @@ def GetMenuPrincipal(organisateur=None, user=None, force_permissions=False):
     menu_gestion_collaborateurs.Add(code="collaborateur_liste", titre="Liste des collaborateurs", icone="file-text-o")
     menu_gestion_collaborateurs.Add(code="importer_collaborateurs", titre="Importer des collaborateurs", icone="file-text-o")
     menu_gestion_collaborateurs.Add(code="pieces_manquantes_collaborateurs", titre="Pièces manquantes", icone="file-text-o")
+    menu_gestion_collaborateurs.Add(code="seance_photo_collaborateurs", titre="Séance photo", icone="file-text-o")
 
     # Liste des collaborateurs
     menu_gestion_contrats = menu_collaborateurs.Add(titre="Contrats")

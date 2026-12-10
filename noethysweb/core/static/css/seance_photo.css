@@ -1,0 +1,528 @@
+/* Séance photo */
+
+/* Barre de commandes */
+.sp-barre {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.sp-recherche {
+    flex: 1 1 180px;
+    max-width: 280px;
+}
+
+.sp-compteurs {
+    display: flex;
+    gap: 6px;
+    margin: 0 0 0 auto;
+}
+
+.sp-compteurs .badge {
+    font-size: 12.5px;
+    font-weight: 500;
+    padding: 6px 10px;
+}
+
+.sp-badge-sans-photo {
+    background: #ffe5d0;
+    color: #8a3b00;
+}
+
+/* Trombinoscope */
+.sp-grille {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 12px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.sp-carte[hidden] {
+    display: none;
+}
+
+.sp-vignette {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 8px 10px;
+    background: #fff;
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+    color: inherit;
+    font: inherit;
+    text-align: center;
+    cursor: pointer;
+    transition: box-shadow .15s, border-color .15s;
+}
+
+.sp-vignette:hover {
+    border-color: #80bdff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .12);
+}
+
+.sp-vignette:focus-visible {
+    outline: 3px solid #007bff;
+    outline-offset: 2px;
+}
+
+.sp-photo {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 4px;
+    overflow: hidden;
+    background: #e9ecef;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 4px;
+}
+
+.sp-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.sp-photo-vide {
+    border: 2px dashed #ced4da;
+    background: #f8f9fa;
+    color: #6c757d;
+    font-size: 26px;
+    font-weight: 700;
+}
+
+.sp-nom {
+    font-size: 13.5px;
+    line-height: 1.25;
+    font-weight: 600;
+    width: 100%;
+    overflow-wrap: anywhere;
+}
+
+.sp-groupe {
+    font-size: 12px;
+    color: #6c757d;
+}
+
+.sp-vide {
+    margin: 12px 0 0;
+    color: #6c757d;
+}
+
+.dark-mode .sp-vignette {
+    background: #343a40;
+    border-color: #4b545c;
+}
+
+.dark-mode .sp-photo-vide {
+    background: #3f474e;
+    border-color: #6c757d;
+    color: #ced4da;
+}
+
+.dark-mode .sp-groupe,
+.dark-mode .sp-vide {
+    color: #adb5bd;
+}
+
+/* Fenêtre de la séance : plein écran, fond sombre */
+.sp-seance .modal-dialog {
+    max-width: none;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+}
+
+.sp-seance .modal-content {
+    height: 100%;
+    border: none;
+    border-radius: 0;
+    background: #111418;
+    color: #fff;
+    flex-direction: row;
+}
+
+.sp-seance-principal {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.sp-seance-entete {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 20px;
+}
+
+.sp-seance-identite {
+    flex: 1;
+    min-width: 0;
+}
+
+.sp-seance-identite h2 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.sp-seance-identite p {
+    margin: 0;
+    font-size: 14px;
+    color: #adb5bd;
+}
+
+.sp-seance-rang {
+    font-size: 17px;
+    font-weight: 700;
+    background: #2a2f36;
+    padding: 6px 14px;
+    border-radius: 16px;
+}
+
+.sp-seance-rang[hidden] {
+    display: none;
+}
+
+.sp-seance-etape {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    padding: 0 20px 20px;
+}
+
+.sp-seance-etape[hidden] {
+    display: none;
+}
+
+/* Caméra */
+.sp-seance-cadre {
+    position: relative;
+    height: min(100%, 70vh);
+    max-width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #2b323b;
+}
+
+.sp-seance-cadre video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.sp-seance-cadre video.sp-miroir {
+    transform: scaleX(-1);
+}
+
+/* Repère pour centrer le visage */
+.sp-seance-guide {
+    position: absolute;
+    left: 50%;
+    top: 46%;
+    width: 58%;
+    height: 72%;
+    transform: translate(-50%, -50%);
+    border: 1.5px dashed rgba(255, 255, 255, .8);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.sp-seance-commandes {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 48px;
+}
+
+.sp-seance-bouton {
+    min-width: 120px;
+    height: 50px;
+    padding: 0 18px;
+    border-radius: 25px;
+    border: 1px solid #4b545c;
+    background: transparent;
+    color: #fff;
+    font-size: 15px;
+}
+
+.sp-seance-bouton:hover {
+    background: #2a2f36;
+}
+
+.sp-seance-declencheur {
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    border: 5px solid #fff;
+    background: transparent;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.sp-seance-declencheur span {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: #fff;
+}
+
+.sp-seance-declencheur:disabled {
+    opacity: .4;
+}
+
+.sp-seance button:focus-visible {
+    outline: 3px solid #6fb1ff;
+    outline-offset: 3px;
+}
+
+.sp-seance-unique .sp-seance-passer {
+    visibility: hidden;
+}
+
+/* Aperçu */
+.sp-seance-apercu {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 40px;
+}
+
+.sp-seance-recadrage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+}
+
+.sp-seance-recadrage canvas {
+    width: 360px;
+    height: 360px;
+    max-width: 80vw;
+    max-height: 80vw;
+    border-radius: 6px;
+    outline: 2px solid #fff;
+    outline-offset: 3px;
+    touch-action: none;
+    cursor: grab;
+}
+
+.sp-seance-zoom {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 320px;
+    margin: 0;
+    color: #ced4da;
+}
+
+.sp-seance-zoom input {
+    flex: 1;
+}
+
+.sp-seance-consigne {
+    margin: 0;
+    font-size: 13px;
+    color: #adb5bd;
+}
+
+.sp-seance-actions {
+    width: 280px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.sp-seance-actions .btn {
+    border-radius: 26px;
+    padding-top: 12px;
+    padding-bottom: 12px;
+}
+
+.sp-seance-suivant {
+    margin: 0;
+    font-size: 14px;
+    color: #adb5bd;
+}
+
+/* Erreur et fin */
+.sp-seance-erreur {
+    max-width: 480px;
+    margin: 0;
+    padding: 16px 18px;
+    border-radius: 8px;
+    background: #3d1f22;
+    color: #ffb3b8;
+    font-size: 16px;
+}
+
+.sp-seance-fin {
+    text-align: center;
+}
+
+.sp-seance-fin .fa {
+    font-size: 64px;
+    color: #4cd37a;
+}
+
+.sp-seance-fin h3 {
+    margin: 12px 0 6px;
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.sp-seance-fin p {
+    margin: 0 0 20px;
+    font-size: 16px;
+    color: #ced4da;
+}
+
+/* Progression et file d'attente */
+.sp-seance-file {
+    width: 300px;
+    flex-shrink: 0;
+    background: #1a1e23;
+    border-left: 1px solid #2a2f36;
+    padding: 20px 16px;
+    overflow-y: auto;
+}
+
+.sp-seance-unique .sp-seance-file {
+    display: none;
+}
+
+.sp-seance-file h3 {
+    margin: 0 0 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #adb5bd;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+}
+
+.sp-seance-progression {
+    height: 8px;
+    border-radius: 4px;
+    background: #2a2f36;
+    overflow: hidden;
+}
+
+.sp-seance-progression div {
+    height: 100%;
+    width: 0;
+    background: #4cd37a;
+    transition: width .3s;
+}
+
+#sp_progression_texte {
+    margin: 8px 0 22px;
+    font-size: 13.5px;
+    color: #ced4da;
+}
+
+.sp-seance-liste {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.sp-seance-ligne {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 10px;
+    border-radius: 8px;
+}
+
+.sp-seance-ligne.sp-statut-encours {
+    background: #23405f;
+    box-shadow: inset 0 0 0 2px #4a90e2;
+}
+
+.sp-seance-ligne.sp-statut-fait,
+.sp-seance-ligne.sp-statut-passe {
+    opacity: .6;
+}
+
+.sp-seance-ligne .fa {
+    color: #4cd37a;
+}
+
+.sp-seance-pastille {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #2f353d;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.sp-seance-ligne-texte {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    line-height: 1.25;
+}
+
+.sp-seance-ligne-texte strong {
+    font-size: 14.5px;
+    font-weight: 600;
+}
+
+.sp-seance-ligne-texte small {
+    font-size: 12px;
+    color: #adb5bd;
+}
+
+/* Tablette en portrait et smartphone : la file passe sous la caméra */
+@media (max-width: 900px) {
+    .sp-seance .modal-content {
+        flex-direction: column;
+        overflow-y: auto;
+    }
+    .sp-seance-file {
+        width: auto;
+        border-left: none;
+        border-top: 1px solid #2a2f36;
+    }
+    .sp-seance-cadre {
+        height: auto;
+        width: min(100%, 60vh);
+    }
+    .sp-seance-commandes {
+        gap: 24px;
+    }
+    .sp-seance-bouton {
+        min-width: 0;
+    }
+}
+
+.sp-seance-passer .fa {
+    margin-left: 8px;
+}
