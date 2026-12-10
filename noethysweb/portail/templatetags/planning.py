@@ -41,6 +41,9 @@ def is_modif_allowed(date, data, action="ajout"):
     if action == "ajout":
         # Délai d'ajout
         delai_limite = activite.portail_reservations_limite
+    elif action == "absenti":
+        # Délai d'annulation sans frais (au-delà : transformation en absence injustifiée)
+        delai_limite = activite.portail_reservations_limite_absenti
     else:
         delai_limite = activite.portail_reservations_limite_suppr
         # Délai identique au délai d'ajout
@@ -124,3 +127,8 @@ def is_ajout_allowed(date, data):
 @register.filter
 def is_suppression_allowed(date, data):
     return is_modif_allowed(date, data, action="suppression")
+
+@register.filter
+def is_annulation_sans_frais(date, data):
+    """ True si une suppression ne génère pas d'absence injustifiée (pas de délai ou délai non dépassé) """
+    return is_modif_allowed(date, data, action="absenti")

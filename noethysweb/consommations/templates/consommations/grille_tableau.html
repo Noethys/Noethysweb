@@ -139,6 +139,7 @@
                     {# Vérifie si la date est modifiable #}
                     {% with date|is_ajout_allowed:data as ajout_allowed %}
                     {% with date|is_suppression_allowed:data as suppression_allowed %}
+                    {% with date|is_annulation_sans_frais:data as annulation_sans_frais %}
 
                     {# Regroupement par date #}
                     {% if data.liste_inscriptions|length > 1 and data.mode|is_in_list:"individu;portail" %}
@@ -212,7 +213,8 @@
                                             groupe: {{ selection_groupe }},
                                             categorie_tarif: {{ inscription.categorie_tarif_id }},
                                             dela: "{{ ajout_allowed }}",
-                                            dels : "{{ suppression_allowed }}"
+                                            dels : "{{ suppression_allowed }}",
+                                            delabs : "{{ annulation_sans_frais }}"
                                         });
                                         dict_cases["{{ key_case }}"] = case_tableau;
                                     </script>
@@ -247,6 +249,7 @@
 
                         </tr>
                     {% endfor %}
+                    {% endwith %}
                     {% endwith %}
                     {% endwith %}
                 {% endwith %}{% endfor %}

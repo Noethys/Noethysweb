@@ -51,6 +51,12 @@ class Formulaire(FormulaireBase, ModelForm):
     exclure_feries_suppr = forms.BooleanField(label="Exclure les jours fériés", required=False, initial=False, help_text="Cochez cette case pour que les jours fériés ne soient pas comptés dans le délai. Uniquement pour les délais de type 'Jour J-x'.")
     exclure_jours_suppr = forms.MultipleChoiceField(label="Exclure les jours", required=False, widget=forms.CheckboxSelectMultiple, choices=JOURS_SEMAINE, help_text=Creation_tout_cocher("exclure_jours"))
 
+    # Délai de transformation en absence injustifiée
+    limite_delai_absenti = forms.TypedChoiceField(label="Délai d'annulation sans frais", choices=liste_choix, initial=None, required=False, help_text="Une réservation peut être supprimée sans conséquence jusqu'à... Au-delà, et tant que le délai de suppression n'est pas dépassé, la réservation supprimée par la famille est conservée en absence injustifiée (et facturée selon le paramétrage des tarifs). Ce délai doit donc être plus long que le délai de suppression.")
+    limite_heure_absenti = forms.TimeField(label="Heure limite", required=False, widget=forms.TimeInput(attrs={'type': 'time'}), help_text="Saisissez l'heure limite du jour sélectionné ci-dessus. Exemple : avec 'Jour J-4' et 12:00, une réservation pour un lundi pourra être annulée sans frais jusqu'au mercredi précédent à 12h (week-ends exclus).")
+    exclure_weekends_absenti = forms.BooleanField(label="Exclure les weeks-ends", required=False, initial=False, help_text="Cochez cette case pour que les samedis et dimanches ne soient pas comptés dans le délai. Uniquement pour les délais de type 'Jour J-x'.")
+    exclure_feries_absenti = forms.BooleanField(label="Exclure les jours fériés", required=False, initial=False, help_text="Cochez cette case pour que les jours fériés ne soient pas comptés dans le délai. Uniquement pour les délais de type 'Jour J-x'.")
+
     # Délais spécifiques par jour de la semaine
     delais_jours_ajout = forms.BooleanField(label="Définir un délai différent selon le jour de la semaine", required=False, initial=False, help_text="Cochez cette case si le délai d'ajout dépend du jour réservé. Exemple : réservation des lundis jusqu'au jeudi précédent et des vendredis jusqu'au mardi. Les jours laissés sur 'Identique au délai général' utilisent le délai ci-dessus.")
     delais_jours_suppr = forms.BooleanField(label="Définir un délai différent selon le jour de la semaine", required=False, initial=False, help_text="Cochez cette case si le délai de suppression dépend du jour réservé. Les jours laissés sur 'Identique au délai général' utilisent le délai ci-dessus.")
@@ -59,7 +65,7 @@ class Formulaire(FormulaireBase, ModelForm):
     class Meta:
         model = Activite
         fields = ["portail_inscriptions_affichage", "portail_inscriptions_date_debut", "portail_inscriptions_date_fin", "portail_reservations_affichage",
-                  "portail_reservations_limite", "portail_reservations_limite_suppr", "portail_afficher_dates_passees", "portail_masquer_capacite", "portail_inscriptions_bloquer_si_complet", "portail_inscriptions_imposer_pieces",
+                  "portail_reservations_limite", "portail_reservations_limite_suppr", "portail_reservations_limite_absenti", "portail_afficher_dates_passees", "portail_masquer_capacite", "portail_inscriptions_bloquer_si_complet", "portail_inscriptions_imposer_pieces",
                   "portail_inscriptions_categories", "portail_inscriptions_age_min", "portail_inscriptions_age_max", "portail_inscriptions_age_date",
                   "portail_inscriptions_age_date_specifique", "portail_inscriptions_non_eligibles",
                   "reattribution_auto", "reattribution_adresse_exp", "reattribution_delai", "reattribution_modele_email",
@@ -130,6 +136,14 @@ class Formulaire(FormulaireBase, ModelForm):
                 for chaine in self.instance.portail_reservations_limite_suppr.split("#"):
                     if "exclure_jours" in chaine:
                         self.fields["exclure_jours_suppr"].initial = [int(num_jour) for num_jour in chaine.replace("exclure_jours", "")]
+
+        # Délai de transformation en absence injustifiée
+        if self.instance.portail_reservations_limite_absenti:
+            parametres_limite = self.instance.portail_reservations_limite_absenti.split("#")
+            self.fields["limite_delai_absenti"].initial = int(parametres_limite[0])
+            self.fields["limite_heure_absenti"].initial = datetime.datetime.strptime(parametres_limite[1], '%H:%M')
+            self.fields["exclure_weekends_absenti"].initial = "exclure_weekends" in self.instance.portail_reservations_limite_absenti
+            self.fields["exclure_feries_absenti"].initial = "exclure_feries" in self.instance.portail_reservations_limite_absenti
 
         # Délais spécifiques par jour de la semaine
         for action, valeur in (("ajout", self.instance.portail_reservations_limite), ("suppr", self.instance.portail_reservations_limite_suppr)):
@@ -211,6 +225,15 @@ class Formulaire(FormulaireBase, ModelForm):
                     Field("delais_jours_suppr"),
                     HTML(Get_html_delais_jours("suppr")),
                     id="bloc_limite_suppr"
+                ),
+            ),
+            Fieldset("Annulation tardive (absence injustifiée)",
+                Field("limite_delai_absenti"),
+                Div(
+                    Field("limite_heure_absenti"),
+                    Field("exclure_weekends_absenti"),
+                    Field("exclure_feries_absenti"),
+                    id="bloc_limite_absenti"
                 ),
             ),
             Fieldset("Validation des réservations",
@@ -299,6 +322,28 @@ class Formulaire(FormulaireBase, ModelForm):
             self.cleaned_data["portail_reservations_limite_suppr"] = "#".join(parametres_limite)
         else:
             self.cleaned_data["portail_reservations_limite_suppr"] = None
+
+        # Délai de transformation en absence injustifiée
+        if self.cleaned_data["limite_delai_absenti"]:
+            if not self.cleaned_data["limite_heure_absenti"]:
+                self.add_error("limite_heure_absenti", "Vous devez spécifier une heure limite pour le délai d'annulation sans frais")
+                return
+            # Cohérence avec le délai de suppression (comparable uniquement pour deux délais de type 'Jour J-x')
+            delai_suppr = self.cleaned_data["portail_reservations_limite_suppr"]
+            if delai_suppr is None:
+                delai_suppr = self.cleaned_data["portail_reservations_limite"]
+            if delai_suppr and delai_suppr != "-1":
+                jours_suppr, heure_suppr = int(delai_suppr.split("#")[0]), delai_suppr.split("#")[1]
+                jours_absenti, heure_absenti = int(self.cleaned_data["limite_delai_absenti"]), self.cleaned_data["limite_heure_absenti"].strftime('%H:%M')
+                if jours_suppr < 1000 and jours_absenti < 1000 and (jours_absenti < jours_suppr or (jours_absenti == jours_suppr and heure_absenti >= heure_suppr)):
+                    self.add_error("limite_delai_absenti", "Le délai d'annulation sans frais doit se terminer avant le délai de suppression. Sinon, il n'aura aucun effet")
+                    return
+            parametres_limite = [self.cleaned_data["limite_delai_absenti"], self.cleaned_data["limite_heure_absenti"].strftime('%H:%M')]
+            if self.cleaned_data["exclure_weekends_absenti"]: parametres_limite.append("exclure_weekends")
+            if self.cleaned_data["exclure_feries_absenti"]: parametres_limite.append("exclure_feries")
+            self.cleaned_data["portail_reservations_limite_absenti"] = "#".join(parametres_limite)
+        else:
+            self.cleaned_data["portail_reservations_limite_absenti"] = None
 
         # Validation à réception du règlement : les familles doivent être informées par email (rappel, annulation)
         if self.cleaned_data["validation_type"] == "PAIEMENT":
@@ -401,6 +446,18 @@ function On_change_limite_reservations_ajout() {
 $(document).ready(function() {
     $('#id_limite_delai_ajout').change(On_change_limite_reservations_ajout);
     On_change_limite_reservations_ajout.call($('#id_limite_delai_ajout').get(0));
+});
+
+// Délai annulation sans frais (absence injustifiée)
+function On_change_limite_reservations_absenti() {
+    $('#bloc_limite_absenti').hide();
+    if ($(this).val()) {
+        $('#bloc_limite_absenti').show();
+    };
+}
+$(document).ready(function() {
+    $('#id_limite_delai_absenti').change(On_change_limite_reservations_absenti);
+    On_change_limite_reservations_absenti.call($('#id_limite_delai_absenti').get(0));
 });
 
 // Délai suppression

@@ -345,6 +345,10 @@ $(document).ready(function() {
 
         // Application de la semaine-type
         touche_clavier = 17;
+        // Annulations tardives (portail) : les réservations hors délai d'annulation sans frais ne sont pas supprimées
+        mode_annulation_tardive = "ignorer";
+        annulations_tardives_ignorees = [];
+        try {
         $.each(dict_cases, function (key, case_tableau) {
             if (case_tableau.date >= date_debut && case_tableau.date <= date_fin && !(case_tableau.type_case === "evenement") && !(case_tableau.type_case === "multi")) {
                 var datejs = moment(case_tableau.date, 'YYYY-MM-DD');
@@ -407,7 +411,14 @@ $(document).ready(function() {
                 }
             }
         });
+        } finally {
+            mode_annulation_tardive = "confirmer";
+        }
         touche_clavier = null;
+        if (annulations_tardives_ignorees.length > 0) {
+            toastr.warning(annulations_tardives_ignorees.length + " réservation(s) n'ont pas été supprimées car le délai d'annulation sans frais est dépassé. Pour les annuler malgré tout (elles seront comptées en absence injustifiée), cliquez sur chaque case concernée.", "", {timeOut: 15000});
+            annulations_tardives_ignorees = [];
+        };
 
         $('#modal_appliquer_semaine_type').modal('hide');
 

@@ -23,7 +23,7 @@ from django.core.serializers.json import DjangoJSONEncoder
 from core.models import Inscription, Prestation, Consommation, Deduction, Evenement, MemoJournee, CategorieEvenement
 from consommations.utils.utils_limitations_evenements import Controle_limitations
 from consommations.forms.grille_questionnaire import Formulaire as Formulaire_questionnaire
-from portail.templatetags.planning import is_suppression_allowed
+from portail.templatetags.planning import is_suppression_allowed, is_annulation_sans_frais
 
 ETATS_POINTES = ("present", "absentj", "absenti")
 ETATS_PORTAIL = ("reservation", "attente", "demande", "apayer")
@@ -206,6 +206,31 @@ def Valider_reponses_questionnaire(request, evenement, extra):
     return True, json.dumps(form.cleaned_data, cls=DjangoJSONEncoder)
 
 
+def Is_annulation_tardive(conso, data):
+    """ True si la suppression de cette réservation par la famille doit la transformer en absence injustifiée :
+    réservation non forfaitaire, encore supprimable, mais hors du délai d'annulation sans frais """
+    activite = data["selection_activite"]
+    return bool(activite.portail_reservations_limite_absenti) and conso.etat == "reservation" and not conso.forfait \
+        and is_suppression_allowed(conso.date, data) and not is_annulation_sans_frais(conso.date, data)
+
+
+def Get_key_case(conso):
+    """ Clé de la case de la grille (identique à grille.js) """
+    key = "%s_%d_%d" % (conso.date, conso.inscription_id, conso.unite_id)
+    return "event_%s_%d" % (key, conso.evenement_id) if conso.evenement_id else key
+
+
+def Dict_conso_existante(conso_db):
+    """ Consommation existante relue dans la base """
+    return {
+        "pk": conso_db.pk, "individu": conso_db.individu_id, "inscription": conso_db.inscription_id, "activite": conso_db.activite_id,
+        "famille": conso_db.inscription.famille_id, "date": str(conso_db.date), "unite": conso_db.unite_id, "groupe": conso_db.groupe_id,
+        "heure_debut": conso_db.heure_debut, "heure_fin": conso_db.heure_fin, "etat": conso_db.etat, "categorie_tarif": conso_db.categorie_tarif_id,
+        "prestation": conso_db.prestation_id, "quantite": conso_db.quantite, "evenement": conso_db.evenement_id, "badgeage_debut": conso_db.badgeage_debut,
+        "badgeage_fin": conso_db.badgeage_fin, "options": conso_db.options, "extra": conso_db.extra, "forfait": conso_db.forfait, "dirty": False,
+    }
+
+
 def Securiser_donnees_save(request, donnees, data):
     """ Nettoie les données envoyées à Save_grille() par le planning du portail, puis recalcule la facturation côté serveur.
     data : résultat de planning.View.Get_data_planning() (inscriptions, dates, unités visibles...) """
@@ -222,8 +247,15 @@ def Securiser_donnees_save(request, donnees, data):
     # De la famille, non pointées, hors forfait, dans le délai de suppression (ou demande en attente de validation, ou réservation non encore réglée)
     suppressions = donnees.get("suppressions") or {}
     liste_conso_suppr = []
-    for conso in Consommation.objects.filter(pk__in=[_int(pk) for pk in suppressions.get("consommations", []) if _int(pk)], inscription__in=inscriptions.keys()):
-        if conso.etat not in ETATS_POINTES and not conso.forfait and (conso.etat in ("demande", "apayer") or is_suppression_allowed(conso.date, data)):
+    annulations_tardives = []
+    for conso in Consommation.objects.select_related("inscription", "prestation").filter(pk__in=[_int(pk) for pk in suppressions.get("consommations", []) if _int(pk)], inscription__in=inscriptions.keys()):
+        if Is_annulation_tardive(conso, data) and conso.prestation_id and conso.prestation.facture_id:
+            # Prestation déjà facturée : ni suppression ni transformation
+            rejets.append("annulation tardive conso facturée %d" % conso.pk)
+        elif Is_annulation_tardive(conso, data):
+            # Hors délai d'annulation sans frais : la réservation n'est pas supprimée mais transformée en absence injustifiée
+            annulations_tardives.append(conso)
+        elif conso.etat not in ETATS_POINTES and not conso.forfait and (conso.etat in ("demande", "apayer") or is_suppression_allowed(conso.date, data)):
             liste_conso_suppr.append(conso)
         else:
             rejets.append("suppression conso %d" % conso.pk)
@@ -276,13 +308,11 @@ def Securiser_donnees_save(request, donnees, data):
             if not conso_db:
                 rejets.append("conso %s" % conso.get("pk"))
                 continue
-            dict_conso = {
-                "pk": conso_db.pk, "individu": conso_db.individu_id, "inscription": conso_db.inscription_id, "activite": conso_db.activite_id,
-                "famille": conso_db.inscription.famille_id, "date": str(conso_db.date), "unite": conso_db.unite_id, "groupe": conso_db.groupe_id,
-                "heure_debut": conso_db.heure_debut, "heure_fin": conso_db.heure_fin, "etat": conso_db.etat, "categorie_tarif": conso_db.categorie_tarif_id,
-                "prestation": conso_db.prestation_id, "quantite": conso_db.quantite, "evenement": conso_db.evenement_id, "badgeage_debut": conso_db.badgeage_debut,
-                "badgeage_fin": conso_db.badgeage_fin, "options": conso_db.options, "extra": conso_db.extra, "forfait": conso_db.forfait, "dirty": False,
-            }
+            dict_conso = Dict_conso_existante(conso_db)
+            # Annulation tardive demandée par le navigateur : seule transformation d'état autorisée au portail
+            if conso.get("etat") == "absenti" and Is_annulation_tardive(conso_db, data) and not (conso_db.prestation_id and Prestation.objects.filter(pk=conso_db.prestation_id, facture__isnull=False).exists()):
+                dict_conso.update({"etat": "absenti", "dirty": True})
+                annulations_tardives.append(conso_db)
             # Questionnaire de l'événement : les réponses peuvent être modifiées tant que la date est modifiable
             if conso_db.evenement_id and str(conso_db.date) in dates_modifiables and conso.get("extra") != conso_db.extra:
                 valide, extra = Valider_reponses_questionnaire(request, dict_evenements.get(conso_db.evenement_id), conso.get("extra"))
@@ -346,6 +376,21 @@ def Securiser_donnees_save(request, donnees, data):
         dict_conso["key_case"] = key_case
         cases_occupees.add((dict_conso["date"], dict_conso["inscription"], dict_conso["unite"], dict_conso["evenement"]))
         consommations.setdefault(key_case, []).append(dict_conso)
+
+    # Annulations tardives reçues comme suppressions : la consommation est conservée en absence injustifiée
+    ids_tardives = {conso.pk for conso in annulations_tardives}
+    pks_grille = set()
+    for liste in consommations.values():
+        for dict_conso in liste:
+            pks_grille.add(dict_conso["pk"])
+            if dict_conso["pk"] in ids_tardives and dict_conso["etat"] != "absenti":
+                dict_conso.update({"etat": "absenti", "dirty": True})
+    for conso_db in annulations_tardives:
+        if conso_db.pk not in pks_grille:
+            dict_conso = Dict_conso_existante(conso_db)
+            dict_conso.update({"etat": "absenti", "dirty": True, "key_case": Get_key_case(conso_db)})
+            consommations.setdefault(dict_conso["key_case"], []).append(dict_conso)
+            pks_grille.add(conso_db.pk)
 
     # Échéance de règlement des nouvelles réservations à payer (commune à toutes les réservations saisies ensemble)
     nouvelles_apayer = [dict_conso for liste in consommations.values() for dict_conso in liste if dict_conso["etat"] == "apayer" and not _int(dict_conso["pk"])]
@@ -447,5 +492,6 @@ def Securiser_donnees_save(request, donnees, data):
         "conso_masquees": conso_masquees,
         "mises_en_attente": mises_en_attente,
         "limitations_depassees": limitations_depassees,
+        "annulations_tardives": sorted({(str(conso.date), conso.unite_id) for conso in annulations_tardives}),
         "suppressions": {"consommations": suppressions_conso, "prestations": suppressions_prestations, "memos": suppressions_memos},
     }

@@ -162,6 +162,10 @@
                                     <li><i class="fa fa-square margin-r-5" style="color: rgba(247, 172, 178, 0.36);"></i>{% trans "Complet" %}</li>
                                 {% endif %}
                                 <li><i class="fa fa-check-circle-o text-success margin-r-5"></i>{% trans "Présent" %}</li>
+                                {% if data.periode_reservation.activite.portail_reservations_limite_absenti %}
+                                    <li><i class="fa fa-square margin-r-5" style="color: #a371ff;"></i>{% trans "Absence injustifiée" %}</li>
+                                    <li><i class="fa fa-exclamation-triangle margin-r-5" style="color: #fd7e14;"></i>{% trans "Annulation tardive (comptée absente)" %}</li>
+                                {% endif %}
                                 <li><i class="fa fa-lock text-danger margin-r-5"></i>{% blocktrans %}Non modifiable{% endblocktrans %}</li>
                             </ul>
                         </small>
@@ -181,6 +185,25 @@
         {% endif %}
 
     </div>
+
+    {# Confirmation d'une annulation tardive (transformation en absence injustifiée) #}
+    {% if data.periode_reservation.activite.portail_reservations_limite_absenti %}
+        {% embed 'portail/modal.html' with modal_footer=True %}
+            {% block modal_id %}modal_annulation_tardive{% endblock %}
+            {% block modal_id_label %}annulation_tardive_titre{% endblock %}
+            {% block modal_titre_id %}annulation_tardive_titre{% endblock %}
+            {% block modal_theme %}bg-warning{% endblock %}
+            {% block modal_titre %}<i class="fa fa-exclamation-triangle margin-r-5" aria-hidden="true"></i>{% trans "Annulation tardive" %}{% endblock %}
+            {% block modal_body %}
+                <p>{% trans "Le délai d'annulation sans frais est dépassé pour la réservation du" %} <strong id="annulation_tardive_date"></strong> (<span id="annulation_tardive_unite"></span>).</p>
+                <p class="mb-0">{% trans "Si vous confirmez, la réservation ne sera pas supprimée mais enregistrée en <strong>absence injustifiée</strong>. Elle pourra donc vous être facturée." %}</p>
+            {% endblock %}
+            {% block modal_footer %}
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="fa fa-ban margin-r-5" aria-hidden="true"></i>{% trans "Conserver la réservation" %}</button>
+                <button type="button" class="btn btn-warning" id="annulation_tardive_confirmer"><i class="fa fa-check margin-r-5" aria-hidden="true"></i>{% trans "Confirmer l'annulation" %}</button>
+            {% endblock %}
+        {% endembed %}
+    {% endif %}
 
     {% include 'consommations/grille_saisie_horaires.html' with version_bootstrap=5 %}
     {% include 'consommations/grille_saisie_quantite.html' with version_bootstrap=5 %}

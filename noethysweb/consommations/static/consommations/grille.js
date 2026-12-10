@@ -167,6 +167,10 @@ class Case_memo {
 };
 
 
+// Annulation tardive (portail) : "confirmer" (clic de l'usager), "ignorer" (traitement groupé), "convertir" (traitement automatique)
+var mode_annulation_tardive = "confirmer";
+var annulations_tardives_ignorees = [];
+
 class Case_base {
     constructor(data) {
         this.type_case = null;
@@ -183,6 +187,7 @@ class Case_base {
         this.categorie_tarif = null;
         this.dela = null;
         this.dels = null;
+        this.delabs = null;
         this.consommations = [];
 
         // Remplit à partir du dict data fourni
@@ -495,6 +500,9 @@ class Case_base {
             if (mode === "portail" && conso.dels === "False" && conso.etat !== "demande" && conso.etat !== "apayer") {
                 label += " — Suppression impossible : hors délai";
             }
+            if ((typeof this.is_annulation_tardive === "function") && this.is_annulation_tardive(conso)) {
+                label += " — Annulation tardive : sera comptée en absence injustifiée";
+            }
 
         } else {
             // Case vide : état de remplissage
@@ -607,6 +615,7 @@ class Case_standard extends Case_base {
             if (conso.facture) {texte_icones += " <i class='fa fa-file-text-o text-black-50' title='La prestation associée apparaît sur une facture' aria-hidden='true'></i>"};
             if (conso.etat === "apayer") {texte_icones += " <i class='fa fa-hourglass-half' title='Réservation à régler" + (conso.expiration ? " avant le " + conso.expiration.substring(8,10) + "/" + conso.expiration.substring(5,7) + "/" + conso.expiration.substring(0,4) + " inclus" : "") + "'></i>"};
             if ((mode === "portail") && (conso.dels === "False") && (!(conso.etat === "demande" || conso.etat === "apayer"))) {texte_icones += " <i class='fa fa-lock text-red' title='Suppression impossible : Hors délai'></i>"};
+            if (this.is_annulation_tardive(conso)) {texte_icones += " <i class='fa fa-exclamation-triangle' style='color: #fd7e14;' aria-hidden='true' title='Annulation tardive : sera comptée en absence injustifiée'></i>"};
 
             // Pour les tests, affiche l'id de la prestation
             // $("#" + this.key + " .groupe").html(conso.prestation);
@@ -631,9 +640,54 @@ class Case_standard extends Case_base {
         $("#id_date_debut").datepicker("setDate", moment(this.date).format("DD/MM/YYYY"));
     };
 
+    // Annulation tardive (portail) : réservation enregistrée, encore supprimable, mais hors délai d'annulation sans frais
+    is_annulation_tardive(conso) {
+        return (mode === "portail") && Boolean(conso) && (conso.etat === "reservation") && (conso.pk !== null) && (!(conso.pk.toString().includes("-")))
+            && (conso.dels !== "False") && (conso.delabs === "False");
+    };
+
+    // Transforme la réservation en absence injustifiée au lieu de la supprimer (le serveur applique la même règle à l'enregistrement)
+    marquer_absence_injustifiee(afficher_message=true) {
+        this.modifier_conso({etat: "absenti"}, true);
+        if (afficher_message) {
+            toastr.warning("La réservation du " + moment(this.date).format("DD/MM/YYYY") + " (" + dict_unites[this.unite].nom + ") sera enregistrée en absence injustifiée.");
+        };
+    };
+
+    // Gère la suppression d'une réservation en annulation tardive.
+    // Retourne null si la suppression est normale, sinon true (transformée) ou false (non supprimée : confirmation demandée ou traitement groupé)
+    gerer_annulation_tardive(silencieux=false) {
+        if (!(this.has_conso() && this.is_annulation_tardive(this.consommations[0]))) {return null};
+        // Traitements groupés (semaine-type, traitement par lot) : pas de transformation sans confirmation individuelle
+        if (silencieux || mode_annulation_tardive === "ignorer") {
+            annulations_tardives_ignorees.push(this.key);
+            return false;
+        };
+        // Traitements automatiques (unités liées) : transformation directe, cohérente avec l'unité principale
+        if (mode_annulation_tardive === "convertir") {
+            this.marquer_absence_injustifiee(false);
+            return true;
+        };
+        // Clic de l'usager : demande de confirmation (en fermant d'abord une éventuelle fenêtre de saisie ouverte)
+        var case_tableau = this;
+        document.querySelectorAll(".modal.show").forEach(function(element) {
+            if (element.id !== "modal_annulation_tardive") {bootstrap.Modal.getOrCreateInstance(element).hide()};
+        });
+        $("#annulation_tardive_date").text(new Date(this.date + "T12:00:00").toLocaleDateString("fr-FR", {weekday: "long", day: "numeric", month: "long", year: "numeric"}));
+        $("#annulation_tardive_unite").text(dict_unites[this.unite].nom);
+        $("#annulation_tardive_confirmer").off("click").on("click", function() {
+            bootstrap.Modal.getOrCreateInstance(document.getElementById("modal_annulation_tardive")).hide();
+            case_tableau.marquer_absence_injustifiee();
+        });
+        bootstrap.Modal.getOrCreateInstance(document.getElementById("modal_annulation_tardive")).show();
+        return false;
+    };
+
     // Supprimer une conso (silencieux : pas de message d'erreur, utilisé par le traitement par lot qui affiche un bilan global)
     supprimer(maj_facturation=true, silencieux=false) {
         if (this.is_locked(silencieux)) {return false}
+        var annulation_tardive = this.gerer_annulation_tardive(silencieux);
+        if (annulation_tardive !== null) {return annulation_tardive};
         // Mémorisation de la suppression de toutes les conso de la case (y compris d'éventuels doublons non affichés)
         for (var conso of this.consommations) {
             if ((conso.pk !== null) && (!(conso.pk.toString().includes("-"))) && (!(dict_suppressions.consommations.includes(conso.pk)))) {
@@ -724,6 +778,10 @@ class Case_standard extends Case_base {
         if (this.consommations.length === 0) {return false}
         // Contrôle de toutes les conso de la case (y compris d'éventuels doublons)
         for (var conso of this.consommations) {
+            if ((mode === "portail") && (conso.etat === "absenti")) {
+                afficher_erreur("Cette réservation est enregistrée en absence injustifiée : elle ne peut plus être modifiée");
+                return true;
+            }
             if (jQuery.inArray(conso.etat, ["present", "absentj", "absenti"]) !== -1) {
                 afficher_erreur("Vous ne pouvez pas modifier ou supprimer une consommation déjà pointée");
                 return true;
@@ -1183,6 +1241,8 @@ class Case_multi extends Case_horaire {
     // Supprimer une conso
     supprimer() {
         if (this.is_locked()) {return false}
+        var annulation_tardive = this.gerer_annulation_tardive();
+        if (annulation_tardive !== null) {return annulation_tardive};
         // Mémorisation de la suppression
         if (!(this.consommations[0].pk.toString().includes("-"))) {
             dict_suppressions.consommations.push(this.consommations[0].pk);
@@ -1596,6 +1656,7 @@ $(document).ready(function() {
         if (conso.fields.evenement !== null) {key = "event_" + key + "_" + conso.fields.evenement};
         if ((key in dict_cases) && !(key in dict_conso)) {
             conso.fields.dels = dict_cases[key].dels;
+            conso.fields.delabs = dict_cases[key].delabs;
             dict_cases[key].importe_conso(conso);
         };
     };
@@ -1945,7 +2006,8 @@ function search_unites_liees(case_tableau) {
                     }
                     // Si aucune conso dépendante (et toutes les unités dépendantes sont affichées), on supprime la conso
                     if ((conso_trouvees.length === 0) && (dependance_non_affichee === false)) {
-                        dict_cases[key].supprimer();
+                        mode_annulation_tardive = "convertir";
+                        try {dict_cases[key].supprimer()} finally {mode_annulation_tardive = "confirmer"};
                     }
                 }
                 // Unités solidaires

@@ -2116,3 +2116,28 @@ msgstr "The password relies too much on “%(mot)s” (name of the application, 
 #: .\core\utils\utils_validateurs_mdp.py
 msgid "Votre mot de passe ne doit pas reposer principalement sur le nom de l'application, de la structure ou de la commune."
 msgstr "Your password must not rely mainly on the name of the application, the organization or the town."
+
+msgid "Absence injustifiée"
+msgstr "Unjustified absence"
+
+msgid "Annulation tardive (comptée absente)"
+msgstr "Late cancellation (counted as absent)"
+
+msgid "Annulation tardive"
+msgstr "Late cancellation"
+
+msgid "Le délai d'annulation sans frais est dépassé pour la réservation du"
+msgstr "The free cancellation deadline has passed for the booking of"
+
+msgid "Si vous confirmez, la réservation ne sera pas supprimée mais enregistrée en <strong>absence injustifiée</strong>. Elle pourra donc vous être facturée."
+msgstr "If you confirm, the booking will not be deleted but recorded as an <strong>unjustified absence</strong>. It may therefore be charged to you."
+
+msgid "Conserver la réservation"
+msgstr "Keep the booking"
+
+msgid "Confirmer l'annulation"
+msgstr "Confirm cancellation"
+
+#, python-format
+msgid "Annulation hors délai : les réservations suivantes ont été enregistrées en absence injustifiée : %(liste)s."
+msgstr "Late cancellation: the following bookings have been recorded as unjustified absences: %(liste)s."

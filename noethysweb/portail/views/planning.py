@@ -81,6 +81,11 @@ class View(CustomView, TemplateView):
         if idadresse_exp:
             self.Envoi_mail_confirmation(request=request, resultat=resultat, idadresse_exp=idadresse_exp)
 
+        # Annulations hors délai d'annulation sans frais : réservations conservées en absence injustifiée
+        if donnees.get("annulations_tardives"):
+            textes = self.Get_textes_mises_en_attente([{"date": date, "unite": idunite} for date, idunite in donnees["annulations_tardives"]])
+            messages.add_message(request, messages.WARNING, _("Annulation hors délai : les réservations suivantes ont été enregistrées en absence injustifiée : %(liste)s.") % {"liste": ", ".join(textes)}, fail_silently=True)
+
         # Si des réservations ont été refusées car elles dépassent une limitation de catégorie d'événements
         if donnees.get("limitations_depassees"):
             request.session["reservations_limitations_depassees"] = donnees["limitations_depassees"]
