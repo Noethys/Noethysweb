@@ -6,10 +6,11 @@
     data-recherche="{{ individu.nom }} {{ individu.prenom|default:'' }} {{ inscription.infos|default:'' }}" data-prenom="{{ individu.prenom|default:individu.nom }}" data-lot="non">
     <label class="pc-lot-case"><input type="checkbox" aria-label="Pointer {{ individu.prenom|default:'' }} {{ individu.nom }}"></label>
     {% if afficher_photos and individu.photo %}{% miniature individu.photo 104 as url_photo %}{% else %}{% firstof "" as url_photo %}{% endif %}
+    {# Avatar : un appui ouvre la prise de photo #}
     {% if url_photo %}
-        <div class="pc-avatar pc-avatar-photo" aria-hidden="true" data-initiales="{{ individu.prenom|default:individu.nom|first|upper }}{% if individu.prenom %}{{ individu.nom|first|upper }}{% endif %}"><img src="{{ url_photo }}" alt="" width="52" height="52" decoding="async"></div>
+        <button type="button" class="pc-avatar pc-avatar-photo" title="Cliquer pour prendre une photo" aria-label="Prendre une photo de {{ individu.prenom|default:'' }} {{ individu.nom }}" data-initiales="{{ individu.prenom|default:individu.nom|first|upper }}{% if individu.prenom %}{{ individu.nom|first|upper }}{% endif %}"><img src="{{ url_photo }}" alt="" width="52" height="52" decoding="async"></button>
     {% else %}
-        <div class="pc-avatar" aria-hidden="true">{{ individu.prenom|default:individu.nom|first|upper }}{% if individu.prenom %}{{ individu.nom|first|upper }}{% endif %}</div>
+        <button type="button" class="pc-avatar" title="Cliquer pour prendre une photo" aria-label="Prendre une photo de {{ individu.prenom|default:'' }} {{ individu.nom }}" data-initiales="{{ individu.prenom|default:individu.nom|first|upper }}{% if individu.prenom %}{{ individu.nom|first|upper }}{% endif %}">{{ individu.prenom|default:individu.nom|first|upper }}{% if individu.prenom %}{{ individu.nom|first|upper }}{% endif %}</button>
     {% endif %}
     <div class="pc-identite">
         <p class="pc-nom">{% if tri_prenom %}{{ individu.prenom|default:"" }} <span class="pc-nom-famille">{{ individu.nom }}</span>{% else %}<span class="pc-nom-famille">{{ individu.nom }}</span> {{ individu.prenom|default:"" }}{% endif %}</p>

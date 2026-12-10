@@ -64,6 +64,7 @@ urlpatterns = [
     path('consommations/get_vacances', secure_ajax(calendrier.Get_vacances), name='ajax_get_vacances'),
     path('consommations/pointeuse_compacte/modele_vocal/etat', secure_ajax(pointeuse_compacte.Get_etat_modele_vocal), name='pointeuse_compacte_modele_vocal_etat'),
     path('consommations/pointeuse_compacte/modele_vocal/installer', secure_ajax(pointeuse_compacte.Installer_modele_vocal), name='pointeuse_compacte_modele_vocal_installer'),
+    path('consommations/pointeuse_compacte/enregistrer_photo', secure_ajax(pointeuse_compacte.Enregistrer_photo), name='pointeuse_compacte_enregistrer_photo'),
     path('consommations/get_individus', secure_ajax(grille.Get_individus), name='ajax_get_individus'),
     path('consommations/get_familles', secure_ajax(grille_forfaits.Get_familles), name='ajax_get_familles'),
     path('consommations/get_forfaits_disponibles', grille_forfaits.Get_forfaits_disponibles, name='ajax_get_forfaits_disponibles'),

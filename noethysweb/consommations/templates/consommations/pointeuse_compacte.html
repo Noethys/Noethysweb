@@ -287,6 +287,52 @@
         </div>
     </div>
 
+    {# Prise de photo de l'individu (appui sur l'avatar) #}
+    <div class="modal fade pc-photo" id="modal_pc_photo" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="pc_photo_titre" data-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <i class="fa fa-camera pc-photo-icone" aria-hidden="true"></i>
+                    <div class="pc-photo-entete">
+                        <h2 class="modal-title" id="pc_photo_titre">Prendre une photo</h2>
+                        <p id="pc_photo_nom"></p>
+                    </div>
+                </div>
+                <div class="modal-body">
+                    {# Caméra en direct #}
+                    <div class="pc-photo-etape" id="pc_photo_etape_camera">
+                        <div class="pc-photo-cadre">
+                            <video id="pc_photo_video" autoplay playsinline muted></video>
+                            <div class="pc-photo-guide" aria-hidden="true"></div>
+                        </div>
+                        <div class="pc-photo-commandes">
+                            <button type="button" class="pc-photo-rond" id="pc_photo_changer" aria-label="Changer de caméra" title="Changer de caméra"><i class="fa fa-refresh" aria-hidden="true"></i></button>
+                            <button type="button" class="pc-photo-declencheur" id="pc_photo_declencher" aria-label="Prendre la photo" disabled><span><i class="fa fa-camera" aria-hidden="true"></i></span></button>
+                            <span class="pc-photo-rond pc-photo-vide" aria-hidden="true"></span>
+                        </div>
+                    </div>
+                    {# Aperçu et recadrage #}
+                    <div class="pc-photo-etape" id="pc_photo_etape_apercu" hidden>
+                        <p class="pc-photo-consigne">Glissez pour déplacer, ajustez le zoom si besoin.</p>
+                        <canvas class="pc-photo-apercu" id="pc_photo_apercu" width="240" height="240" aria-label="Aperçu de la photo"></canvas>
+                        <label class="pc-photo-zoom">
+                            <i class="fa fa-search-minus" aria-hidden="true"></i>
+                            <input type="range" id="pc_photo_zoom" min="100" max="300" value="100" aria-label="Zoom">
+                            <i class="fa fa-search-plus" aria-hidden="true"></i>
+                        </label>
+                    </div>
+                    {# Caméra indisponible #}
+                    <p class="pc-photo-erreur" id="pc_photo_erreur" role="alert" hidden></p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default pc-photo-reprendre" id="pc_photo_reprendre" hidden><i class="fa fa-undo margin-r-5" aria-hidden="true"></i>Reprendre</button>
+                    <button type="button" class="btn btn-success" id="pc_photo_enregistrer" hidden><i class="fa fa-check margin-r-5" aria-hidden="true"></i>Enregistrer</button>
+                    <button type="button" class="btn btn-danger" data-dismiss="modal"><i class="fa fa-ban margin-r-5" aria-hidden="true"></i>Annuler</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     {# Modal Paramètres #}
     {% embed 'core/modal.html' with modal_footer=True %}
         {% block modal_id %}modal_parametres{% endblock %}
@@ -329,6 +375,11 @@
     </script>
     <script type="text/javascript" src="{% static 'consommations/pointeuse_vocale.js' %}"></script>
     <script type="text/javascript" src="{% static 'consommations/pointeuse_compacte.js' %}"></script>
+    <script>
+        var pc_photo = {{ photo_pointeuse_json }};
+        pc_photo.csrf = "{{ csrf_token }}";
+    </script>
+    <script type="text/javascript" src="{% static 'consommations/pointeuse_photo.js' %}"></script>
 
 </body>
 </html>

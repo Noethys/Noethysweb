@@ -1331,3 +1331,207 @@ body.modal-open .pc-etat-enregistrement {
     margin: 8px 0 0;
     font-size: 14px;
 }
+
+/* Avatar : bouton qui ouvre la prise de photo */
+button.pc-avatar {
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    font-family: inherit;
+    line-height: 1;
+}
+
+button.pc-avatar:focus-visible {
+    outline: 3px solid var(--pc-accent);
+    outline-offset: 2px;
+}
+
+/* Prise de photo */
+.pc-photo .modal-dialog {
+    max-width: 380px;
+}
+
+.pc-photo .modal-content {
+    background: var(--pc-surface);
+    color: var(--pc-texte);
+    border: none;
+    border-radius: 12px;
+}
+
+.pc-photo .modal-header {
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid var(--pc-bordure);
+}
+
+.pc-photo .modal-footer {
+    border-top: 1px solid var(--pc-bordure);
+}
+
+.pc-photo-icone {
+    font-size: 22px;
+    color: var(--pc-accent);
+}
+
+.pc-photo-entete {
+    flex: 1;
+    min-width: 0;
+}
+
+.pc-photo-entete h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.pc-photo-entete p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--pc-texte-doux);
+}
+
+.pc-photo-etape {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+}
+
+.pc-photo-etape[hidden] {
+    display: none;
+}
+
+.pc-photo-cadre {
+    position: relative;
+    width: 100%;
+    max-width: 300px;
+    aspect-ratio: 1 / 1;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #2b323b;
+}
+
+.pc-photo-cadre video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.pc-photo-cadre video.pc-photo-miroir {
+    transform: scaleX(-1);
+}
+
+/* Repère pour centrer le visage */
+.pc-photo-guide {
+    position: absolute;
+    left: 50%;
+    top: 46%;
+    width: 64%;
+    height: 72%;
+    transform: translate(-50%, -50%);
+    border: 1.5px dashed rgba(255, 255, 255, .8);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.pc-photo-commandes {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 36px;
+}
+
+.pc-photo-rond {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 1px solid var(--pc-bordure-forte);
+    background: var(--pc-surface);
+    color: var(--pc-texte-doux);
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.pc-photo-vide {
+    visibility: hidden;
+}
+
+.pc-photo-declencheur {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    border: 4px solid var(--pc-accent);
+    background: var(--pc-surface);
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.pc-photo-declencheur span {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    background: var(--pc-accent);
+    color: var(--pc-accent-texte);
+    font-size: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.pc-photo-declencheur:disabled {
+    opacity: .45;
+}
+
+.pc-photo-rond:focus-visible,
+.pc-photo-declencheur:focus-visible {
+    outline: 3px solid var(--pc-accent);
+    outline-offset: 2px;
+}
+
+.pc-photo-consigne {
+    margin: 0;
+    font-size: 14px;
+    color: var(--pc-texte-doux);
+    text-align: center;
+}
+
+.pc-photo-apercu {
+    width: 240px;
+    height: 240px;
+    border-radius: 4px;
+    outline: 2px solid var(--pc-accent);
+    outline-offset: 2px;
+    touch-action: none;
+    cursor: grab;
+}
+
+.pc-photo-zoom {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 260px;
+    margin: 0;
+    color: var(--pc-texte-doux);
+}
+
+.pc-photo-zoom input {
+    flex: 1;
+}
+
+.pc-photo-erreur {
+    margin: 0;
+    padding: 12px 14px;
+    border-radius: 8px;
+    background: var(--pc-absenti-fond);
+    color: var(--pc-absenti-texte);
+    font-size: 15px;
+}
+
+.pc-photo .pc-photo-reprendre {
+    margin-right: auto;
+}

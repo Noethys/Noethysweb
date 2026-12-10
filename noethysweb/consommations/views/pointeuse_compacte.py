@@ -3,12 +3,15 @@
 #  Noethysweb, application de gestion multi-activités.
 #  Distribué sous licence GNU GPL.
 
-import json, os
+import json, os, io, logging
+logger = logging.getLogger(__name__)
+from django.core.files.base import ContentFile
 from django.http import JsonResponse, FileResponse, Http404, HttpResponseForbidden
 from django.urls import reverse
 from django.utils.safestring import mark_safe
 from django.views.decorators.http import require_POST
-from core.utils import utils_parametres, utils_modele_vocal
+from core.models import Inscription
+from core.utils import utils_parametres, utils_modele_vocal, utils_historique, utils_miniatures
 from consommations.views import pointeuse
 from consommations.forms.pointeuse_compacte_options import Formulaire as form_options_compacte
 
@@ -17,6 +20,10 @@ OPTIONS_DEFAUT_COMPACTE = {"pointage_horaires": "arrivee_depart", "afficher_phot
 
 # Le moteur Vosk (Emscripten) tourne dans un Web Worker créé depuis un blob, qui hérite de la CSP de la page
 # et compile du WebAssembly : ces directives ne sont ajoutées qu'à cette page, et seulement si le modèle vocal est installé
+# Photo prise depuis la pointeuse : portrait carré enregistré dans la fiche de l'individu
+TAILLE_PHOTO = 200
+TAILLE_MAX_ENVOI = 5 * 1024 * 1024
+
 CSP_RECHERCHE_VOCALE = {
     "script-src": ("'unsafe-eval'", "'wasm-unsafe-eval'"),
     "worker-src": ("'self'", "blob:"),
@@ -69,7 +76,55 @@ class View(pointeuse.View):
             "url_installer": reverse("pointeuse_compacte_modele_vocal_installer"),
         }
         context['recherche_vocale_json'] = mark_safe(json.dumps(context['recherche_vocale']))
+        # Prise de photo : un appui sur l'avatar ouvre la caméra
+        context['photo_pointeuse'] = {"url_enregistrer": reverse("pointeuse_compacte_enregistrer_photo"), "taille": TAILLE_PHOTO}
+        context['photo_pointeuse_json'] = mark_safe(json.dumps(context['photo_pointeuse']))
         return context
+
+
+# ----------------------------------------- Photo de l'individu -----------------------------------------
+
+@require_POST
+def Enregistrer_photo(request):
+    """ Enregistre la photo prise depuis la pointeuse dans la fiche de l'individu (requête AJAX) """
+    if not request.user.has_perm("core.%s" % View.menu_code):
+        return JsonResponse({"erreur": "Vous n'avez pas l'autorisation d'enregistrer une photo."}, status=403)
+
+    # L'individu doit être inscrit à une activité d'une structure de l'utilisateur
+    try:
+        idindividu = int(request.POST.get("idindividu", 0))
+    except (TypeError, ValueError):
+        idindividu = 0
+    inscription = Inscription.objects.select_related("individu").filter(individu_id=idindividu, activite__structure__in=request.user.structures.all()).first()
+    if not inscription:
+        return JsonResponse({"erreur": "Individu introuvable."}, status=404)
+    individu = inscription.individu
+
+    fichier = request.FILES.get("photo")
+    if not fichier or fichier.size > TAILLE_MAX_ENVOI:
+        return JsonResponse({"erreur": "La photo reçue n'est pas valide."}, status=400)
+
+    # L'image est entièrement relue et réencodée : seul un JPEG carré propre est enregistré
+    try:
+        from PIL import Image, ImageOps
+        img = Image.open(fichier)
+        img.load()
+        img = ImageOps.exif_transpose(img).convert("RGB")
+        img = ImageOps.fit(img, (TAILLE_PHOTO, TAILLE_PHOTO), method=Image.LANCZOS)
+        tampon = io.BytesIO()
+        img.save(tampon, format="JPEG", quality=88, optimize=True)
+    except Exception as err:
+        logger.warning("Photo de la pointeuse illisible : %s" % err)
+        return JsonResponse({"erreur": "La photo reçue est illisible."}, status=400)
+
+    # L'ancien fichier est supprimé par django-cleanup lors de l'enregistrement
+    individu.photo.save("photo.jpg", ContentFile(tampon.getvalue()), save=False)
+    individu.save()
+
+    utils_historique.Ajouter(titre="Modification de la photo", detail="Photo prise depuis la pointeuse compacte", utilisateur=request.user,
+                             famille=inscription.famille_id, individu=individu.pk, objet="Individu", idobjet=individu.pk, classe="Individu")
+
+    return JsonResponse({"url": utils_miniatures.Creer_miniature(fichier=individu.photo, taille=104)})
 
 
 # ----------------------------------------- Modèle de reconnaissance vocale -----------------------------------------
