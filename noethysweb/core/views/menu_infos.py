@@ -496,6 +496,7 @@ COMMANDES = {
     "export_ecritures_cwe": ("upload", "e", "Exporter les écritures vers Comptabilité Web Entreprise."),
     "export_ecritures_quadra": ("upload", "e", "Exporter les écritures vers Quadra Compta."),
     "export_ecritures_sage": ("upload", "e", "Exporter les écritures vers Sage."),
+    "export_ecritures_generique": ("upload", "e", "Exporter les écritures vers n'importe quel logiciel de comptabilité grâce à un format paramétrable (CSV, largeur fixe, Excel, FEC)."),
 
     # ------------------------------------ Règlements ------------------------------------
 

@@ -1,0 +1,131 @@
+{# Éditeur des colonnes de l'export générique des écritures comptables #}
+<style>
+    #table_{{ id }} td {vertical-align: middle; padding: 4px 6px;}
+    #table_{{ id }} .poignee {cursor: move; color: #adb5bd; width: 24px; text-align: center;}
+    #table_{{ id }} .col_largeur {width: 90px;}
+    #table_{{ id }} .col_alignement {width: 120px;}
+    #table_{{ id }} .col_remplissage {width: 95px;}
+    #table_{{ id }} tr.ui-sortable-helper {background-color: #f8f9fa; display: table;}
+    .dark-mode #table_{{ id }} tr.ui-sortable-helper {background-color: #3a4047;}
+</style>
+
+<input type="hidden" name="{{ name }}" id="{{ id }}" value="{{ value }}">
+
+<div class="table-responsive">
+    <table class="table table-sm mb-2" id="table_{{ id }}">
+        <thead>
+            <tr>
+                <th></th>
+                <th>Titre</th>
+                <th>Donnée</th>
+                <th>Valeur ou gabarit</th>
+                <th class="col_largeur colonne_fixe">Largeur</th>
+                <th class="col_alignement colonne_fixe">Alignement</th>
+                <th class="col_remplissage colonne_fixe">Remplir</th>
+                <th class="text-center">Majuscules</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody id="tbody_{{ id }}"></tbody>
+    </table>
+</div>
+<button type="button" class="btn btn-default btn-sm" id="ajouter_{{ id }}"><i class="fa fa-plus margin-r-5"></i>Ajouter une colonne</button>
+<small class="form-text text-muted">Faites glisser les lignes pour changer l'ordre des colonnes. Variables utilisables dans un gabarit : {{ variables }}.</small>
+
+<script>
+$(function () {
+    var ID = "{{ id }}";
+    var SOURCES = JSON.parse('{{ sources|escapejs }}');
+    var $valeur = $("#" + ID);
+    var $tbody = $("#tbody_" + ID);
+    var colonnes = [];
+    try {colonnes = JSON.parse($valeur.val() || "[]")} catch (e) {colonnes = []};
+
+    function est_largeur_fixe() {return $("#id_type_fichier").val() === "fixe"};
+
+    function maj_valeur() {
+        $valeur.val(JSON.stringify(colonnes)).trigger("change");
+    };
+
+    function creer_select(options, valeur) {
+        var $select = $("<select class='form-control form-control-sm'>");
+        options.forEach(function (option) {$select.append($("<option>").val(option.code).text(option.label))});
+        $select.val(valeur);
+        return $select;
+    };
+
+    function afficher() {
+        $tbody.empty();
+        var fixe = est_largeur_fixe();
+        $("#table_" + ID + " .colonne_fixe").toggle(fixe);
+        colonnes.forEach(function (colonne, index) {
+            var $tr = $("<tr>").attr("data-index", index);
+            $tr.append($("<td class='poignee' title='Déplacer'><i class='fa fa-arrows-v' aria-hidden='true'></i></td>"));
+
+            var $titre = $("<input type='text' class='form-control form-control-sm' maxlength='100' aria-label='Titre de la colonne'>").val(colonne.titre);
+            $titre.on("input", function () {colonne.titre = $(this).val(); maj_valeur()});
+            $tr.append($("<td>").append($titre));
+
+            var $source = creer_select(SOURCES, colonne.source).attr("aria-label", "Donnée de la colonne");
+            $source.on("change", function (event) {event.stopPropagation(); colonne.source = $(this).val(); afficher(); maj_valeur()});
+            $tr.append($("<td>").append($source));
+
+            var avec_valeur = colonne.source === "constante" || colonne.source === "gabarit";
+            var $saisie = $("<input type='text' class='form-control form-control-sm' maxlength='500' aria-label='Valeur ou gabarit'>").val(colonne.valeur || "")
+                .attr("placeholder", colonne.source === "gabarit" ? "{piece} - {famille_nom}" : "Valeur fixe").toggle(avec_valeur);
+            $saisie.on("input", function () {colonne.valeur = $(this).val(); maj_valeur()});
+            $tr.append($("<td>").append($saisie));
+
+            var $largeur = $("<input type='number' min='1' max='500' class='form-control form-control-sm' aria-label='Largeur en caractères'>").val(colonne.largeur || "");
+            $largeur.on("input", function () {colonne.largeur = parseInt($(this).val()) || null; maj_valeur()});
+            $tr.append($("<td class='colonne_fixe'>").append($largeur).toggle(fixe));
+
+            var $alignement = creer_select([{code: "", label: "Auto"}, {code: "gauche", label: "Gauche"}, {code: "droite", label: "Droite"}], colonne.alignement || "").attr("aria-label", "Alignement");
+            $alignement.on("change", function (event) {event.stopPropagation(); colonne.alignement = $(this).val(); maj_valeur()});
+            $tr.append($("<td class='colonne_fixe'>").append($alignement).toggle(fixe));
+
+            var $remplissage = creer_select([{code: " ", label: "Espace"}, {code: "0", label: "Zéro"}], colonne.remplissage || " ").attr("aria-label", "Caractère de remplissage");
+            $remplissage.on("change", function (event) {event.stopPropagation(); colonne.remplissage = $(this).val(); maj_valeur()});
+            $tr.append($("<td class='colonne_fixe'>").append($remplissage).toggle(fixe));
+
+            var $majuscules = $("<input type='checkbox' aria-label='Majuscules'>").prop("checked", !!colonne.majuscules);
+            $majuscules.on("change", function (event) {event.stopPropagation(); colonne.majuscules = $(this).prop("checked"); maj_valeur()});
+            $tr.append($("<td class='text-center'>").append($majuscules));
+
+            var $supprimer = $("<button type='button' class='btn btn-default btn-xs' title='Supprimer la colonne' aria-label='Supprimer la colonne'><i class='fa fa-trash' aria-hidden='true'></i></button>");
+            $supprimer.on("click", function () {colonnes.splice(index, 1); afficher(); maj_valeur()});
+            $tr.append($("<td class='text-right'>").append($supprimer));
+            $tbody.append($tr);
+        });
+    };
+
+    $tbody.sortable({
+        handle: ".poignee",
+        axis: "y",
+        update: function () {
+            colonnes = $tbody.children("tr").map(function () {return colonnes[parseInt($(this).attr("data-index"))]}).get();
+            afficher();
+            maj_valeur();
+        }
+    });
+
+    $("#ajouter_" + ID).on("click", function () {
+        colonnes.push({titre: "", source: "vide", valeur: "", largeur: null, alignement: "", remplissage: " ", majuscules: false});
+        afficher();
+        maj_valeur();
+        $tbody.find("tr:last input[type=text]:first").focus();
+    });
+
+    // Changement de type de fichier : affiche ou masque les options de largeur fixe
+    $(document).on("change", "#id_type_fichier", afficher);
+
+    // Remplacement des colonnes (préréglages)
+    window.Colonnes_export_compta_remplacer = function (nouvelles_colonnes) {
+        colonnes = JSON.parse(JSON.stringify(nouvelles_colonnes));
+        afficher();
+        maj_valeur();
+    };
+
+    afficher();
+});
+</script>

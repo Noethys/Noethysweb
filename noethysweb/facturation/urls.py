@@ -13,7 +13,8 @@ from facturation.views import factures_generation, liste_prestations, liste_fact
                                 lots_prelevements, lots_prelevements_factures, attestations_fiscales_generation, attestations_fiscales_impression, \
                                 attestations_fiscales_email, liste_attestations_fiscales, liste_aides, solder_impayes, edition_recap_factures, \
                                 factures_modifier, export_ecritures_cloe, saisie_lot_forfaits_credits, synthese_deductions, export_ecritures_cwe, saisie_lot_deductions, \
-                                liste_factures_detaillees, export_ecritures_ebp, export_ecritures_quadra, export_ecritures_sage, export_ecritures_controle
+                                liste_factures_detaillees, export_ecritures_ebp, export_ecritures_quadra, export_ecritures_sage, export_ecritures_controle, \
+                                export_ecritures_generique
 
 urlpatterns = [
 
@@ -108,6 +109,7 @@ urlpatterns = [
     path('facturation/export_ecritures_cwe', export_ecritures_cwe.View.as_view(), name='export_ecritures_cwe'),
     path('facturation/export_ecritures_quadra', export_ecritures_quadra.View.as_view(), name='export_ecritures_quadra'),
     path('facturation/export_ecritures_sage', export_ecritures_sage.View.as_view(), name='export_ecritures_sage'),
+    path('facturation/export_ecritures_generique', export_ecritures_generique.View.as_view(), name='export_ecritures_generique'),
 
     # AJAX
     path('facturation/modifier_lot_factures', secure_ajax(factures_generation.Modifier_lot_factures), name='ajax_modifier_lot_factures'),
@@ -150,6 +152,8 @@ urlpatterns = [
     path('facturation/export_ecritures_cwe/exporter', secure_ajax(export_ecritures_cwe.Exporter), name='ajax_export_ecritures_cwe_exporter'),
     path('facturation/export_ecritures_quadra/exporter', secure_ajax(export_ecritures_quadra.Exporter), name='ajax_export_ecritures_quadra_exporter'),
     path('facturation/export_ecritures_sage/exporter', secure_ajax(export_ecritures_sage.Exporter), name='ajax_export_ecritures_sage_exporter'),
+    path('facturation/export_ecritures_generique/exporter', secure_ajax(export_ecritures_generique.Exporter), name='ajax_export_ecritures_generique_exporter'),
+    path('facturation/export_ecritures_generique/apercu', secure_ajax(export_ecritures_generique.Apercu), name='ajax_export_ecritures_generique_apercu'),
     path('facturation/liste_prestations/modifier_codes', secure_ajax(liste_prestations.Modifier_codes), name='ajax_liste_prestations_modifier_codes'),
     path('facturation/export_ecritures/verifier_codes', secure_ajax(export_ecritures_controle.Verifier), name='ajax_export_ecritures_verifier_codes'),
     path('facturation/export_ecritures/corriger_codes', secure_ajax(export_ecritures_controle.Corriger), name='ajax_export_ecritures_corriger_codes'),

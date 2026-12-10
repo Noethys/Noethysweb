@@ -4,7 +4,7 @@
 #  Distribué sous licence GNU GPL.
 
 """ Contrôle des codes comptables et analytiques des prestations avant un export des écritures comptables.
-Commun à tous les exports : Cloé, CWE, EBP, Quadra et Sage. """
+Commun à tous les exports : Cloé, CWE, EBP, Quadra, Sage et l'export générique. """
 
 import json
 from django.http import JsonResponse
@@ -19,6 +19,7 @@ EXPORTS = {
     "ebp": ("code_analytique", "code_compta"),
     "quadra": ("code_compta",),
     "sage": ("code_analytique", "code_compta"),
+    "generique": ("code_analytique", "code_compta"),
 }
 
 LABELS_CHAMPS = {"code_analytique": "code analytique", "code_compta": "code comptable"}
@@ -37,7 +38,28 @@ def Get_parametres(request):
         factures = utils_codes_prestations.Get_factures_periode(periode)
     except Exception:
         return JsonResponse({"erreur": "Veuillez sélectionner une période"}, status=401)
+    if nom_export == "generique":
+        return Get_parametres_generique(request, factures)
     return EXPORTS[nom_export], factures
+
+
+def Get_parametres_generique(request, factures=None):
+    """ Export générique : seuls les codes repris dans les colonnes du profil et les pièces exportées sont contrôlés """
+    from facturation.utils import utils_export_generique
+    try:
+        sources = {colonne["source"] for colonne in utils_export_generique.Normaliser_colonnes(json.loads(request.POST.get("colonnes") or "[]"))}
+    except (ValueError, TypeError):
+        sources = set()
+    champs = ("code_compta",) + (("code_analytique",) if "analytique" in sources else ())
+    if request.POST.get("compte_produits_defaut", "").strip():
+        # Un compte par défaut remplace les codes comptables manquants
+        champs = tuple(champ for champ in champs if champ != "code_compta")
+    inclure_factures, inclure_avoirs = request.POST.get("inclure_factures") == "True", request.POST.get("inclure_avoirs") == "True"
+    if not inclure_avoirs:
+        factures = factures.filter(total__gte=0)
+    if not inclure_factures:
+        factures = factures.filter(total__lt=0)
+    return champs, factures
 
 
 def Verifier(request):
