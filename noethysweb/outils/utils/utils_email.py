@@ -3,7 +3,8 @@
 #  Noethysweb, application de gestion multi-activités.
 #  Distribué sous licence GNU GPL.
 
-import logging, time, re, datetime, mimetypes, json, os
+import logging, time, re, datetime, mimetypes, json, os, base64
+from urllib.parse import urlparse
 logger = logging.getLogger(__name__)
 from django.urls import reverse_lazy, reverse
 from django.conf import settings
@@ -154,14 +155,36 @@ def Envoyer_model_mail(idmail=None, request=None):
             html = html.replace(motcle, valeur or "")
             objet = objet.replace(motcle, valeur or "")
 
-        # Recherche les images intégrées
-        images = re.findall('src="([^"]+)"', html)
+        # Recherche et remplacement des images intégrées
+        images_integrees = []  # Liste de (contenu_binaire, sous_type)
 
-        # Remplacement des liens des images intégrées
-        index = 0
-        for image in images:
-            html = html.replace(image, "cid:image%d" % index)
-            index += 1
+        def Remplacer_image(match):
+            balise, src = match.group(0), match.group(1)
+            contenu, sous_type = None, None
+            try:
+                if src.startswith("data:"):
+                    # Image en base64 (collage direct)
+                    m = re.match(r"data:image/([\w.+-]+);base64,(.+)", src, re.S)
+                    if m:
+                        sous_type, contenu = m.group(1), base64.b64decode(m.group(2))
+                else:
+                    chemin = urlparse(src).path
+                    if chemin.startswith(settings.MEDIA_URL):
+                        # Image hébergée sur le serveur (upload Summernote)
+                        racine = os.path.normpath(settings.MEDIA_ROOT)
+                        chemin_local = os.path.normpath(os.path.join(racine, chemin[len(settings.MEDIA_URL):]))
+                        if chemin_local.startswith(racine + os.sep) and os.path.isfile(chemin_local):
+                            with open(chemin_local, "rb") as fp:
+                                contenu = fp.read()
+            except Exception as err:
+                logger.error("Erreur sur l'insertion d'une image intégrée dans un email : %s" % err)
+            if not contenu:
+                # Image externe ou illisible : on conserve le lien d'origine
+                return balise
+            images_integrees.append((contenu, sous_type))
+            return balise.replace('src="%s"' % src, 'src="cid:image%d"' % (len(images_integrees) - 1))
+
+        html = re.sub(r'<img\b[^>]*?\ssrc="([^"]+)"', Remplacer_image, html)
 
         # Ajout du lien de désinscription
         headers = {}
@@ -176,20 +199,11 @@ def Envoyer_model_mail(idmail=None, request=None):
         message.attach_alternative(html, "text/html")
 
         # Création des images intégrées
-        index = 0
-        for image in images:
-            try:
-                if "http" in image:
-                    image = os.path.join("media", image.split("media/")[1])
-                fp = open(settings.BASE_DIR + image, 'rb')
-                msg_img = MIMEImage(fp.read())
-                fp.close()
-                msg_img.add_header("Content-ID", "<image%d>" % index)
-                msg_img.add_header('Content-Disposition', 'inline', filename="image%d" % index)
-                message.attach(msg_img)
-                index += 1
-            except Exception as err:
-                logger.error("Erreur sur l'insertion d'une image intégrée dans un email : %s" % err)
+        for index, (contenu, sous_type) in enumerate(images_integrees):
+            msg_img = MIMEImage(contenu, _subtype=sous_type) if sous_type else MIMEImage(contenu)
+            msg_img.add_header("Content-ID", "<image%d>" % index)
+            msg_img.add_header("Content-Disposition", "inline", filename="image%d" % index)
+            message.attach(msg_img)
 
         # Rattachement des pièces jointes
         for piece in mail.pieces_jointes.all():
