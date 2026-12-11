@@ -15,9 +15,9 @@ from django.core.mail import EmailMultiAlternatives
 from django.core.validators import validate_email
 from django.db.models import Q
 from django.contrib import messages
-from email.mime.image import MIMEImage
 from core.models import Mail, Organisateur, Famille
 from core.utils import utils_dates, utils_historique, utils_texte
+from outils.utils.utils_email_images import EmailAvecImages
 
 
 class Validation_adresse():
@@ -194,16 +194,12 @@ def Envoyer_model_mail(idmail=None, request=None):
             headers = {"List-Unsubscribe-Post": "List-Unsubscribe=One-Click", "List-Unsubscribe": url_desinscription}
 
         # Création du message
-        message = EmailMultiAlternatives(subject=objet, body=utils_texte.Textify(html), from_email=mail.adresse_exp.adresse, to=[destinataire.adresse], connection=connection, headers=headers)
-        message.mixed_subtype = 'related'
+        message = EmailAvecImages(subject=objet, body=utils_texte.Textify(html), from_email=mail.adresse_exp.adresse, to=[destinataire.adresse], connection=connection, headers=headers)
         message.attach_alternative(html, "text/html")
 
-        # Création des images intégrées
+        # Création des images intégrées (compatible Django < 6 et >= 6)
         for index, (contenu, sous_type) in enumerate(images_integrees):
-            msg_img = MIMEImage(contenu, _subtype=sous_type) if sous_type else MIMEImage(contenu)
-            msg_img.add_header("Content-ID", "<image%d>" % index)
-            msg_img.add_header("Content-Disposition", "inline", filename="image%d" % index)
-            message.attach(msg_img)
+            message.Ajouter_image(contenu=contenu, cid="image%d" % index, nom_fichier="image%d" % index, sous_type=sous_type)
 
         # Rattachement des pièces jointes
         for piece in mail.pieces_jointes.all():
