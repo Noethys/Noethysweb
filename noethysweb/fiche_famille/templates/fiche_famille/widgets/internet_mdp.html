@@ -13,7 +13,7 @@
     {% endif %}
     {% if not disabled %}
         <div class="input-group-append">
-            <button id="{{ id }}_generer_mdp" title="Générer un nouveau mot de passe" class="btn btn-default" type="button"><i class="fa fa-refresh"></i></button>
+            <button id="{{ id }}_generer_mdp" title="Générer un nouveau mot de passe" class="btn btn-default" type="button"><i class="fa fa-refresh margin-r-5"></i>Régénérer</button>
         </div>
     {% endif %}
 </div>
@@ -36,7 +36,7 @@
         $("#{{ id }}_generer_mdp").on('click', function(event) {
             bootbox.dialog({
                 title: "Confirmation",
-                message: "Souhaitez-vous vraiment générer un nouveau mot de passe ?",
+                message: "Un nouveau mot de passe va être généré. L'ancien ne fonctionnera plus et la famille devra utiliser ce nouveau mot de passe. Continuer ?",
                 buttons: {
                     ok: {
                         label: "<i class='fa fa-check'></i> Valider",
