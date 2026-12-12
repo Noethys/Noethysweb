@@ -280,7 +280,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <p class="text-muted small mt-2 mb-0" id="apercu_legende" aria-live="polite"></p>
+                            <p class="text-muted small mt-2 mb-0"><span id="apercu_legende" aria-live="polite"></span> <a href="#" id="apercu_aujourdhui" style="display: none;">Voir le fond affiché aujourd'hui</a></p>
                         </div>
                     </div>
                 </div>
@@ -301,6 +301,8 @@
         $(document).ready(function () {
             var donnees = JSON.parse(document.getElementById("donnees_apercu").textContent);
             var animation_apercu = null, fond_force = null;
+            // Vrai après un clic sur une tuile : l'aperçu montre le fond cliqué même si une période saisonnière est en cours
+            var apercu_tuile = false;
             var COULEUR_DEFAUT = "#07689F";
 
             function Valeur(nom) {
@@ -308,17 +310,27 @@
                 return element.length ? element.val() : null;
             }
 
-            // Fond effectif : fond sélectionné, remplacé par celui de la saison en cours si l'option est cochée
-            function Get_fond_effectif() {
-                if (fond_force) return {code: fond_force, saison: null};
-                var code = Valeur("fond_anime") || donnees.fond_defaut;
-                if ($("#id_saisonnier").is(":checked")) {
-                    for (var i = 0; i < donnees.saisons.length; i++) {
-                        var saison = donnees.saisons[i];
-                        if (saison.en_cours && saison.fond) return {code: saison.fond, saison: saison};
-                    }
+            // Saison en cours ayant un fond spécifique, si l'option Saisonnier est cochée
+            function Get_saison_en_cours() {
+                if (!$("#id_saisonnier").is(":checked")) return null;
+                for (var i = 0; i < donnees.saisons.length; i++) {
+                    var saison = donnees.saisons[i];
+                    if (saison.en_cours && saison.fond) return saison;
                 }
-                return {code: code, saison: null};
+                return null;
+            }
+
+            // Fond de l'aperçu : fond sélectionné, remplacé par celui de la saison en cours si l'option est cochée,
+            // sauf juste après un clic sur une tuile (saison_masquee indique alors la saison qui s'applique aujourd'hui)
+            function Get_fond_effectif() {
+                if (fond_force) return {code: fond_force, saison: null, saison_masquee: null};
+                var code = Valeur("fond_anime") || donnees.fond_defaut;
+                var saison = Get_saison_en_cours();
+                if (saison && saison.fond !== code) {
+                    if (apercu_tuile) return {code: code, saison: null, saison_masquee: saison};
+                    return {code: saison.fond, saison: saison, saison_masquee: null};
+                }
+                return {code: code, saison: saison, saison_masquee: null};
             }
 
             function Actualiser_tuiles() {
@@ -335,7 +347,7 @@
                 $("#apercu_nom").toggle($("#id_afficher_nom_organisateur").is(":checked"));
                 Actualiser_tuiles();
 
-                var couleur = COULEUR_DEFAUT, legende = "";
+                var couleur = COULEUR_DEFAUT, legende = "", lien_aujourdhui = false;
                 if (type_fond === "anime") {
                     var effectif = Get_fond_effectif(), fond = donnees.fonds[effectif.code];
                     couleur = fond.couleur_primaire;
@@ -352,6 +364,10 @@
                     }
                     if (fond_force) {
                         legende = "Aperçu du fond « " + fond.label + " ». Cliquez de nouveau sur le bouton pour revenir au fond actuel.";
+                    } else if (effectif.saison_masquee) {
+                        legende = "Aperçu du fond « " + fond.label + " ». Il s'affichera en dehors des périodes saisonnières. Aujourd'hui, c'est la période « "
+                            + effectif.saison_masquee.label + " » qui s'applique (fond « " + donnees.fonds[effectif.saison_masquee.fond].label + " »).";
+                        lien_aujourdhui = true;
                     } else if (effectif.saison) {
                         legende = "Période « " + effectif.saison.label + " » en cours : le fond « " + fond.label + " » est affiché.";
                     } else {
@@ -369,6 +385,7 @@
                 $("#apercu_bouton").css("background-color", couleur);
                 $("#apercu_lien").css("color", couleur);
                 $("#apercu_legende").text(legende);
+                $("#apercu_aujourdhui").toggle(lien_aujourdhui);
             }
 
             // Vignettes animées (sans interaction), dessinées comme sur un écran de 1280 pixels puis réduites
@@ -385,8 +402,21 @@
                 Actualiser();
             });
 
+            // Clic sur une tuile (même déjà sélectionnée) : l'aperçu montre ce fond
+            $("input[name='fond_anime']").on("click", function () {
+                apercu_tuile = true;
+            });
+
+            // Retour au fond qui s'affiche réellement aujourd'hui
+            $("#apercu_aujourdhui").on("click", function (e) {
+                e.preventDefault();
+                apercu_tuile = false;
+                Actualiser();
+            });
+
             $("#form_page_connexion input").on("change", function () {
                 fond_force = null;
+                if (this.id === "id_saisonnier") apercu_tuile = false;
                 $(".pc-apercu-saison").removeClass("active");
                 Actualiser();
             });

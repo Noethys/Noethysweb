@@ -17,7 +17,7 @@ class Page(crud.Page):
     url_ajouter = "images_fond_ajouter"
     url_modifier = "images_fond_modifier"
     url_supprimer = "images_fond_supprimer"
-    description_liste = "Les images de fond peuvent être affichées en arrière-plan de la page de connexion de l'espace utilisateurs et du portail famille. L'image utilisée se choisit depuis le menu Paramétrage > Connexion > Page de connexion."
+    description_liste = "Les images de fond peuvent être affichées en arrière-plan de la page de connexion de l'espace professionnels et du portail famille. L'image utilisée se choisit depuis le menu Paramétrage > Connexion > Page de connexion."
     description_saisie = "Saisissez un titre et sélectionnez l'image puis cliquez sur le bouton Enregistrer. Privilégiez une image de grande taille et peu chargée, pour que le formulaire de connexion reste lisible."
     objet_singulier = "une image de fond"
     objet_pluriel = "des images de fond"

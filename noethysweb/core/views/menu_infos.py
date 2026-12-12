@@ -135,7 +135,7 @@ COMMANDES = {
     "structures_liste": ("sitemap", "a", "Définir les structures et leurs utilisateurs."),
 
     # Connexion
-    "page_connexion": ("picture-o", "a", "Personnaliser le fond et l'affichage des pages de connexion de l'espace utilisateurs et du portail."),
+    "page_connexion": ("picture-o", "a", "Personnaliser le fond et l'affichage des pages de connexion de l'espace professionnels et du portail."),
     "double_authentification": ("shield", "a", "Protéger la connexion des utilisateurs par un code à usage unique."),
 
     # Activités

@@ -38,7 +38,7 @@ class View(CustomView, TemplateView):
         context = super(View, self).get_context_data(**kwargs)
         context["page_titre"] = "Page de connexion"
         context["box_titre"] = "Paramétrage de la page de connexion"
-        context["box_introduction"] = "Personnalisez la page de connexion de l'espace utilisateurs et celle du portail famille : affichage du nom de l'organisateur et fond d'écran. Un aperçu vous permet de visualiser le résultat avant d'enregistrer."
+        context["box_introduction"] = "Personnalisez la page de connexion de l'espace professionnels et celle du portail famille : affichage du nom de l'organisateur et fond d'écran. Un aperçu vous permet de visualiser le résultat avant d'enregistrer. Les paramètres propres à la page de connexion du portail famille se trouvent dans le menu Paramétrage > Portail > Paramètres généraux."
         context["parametres"] = kwargs.get("parametres", utils_page_connexion.Get_parametres())
         context["erreur"] = kwargs.get("erreur", None)
         context["types_fond"] = utils_page_connexion.TYPES_FOND
