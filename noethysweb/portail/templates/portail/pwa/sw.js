@@ -34,7 +34,7 @@ function Est_exclu(chemin) {
     return PREFIXES_EXCLUS.some((prefixe) => chemin === prefixe || chemin.startsWith(prefixe + "/"));
 }
 
-// Page à l'origine de la requête (espace utilisateur, administration...) : le portail étant à la racine,
+// Page à l'origine de la requête (espace professionnels, administration...) : le portail étant à la racine,
 // sa portée couvre aussi ces pages, qui ne doivent jamais recevoir de fichiers depuis le cache du portail
 function Referent_exclu(requete) {
     try {
