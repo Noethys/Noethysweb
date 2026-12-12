@@ -68,6 +68,30 @@
                 color: #000;
                 font-weight: bold;
             }
+            /* Ligne de titre avec la pastille « Espace utilisateurs » (passe sous le titre si la place manque) */
+            .titre_ligne {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: space-between;
+                align-items: center;
+                gap: 6px 10px;
+                margin-bottom: 1rem;
+            }
+            .titre_ligne .titre_contenu {
+                margin-bottom: 0;
+            }
+            .pastille-espace {
+                display: inline-flex;
+                align-items: center;
+                gap: 5px;
+                padding: 3px 10px;
+                border-radius: 99px;
+                font-size: 11px;
+                font-weight: bold;
+                color: #07689F;
+                background-color: #e6f0f6;
+                white-space: nowrap;
+            }
             .login-card form {
             }
             .login-card .form-control {
@@ -130,7 +154,7 @@
                 opacity:0.5 !important;
             }
             .bg-image {
-                background-image: url("{{ url_image_fond }}");
+                {% if url_image_fond %}background-image: url("{{ url_image_fond }}");{% endif %}
                 filter: blur(10px);
                 -webkit-filter: blur(8px);
                 background-position: center;
@@ -152,6 +176,7 @@
                 color: #495057;
             }
         </style>
+        {% include "core/page_connexion/styles.html" %}
     {% endblock %}
 
     {% block scripts %}
@@ -186,31 +211,41 @@
 </head>
 
 
-<body>
+<body{% if page_connexion.fond_anime %} class="avec-fond-anime"{% endif %}>
 
-    <div class="bg-image"></div>
+    {% if page_connexion.fond_anime %}
+        {% include "core/page_connexion/fond_anime.html" %}
+    {% else %}
+        <div class="bg-image"></div>
+    {% endif %}
 
     <main class="d-flex align-items-center min-vh-100 py-3 py-md-0">
         <div class="container">
             <div class="card login-card">
                 <div class="row no-gutters">
                     {% block contenu_cadre %}
-                        <div class="col-md-5">
-                            <img src="{{ url_image_fond }}"
-                             alt="login" class="login-card-img">
-                        </div>
-                        <div class="col-md-7">
+                        {# Avec un fond animé, la colonne image est masquée #}
+                        {% if not page_connexion.fond_anime %}
+                            <div class="col-md-5">
+                                <img src="{{ url_image_fond }}"
+                                 alt="login" class="login-card-img">
+                            </div>
+                        {% endif %}
+                        <div class="{% if page_connexion.fond_anime %}col-12{% else %}col-md-7{% endif %}">
                             <div class="card-body">
                                 <div class="brand-wrapper">
                                     {% if organisateur and organisateur.logo %}
                                         <img src="{{ organisateur.logo.url }}" alt="logo" class="logo">
                                     {% endif %}
                                 </div>
-                                {% if not parametres_portail or parametres_portail.connexion_afficher_nom_organisateur %}
+                                {% if page_connexion.afficher_nom_organisateur %}
                                     <p class="login-card-description">{{ organisateur.nom }}</p>
                                 {% endif %}
 
-                                <p class="titre_contenu">{% block titre_contenu %}Connexion{% endblock titre_contenu %}</p>
+                                <div class="titre_ligne">
+                                    <p class="titre_contenu">{% block titre_contenu %}Connexion{% endblock titre_contenu %}</p>
+                                    <span class="pastille-espace"><i class="fa fa-briefcase" aria-hidden="true"></i>Espace utilisateurs</span>
+                                </div>
 
                                 {% block contenu_page %}
                                 {% endblock contenu_page %}
@@ -222,6 +257,8 @@
             </div>
         </div>
     </main>
+
+    {% include "core/page_connexion/pied.html" %}
 
     {% if parametres_portail.multilingue %}
         <div class="selecteur_langues">

@@ -25,9 +25,10 @@ def GetMenuPrincipal(organisateur=None, user=None, force_permissions=False):
         menu_structure.Add(code="organisateur_ajouter", titre="Organisateur", icone="file-text-o", compatible_demo=False)
     menu_structure.Add(code="structures_liste", titre="Structures", icone="file-text-o", compatible_demo=False)
 
-    # Utilisateurs
-    menu_utilisateurs = menu_parametrage.Add(titre="Utilisateurs")
-    menu_utilisateurs.Add(code="double_authentification", titre="Double authentification", icone="file-text-o", compatible_demo=False, superutilisateur_only=True)
+    # Connexion
+    menu_connexion = menu_parametrage.Add(titre="Connexion")
+    menu_connexion.Add(code="page_connexion", titre="Page de connexion", icone="file-text-o", compatible_demo=False, superutilisateur_only=True)
+    menu_connexion.Add(code="double_authentification", titre="Double authentification", icone="file-text-o", compatible_demo=False, superutilisateur_only=True)
 
     # Activités
     menu_activites = menu_parametrage.Add(titre="Activités")

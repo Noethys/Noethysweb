@@ -33,6 +33,7 @@
         <link rel="stylesheet" type="text/css" href="{% static 'lib/font-awesome/css/font-awesome.min.css' %}">
         <link rel="stylesheet" type="text/css" href="{% static 'polices/bootstrap-icons/css/bootstrap-icons.min.css' %}">
         <link rel="stylesheet" type="text/css" href="{% static 'css/base_login.css' %}">
+        {% include "core/page_connexion/styles.html" %}
     {% endblock %}
 
     {% block scripts %}
@@ -80,7 +81,7 @@
 
 </head>
 
-<body>
+<body{% if page_connexion.fond_anime %} class="avec-fond-anime"{% endif %}>
 
     <script>
         (function () {
@@ -110,7 +111,11 @@
     <a class="skip-link" href="#main-content">Aller au contenu principal</a>
 
     {# Fond décoratif — masqué aux lecteurs d'écran #}
-    <div class="bg-image" style="background-image: url('{{ url_image_fond }}');" aria-hidden="true" role="presentation"></div>
+    {% if page_connexion.fond_anime %}
+        {% include "core/page_connexion/fond_anime.html" %}
+    {% else %}
+        <div class="bg-image" style="background-image: url('{{ url_image_fond }}');" aria-hidden="true" role="presentation"></div>
+    {% endif %}
 
     {# Barre d'outils : Accessibilité / Langue / Thème #}
     <nav class="toolbar-login" aria-label="Préférences d'affichage">
@@ -144,14 +149,17 @@
             <div class="card login-card">
                 <div class="row g-0">
                     {% block contenu_cadre %}
-                        <div class="col-md-5 position-relative">
-                            {# RGAA critère 1.2 : image décorative avec alt vide #}
-                            <img src="{{ url_image_fond }}"
-                                 alt=""
-                                 class="login-card-img"
-                                 aria-hidden="true">
-                        </div>
-                        <div class="col-md-7">
+                        {# Avec un fond animé, la colonne image est masquée #}
+                        {% if not page_connexion.fond_anime %}
+                            <div class="col-md-5 position-relative">
+                                {# RGAA critère 1.2 : image décorative avec alt vide #}
+                                <img src="{{ url_image_fond }}"
+                                     alt=""
+                                     class="login-card-img"
+                                     aria-hidden="true">
+                            </div>
+                        {% endif %}
+                        <div class="{% if page_connexion.fond_anime %}col-12{% else %}col-md-7{% endif %}">
                             <div class="card-body">
                                 <div class="brand-wrapper">
                                     {% if organisateur and organisateur.logo %}
@@ -161,7 +169,7 @@
                                              class="logo">
                                     {% endif %}
                                 </div>
-                                {% if not parametres_portail or parametres_portail.connexion_afficher_nom_organisateur %}
+                                {% if page_connexion.afficher_nom_organisateur %}
                                     <p class="login-card-description">{{ organisateur.nom }}</p>
                                 {% endif %}
 
@@ -180,6 +188,8 @@
             </div>
         </div>
     </main>
+
+    {% include "core/page_connexion/pied.html" %}
 
 {% include "portail/modal_mentions_accessibilite.html" %}
 {% include "portail/modal_mentions_legales.html" %}

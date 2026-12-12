@@ -1,0 +1,17 @@
+{# Fond animé de la page de connexion (décoratif, masqué aux lecteurs d'écran). #}
+{# Inclus dans core/base_login.html et portail/base_login.html quand un fond animé est paramétré. #}
+{% load static %}
+<div class="fond-anime" aria-hidden="true" role="presentation">
+    <canvas id="fond_anime_canvas"></canvas>
+</div>
+<script src="{% static 'fonds_animes/moteur.js' %}"></script>
+<script src="{{ page_connexion.fond_anime.url_js }}"></script>
+<script>
+    (function () {
+        if (!window.NoethysFondsAnimes) return;
+        // La souris est ignorée au-dessus de la carte de connexion, de la barre d'outils et des fenêtres
+        NoethysFondsAnimes.Demarrer(document.getElementById("fond_anime_canvas"), "{{ page_connexion.fond_anime.code|escapejs }}", {
+            exclure: ".login-card, .toolbar-login, .selecteur_langues, .modal, .skip-link"
+        });
+    }());
+</script>

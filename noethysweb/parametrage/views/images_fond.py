@@ -6,7 +6,8 @@
 from django.urls import reverse_lazy
 from core.views.mydatatableview import MyDatatable, columns, helpers
 from core.views import crud
-from core.models import ImageFond, PortailParametre
+from core.models import ImageFond
+from core.utils import utils_page_connexion
 from parametrage.forms.images_fond import Formulaire
 
 
@@ -16,7 +17,7 @@ class Page(crud.Page):
     url_ajouter = "images_fond_ajouter"
     url_modifier = "images_fond_modifier"
     url_supprimer = "images_fond_supprimer"
-    description_liste = "Les images de fond peuvent être affichées en arrière-plan de la page de connexion du portail famille. L'image utilisée se choisit dans les paramètres du portail."
+    description_liste = "Les images de fond peuvent être affichées en arrière-plan de la page de connexion de l'espace utilisateurs et du portail famille. L'image utilisée se choisit depuis le menu Paramétrage > Connexion > Page de connexion."
     description_saisie = "Saisissez un titre et sélectionnez l'image puis cliquez sur le bouton Enregistrer. Privilégiez une image de grande taille et peu chargée, pour que le formulaire de connexion reste lisible."
     objet_singulier = "une image de fond"
     objet_pluriel = "des images de fond"
@@ -61,6 +62,6 @@ class Modifier(Page, crud.Modifier):
 class Supprimer(Page, crud.Supprimer):
     def Check_protections(self, objet=None):
         protections = []
-        if PortailParametre.objects.filter(code="connexion_image_fond", valeur=str(objet.pk)).exists():
-            protections.append("Cette image est utilisée comme image de fond du portail. Sélectionnez une autre image dans les paramètres du portail avant de la supprimer")
+        if utils_page_connexion.Image_utilisee(objet.pk):
+            protections.append("Cette image est utilisée comme fond de la page de connexion. Sélectionnez un autre fond dans le menu Paramétrage > Connexion > Page de connexion avant de la supprimer")
         return protections

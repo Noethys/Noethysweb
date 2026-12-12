@@ -47,7 +47,7 @@ DESCRIPTIONS_MENUS = {
 
 ICONES_RUBRIQUES = {
     "Généralités": "building-o",
-    "Utilisateurs": "user-circle-o",
+    "Connexion": "sign-in",
     "Activités": "cubes",
     "Adhésions": "id-card-o",
     "Questionnaires": "question-circle-o",
@@ -134,7 +134,8 @@ COMMANDES = {
     "organisateur_ajouter": ("building-o", "a", "Nom, coordonnées et logo de l'organisateur."),
     "structures_liste": ("sitemap", "a", "Définir les structures et leurs utilisateurs."),
 
-    # Utilisateurs
+    # Connexion
+    "page_connexion": ("picture-o", "a", "Personnaliser le fond et l'affichage des pages de connexion de l'espace utilisateurs et du portail."),
     "double_authentification": ("shield", "a", "Protéger la connexion des utilisateurs par un code à usage unique."),
 
     # Activités
@@ -565,6 +566,7 @@ COMMANDES = {
 DUREE_NOUVEAUTE = 90
 
 NOUVEAUTES = {
+    "page_connexion": "2026-12-11",
     "double_authentification": "2026-12-05",
     "export_ecritures_sage": "2026-09-07",
     "etat_transports": "2026-09-10",

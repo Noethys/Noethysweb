@@ -29,7 +29,7 @@ from parametrage.views import organisateur, structures, \
     modeles_plannings_collaborateurs, groupes_collaborateurs, profils_reglementaires_collaborateurs, types_conges_collaborateurs, modeles_aides, transports, compagnies, lignes, lieux, arrets, modeles_impressions, \
     modeles_word, releves_bancaires, sondages, achats_categories, achats_fournisseurs, modeles_commandes, modeles_commandes_colonnes, \
     activites_evenements_categories, activites_import_export, api_particulier, activites_controle_ia, activites_tarifs_formule, activites_evenements_import, modeles_documents_import_export, \
-    double_authentification
+    double_authentification, page_connexion
 
 
 urlpatterns = [
@@ -45,6 +45,9 @@ urlpatterns = [
     path('parametrage/structures/liste', structures.Liste.as_view(), name='structures_liste'),
     path('parametrage/structures/ajouter', structures.Ajouter.as_view(), name='structures_ajouter'),
     path('parametrage/structures/modifier/<int:pk>', structures.Modifier.as_view(), name='structures_modifier'),
+
+    # Page de connexion
+    path('parametrage/page_connexion', page_connexion.View.as_view(), name='page_connexion'),
 
     # Double authentification
     path('parametrage/double_authentification', double_authentification.View.as_view(), name='double_authentification'),

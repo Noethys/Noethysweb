@@ -1,0 +1,41 @@
+{# Pied de la page de connexion : indication d'interaction avec le fond (en bas à gauche) et signature Noethysweb (en bas à droite). #}
+{# Inclus dans core/base_login.html et portail/base_login.html. Styles : core/page_connexion/styles.html #}
+{% load static i18n %}
+<div class="pied-connexion{% if page_connexion.fond_anime.fond_clair %} pied-sur-fond-clair{% endif %}">
+    {% if page_connexion.fond_anime.interactif %}
+        {# Indication décorative, masquée aux lecteurs d'écran comme le fond. Elle s'estompe d'elle-même. #}
+        <div class="pied-indication" id="pied_indication" aria-hidden="true">
+            <i class="fa fa-hand-pointer-o" aria-hidden="true"></i>
+            <span class="pied-indication-souris">{% trans "Bougez la souris ou cliquez : le fond réagit" %}</span>
+            <span class="pied-indication-tactile">{% trans "Touchez le fond : il réagit" %}</span>
+        </div>
+    {% endif %}
+    <div class="pied-signature">
+        {# Logo blanc sur fond sombre, logo en couleur sur fond clair #}
+        <img src="{% if page_connexion.fond_anime.fond_clair %}{% static 'images/icone.png' %}{% else %}{% static 'images/logo_blanc.png' %}{% endif %}" alt="">
+        <span>Noethysweb</span>
+    </div>
+</div>
+{% if page_connexion.fond_anime.interactif %}
+    <script>
+        (function () {
+            var indication = document.getElementById("pied_indication");
+            var DELAI_MINIMUM = 2500, DELAI_MAXIMUM = 6000, debut = Date.now();
+            if (!indication) return;
+            function Masquer() {
+                indication.classList.add("pied-indication-masquee");
+                document.removeEventListener("pointermove", Sur_pointeur);
+                document.removeEventListener("pointerdown", Sur_pointeur);
+            }
+            // L'indication s'estompe quand l'utilisateur interagit avec le fond (après un court délai de lecture)
+            function Sur_pointeur(evt) {
+                if (Date.now() - debut < DELAI_MINIMUM) return;
+                if (evt.target && evt.target.closest && evt.target.closest(".login-card, .toolbar-login, .selecteur_langues, .modal, .pied-connexion")) return;
+                Masquer();
+            }
+            document.addEventListener("pointermove", Sur_pointeur);
+            document.addEventListener("pointerdown", Sur_pointeur);
+            window.setTimeout(Masquer, DELAI_MAXIMUM);
+        }());
+    </script>
+{% endif %}

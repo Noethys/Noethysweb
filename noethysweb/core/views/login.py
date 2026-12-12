@@ -15,11 +15,10 @@ from django.views.decorators.cache import never_cache
 from django.views.generic import TemplateView
 from django.core.cache import cache
 from django.contrib.auth.models import update_last_login
-from django.templatetags.static import static
 from noethysweb.version import GetVersion
 from core.forms.login import FormLoginUtilisateur
 from core.models import Organisateur
-from core.utils import utils_double_authentification
+from core.utils import utils_double_authentification, utils_page_connexion
 
 
 class ClassCommuneLogin:
@@ -39,8 +38,9 @@ class ClassCommuneLogin:
             cache.set('organisateur', organisateur)
         context['organisateur'] = organisateur
 
-        # Recherche de l'image de fond
-        context['url_image_fond'] = static("images/bureau.jpg")
+        # Page de connexion : nom de l'organisateur et fond d'écran (Paramétrage > Connexion > Page de connexion)
+        context['page_connexion'] = utils_page_connexion.Get_contexte(public="utilisateur")
+        context['url_image_fond'] = context['page_connexion']['url_image_fond']
 
         return context
 

@@ -1,0 +1,208 @@
+{# Page de connexion : styles du pied de page et, avec un fond animé, couleur PRIMARY harmonisée avec le fond et carte sans colonne image. #}
+{# Inclus dans core/base_login.html (Bootstrap 4) et portail/base_login.html (Bootstrap 5). #}
+{# Pied de page (core/page_connexion/pied.html) : affiché quel que soit le fond #}
+<style>
+    .pied-connexion {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 16px;
+        padding: 0 18px 14px 18px;
+        color: #fff;
+        font-size: 12px;
+        line-height: 1.2;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, .3);
+        pointer-events: none;
+    }
+    .pied-indication {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        opacity: .65;
+        transition: opacity 1.2s ease;
+    }
+    .pied-indication .fa {
+        font-size: 15px;
+    }
+    .pied-indication.pied-indication-masquee {
+        opacity: 0;
+    }
+    .pied-indication-tactile {
+        display: none;
+    }
+    .pied-signature {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-left: auto;
+        opacity: .65;
+    }
+    .pied-signature img {
+        height: 20px;
+        width: auto;
+    }
+    .pied-signature span {
+        font-size: 13px;
+        font-weight: 300;
+        letter-spacing: 3px;
+    }
+    /* Fond animé clair : texte sombre */
+    .pied-connexion.pied-sur-fond-clair {
+        color: #2c2c2c;
+        text-shadow: none;
+    }
+    .pied-sur-fond-clair .pied-indication,
+    .pied-sur-fond-clair .pied-signature {
+        opacity: .75;
+    }
+    .pied-sur-fond-clair .pied-indication.pied-indication-masquee {
+        opacity: 0;
+    }
+    /* Écrans tactiles */
+    @media (hover: none) and (pointer: coarse) {
+        .pied-indication-souris {
+            display: none;
+        }
+        .pied-indication-tactile {
+            display: inline;
+        }
+    }
+    /* Animations réduites : le fond est figé, l'indication n'a pas lieu d'être */
+    @media (prefers-reduced-motion: reduce) {
+        .pied-indication {
+            display: none;
+        }
+    }
+    .a11y-no-animations .pied-indication {
+        display: none;
+    }
+    /* Petits écrans : la signature passe sous la carte et l'indication est masquée */
+    @media (max-width: 767.98px), (max-height: 599.98px) {
+        .pied-connexion {
+            position: relative;
+            justify-content: center;
+            padding: 0 0 16px 0;
+        }
+        .pied-indication {
+            display: none;
+        }
+        .pied-signature {
+            margin-left: 0;
+        }
+    }
+</style>
+
+{% if page_connexion.fond_anime %}
+    {% with fond=page_connexion.fond_anime %}
+        <style>
+            :root {
+                --primary: {{ fond.couleur_primaire }};
+                --bs-primary: {{ fond.couleur_primaire }};
+                --bs-primary-rgb: {{ fond.couleur_primaire_rgb }};
+            }
+
+            /* Fond animé */
+            .fond-anime {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: {{ fond.fond_css }};
+                pointer-events: none;
+            }
+            .fond-anime canvas {
+                display: block;
+                width: 100%;
+                height: 100%;
+            }
+
+            /* Carte de connexion sans la colonne image */
+            body.avec-fond-anime .container,
+            body.avec-fond-anime .container-sm,
+            body.avec-fond-anime .container-md,
+            body.avec-fond-anime .container-lg {
+                max-width: 560px;
+            }
+
+            /* Couleur PRIMARY (Bootstrap 4 et Bootstrap 5) */
+            .btn-primary {
+                --bs-btn-bg: {{ fond.couleur_primaire }};
+                --bs-btn-border-color: {{ fond.couleur_primaire }};
+                --bs-btn-hover-bg: {{ fond.couleur_primaire_survol }};
+                --bs-btn-hover-border-color: {{ fond.couleur_primaire_survol }};
+                --bs-btn-active-bg: {{ fond.couleur_primaire_survol }};
+                --bs-btn-active-border-color: {{ fond.couleur_primaire_survol }};
+                --bs-btn-disabled-bg: {{ fond.couleur_primaire }};
+                --bs-btn-disabled-border-color: {{ fond.couleur_primaire }};
+                --bs-btn-focus-shadow-rgb: {{ fond.couleur_primaire_rgb }};
+                background-color: {{ fond.couleur_primaire }};
+                border-color: {{ fond.couleur_primaire }};
+            }
+            .btn-primary:hover,
+            .btn-primary:focus,
+            .btn-primary:not(:disabled):not(.disabled):active {
+                background-color: {{ fond.couleur_primaire_survol }};
+                border-color: {{ fond.couleur_primaire_survol }};
+            }
+            .btn-primary:focus,
+            .btn-primary:not(:disabled):not(.disabled):active:focus {
+                box-shadow: 0 0 0 .2rem rgba({{ fond.couleur_primaire_rgb }}, .5);
+            }
+            .login-card a:not(.btn),
+            .login-card .btn-link,
+            .modal a:not(.btn),
+            .modal .btn-link {
+                color: {{ fond.couleur_primaire }};
+            }
+            .login-card .form-control:focus {
+                border-color: {{ fond.couleur_primaire }};
+                box-shadow: 0 0 0 .2rem rgba({{ fond.couleur_primaire_rgb }}, .25);
+            }
+            .custom-control-input:checked ~ .custom-control-label::before,
+            .form-check-input:checked {
+                background-color: {{ fond.couleur_primaire }};
+                border-color: {{ fond.couleur_primaire }};
+            }
+            .pastille-espace {
+                color: {{ fond.couleur_primaire }};
+                background-color: rgba({{ fond.couleur_primaire_rgb }}, .12);
+            }
+            a:focus-visible,
+            button:focus-visible {
+                outline-color: {{ fond.couleur_primaire }};
+            }
+
+            {% if fond.fond_clair %}
+                /* Fond clair : boutons de la barre d'outils du portail (Accessibilité, Langue, Thème) en sombre */
+                .btn-pill-toolbar {
+                    border-color: rgba(0, 0, 0, .3);
+                    background: rgba(255, 255, 255, .7);
+                    color: #2c2c2c;
+                }
+                .btn-pill-toolbar:hover,
+                .btn-pill-toolbar:focus {
+                    background: #fff;
+                    color: #2c2c2c;
+                    outline-color: #2c2c2c;
+                }
+                .btn-pill-toolbar:focus-visible {
+                    outline-color: #2c2c2c;
+                }
+            {% endif %}
+
+            /* Thème sombre du portail */
+            [data-bs-theme="dark"] .login-card a:not(.btn),
+            [data-bs-theme="dark"] .login-card .btn-link,
+            [data-bs-theme="dark"] .modal a:not(.btn),
+            [data-bs-theme="dark"] .modal .btn-link,
+            [data-bs-theme="dark"] #id_afficher_mdp {
+                color: {{ fond.couleur_primaire_claire }};
+            }
+        </style>
+    {% endwith %}
+{% endif %}

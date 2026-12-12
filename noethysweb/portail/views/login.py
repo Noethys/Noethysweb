@@ -8,14 +8,13 @@ logger = logging.getLogger(__name__)
 from django.contrib.auth.views import LoginView
 from django.urls import reverse_lazy
 from django.core.cache import cache
-from django.templatetags.static import static
 from django.contrib.auth.models import update_last_login
 from noethysweb.version import GetVersion
 from portail.forms.login import FormLoginFamille
 from portail.forms.accessibilite import FormulaireAccessibilite
 from portail.utils import utils_accessibilite, utils_mentions_legales
-from core.models import Organisateur, ImageFond
-from core.utils import utils_portail, utils_historique
+from core.models import Organisateur
+from core.utils import utils_portail, utils_historique, utils_page_connexion
 
 
 class ClassCommuneLogin:
@@ -42,13 +41,9 @@ class ClassCommuneLogin:
             cache.set('parametres_portail', parametres_portail)
         context['parametres_portail'] = parametres_portail
 
-        # Recherche de l'image de fond
-        context['url_image_fond'] = static("images/portail.jpg")
-        idimage_fond = parametres_portail.get("connexion_image_fond", None)
-        if idimage_fond and str(idimage_fond).isdigit():
-            image_fond = ImageFond.objects.filter(pk=int(idimage_fond)).first()
-            if image_fond and image_fond.image:
-                context['url_image_fond'] = image_fond.image.url
+        # Page de connexion : nom de l'organisateur et fond d'écran (Paramétrage > Connexion > Page de connexion)
+        context['page_connexion'] = utils_page_connexion.Get_contexte(public="famille")
+        context['url_image_fond'] = context['page_connexion']['url_image_fond']
 
         # Formulaire accessibilité
         context["form_accessibilite"] = FormulaireAccessibilite()

@@ -1,0 +1,396 @@
+{% extends "core/page.html" %}
+{% load static %}
+{% load embed %}
+
+{% block styles %}
+    {{ block.super }}
+    <style>
+        .pc-barre {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 15px;
+        }
+        .pc-tuiles {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            gap: 8px;
+        }
+        .pc-tuile {
+            display: block;
+            margin: 0;
+            padding: 4px;
+            border: 2px solid #dee2e6;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: normal;
+            text-align: center;
+        }
+        .pc-tuile.pc-selection {
+            border-color: #07689F;
+        }
+        .pc-tuile:focus-within {
+            outline: 2px solid #07689F;
+            outline-offset: 2px;
+        }
+        .pc-tuile input {
+            position: absolute;
+            opacity: 0;
+        }
+        .pc-tuile canvas,
+        .pc-tuile img {
+            display: block;
+            width: 100%;
+            height: 70px;
+            object-fit: cover;
+            border-radius: 4px;
+        }
+        .pc-tuile span {
+            display: block;
+            font-size: 0.85rem;
+            margin-top: 3px;
+        }
+        #table_saisons td {
+            vertical-align: middle;
+        }
+
+        /* Aperçu */
+        .pc-apercu {
+            position: relative;
+            height: 400px;
+            border-radius: 6px;
+            overflow: hidden;
+            background: #d0d0ce;
+        }
+        .pc-apercu-fond-image {
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            width: calc(100% + 20px);
+            height: calc(100% + 20px);
+            background-size: cover;
+            background-position: center;
+            filter: blur(6px);
+            box-shadow: inset 0 0 0 2000px rgba(0, 0, 0, 0.4);
+        }
+        .pc-apercu canvas.pc-apercu-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+        .pc-apercu-carte {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: 88%;
+            max-width: 560px;
+            display: flex;
+            background: #fff;
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.35);
+            color: #000;
+            font-size: 12px;
+        }
+        .pc-apercu-carte.pc-sans-image {
+            width: 62%;
+            max-width: 340px;
+        }
+        .pc-apercu-carte-image {
+            width: 40%;
+            flex: none;
+            background-size: cover;
+            background-position: center;
+        }
+        .pc-apercu-carte-corps {
+            flex: 1;
+            padding: 20px 26px;
+        }
+        .pc-apercu-logo {
+            display: block;
+            max-height: 40px;
+            margin: 0 auto 4px auto;
+        }
+        .pc-apercu-nom {
+            text-align: center;
+            font-size: 15px;
+            margin-bottom: 14px;
+        }
+        .pc-apercu-champ {
+            border: 1px solid #d5dae2;
+            border-radius: 4px;
+            padding: 6px 10px;
+            color: #919aa3;
+            margin-bottom: 8px;
+        }
+        .pc-apercu-bouton {
+            color: #fff;
+            text-align: center;
+            border-radius: 4px;
+            padding: 7px;
+            font-weight: bold;
+            margin-top: 14px;
+        }
+        .pc-apercu-lien {
+            margin-top: 8px;
+            font-size: 11px;
+        }
+    </style>
+{% endblock styles %}
+
+{% block contenu_page %}
+    {% embed 'core/box.html' %}
+        {% block box_theme %}card-outline card-lightblue{% endblock %}
+        {% block box_titre %}{{ box_titre }}{% endblock %}
+        {% block box_introduction %}{{ box_introduction|safe }}{% endblock %}
+        {% block box_contenu %}
+
+            {% if erreur %}
+                <div class="alert alert-danger" role="alert"><i class="icon fa fa-ban" aria-hidden="true"></i> {{ erreur }}</div>
+            {% endif %}
+
+            {# Boutons d'action #}
+            <div class="pc-barre">
+                <button type="submit" form="form_page_connexion" class="btn btn-primary"><i class="fa fa-check margin-r-5" aria-hidden="true"></i>Enregistrer</button>
+                <a class="btn btn-danger" href="{% url 'parametrage_toc' %}"><i class="fa fa-ban margin-r-5" aria-hidden="true"></i>Annuler</a>
+            </div>
+
+            <div class="row">
+
+                {# Paramètres #}
+                <div class="col-lg-6">
+                    <div class="card card-default">
+                        <div class="card-header"><h3 class="card-title"><i class="fa fa-gear margin-r-5" aria-hidden="true"></i> Paramètres</h3></div>
+                        <div class="card-body">
+                            <form method="post" id="form_page_connexion">
+                                {% csrf_token %}
+
+                                <fieldset class="form-group">
+                                    <legend>Affichage</legend>
+                                    <div class="custom-control custom-checkbox">
+                                        <input type="checkbox" class="custom-control-input" id="id_afficher_nom_organisateur" name="afficher_nom_organisateur" {% if parametres.afficher_nom_organisateur %}checked{% endif %} aria-describedby="aide_nom_organisateur">
+                                        <label class="custom-control-label font-weight-normal" for="id_afficher_nom_organisateur">Afficher le nom de l'organisateur</label>
+                                    </div>
+                                    <small class="form-text text-muted" id="aide_nom_organisateur">Décochez cette case si votre logo inclut déjà le nom de l'organisateur.</small>
+                                </fieldset>
+
+                                <fieldset class="form-group">
+                                    <legend>Fond d'écran</legend>
+                                    {% for code, label in types_fond %}
+                                        <div class="custom-control custom-radio">
+                                            <input class="custom-control-input" type="radio" id="type_fond_{{ code }}" name="type_fond" value="{{ code }}" {% if parametres.type_fond == code %}checked{% endif %}>
+                                            <label class="custom-control-label font-weight-normal" for="type_fond_{{ code }}">{{ label }}</label>
+                                        </div>
+                                    {% endfor %}
+                                </fieldset>
+
+                                {# Fonds animés #}
+                                <fieldset class="form-group" id="bloc_fond_anime">
+                                    <legend>Fond animé</legend>
+                                    <div class="pc-tuiles" role="radiogroup" aria-label="Fond animé">
+                                        {% for fond in fonds_animes %}
+                                            <label class="pc-tuile" for="fond_anime_{{ fond.code }}">
+                                                <input type="radio" id="fond_anime_{{ fond.code }}" name="fond_anime" value="{{ fond.code }}" {% if parametres.fond_anime == fond.code %}checked{% endif %}>
+                                                <canvas class="pc-vignette" data-fond="{{ fond.code }}" style="background: {{ fond.fond_css }};" aria-hidden="true"></canvas>
+                                                <span>{{ fond.label }}</span>
+                                            </label>
+                                        {% endfor %}
+                                    </div>
+
+                                    <div class="custom-control custom-checkbox mt-3">
+                                        <input type="checkbox" class="custom-control-input" id="id_saisonnier" name="saisonnier" {% if parametres.saisonnier %}checked{% endif %} aria-describedby="aide_saisonnier">
+                                        <label class="custom-control-label font-weight-normal" for="id_saisonnier">Saisonnier</label>
+                                    </div>
+                                    <small class="form-text text-muted" id="aide_saisonnier">Le fond change automatiquement selon la période de l'année. En dehors de ces périodes, ou pour une période sans fond spécifique, c'est le fond animé sélectionné ci-dessus qui s'applique.</small>
+
+                                    <div id="bloc_saisons" class="table-responsive mt-2">
+                                        <table class="table table-sm table-bordered mb-0" id="table_saisons">
+                                            <thead>
+                                                <tr>
+                                                    <th scope="col">Période</th>
+                                                    <th scope="col">Dates</th>
+                                                    <th scope="col">Fond</th>
+                                                    <th scope="col"><span class="sr-only">Aperçu</span></th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for saison in saisons %}
+                                                    <tr>
+                                                        <td>{{ saison.label }}{% if saison.en_cours %} <span class="badge badge-info">En cours</span>{% endif %}</td>
+                                                        <td>{{ saison.periode }}</td>
+                                                        <td>{% if saison.label_fond %}{{ saison.label_fond }}{% else %}<span class="text-muted">Fond sélectionné</span>{% endif %}</td>
+                                                        <td class="text-center">
+                                                            {% if saison.fond %}
+                                                                <button type="button" class="btn btn-xs btn-default pc-apercu-saison" data-fond="{{ saison.fond }}" title="Afficher l'aperçu de la période {{ saison.label }}"><i class="fa fa-eye" aria-hidden="true"></i><span class="sr-only">Aperçu de la période {{ saison.label }}</span></button>
+                                                            {% endif %}
+                                                        </td>
+                                                    </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </fieldset>
+
+                                {# Images de la banque #}
+                                <fieldset class="form-group mb-0" id="bloc_image">
+                                    <legend>Image</legend>
+                                    {% if images %}
+                                        <div class="pc-tuiles" role="radiogroup" aria-label="Image de fond">
+                                            {% for image in images %}
+                                                <label class="pc-tuile" for="idimage_fond_{{ image.pk }}">
+                                                    <input type="radio" id="idimage_fond_{{ image.pk }}" name="idimage_fond" value="{{ image.pk }}" {% if parametres.idimage_fond == image.pk %}checked{% endif %}>
+                                                    <img src="{{ image.image.url }}" alt="" loading="lazy">
+                                                    <span>{{ image.titre }}</span>
+                                                </label>
+                                            {% endfor %}
+                                        </div>
+                                    {% else %}
+                                        <p class="text-muted mb-1">La banque d'images de fond est vide.</p>
+                                    {% endif %}
+                                    <small class="form-text"><a href="{% url 'images_fond_liste' %}"><i class="fa fa-picture-o margin-r-5" aria-hidden="true"></i>Gérer la banque d'images de fond</a></small>
+                                </fieldset>
+
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                {# Aperçu #}
+                <div class="col-lg-6">
+                    <div class="card card-default">
+                        <div class="card-header"><h3 class="card-title"><i class="fa fa-eye margin-r-5" aria-hidden="true"></i> Aperçu</h3></div>
+                        <div class="card-body">
+                            <div class="pc-apercu" id="apercu" aria-hidden="true">
+                                <div class="pc-apercu-fond-image" id="apercu_fond_image"></div>
+                                <canvas class="pc-apercu-canvas" id="apercu_canvas"></canvas>
+                                <div class="pc-apercu-carte" id="apercu_carte">
+                                    <div class="pc-apercu-carte-image" id="apercu_carte_image"></div>
+                                    <div class="pc-apercu-carte-corps">
+                                        {% if organisateur and organisateur.logo %}<img class="pc-apercu-logo" src="{{ organisateur.logo.url }}" alt="">{% endif %}
+                                        <div class="pc-apercu-nom" id="apercu_nom">{{ organisateur.nom|default:"Nom de l'organisateur" }}</div>
+                                        <div style="font-weight: bold; margin-bottom: 8px;">Connexion</div>
+                                        <div class="pc-apercu-champ">Identifiant</div>
+                                        <div class="pc-apercu-champ">Mot de passe</div>
+                                        <div class="pc-apercu-bouton" id="apercu_bouton">Se connecter</div>
+                                        <div class="pc-apercu-lien" id="apercu_lien">Mot de passe oublié ?</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <p class="text-muted small mt-2 mb-0" id="apercu_legende" aria-live="polite"></p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        {% endblock box_contenu %}
+    {% endembed %}
+
+    {# Fonds animés #}
+    <script src="{% static 'fonds_animes/moteur.js' %}"></script>
+    {% for fond in fonds_animes %}
+        <script src="{{ fond.url_js }}"></script>
+    {% endfor %}
+    {{ donnees_apercu|json_script:"donnees_apercu" }}
+
+    <script>
+        $(document).ready(function () {
+            var donnees = JSON.parse(document.getElementById("donnees_apercu").textContent);
+            var animation_apercu = null, fond_force = null;
+            var COULEUR_DEFAUT = "#07689F";
+
+            function Valeur(nom) {
+                var element = $("input[name='" + nom + "']:checked");
+                return element.length ? element.val() : null;
+            }
+
+            // Fond effectif : fond sélectionné, remplacé par celui de la saison en cours si l'option est cochée
+            function Get_fond_effectif() {
+                if (fond_force) return {code: fond_force, saison: null};
+                var code = Valeur("fond_anime") || donnees.fond_defaut;
+                if ($("#id_saisonnier").is(":checked")) {
+                    for (var i = 0; i < donnees.saisons.length; i++) {
+                        var saison = donnees.saisons[i];
+                        if (saison.en_cours && saison.fond) return {code: saison.fond, saison: saison};
+                    }
+                }
+                return {code: code, saison: null};
+            }
+
+            function Actualiser_tuiles() {
+                $(".pc-tuile").each(function () {
+                    $(this).toggleClass("pc-selection", $(this).find("input").is(":checked"));
+                });
+            }
+
+            function Actualiser() {
+                var type_fond = Valeur("type_fond");
+                $("#bloc_fond_anime").toggle(type_fond === "anime");
+                $("#bloc_image").toggle(type_fond === "image");
+                $("#bloc_saisons").toggle($("#id_saisonnier").is(":checked"));
+                $("#apercu_nom").toggle($("#id_afficher_nom_organisateur").is(":checked"));
+                Actualiser_tuiles();
+
+                var couleur = COULEUR_DEFAUT, legende = "";
+                if (type_fond === "anime") {
+                    var effectif = Get_fond_effectif(), fond = donnees.fonds[effectif.code];
+                    couleur = fond.couleur_primaire;
+                    $("#apercu_fond_image").hide();
+                    $("#apercu_carte_image").hide();
+                    $("#apercu_carte").addClass("pc-sans-image");
+                    $("#apercu_canvas").show().css("background", fond.fond_css);
+                    if (animation_apercu) {
+                        animation_apercu.changer(effectif.code);
+                    } else {
+                        animation_apercu = NoethysFondsAnimes.Demarrer(document.getElementById("apercu_canvas"), effectif.code, {
+                            zone: document.getElementById("apercu"), exclure: ".pc-apercu-carte"
+                        });
+                    }
+                    if (fond_force) {
+                        legende = "Aperçu du fond « " + fond.label + " ». Cliquez de nouveau sur le bouton pour revenir au fond actuel.";
+                    } else if (effectif.saison) {
+                        legende = "Période « " + effectif.saison.label + " » en cours : le fond « " + fond.label + " » est affiché.";
+                    } else {
+                        legende = "Fond « " + fond.label + " ». Passez la souris sur l'aperçu ou cliquez pour tester l'interaction.";
+                    }
+                } else {
+                    var url = donnees.images[Valeur("idimage_fond")];
+                    if (animation_apercu) { animation_apercu.arreter(); animation_apercu = null; }
+                    $("#apercu_canvas").hide();
+                    $("#apercu_carte").removeClass("pc-sans-image");
+                    $("#apercu_fond_image").show().css("background-image", url ? "url('" + url + "')" : "none");
+                    $("#apercu_carte_image").show().css("background-image", url ? "url('" + url + "')" : "none");
+                    legende = url ? "" : "Sélectionnez une image dans la banque d'images de fond.";
+                }
+                $("#apercu_bouton").css("background-color", couleur);
+                $("#apercu_lien").css("color", couleur);
+                $("#apercu_legende").text(legende);
+            }
+
+            // Vignettes animées (sans interaction), dessinées comme sur un écran de 1280 pixels puis réduites
+            $(".pc-vignette").each(function () {
+                NoethysFondsAnimes.Demarrer(this, $(this).data("fond"), {interactif: false, largeur_reference: 1280});
+            });
+
+            // Aperçu du fond d'une période
+            $(".pc-apercu-saison").on("click", function () {
+                var code = $(this).data("fond");
+                fond_force = (fond_force === code) ? null : code;
+                $(".pc-apercu-saison").removeClass("active");
+                if (fond_force) $(this).addClass("active");
+                Actualiser();
+            });
+
+            $("#form_page_connexion input").on("change", function () {
+                fond_force = null;
+                $(".pc-apercu-saison").removeClass("active");
+                Actualiser();
+            });
+            Actualiser();
+        });
+    </script>
+{% endblock contenu_page %}
