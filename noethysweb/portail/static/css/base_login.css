@@ -205,6 +205,11 @@ body {
 .container-sm {
     max-width: 900px;
 }
+/* Carte élargie (ex : création de compte), prioritaire sur la largeur réduite du fond animé */
+body .container.container-large,
+body.avec-fond-anime .container.container-large {
+    max-width: 900px;
+}
 
 /* RGAA : indicateur de focus visible pour les liens et boutons */
 a:focus-visible,

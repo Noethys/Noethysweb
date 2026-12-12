@@ -3,6 +3,9 @@
 {% load static %}
 {% load crispy_forms_tags %}
 
+{# Formulaire horizontal : carte plus large que la page de connexion, même avec un fond animé #}
+{% block classe_container %} container-large{% endblock classe_container %}
+
 {% block contenu_cadre %}
     <div class="card-body">
         <p class="titre_contenu">Créer un nouveau compte</p>
