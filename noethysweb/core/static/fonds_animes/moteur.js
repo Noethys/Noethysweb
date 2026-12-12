@@ -147,11 +147,19 @@
         function Sur_mouvement(evt) { Position(evt); }
         function Sur_clic(evt) { if (Position(evt)) f.pointeur.clic = true; }
         function Sur_sortie() { f.pointeur.actif = false; f.pointeur.x = f.pointeur.y = -9999; }
+        // Un clic maintenu sur le fond (pour jouer avec l'animation) ne doit pas sélectionner le texte de la page.
+        // La sélection reste possible si elle commence dans un élément exclu (carte de connexion...) ou un champ.
+        function Sur_debut_selection(evt) {
+            var cible = evt.target && evt.target.nodeType === 3 ? evt.target.parentNode : evt.target;
+            if (cible && cible.closest && (cible.closest("input, textarea, select, [contenteditable]") || (options.exclure && cible.closest(options.exclure)))) return;
+            evt.preventDefault();
+        }
 
         if (interactif) {
             zone.addEventListener("pointermove", Sur_mouvement);
             zone.addEventListener("pointerdown", Sur_clic);
             zone.addEventListener("pointerleave", Sur_sortie);
+            zone.addEventListener("selectstart", Sur_debut_selection);
         }
 
         // Taille du canvas
@@ -184,6 +192,7 @@
                     zone.removeEventListener("pointermove", Sur_mouvement);
                     zone.removeEventListener("pointerdown", Sur_clic);
                     zone.removeEventListener("pointerleave", Sur_sortie);
+                    zone.removeEventListener("selectstart", Sur_debut_selection);
                 }
                 if (observateur_taille) observateur_taille.disconnect(); else window.removeEventListener("resize", Redimensionner);
                 if (observateur_classes) observateur_classes.disconnect();
