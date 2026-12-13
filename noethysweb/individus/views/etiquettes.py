@@ -7,7 +7,7 @@ import json
 from django.shortcuts import redirect
 from django.http import JsonResponse
 from core.views import crud
-from individus.forms.etiquettes import Formulaire_categorie, Formulaire_parametres
+from individus.forms.etiquettes import Formulaire_categorie, Formulaire_parametres, CHAMPS_GABARIT
 
 
 def Impression_pdf(request):
@@ -50,7 +50,12 @@ class Page(crud.Page):
         context['page_titre'] = "Edition d'étiquettes et de badges"
         context["categorie"] = "famille" if "etiquettes_familles" in str(context["view"]) else "individu"
         context['form_categorie'] = Formulaire_categorie(categorie=context["categorie"])
-        context['form_parametres'] = Formulaire_parametres(categorie=context["categorie"], request=self.request)
+        form_parametres = Formulaire_parametres(categorie=context["categorie"], request=self.request)
+        context['form_parametres'] = form_parametres
+        context['champs_gabarit'] = [form_parametres[nom] for nom in CHAMPS_GABARIT]
+        context['champs_options'] = [form_parametres[nom] for nom in ("centrer", "contours", "reperes")]
+        context['dimensions_modeles'] = form_parametres.Get_dimensions_modeles()
+        context['gabarits'] = form_parametres.Get_gabarits()
         return context
 
     def post(self, request, **kwargs):

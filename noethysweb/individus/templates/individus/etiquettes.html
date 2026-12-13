@@ -1,5 +1,4 @@
 {% extends "core/page.html" %}
-{% load crispy_forms_tags %}
 {% load static %}
 {% load embed %}
 
@@ -10,68 +9,141 @@
 {% endblock scripts %}
 
 
+{% block styles %}
+    {{ block.super }}
+    <style>
+        #barre_etiquettes .nw-etiq-label {font-size: 0.8rem; font-weight: 600; color: #6c757d; margin-bottom: 3px; display: block;}
+        #barre_etiquettes .nw-etiq-bloc {display: flex; flex-direction: column;}
+        #reglages_planche .input-group-text {font-size: 0.75rem;}
+        #reglages_planche input[readonly] {background: #f4f6f9;}
+        #apercu_zone {display: flex; justify-content: center; background: #e9ecef; border-radius: 6px; padding: 12px 0;}
+        #apercu_planche {position: relative; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.18);}
+        #apercu_planche .nw-etiq-case {position: absolute; box-sizing: border-box; border: 1px dashed #adb5bd; background: #fff; padding: 0; cursor: pointer;}
+        #apercu_planche .nw-etiq-case.utilisee {background: repeating-linear-gradient(45deg, #ced4da 0 2px, #f1f3f5 2px 4px); border: 1px solid #adb5bd;}
+        #apercu_planche .nw-etiq-case.imprimee {background: #cfe2ff; border: 1px solid #3c8dbc;}
+        #apercu_planche .nw-etiq-case.depart {outline: 2px solid #fd7e14; outline-offset: -2px;}
+        #apercu_legende span.nw-carre {display: inline-block; width: 11px; height: 11px; vertical-align: -1px; margin-right: 4px;}
+    </style>
+{% endblock styles %}
+
 
 {% block contenu_page %}
 
-    <div class="row">
-        <div class="col-md-3" >
+    {{ form_parametres.media.css }}
+    <form id="form_general" method="post" onsubmit="return false;">
+        <input type="hidden" name="categorie" value="{{ categorie }}">
+        {{ form_parametres.position_depart }}
 
-            <form id="form_general" action="{% if categorie == "famille" %}{% url 'etiquettes_familles' %}{% else %}{% url 'etiquettes_individus' %}{% endif %}" class="uniForm" method="post">
+        <!-- Barre de paramètres -->
+        <div class="card card-default mb-3" id="barre_etiquettes">
+            <div class="card-body py-3">
+                <div class="d-flex flex-wrap align-items-end" style="gap: 12px 18px;">
 
-                <!-- Catégorie -->
-                <div class="card card-default">
-                    <div class="card-header with-border">
-                        <h3 class="card-title"><i class="fa fa-gear margin-r-5"></i> Catégorie</h3>
-                        <div class="card-tools">
-                            <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Réduire"><i class="fa fa-minus"></i></button>
+                    <div class="nw-etiq-bloc">
+                        <span class="nw-etiq-label">Catégorie</span>
+                        <div class="btn-group" role="group" aria-label="Catégorie">
+                            <a class="btn {% if categorie == 'individu' %}btn-primary{% else %}btn-default{% endif %}" href="{% url 'etiquettes_individus' %}" {% if categorie == 'individu' %}aria-current="page"{% endif %}>Individus</a>
+                            <a class="btn {% if categorie == 'famille' %}btn-primary{% else %}btn-default{% endif %}" href="{% url 'etiquettes_familles' %}" {% if categorie == 'famille' %}aria-current="page"{% endif %}>Familles</a>
                         </div>
                     </div>
-                    <div class="card-body">
-                        {% crispy form_categorie %}
-                    </div>
-                </div>
 
-                <!-- Paramètres -->
-                <div class="card card-default">
-                    <div class="card-header with-border">
-                        <h3 class="card-title"><i class="fa fa-gear margin-r-5"></i> Paramètres</h3>
-                        <div class="card-tools">
-                            <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Réduire"><i class="fa fa-minus"></i></button>
+                    <div class="nw-etiq-bloc" style="flex: 1 1 260px; min-width: 220px;">
+                        <label class="nw-etiq-label" for="{{ form_parametres.modele.id_for_label }}">Modèle
+                            <a href="{% url 'modeles_documents_liste' categorie=categorie %}" class="font-weight-normal ml-2" title="Créer ou modifier les modèles de documents">Gérer les modèles</a>
+                        </label>
+                        {{ form_parametres.modele }}
+                    </div>
+
+                    <div class="nw-etiq-bloc" style="flex: 1 1 240px; min-width: 200px;">
+                        <label class="nw-etiq-label" for="{{ form_parametres.gabarit.id_for_label }}">Planche</label>
+                        {{ form_parametres.gabarit }}
+                    </div>
+
+                    <div class="nw-etiq-bloc">
+                        <label class="nw-etiq-label" for="{{ form_parametres.nbre_copies.id_for_label }}">Copies</label>
+                        <div class="input-group">
+                            <div class="input-group-prepend"><button class="btn btn-default" type="button" onclick="changer_copies(-1)" aria-label="Une copie de moins">−</button></div>
+                            {{ form_parametres.nbre_copies }}
+                            <div class="input-group-append"><button class="btn btn-default" type="button" onclick="changer_copies(1)" aria-label="Une copie de plus">+</button></div>
                         </div>
                     </div>
-                    <div class="card-body">
-                        {% crispy form_parametres %}
+
+                    <div class="nw-etiq-bloc">
+                        <button class="btn btn-default" type="button" data-toggle="collapse" data-target="#reglages_planche" aria-expanded="false" aria-controls="reglages_planche">
+                            <i class="fa fa-sliders margin-r-5"></i>Réglages
+                        </button>
                     </div>
                 </div>
 
-            </form>
-
-        </div>
-
-        <div class="col-md-9">
-
-            <div class="card card-default">
-                <div class="card-header with-border">
-                    <h3 class="card-title"><i class="fa fa-caret-square-o-right margin-r-5"></i> Sélection des {{ categorie }}s</h3>
-                    <div class="card-tools">
-                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Réduire"><i class="fa fa-minus"></i></button>
+                <!-- Réglages détaillés -->
+                <div class="collapse" id="reglages_planche">
+                    <hr class="my-3">
+                    <div class="row">
+                        <div class="col-lg-8">
+                            <div class="row">
+                                {% for champ in champs_gabarit %}
+                                    <div class="col-6 col-md-3 mb-2">
+                                        <label class="nw-etiq-label" for="{{ champ.id_for_label }}">{{ champ.label }}</label>
+                                        <div class="input-group input-group-sm">
+                                            {{ champ }}
+                                            <div class="input-group-append"><span class="input-group-text">mm</span></div>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                            <small class="text-muted" id="info_gabarit">Choisissez la planche « Personnalisé » pour modifier ces valeurs.</small>
+                        </div>
+                        <div class="col-lg-4 pt-lg-3">
+                            {% for champ in champs_options %}
+                                <div class="custom-control custom-switch mb-2">
+                                    {{ champ }}
+                                    <label class="custom-control-label font-weight-normal" for="{{ champ.id_for_label }}">{{ champ.label }}</label>
+                                </div>
+                            {% endfor %}
+                        </div>
                     </div>
-                </div>
-                <div class="card-body">
-                    {% if box_introduction %}<p>{{ box_introduction|safe }}</p>{% endif %}
-
-                    {# Boutons de commandes #}
-                    <div class="buttonHolder">
-                        <button class="btn btn-primary" onclick="impression_pdf()" title="Aperçu PDF"><i class='fa fa-file-pdf-o margin-r-5'></i>Aperçu PDF</button>
-                        <a class="btn btn-danger" href="{% url 'individus_toc' %}"><i class='fa fa-ban margin-r-5'></i>Annuler</a>
-                    </div>
-
-                    {% embed 'core/crud/liste.html' %}
-                    {% endembed %}
-
                 </div>
             </div>
+        </div>
+    </form>
 
+    <div class="row">
+
+        <!-- Aperçu de la planche -->
+        <div class="col-xl-3 col-lg-4">
+            <div class="card card-default">
+                <div class="card-header with-border">
+                    <h3 class="card-title"><i class="fa fa-th margin-r-5"></i> Aperçu de la planche</h3>
+                </div>
+                <div class="card-body">
+                    <button class="btn btn-primary btn-block mb-2" id="bouton_generer" onclick="impression_pdf()"><i class="fa fa-file-pdf-o margin-r-5"></i>Générer le PDF</button>
+                    <div class="mb-3">
+                        <div id="apercu_resume"></div>
+                        <div class="small text-muted" id="apercu_pages"></div>
+                    </div>
+                    <div id="apercu_zone"><div id="apercu_planche" role="group" aria-label="Cases de la première page"></div></div>
+                    <div id="apercu_alerte" class="alert alert-danger py-2 px-3 mt-2 mb-0 small" role="alert" style="display: none;"></div>
+                    <div id="apercu_info" class="alert alert-warning py-2 px-3 mt-2 mb-0 small" role="status" style="display: none;"></div>
+                    <p class="small text-muted mt-2 mb-2"><span id="apercu_texte"></span> Planche entamée ? Cliquez sur la case où doit commencer l'impression.</p>
+                    <div id="apercu_legende" class="small text-muted">
+                        <span class="nw-carre" style="background: #cfe2ff; border: 1px solid #3c8dbc;"></span>À imprimer
+                        <span class="nw-carre ml-2" style="background: repeating-linear-gradient(45deg,#ced4da 0 2px,#f1f3f5 2px 4px); border: 1px solid #adb5bd;"></span>Déjà utilisée
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Liste -->
+        <div class="col-xl-9 col-lg-8">
+            <div class="card card-default">
+                <div class="card-header with-border">
+                    <h3 class="card-title"><i class="fa fa-check-square-o margin-r-5"></i> Sélection des {{ categorie }}s</h3>
+                </div>
+                <div class="card-body">
+                    {% embed 'core/crud/liste.html' %}
+                    {% endembed %}
+                </div>
+            </div>
         </div>
     </div>
 
@@ -80,6 +152,123 @@
 
 
     <script>
+        var dimensions_modeles = {{ dimensions_modeles|safe }};
+        var gabarits = {{ gabarits|safe }};
+        var categorie = "{{ categorie }}";
+        var position_depart = 1;
+
+        function valeur_champ(nom) {
+            return parseFloat($("#id_" + nom).val()) || 0;
+        }
+
+        // Applique les valeurs du gabarit choisi aux champs détaillés
+        function appliquer_gabarit() {
+            var gabarit = gabarits[$("#id_gabarit").val()] || {};
+            var personnalise = $("#id_gabarit").val() === "perso";
+            $(".champ_gabarit").each(function () {
+                var nom = $(this).data("champ");
+                if (!personnalise && nom in gabarit) {$(this).val(gabarit[nom])};
+                $(this).prop("readonly", !personnalise);
+            });
+            $("#info_gabarit").toggle(!personnalise);
+            $("#id_centrer").closest(".custom-control").toggle(!gabarit.etiquette);
+            if (personnalise) {$("#reglages_planche").collapse("show")};
+        }
+
+        function changer_copies(delta) {
+            var champ = $("#id_nbre_copies");
+            champ.val(Math.min(100, Math.max(1, (parseInt(champ.val()) || 1) + delta)));
+            maj_apercu();
+        }
+
+        function nbre_coches() {
+            try {return get_coches().length} catch (e) {return 0};
+        }
+
+        // Calcul identique à utils_impression_etiquettes
+        function calculer_planche() {
+            var dims = dimensions_modeles[$("#id_modele").val()];
+            var gabarit = gabarits[$("#id_gabarit").val()] || {};
+            var p = {
+                largeur: valeur_champ("largeur"), hauteur: valeur_champ("hauteur"),
+                mh: valeur_champ("marge_haut"), mb: valeur_champ("marge_bas"), mg: valeur_champ("marge_gauche"), md: valeur_champ("marge_droite"),
+                eh: valeur_champ("espace_horizontal"), ev: valeur_champ("espace_vertical"),
+            };
+            if (!dims) {return {planche: p, modele: null, colonnes: 0, lignes: 0}};
+            // Planche du commerce : la grille suit la taille réelle des étiquettes
+            var cellule = gabarit.etiquette || dims;
+            var colonnes = Math.max(0, Math.floor((p.largeur - p.mg - p.md + p.eh) / (cellule[0] + p.eh) + 1e-6));
+            var lignes = Math.max(0, Math.floor((p.hauteur - p.mh - p.mb + p.ev) / (cellule[1] + p.ev) + 1e-6));
+            var x0 = p.mg, y0 = p.mh;
+            if ($("#id_centrer").prop("checked") && !gabarit.etiquette && colonnes && lignes) {
+                x0 += (p.largeur - p.mg - p.md - (colonnes * cellule[0] + (colonnes - 1) * p.eh)) / 2;
+                y0 += (p.hauteur - p.mh - p.mb - (lignes * cellule[1] + (lignes - 1) * p.ev)) / 2;
+            }
+            return {planche: p, modele: dims, cellule: cellule, commerce: !!gabarit.etiquette, colonnes: colonnes, lignes: lignes, x0: x0, y0: y0};
+        }
+
+        function format_mm(v) {return String(Math.round(v * 10) / 10).replace(".", ",")};
+
+        function maj_apercu() {
+            var c = calculer_planche();
+            var p = c.planche;
+            var zone = $("#apercu_zone");
+            var echelle = Math.min((zone.width() - 24) / (p.largeur || 1), 200 / (p.hauteur || 1));
+            var planche = $("#apercu_planche").empty().css({width: p.largeur * echelle, height: p.hauteur * echelle});
+            var par_page = c.colonnes * c.lignes;
+            if (position_depart > par_page) {position_depart = 1};
+            $("#id_position_depart").val(position_depart);
+
+            var nbre = nbre_coches() * (parseInt($("#id_nbre_copies").val()) || 1);
+            for (var i = 0; i < par_page; i++) {
+                var col = i % c.colonnes, lig = Math.floor(i / c.colonnes);
+                var classe = i < position_depart - 1 ? "utilisee" : (i - position_depart + 1 < nbre ? "imprimee" : "");
+                if (i === position_depart - 1 && position_depart > 1) {classe += " depart"};
+                $("<button type='button' class='nw-etiq-case'></button>").addClass(classe)
+                    .attr({"title": "Commencer à la case " + (i + 1), "aria-label": "Commencer à la case " + (i + 1), "data-position": i + 1})
+                    .css({left: (c.x0 + col * (c.cellule[0] + p.eh)) * echelle, top: (c.y0 + lig * (c.cellule[1] + p.ev)) * echelle,
+                          width: c.cellule[0] * echelle, height: c.cellule[1] * echelle})
+                    .appendTo(planche);
+            }
+
+            // Textes et alertes
+            var alerte = "";
+            if (!c.modele) {
+                alerte = "Sélectionnez un modèle de document.";
+            } else if (!par_page) {
+                alerte = "Le modèle (" + c.modele[0] + " × " + c.modele[1] + " mm) ne tient pas sur cette planche. Réduisez les marges ou choisissez une autre planche.";
+            }
+            $("#apercu_alerte").text(alerte).toggle(alerte !== "");
+
+            // Planche du commerce : le modèle doit avoir la taille des étiquettes
+            var info = "";
+            if (c.commerce && par_page && (Math.abs(c.modele[0] - c.cellule[0]) > 1 || Math.abs(c.modele[1] - c.cellule[1]) > 1)) {
+                info = "Cette planche attend des étiquettes de " + format_mm(c.cellule[0]) + " × " + format_mm(c.cellule[1]) + " mm, mais le modèle mesure " + c.modele[0] + " × " + c.modele[1] + " mm."
+                    + (c.modele[0] > c.cellule[0] + 1 || c.modele[1] > c.cellule[1] + 1 ? " Le modèle sera rogné." : " Le modèle sera placé dans le coin haut gauche de chaque étiquette.");
+            }
+            $("#apercu_info").text(info).toggle(info !== "");
+            $("#apercu_texte").text(par_page ? c.colonnes + " × " + c.lignes + " = " + par_page + " étiquettes par page." : "");
+            var copies = parseInt($("#id_nbre_copies").val()) || 1;
+            $("#apercu_resume").html("<b>" + nbre + "</b> étiquette(s) <span class='text-muted small'>(" + nbre_coches() + " × " + copies + " copie(s))</span>");
+            var pages = par_page ? Math.ceil((position_depart - 1 + nbre) / par_page) : 0;
+            $("#apercu_pages").text(par_page && nbre ? pages + " page(s)" + (position_depart > 1 ? " · départ case " + position_depart : "") : "Cochez des lignes dans la liste");
+            $("#bouton_generer").prop("disabled", !par_page || !nbre);
+        }
+
+        $(function () {
+            appliquer_gabarit();
+            $("#id_gabarit").on("change", function () {appliquer_gabarit(); position_depart = 1; maj_apercu()});
+            $("#id_modele").on("change", function () {position_depart = 1; maj_apercu()});
+            $(".champ_gabarit, #id_nbre_copies").on("input change", maj_apercu);
+            $("#id_centrer").on("change", maj_apercu);
+            $("#apercu_planche").on("click", ".nw-etiq-case", function () {
+                position_depart = parseInt($(this).data("position"));
+                maj_apercu();
+            });
+            $(".datatable").on("select.dt deselect.dt draw.dt", maj_apercu);
+            $(window).on("resize", maj_apercu);
+            maj_apercu();
+        });
 
         // Impression du PDF
         function impression_pdf() {
