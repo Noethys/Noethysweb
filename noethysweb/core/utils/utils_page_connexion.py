@@ -314,13 +314,13 @@ def Get_saison(date=None):
 
 def Get_valeurs_initiales():
     """ Valeurs initiales reprises des anciens paramètres du portail (image de fond et nom de l'organisateur).
-    Le fond animé ne s'applique qu'aux instances qui n'avaient pas choisi d'image. """
+    Le fond animé saisonnier s'applique à toutes les instances : l'ancienne image reste seulement présélectionnée
+    si l'utilisateur choisit ensuite le type Image. """
     from core.models import PortailParametre, ImageFond
     valeurs = dict(PARAMETRES_DEFAUT)
     anciens = {parametre.code: parametre.valeur for parametre in PortailParametre.objects.filter(code__in=["connexion_image_fond", "connexion_afficher_nom_organisateur"])}
     idimage = anciens.get("connexion_image_fond")
     if idimage and str(idimage).isdigit() and ImageFond.objects.filter(pk=int(idimage)).exists():
-        valeurs["type_fond"] = "image"
         valeurs["idimage_fond"] = int(idimage)
     if anciens.get("connexion_afficher_nom_organisateur") == "False":
         valeurs["afficher_nom_organisateur"] = False
