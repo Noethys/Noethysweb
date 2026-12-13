@@ -1,3 +1,24 @@
+Version 1.3.8.1 (13/12/2026) :
+
+Nouveautés
+- Paramétrage > Connexion > Page de connexion : personnalisation des pages de connexion de l'espace professionnels et du portail
+- Paramétrage > Connexion > Page de connexion : 22 fonds animés au choix et option « Saisonnier » qui change automatiquement de fond selon la période (hiver, Halloween, Noël...)
+- Individus > Séance photo : prise des photos individuelles en série depuis une tablette ou un smartphone
+- Collaborateurs > Séance photo : prise des photos des collaborateurs en série depuis une tablette ou un smartphone
+- Consommations > Pointeuse compacte : prise de photo d'un individu en cliquant sur son avatar
+- Portail > Réservations : annulation tardive, avec un délai d'annulation sans frais au-delà duquel une réservation supprimée par la famille est conservée en absence injustifiée
+- Facturation > Export des écritures comptables : nouvel export générique paramétrable (CSV, largeur fixe ou Excel, colonnes, comptes et journaux configurables, modèles prédéfinis)
+
+Améliorations
+- Paramétrage > Activités : la page Portail > Paramètres est scindée en deux pages Inscriptions et Réservations
+- Fiche famille > Portail : boutons « Régénérer » plus explicites pour l'identifiant et le mot de passe, avec un message de confirmation plus clair
+- Compatibilité avec Django 6
+
+Corrections
+- Consommations > Pointeuse compacte : photos manquantes
+- Portail : service worker (PWA) sur l'espace professionnels
+- Outils > Envoi d'emails : images collées dans l'éditeur
+
 Version 1.3.8.0 (09/12/2026) :
 
 Nouveautés
