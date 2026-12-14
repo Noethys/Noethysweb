@@ -14,7 +14,7 @@ from individus.views import liste_pieces_manquantes, liste_pieces_fournies, list
                             edition_contacts, edition_renseignements, edition_informations, liste_photos_manquantes, seance_photo, recherche_avancee, inscriptions_modifier, \
                             liste_titulaires_helios, inscriptions_activite_liste, effacer_familles, liste_transports, liste_progtransports, inscriptions_changer_groupe, inscriptions_fusionner, \
                             abonnes_listes_diffusion, abonnes_listes_diffusion_ajouter, liste_mails, imprimer_liste_inscrits, sondages_reponses, certifications, \
-                            certifications_individus, certifications_familles, inscriptions_saisir_lot, inscriptions_assistant_lot, importer_individus, importer_quotients, \
+                            certifications_individus, certifications_familles, inscriptions_saisir_lot, inscriptions_assistant_lot, assistant_rentree_scolaire, importer_individus, importer_quotients, \
                             liste_vaccinations_manquantes, etat_transports, liste_assurances
 
 urlpatterns = [
@@ -72,6 +72,7 @@ urlpatterns = [
     # Inscriptions scolaires
     path('individus/inscriptions_scolaires', inscriptions_scolaires.Liste.as_view(), name='inscriptions_scolaires_liste'),
     path('individus/inscriptions_scolaires/<int:idclasse>', inscriptions_scolaires.Liste.as_view(), name='inscriptions_scolaires_liste'),
+    path('individus/assistant_rentree_scolaire', assistant_rentree_scolaire.View.as_view(), name='assistant_rentree_scolaire'),
     path('individus/inscriptions_scolaires/ajouter/<int:idclasse>', inscriptions_scolaires.Ajouter.as_view(), name='inscriptions_scolaires_ajouter'),
     path('individus/inscriptions_scolaires/ajouter_plusieurs/<int:idclasse>', inscriptions_scolaires.Ajouter_plusieurs.as_view(), name='inscriptions_scolaires_ajouter_plusieurs'),
     path('individus/inscriptions_scolaires/modifier/<int:idclasse>/<int:pk>', inscriptions_scolaires.Modifier.as_view(), name='inscriptions_scolaires_modifier'),
@@ -228,6 +229,14 @@ urlpatterns = [
     path('individus/imprimer_liste_inscrits/get_groupes', secure_ajax(imprimer_liste_inscrits.Get_groupes), name='ajax_imprimer_liste_inscrits_get_groupes'),
     path('individus/certifications_reinitialiser', secure_ajax(certifications.Reinitialiser), name='ajax_certifications_reinitialiser'),
     path('individus/inscriptions_saisir_lot', secure_ajax(inscriptions_saisir_lot.Appliquer), name='ajax_inscriptions_saisir_lot'),
+    path('individus/assistant_rentree_scolaire/ecole', secure_ajax(assistant_rentree_scolaire.Get_ecole), name='ajax_assistant_rentree_scolaire_ecole'),
+    path('individus/assistant_rentree_scolaire/classes', secure_ajax(assistant_rentree_scolaire.Get_classes), name='ajax_assistant_rentree_scolaire_classes'),
+    path('individus/assistant_rentree_scolaire/eleves', secure_ajax(assistant_rentree_scolaire.Get_eleves), name='ajax_assistant_rentree_scolaire_eleves'),
+    path('individus/assistant_rentree_scolaire/nouveaux', secure_ajax(assistant_rentree_scolaire.Rechercher_nouveaux), name='ajax_assistant_rentree_scolaire_nouveaux'),
+    path('individus/assistant_rentree_scolaire/villes', secure_ajax(assistant_rentree_scolaire.Get_villes), name='ajax_assistant_rentree_scolaire_villes'),
+    path('individus/assistant_rentree_scolaire/enregistrer', secure_ajax(assistant_rentree_scolaire.Enregistrer), name='ajax_assistant_rentree_scolaire_enregistrer'),
+    path('individus/assistant_rentree_scolaire/annuler', secure_ajax(assistant_rentree_scolaire.Annuler), name='ajax_assistant_rentree_scolaire_annuler'),
+    path('individus/assistant_rentree_scolaire/exporter_excel', secure_ajax(assistant_rentree_scolaire.Exporter_excel), name='ajax_assistant_rentree_scolaire_exporter_excel'),
     path('individus/inscriptions_assistant_lot/infos', secure_ajax(inscriptions_assistant_lot.Get_infos_activite), name='ajax_inscriptions_assistant_lot_infos'),
     path('individus/inscriptions_assistant_lot/compter', secure_ajax(inscriptions_assistant_lot.Compter), name='ajax_inscriptions_assistant_lot_compter'),
     path('individus/inscriptions_assistant_lot/apercu', secure_ajax(inscriptions_assistant_lot.Get_apercu), name='ajax_inscriptions_assistant_lot_apercu'),

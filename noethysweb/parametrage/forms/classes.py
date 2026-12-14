@@ -30,6 +30,7 @@ class Formulaire(FormulaireBase, ModelForm):
             "nom": "Saisissez le nom de la classe. Exemples : CP de Mme Martin, CE1-CE2...",
             "date_debut": "Saisissez la date de début de l'année scolaire de cette classe. Exemple : 01/09/2025.",
             "date_fin": "Saisissez la date de fin de l'année scolaire de cette classe. Exemple : 04/07/2026.",
+            "effectif_max": "Facultatif : nombre maximal d'élèves. Il sert à suivre le remplissage dans l'assistant de rentrée scolaire.",
         }
 
     def __init__(self, *args, **kwargs):
@@ -63,6 +64,9 @@ class Formulaire(FormulaireBase, ModelForm):
             ),
             Fieldset('Niveaux scolaires',
                 Field('niveaux'),
+            ),
+            Fieldset('Effectif',
+                Field('effectif_max'),
             ),
         )
 

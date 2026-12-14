@@ -341,6 +341,7 @@ COMMANDES = {
 
     # Scolarité
     "inscriptions_scolaires_liste": ("graduation-cap", "a", "Affecter les élèves aux écoles et classes."),
+    "assistant_rentree_scolaire": ("magic", "a", "Préparer la rentrée : nouvelles classes, passage des élèves et nouveaux élèves."),
     "scolarites_liste": ("road", "l", "Consulter le parcours scolaire des individus."),
 
     # Informations
@@ -579,6 +580,7 @@ NOUVEAUTES = {
     "statistiques_reglements": "2026-10-09",
     "rapport_activite": "2026-10-10",
     "inscriptions_assistant_lot": "2026-10-13",
+    "assistant_rentree_scolaire": "2026-12-13",
     "assistant_traitement_lot": "2026-10-13",
     "statistiques_locations": "2026-11-08",
     "planning_equipe": "2026-11-11",

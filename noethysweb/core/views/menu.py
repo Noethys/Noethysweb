@@ -253,6 +253,7 @@ def GetMenuPrincipal(organisateur=None, user=None, force_permissions=False):
     # Inscriptions scolaires
     menu_scolarite = menu_individus.Add(titre="Scolarité")
     menu_scolarite.Add(code="inscriptions_scolaires_liste", titre="Inscriptions scolaires", icone="file-text-o")
+    menu_scolarite.Add(code="assistant_rentree_scolaire", titre="Assistant de rentrée scolaire", icone="file-text-o")
     menu_scolarite.Add(code="scolarites_liste", titre="Etapes de scolarité", icone="file-text-o")
 
     # Renseignements

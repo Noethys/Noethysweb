@@ -920,6 +920,7 @@ class Classe(models.Model):
     date_debut = models.DateField(verbose_name="Date de début")
     date_fin = models.DateField(verbose_name="Date de fin")
     niveaux = models.ManyToManyField(NiveauScolaire, related_name="classe_niveaux")
+    effectif_max = models.PositiveIntegerField(verbose_name="Effectif maximal", blank=True, null=True)
 
     class Meta:
         db_table = 'classes'

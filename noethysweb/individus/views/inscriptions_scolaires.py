@@ -141,6 +141,11 @@ class Liste(Page, crud.Liste):
             ]
         else:
             context['box_introduction'] = "Affectez ici les élèves aux écoles et aux classes. Sélectionnez une école, une période et une classe dans le cadre Paramètres pour afficher ses élèves et pouvoir en ajouter."
+            context['boutons_liste'] = []
+
+        # Lien vers l'assistant de rentrée scolaire
+        if self.request.user.has_perm("core.assistant_rentree_scolaire"):
+            context['boutons_liste'].append({"label": "Assistant de rentrée scolaire", "classe": "btn btn-default", "href": reverse_lazy("assistant_rentree_scolaire"), "icone": "fa fa-magic"})
 
         return context
 

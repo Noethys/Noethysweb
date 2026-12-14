@@ -1,0 +1,1230 @@
+{% extends "core/page.html" %}
+{% load static %}
+
+{% block styles %}
+    {{ block.super }}
+    <style>
+        /* Étapes */
+        .ars_etapes {display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none}
+        .ars_etapes button {display: flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1px solid #dee2e6; border-radius: 999px; background: #ffffff; color: #495057; font-size: 13.5px}
+        .ars_etapes button:disabled {cursor: default; opacity: .75}
+        .ars_etapes button .numero {display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: #e9ecef; font-size: 12px; font-weight: 700}
+        .ars_etapes button.active {border-color: var(--couleur-principale, #3c8dbc); background: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 12%, #fff); color: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 62%, #000); font-weight: 600}
+        .ars_etapes button.active .numero {background: var(--couleur-principale, #3c8dbc); color: #ffffff}
+        .ars_etapes button.valide .numero {background: #28a745; color: #ffffff}
+        .ars_etape {display: none}
+        .ars_etape.active {display: block}
+        .ars_etape h4 {margin-bottom: 4px; font-size: 17px; font-weight: 600}
+        .ars_etape .ars_intro {margin-bottom: 16px; color: #6c757d}
+        .ars_label {display: block; margin-bottom: 6px; font-weight: 600}
+        .ars_champ {max-width: 560px; margin-bottom: 18px}
+        .ars_rubrique {margin-bottom: 8px}
+        .ars_rubrique legend {margin-bottom: 14px}
+        .ars_ligne_champs {display: flex; flex-wrap: wrap; gap: 16px}
+        .ars_ligne_champs .ars_champ {width: 200px; margin-bottom: 12px}
+        .ars_radio {display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; font-weight: normal}
+        .ars_radio > input {flex-shrink: 0; position: relative; top: 1px; margin: 0}
+        .ars_pastilles {display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px}
+        .ars_pastille {display: inline-block; padding: 2px 9px; border-radius: 4px; background: #f1f3f5; color: #495057; font-size: 13px}
+
+        /* Sources des nouveaux élèves */
+        .ars_sources {display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-bottom: 18px; max-width: 900px}
+        .ars_sources button {text-align: left; border: 2px solid #dee2e6; background: #ffffff; border-radius: 6px; padding: 10px 12px; color: #212529; min-height: 64px}
+        .ars_sources button .titre {display: block; font-weight: 600}
+        .ars_sources button .description {display: block; font-size: 13px; color: #6c757d}
+        .ars_sources button[aria-selected=true] {border-color: var(--couleur-principale, #3c8dbc); background: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 6%, #fff)}
+        .ars_compteur {display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 10px 14px; border-radius: 4px; margin-bottom: 12px; background: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 12%, #fff); color: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 62%, #000)}
+        .ars_compteur .valeur {font-size: 20px; font-weight: 700}
+        .ars_compteur .alerte {color: #8a4b00; font-weight: 600}
+
+        /* Tableaux */
+        .ars_barre_outils {display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 10px}
+        .ars_barre_outils label {margin: 0; font-weight: normal; display: flex; gap: 6px; align-items: center}
+        .ars_table td, .ars_table th {vertical-align: middle; font-size: 14px}
+        .ars_table select, .ars_table input[type=text], .ars_table input[type=number] {height: 30px; padding: 2px 6px; font-size: 14px}
+        .ars_table select.a_choisir {border-color: #e8590c}
+        .ars_tri {display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none; color: inherit; font-weight: 600; white-space: nowrap}
+        .ars_tri i {color: #adb5bd; font-size: 12px}
+        .ars_tri:hover i, th[aria-sort=ascending] .ars_tri i, th[aria-sort=descending] .ars_tri i {color: var(--couleur-principale, #3c8dbc)}
+        .ars_table tr.bloque td {color: #6c757d; background: #f8f9fa}
+        .ars_table tr.decoche td:not(:first-child) {opacity: .55}
+        .ars_badge {display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 12.5px; margin: 1px 2px 1px 0}
+        .ars_badge.alerte {background: #fff3cd; color: #6b4e00}
+        .ars_badge.info {background: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 12%, #fff); color: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 62%, #000)}
+        .ars_badge.neutre {background: #e9ecef; color: #495057}
+        .ars_badge.succes {background: #d4edda; color: #155724}
+        .ars_niveaux .dropdown-menu {max-height: 260px; overflow-y: auto; padding: 6px 10px; min-width: 160px}
+        .ars_niveaux .dropdown-menu label {display: flex; gap: 8px; align-items: center; margin: 0; padding: 2px 0; font-weight: normal; white-space: nowrap}
+        .ars_pagination {display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: flex-end}
+
+        /* Barre du bas */
+        .ars_barre_bas {position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 20px; background: #ffffff; border-top: 1px solid #dee2e6; box-shadow: 0 -2px 6px rgba(0,0,0,.06)}
+        .ars_barre_bas .ars_espace {flex-grow: 1}
+        .ars_jauges {flex: 1 1 100%; order: -1; font-size: 13px; padding-bottom: 8px; border-bottom: 1px solid #f1f3f5}
+        .ars_jauges:empty {display: none}
+        .ars_basculer_jauges {display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none; color: inherit; font-weight: 600}
+        .ars_basculer_jauges i {width: 12px; font-size: 11px; color: #6c757d}
+        .ars_basculer_jauges .alerte {color: #8a4b00}
+        .ars_jauges_liste {display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px 14px; margin-top: 8px}
+        .ars_jauges_liste .ars_jauge {display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 6px; row-gap: 3px; font-size: 12.5px}
+        .ars_jauges_liste .ars_jauge .libelle {overflow: hidden; text-overflow: ellipsis; white-space: nowrap}
+        .ars_jauges_liste .ars_jauge .fond {grid-column: 1 / -1}
+        .ars_jauge {display: flex; flex-direction: column; gap: 3px; min-width: 110px}
+        .ars_jauge .fond {display: block; height: 6px; background: #e9ecef; border-radius: 3px}
+        .ars_jauge .barre {display: block; height: 6px; background: var(--couleur-principale, #3c8dbc); border-radius: 3px}
+        .ars_jauge.depassement {color: #8a4b00; font-weight: 600}
+        .ars_jauge.depassement .barre {background: #e8590c}
+
+        /* Vérification et compte rendu */
+        .ars_kpis {display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 18px}
+        .ars_kpi {background: #f8f9fa; border-radius: 4px; padding: 10px 12px}
+        .ars_kpi .libelle {font-size: 13px; color: #6c757d}
+        .ars_kpi .valeur {font-weight: 700; font-size: 18px}
+        .ars_kpi.attention {background: #fff8e6}
+        .ars_avertissement {background: #fff3cd; border: 1px solid #ffe08a; border-radius: 4px; padding: 12px 14px; margin-bottom: 18px}
+        .ars_avertissement ul {margin: 6px 0 0; padding-left: 20px}
+        .ars_liste_noms {columns: 3 260px; column-gap: 24px; margin: 0; padding-left: 18px; font-size: 14px}
+        .ars_liste_noms li {break-inside: avoid; margin-bottom: 2px}
+        .ars_succes {display: flex; gap: 16px; align-items: center; margin-bottom: 18px}
+        .ars_succes i {font-size: 40px; color: #28a745}
+
+        .dark-mode .ars_etapes button, .dark-mode .ars_sources button, .dark-mode .ars_barre_bas {background: #343a40; color: #e9ecef; border-color: #6c757d}
+        .dark-mode .ars_etapes button.active, .dark-mode .ars_sources button[aria-selected=true] {background: #2f3a43; color: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 55%, #fff); border-color: var(--couleur-principale, #3c8dbc)}
+        .dark-mode .ars_etapes button .numero {background: #495057; color: #e9ecef}
+        .dark-mode .ars_etapes button.active .numero {background: var(--couleur-principale, #3c8dbc); color: #ffffff}
+        .dark-mode .ars_etapes button.valide .numero {background: #28a745; color: #ffffff}
+        .dark-mode .ars_sources button .description, .dark-mode .ars_kpi .libelle {color: #adb5bd}
+        .dark-mode .ars_compteur, .dark-mode .ars_badge.info {background: #2f3a43; color: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 55%, #fff)}
+        .dark-mode .ars_pastille, .dark-mode .ars_kpi, .dark-mode .ars_badge.neutre, .dark-mode .ars_table tr.bloque td {background: #3a4047; color: #ced4da}
+        .dark-mode .ars_avertissement, .dark-mode .ars_badge.alerte, .dark-mode .ars_kpi.attention {background: #4d3d12; color: #ffe08a; border-color: #6b5518}
+        .dark-mode .ars_compteur .alerte {color: #ffc078}
+        .dark-mode .ars_jauges {border-bottom-color: #454d55}
+        .dark-mode .ars_basculer_jauges .alerte {color: #ffc078}
+    </style>
+{% endblock styles %}
+
+{% block contenu_page %}
+
+    {% csrf_token %}
+    {{ config|json_script:"ars_config" }}
+
+    {% if lot_precedent %}
+        <div class="alert alert-light border d-flex flex-wrap align-items-center" id="ars_bandeau_lot" style="gap: 10px;">
+            <span class="flex-grow-1"><i class="fa fa-info-circle margin-r-5" aria-hidden="true"></i>Vous pouvez encore annuler la dernière rentrée que vous avez enregistrée.</span>
+            <button type="button" class="btn btn-outline-danger btn-sm ars_annuler_lot">Annuler la dernière rentrée</button>
+        </div>
+    {% endif %}
+
+    <div class="card card-default" id="ars_assistant">
+        <div class="card-header">
+            <ol class="ars_etapes" aria-label="Étapes de l'assistant">
+                <li><button type="button" data-etape="1" class="active" aria-current="step"><span class="numero">1</span>École et année</button></li>
+                <li><button type="button" data-etape="2" disabled><span class="numero">2</span>Classes</button></li>
+                <li><button type="button" data-etape="3" disabled><span class="numero">3</span>Passage des élèves</button></li>
+                <li><button type="button" data-etape="4" disabled><span class="numero">4</span>Nouveaux élèves</button></li>
+                <li><button type="button" data-etape="5" disabled><span class="numero">5</span>Vérification</button></li>
+            </ol>
+        </div>
+
+        <div class="card-body">
+
+            {# ---------- Étape 1 : École et année ---------- #}
+            <section class="ars_etape active" data-etape="1" aria-labelledby="ars_titre_1">
+                <h4 id="ars_titre_1">Quelle école préparez-vous ?</h4>
+                <p class="ars_intro">L'assistant s'appuie sur les classes et les élèves d'une année de référence pour construire la nouvelle année. Rien n'est enregistré avant la dernière étape.</p>
+
+                <fieldset class="ars_rubrique">
+                    <legend>École et année de référence</legend>
+                    <div class="ars_ligne_champs">
+                        <div class="ars_champ" style="width: 420px;">
+                            <label class="ars_label" for="ars_ecole">École</label>
+                            <select class="form-control" id="ars_ecole">
+                                <option value="">----------</option>
+                                {% for ecole in ecoles %}<option value="{{ ecole.pk }}">{{ ecole.nom }}</option>{% endfor %}
+                            </select>
+                            <div class="ars_pastilles" id="ars_resume_ecole" aria-live="polite"></div>
+                        </div>
+                        <div class="ars_champ" id="ars_bloc_reference" style="display: none; width: 420px;">
+                            <label class="ars_label" for="ars_reference">Année de référence</label>
+                            <select class="form-control" id="ars_reference"></select>
+                            <small class="form-text text-muted">Les élèves de cette année passeront dans la nouvelle année.</small>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <fieldset class="ars_rubrique" id="ars_bloc_nouvelle" style="display: none;">
+                    <legend id="ars_titre_nouvelle">Nouvelle année scolaire</legend>
+                    <div class="ars_ligne_champs">
+                        <div class="ars_champ" style="width: 230px;">
+                            <label class="ars_label" for="id_date_debut">Date de début</label>
+                            {{ form.date_debut }}
+                        </div>
+                        <div class="ars_champ" style="width: 230px;">
+                            <label class="ars_label" for="id_date_fin">Date de fin</label>
+                            {{ form.date_fin }}
+                        </div>
+                    </div>
+                    <small class="form-text text-muted" id="ars_origine_dates"></small>
+                </fieldset>
+
+                <fieldset class="ars_rubrique" id="ars_bloc_options" style="display: none;">
+                    <legend>Options</legend>
+                    <label class="ars_radio"><input type="checkbox" id="ars_opt_classes" checked> <span>Reprendre les classes de l'année de référence <span class="text-muted">(modifiables à l'étape suivante)</span></span></label>
+                    <label class="ars_radio"><input type="checkbox" id="ars_opt_niveau" checked> <span>Proposer le niveau suivant pour chaque élève <span class="text-muted">(CP → CE1, CE1 → CE2…)</span></span></label>
+                    <label class="ars_radio"><input type="checkbox" id="ars_opt_repartir"> <span>Répartir automatiquement les élèves quand plusieurs classes ont le même niveau <span class="text-muted">(sinon la classe reste à choisir)</span></span></label>
+                    <p class="text-muted mt-2 mb-0" style="font-size: 14px;">Les élèves du niveau le plus élevé de l'école sont considérés comme sortants : ils sont décochés et vous pouvez les cocher en cas de maintien.</p>
+                </fieldset>
+            </section>
+
+            {# ---------- Étape 2 : Classes ---------- #}
+            <section class="ars_etape" data-etape="2" aria-labelledby="ars_titre_2">
+                <h4 id="ars_titre_2">Quelles classes ouvrir sur la nouvelle année ?</h4>
+                <p class="ars_intro">Les classes de l'année de référence sont proposées à l'identique. Renommez-les, changez leurs niveaux ou indiquez un effectif maximal pour suivre le remplissage. Les classes déjà créées sur la nouvelle année sont complétées.</p>
+                <div class="table-responsive">
+                    <table class="table table-sm ars_table mb-2">
+                        <thead>
+                            <tr>
+                                <th scope="col" style="width: 34px;"><span class="sr-only">Créer</span></th>
+                                <th scope="col">Classe</th>
+                                <th scope="col">Niveaux</th>
+                                <th scope="col">Effectif max.</th>
+                                <th scope="col">Reprise de</th>
+                                <th scope="col">Remarque</th>
+                                <th scope="col" style="width: 40px;"><span class="sr-only">Supprimer</span></th>
+                            </tr>
+                        </thead>
+                        <tbody id="ars_corps_classes"></tbody>
+                    </table>
+                </div>
+                <div class="d-flex flex-wrap align-items-center" style="gap: 12px;">
+                    <button type="button" class="btn btn-default btn-sm" id="ars_ajouter_classe"><i class="fa fa-plus margin-r-5" aria-hidden="true"></i>Ajouter une classe</button>
+                    <span class="text-muted" style="font-size: 14px;" id="ars_info_classes"></span>
+                </div>
+            </section>
+
+            {# ---------- Étape 3 : Passage des élèves ---------- #}
+            <section class="ars_etape" data-etape="3" aria-labelledby="ars_titre_3">
+                <h4 id="ars_titre_3">Faites passer les élèves dans leur nouvelle classe</h4>
+                <p class="ars_intro">Le niveau suivant et la classe correspondante sont proposés. Corrigez les maintiens et les classes à plusieurs niveaux, puis décochez les élèves qui ne restent pas dans l'école.</p>
+
+                <div class="ars_barre_outils">
+                    <select class="form-control form-control-sm" id="ars_filtre_classe" style="width: auto;" aria-label="Filtrer par classe d'origine"></select>
+                    <input type="search" class="form-control form-control-sm" id="ars_recherche_3" style="width: 220px;" placeholder="Rechercher un élève..." aria-label="Rechercher un élève">
+                    <label><input type="checkbox" id="ars_masquer_3"> Masquer les élèves non retenus</label>
+                    <label><input type="checkbox" id="ars_a_verifier_3"> Seulement les lignes à vérifier</label>
+                    <span class="flex-grow-1"></span>
+                    <label for="ars_lot_classe_3">Mettre les élèves cochés affichés en</label>
+                    <select class="form-control form-control-sm ars_select_lot" id="ars_lot_classe_3" data-liste="eleves" style="width: auto;"></select>
+                </div>
+                <div class="ars_compteur" id="ars_compteur_3" aria-live="polite"></div>
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover ars_table mb-2">
+                        <thead>
+                            <tr>
+                                <th scope="col" style="width: 34px;"><input type="checkbox" class="ars_tout_cocher" data-liste="eleves" aria-label="Cocher ou décocher les élèves affichés"></th>
+                                <th scope="col"><button type="button" class="ars_tri" data-liste="eleves" data-cle="nom">Élève<i class="fa fa-sort" aria-hidden="true"></i></button></th>
+                                <th scope="col"><button type="button" class="ars_tri" data-liste="eleves" data-cle="classe_ref"><span id="ars_entete_reference">Classe</span><i class="fa fa-sort" aria-hidden="true"></i></button></th>
+                                <th scope="col"><button type="button" class="ars_tri" data-liste="eleves" data-cle="niveau"><span class="ars_entete_nouvelle_niveau">Niveau</span><i class="fa fa-sort" aria-hidden="true"></i></button></th>
+                                <th scope="col"><button type="button" class="ars_tri" data-liste="eleves" data-cle="classe"><span class="ars_entete_nouvelle_classe">Classe</span><i class="fa fa-sort" aria-hidden="true"></i></button></th>
+                                <th scope="col"><button type="button" class="ars_tri" data-liste="eleves" data-cle="remarque">Remarque<i class="fa fa-sort" aria-hidden="true"></i></button></th>
+                            </tr>
+                        </thead>
+                        <tbody id="ars_corps_3"></tbody>
+                    </table>
+                </div>
+                <div class="ars_pagination" id="ars_pagination_3"></div>
+            </section>
+
+            {# ---------- Étape 4 : Nouveaux élèves ---------- #}
+            <section class="ars_etape" data-etape="4" aria-labelledby="ars_titre_4">
+                <h4 id="ars_titre_4">Ajoutez les nouveaux élèves</h4>
+                <p class="ars_intro">Recherchez les enfants qui entrent à l'école (premier niveau, arrivées dans la commune...). Les individus déjà affectés à une école sur la nouvelle année sont écartés. Cette étape est facultative.</p>
+
+                <fieldset class="ars_rubrique">
+                <legend>Rechercher des enfants</legend>
+                <div class="ars_sources" role="tablist" aria-label="Manière de trouver les nouveaux élèves">
+                    <button type="button" role="tab" data-source="naissance" aria-selected="true" aria-controls="ars_zone_source"><span class="titre">Année de naissance</span><span class="description">Enfants nés une année donnée</span></button>
+                    <button type="button" role="tab" data-source="ecole" aria-selected="false" aria-controls="ars_zone_source"><span class="titre">Élèves d'une autre école</span><span class="description">Ex. : les GS de la maternelle</span></button>
+                    <button type="button" role="tab" data-source="activite" aria-selected="false" aria-controls="ars_zone_source"><span class="titre">Inscrits à une activité</span><span class="description">Ex. : accueil périscolaire</span></button>
+                    <button type="button" role="tab" data-source="liste" aria-selected="false" aria-controls="ars_zone_source"><span class="titre">Liste nominative</span><span class="description">Copier-coller depuis un tableur</span></button>
+                </div>
+
+                <div id="ars_zone_source" role="tabpanel">
+                    <div class="ars_ligne_champs align-items-end">
+                        <div class="ars_champ ars_bloc_source" data-source="naissance">
+                            <label class="ars_label" for="ars_annee_naiss">Nés en</label>
+                            <select class="form-control" id="ars_annee_naiss"></select>
+                        </div>
+                        <div class="ars_champ ars_bloc_source" data-source="ecole" style="display: none; width: 320px;">
+                            <label class="ars_label" for="ars_ecole_source">École d'origine</label>
+                            <select class="form-control" id="ars_ecole_source">
+                                <option value="">----------</option>
+                                {% for ecole in ecoles %}<option value="{{ ecole.pk }}">{{ ecole.nom }}</option>{% endfor %}
+                            </select>
+                        </div>
+                        <div class="ars_champ ars_bloc_source" data-source="ecole" style="display: none; width: 240px;">
+                            <label class="ars_label" for="ars_niveau_source">Niveau des élèves</label>
+                            <select class="form-control" id="ars_niveau_source"></select>
+                        </div>
+                        <div class="ars_champ ars_bloc_source" data-source="activite" style="display: none; width: 360px;">
+                            <label class="ars_label" for="ars_activite">Activité</label>
+                            <select class="form-control" id="ars_activite">
+                                <option value="">----------</option>
+                                {% for id, nom, active in activites %}<option value="{{ id }}">{{ nom }}{% if not active %} (terminée){% endif %}</option>{% endfor %}
+                            </select>
+                        </div>
+                        <div class="ars_champ ars_bloc_source" data-source="liste" style="display: none; width: 420px;">
+                            <label class="ars_label" for="ars_liste_noms">Noms des élèves <span class="font-weight-normal text-muted">(un par ligne)</span></label>
+                            <textarea class="form-control" id="ars_liste_noms" rows="4" placeholder="DUPONT Léa&#10;MARTIN Hugo"></textarea>
+                        </div>
+                        <div class="ars_champ ars_bloc_source" data-source="naissance activite" style="width: 330px;">
+                            <label class="ars_label" for="ars_villes">Villes <span class="font-weight-normal text-muted">(facultatif)</span></label>
+                            <input type="text" class="form-control" id="ars_villes" list="ars_liste_villes" placeholder="Toutes (séparez-les par des virgules)" autocomplete="off">
+                            <datalist id="ars_liste_villes"></datalist>
+                        </div>
+                        <div class="ars_champ">
+                            <label class="ars_label" for="ars_niveau_nouveaux">Niveau à attribuer</label>
+                            <select class="form-control" id="ars_niveau_nouveaux"></select>
+                        </div>
+                        <div class="ars_champ" style="width: auto;">
+                            <button type="button" class="btn btn-primary" id="ars_rechercher"><i class="fa fa-search margin-r-5" aria-hidden="true"></i>Ajouter à la liste</button>
+                        </div>
+                    </div>
+                    <div id="ars_message_recherche" aria-live="polite"></div>
+                </div>
+                </fieldset>
+
+                <fieldset class="ars_rubrique" id="ars_bloc_nouveaux" style="display: none;">
+                    <legend>Nouveaux élèves retenus</legend>
+                    <div class="ars_barre_outils">
+                        <input type="search" class="form-control form-control-sm" id="ars_recherche_4" style="width: 220px;" placeholder="Rechercher un élève..." aria-label="Rechercher un nouvel élève">
+                        <label><input type="checkbox" id="ars_a_verifier_4"> Seulement les lignes à vérifier</label>
+                        <button type="button" class="btn btn-default btn-sm" id="ars_vider_nouveaux"><i class="fa fa-trash-o margin-r-5" aria-hidden="true"></i>Vider la liste</button>
+                        <span class="flex-grow-1"></span>
+                        <label for="ars_lot_classe_4">Mettre les élèves cochés affichés en</label>
+                        <select class="form-control form-control-sm ars_select_lot" id="ars_lot_classe_4" data-liste="nouveaux" style="width: auto;"></select>
+                    </div>
+                    <div class="ars_compteur" id="ars_compteur_4" aria-live="polite"></div>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover ars_table mb-2">
+                            <thead>
+                                <tr>
+                                    <th scope="col" style="width: 34px;"><input type="checkbox" class="ars_tout_cocher" data-liste="nouveaux" aria-label="Cocher ou décocher les élèves affichés"></th>
+                                    <th scope="col"><button type="button" class="ars_tri" data-liste="nouveaux" data-cle="nom">Élève<i class="fa fa-sort" aria-hidden="true"></i></button></th>
+                                    <th scope="col"><button type="button" class="ars_tri" data-liste="nouveaux" data-cle="date_naiss">Né(e) le<i class="fa fa-sort" aria-hidden="true"></i></button></th>
+                                    <th scope="col"><button type="button" class="ars_tri" data-liste="nouveaux" data-cle="ville">Ville<i class="fa fa-sort" aria-hidden="true"></i></button></th>
+                                    <th scope="col"><button type="button" class="ars_tri" data-liste="nouveaux" data-cle="niveau"><span class="ars_entete_nouvelle_niveau">Niveau</span><i class="fa fa-sort" aria-hidden="true"></i></button></th>
+                                    <th scope="col"><button type="button" class="ars_tri" data-liste="nouveaux" data-cle="classe"><span class="ars_entete_nouvelle_classe">Classe</span><i class="fa fa-sort" aria-hidden="true"></i></button></th>
+                                    <th scope="col"><button type="button" class="ars_tri" data-liste="nouveaux" data-cle="remarque">Remarque<i class="fa fa-sort" aria-hidden="true"></i></button></th>
+                                    <th scope="col" style="width: 40px;"><span class="sr-only">Retirer</span></th>
+                                </tr>
+                            </thead>
+                            <tbody id="ars_corps_4"></tbody>
+                        </table>
+                    </div>
+                    <div class="ars_pagination" id="ars_pagination_4"></div>
+                </fieldset>
+            </section>
+
+            {# ---------- Étape 5 : Vérification ---------- #}
+            <section class="ars_etape" data-etape="5" aria-labelledby="ars_titre_5">
+                <h4 id="ars_titre_5">Vérifiez avant d'enregistrer</h4>
+                <p class="ars_intro">Rien n'est encore enregistré. Les classes et les étapes de scolarité seront créées au clic sur « Enregistrer la rentrée ».</p>
+                <div id="ars_verification"></div>
+            </section>
+
+            {# ---------- Compte rendu ---------- #}
+            <section class="ars_etape" data-etape="6" aria-labelledby="ars_titre_6" tabindex="-1">
+                <div id="ars_compte_rendu"></div>
+            </section>
+        </div>
+
+        <div class="ars_barre_bas" id="ars_barre_bas">
+            <a href="{% url 'inscriptions_scolaires_liste' %}" class="btn btn-link text-secondary" id="ars_bouton_annuler">Annuler</a>
+            <div class="ars_jauges" id="ars_jauges" aria-live="polite"></div>
+            <span class="ars_espace"></span>
+            <button type="button" class="btn btn-default" id="ars_bouton_precedent" style="display: none;"><i class="fa fa-arrow-left margin-r-5" aria-hidden="true"></i>Précédent</button>
+            <button type="button" class="btn btn-primary" id="ars_bouton_suivant">Suivant<i class="fa fa-arrow-right ml-2" aria-hidden="true"></i></button>
+            <button type="button" class="btn btn-success" id="ars_bouton_enregistrer" style="display: none;"><i class="fa fa-check margin-r-5" aria-hidden="true"></i><span>Enregistrer la rentrée</span></button>
+        </div>
+    </div>
+
+{% endblock contenu_page %}
+
+
+{% block scripts %}
+    {{ block.super }}
+
+    <script>
+        $(document).ready(function () {
+
+            var CONFIG = JSON.parse(document.getElementById("ars_config").textContent);
+            var URLS = {
+                ecole: "{% url 'ajax_assistant_rentree_scolaire_ecole' %}",
+                classes: "{% url 'ajax_assistant_rentree_scolaire_classes' %}",
+                eleves: "{% url 'ajax_assistant_rentree_scolaire_eleves' %}",
+                nouveaux: "{% url 'ajax_assistant_rentree_scolaire_nouveaux' %}",
+                villes: "{% url 'ajax_assistant_rentree_scolaire_villes' %}",
+                enregistrer: "{% url 'ajax_assistant_rentree_scolaire_enregistrer' %}",
+                annuler: "{% url 'ajax_assistant_rentree_scolaire_annuler' %}",
+                excel: "{% url 'ajax_assistant_rentree_scolaire_exporter_excel' %}"
+            };
+            var TITRES_ETAPES = {1: "École et année", 2: "Classes", 3: "Passage des élèves", 4: "Nouveaux élèves", 5: "Vérification"};
+            var PAR_PAGE = 50;
+            var NIVEAUX = {};
+            CONFIG.niveaux.forEach(function (niveau, index) {niveau.index = index; NIVEAUX[niveau.id] = niveau});
+
+            var csrftoken = $("[name=csrfmiddlewaretoken]").val();
+            $.ajaxSetup({beforeSend: function (xhr, settings) {if (!/^(GET|HEAD|OPTIONS|TRACE)$/.test(settings.type) && !this.crossDomain) {xhr.setRequestHeader("X-CSRFToken", csrftoken)}}});
+
+            var etat = {
+                etape: 1, etape_max: 1, ecole: null, annees: [], classes: [], niveaux_ecole: [], eleves: [], nouveaux: [],
+                cle_classes: null, cle_eleves: null, pages: {eleves: 1, nouveaux: 1},
+                tri: {eleves: {cle: "nom", sens: 1}, nouveaux: {cle: "nom", sens: 1}}, modifie: false, jauges_repliees: null, onglet: "naissance", compteur_classes: 0,
+                compte_rendu: null, villes: null
+            };
+
+            // ---------------------------------------- Outils ----------------------------------------
+
+            function Echapper(texte) {
+                return $("<div>").text(texte === null || texte === undefined ? "" : String(texte)).html();
+            }
+            function Normaliser(texte) {
+                return String(texte || "").normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[\s\-']+/g, " ").trim().toUpperCase();
+            }
+            function Date_fr(iso) {
+                if (!iso) {return ""}
+                var morceaux = iso.split("-");
+                return morceaux[2] + "/" + morceaux[1] + "/" + morceaux[0];
+            }
+            function Pluriel(nbre, singulier, pluriel) {
+                return nbre + " " + (nbre > 1 ? (pluriel || singulier + "s") : singulier);
+            }
+            function Erreur_ajax(data) {
+                var message = (data && data.responseJSON && data.responseJSON.erreur) || "Une erreur s'est produite. Veuillez réessayer.";
+                toastr.error(message);
+                return message;
+            }
+            function Poster(url, donnees) {
+                return $.ajax({type: "POST", url: url, data: donnees, dataType: "json"});
+            }
+            function Nom_niveau(id) {
+                return NIVEAUX[id] ? NIVEAUX[id].nom : "";
+            }
+            function Get_reference() {
+                return etat.annees.find(function (a) {return a.cle === $("#ars_reference").val()}) || null;
+            }
+            function Date_iso(nom) {
+                // Champs de date Noethysweb (datepicker) : format JJ/MM/AAAA
+                var morceaux = ($("#id_date_" + nom).val() || "").trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+                if (!morceaux) {return ""}
+                return morceaux[3] + "-" + ("0" + morceaux[2]).slice(-2) + "-" + ("0" + morceaux[1]).slice(-2);
+            }
+            function Definir_date(nom, iso) {
+                var $champ = $("#id_date_" + nom);
+                if ($champ.data("datepicker")) {$champ.datepicker("update", Date_fr(iso))} else {$champ.val(Date_fr(iso))}
+            }
+            function Libelle_nouvelle() {
+                var debut = Date_iso("debut"), fin = Date_iso("fin");
+                if (!debut || !fin) {return "nouvelle année"}
+                var a1 = parseInt(debut.substr(0, 4)), a2 = parseInt(fin.substr(0, 4));
+                return a2 === a1 + 1 ? a1 + "-" + a2 : "du " + Date_fr(debut) + " au " + Date_fr(fin);
+            }
+            function Parametres() {
+                return {idecole: $("#ars_ecole").val(), reference: $("#ars_reference").val(), date_debut: Date_iso("debut"), date_fin: Date_iso("fin")};
+            }
+            function Get_classe(cle) {
+                return etat.classes.find(function (c) {return c.cle === cle}) || null;
+            }
+            function Classes_actives() {
+                return etat.classes.filter(function (c) {return c.coche || c.existante});
+            }
+
+            // ---------------------------------------- Niveaux et classes proposés ----------------------------------------
+
+            function Niveaux_ecole_tries() {
+                var liste = etat.niveaux_ecole.filter(function (id) {return NIVEAUX[id]});
+                return liste.sort(function (a, b) {return NIVEAUX[a].index - NIVEAUX[b].index});
+            }
+            function Niveau_max() {
+                var liste = Niveaux_ecole_tries();
+                return liste.length ? liste[liste.length - 1] : null;
+            }
+            function Niveau_suivant(idniveau) {
+                if (!NIVEAUX[idniveau]) {return null}
+                var liste = Niveaux_ecole_tries();
+                var index = liste.indexOf(idniveau);
+                if (index !== -1) {return index < liste.length - 1 ? liste[index + 1] : null}
+                var suivant = CONFIG.niveaux[NIVEAUX[idniveau].index + 1];
+                return suivant ? suivant.id : null;
+            }
+            function Effectifs() {
+                var effectifs = {};
+                Classes_actives().forEach(function (c) {effectifs[c.cle] = c.existante ? c.nbre_eleves : 0});
+                etat.eleves.concat(etat.nouveaux).forEach(function (l) {
+                    if (l.coche && !l.bloque && l.classe && effectifs[l.classe] !== undefined) {effectifs[l.classe] += 1}
+                });
+                return effectifs;
+            }
+            function Proposer_classe(idniveau, effectifs, classe_origine) {
+                // Ordre de préférence : la même classe que l'an passé si elle accueille le nouveau niveau (cours double),
+                // la seule classe qui a ce niveau, la seule classe à niveau unique, puis la répartition automatique si elle est demandée
+                if (!idniveau) {return ""}
+                var candidates = Classes_actives().filter(function (c) {return c.niveaux.indexOf(idniveau) !== -1});
+                if (classe_origine) {
+                    var meme_classe = candidates.find(function (c) {return c.source && Normaliser(c.source) === Normaliser(classe_origine)});
+                    if (meme_classe) {effectifs[meme_classe.cle] += 1; return meme_classe.cle}
+                }
+                if (candidates.length === 1) {effectifs[candidates[0].cle] += 1; return candidates[0].cle}
+                var niveau_unique = candidates.filter(function (c) {return c.niveaux.length === 1});
+                if (niveau_unique.length === 1) {effectifs[niveau_unique[0].cle] += 1; return niveau_unique[0].cle}
+                if (candidates.length > 1 && $("#ars_opt_repartir").prop("checked")) {
+                    candidates.sort(function (a, b) {
+                        var taux_a = effectifs[a.cle] / (a.effectif_max || 1000), taux_b = effectifs[b.cle] / (b.effectif_max || 1000);
+                        return taux_a - taux_b || effectifs[a.cle] - effectifs[b.cle];
+                    });
+                    effectifs[candidates[0].cle] += 1;
+                    return candidates[0].cle;
+                }
+                return "";
+            }
+            function Verifier_affectations() {
+                // Après une modification des classes : réaffecte les élèves dont la classe n'existe plus
+                var effectifs = Effectifs();
+                etat.eleves.concat(etat.nouveaux).forEach(function (l) {
+                    var classe = l.classe ? Get_classe(l.classe) : null;
+                    if (l.classe && !(classe && (classe.coche || classe.existante))) {l.classe = Proposer_classe(l.niveau, effectifs, l.classe_ref_nom)}
+                });
+            }
+
+            function Options_niveaux(valeur) {
+                var html = "<option value=''>—</option>";
+                CONFIG.niveaux.forEach(function (n) {html += "<option value='" + n.id + "'" + (n.id === valeur ? " selected" : "") + ">" + Echapper(n.nom) + "</option>"});
+                return html;
+            }
+            function Options_classes(valeur, vide) {
+                var html = "<option value=''>" + Echapper(vide || "— À choisir —") + "</option>";
+                Classes_actives().forEach(function (c) {html += "<option value='" + Echapper(c.cle) + "'" + (c.cle === valeur ? " selected" : "") + ">" + Echapper(c.nom) + "</option>"});
+                return html;
+            }
+
+            // ---------------------------------------- Navigation ----------------------------------------
+
+            var initialisation = true;
+            function Aller_etape(numero) {
+                etat.etape = numero;
+                etat.etape_max = Math.max(etat.etape_max, numero);
+                $(".ars_etape").removeClass("active").filter("[data-etape='" + numero + "']").addClass("active");
+                $(".ars_etapes button").each(function () {
+                    var n = parseInt($(this).data("etape"));
+                    $(this).toggleClass("active", n === numero).toggleClass("valide", n < etat.etape_max && n !== numero)
+                        .prop("disabled", numero === 6 || n > etat.etape_max).attr("aria-current", n === numero ? "step" : null);
+                });
+                $("#ars_bouton_precedent").toggle(numero > 1 && numero < 6);
+                $("#ars_bouton_suivant").toggle(numero < 5).html("Suivant : " + Echapper(TITRES_ETAPES[numero + 1] || "") + "<i class='fa fa-arrow-right ml-2' aria-hidden='true'></i>");
+                $("#ars_bouton_enregistrer").toggle(numero === 5);
+                $("#ars_barre_bas").toggle(numero < 6);
+                if (numero >= 2 && numero < 6) {etat.modifie = true}
+                if (numero === 2) {Preparer_etape_2()}
+                if (numero === 3) {Preparer_etape_3()}
+                if (numero === 4) {Preparer_etape_4()}
+                if (numero === 5) {Dessiner_verification()}
+                Dessiner_jauges();
+                if (!initialisation) {$("html, body").scrollTop($("#ars_assistant").offset().top - 70)}
+            }
+
+            function Valider_etape(numero) {
+                if (numero === 1) {
+                    var reference = Get_reference(), debut = Date_iso("debut"), fin = Date_iso("fin");
+                    if (!$("#ars_ecole").val()) {toastr.error("Veuillez sélectionner une école"); return false}
+                    if (!reference) {toastr.error("Veuillez sélectionner l'année de référence"); return false}
+                    if (!debut || !fin) {toastr.error("Veuillez renseigner les dates de la nouvelle année"); return false}
+                    if (fin <= debut) {toastr.error("La date de fin doit être supérieure à la date de début"); return false}
+                    if (debut <= reference.cle.split("_")[1]) {toastr.error("La nouvelle année doit commencer après la fin de l'année de référence"); return false}
+                }
+                if (numero === 2) {
+                    var actives = Classes_actives(), noms = {};
+                    if (!actives.length) {toastr.error("Cochez au moins une classe"); return false}
+                    for (var i = 0; i < actives.length; i++) {
+                        var nom = Normaliser(actives[i].nom);
+                        if (!nom) {toastr.error("Chaque classe doit avoir un nom"); return false}
+                        if (noms[nom]) {toastr.error("Deux classes portent le même nom : " + actives[i].nom); return false}
+                        noms[nom] = true;
+                    }
+                    Verifier_affectations();
+                }
+                return true;
+            }
+
+            $("#ars_bouton_suivant").on("click", function () {
+                if (Valider_etape(etat.etape)) {Aller_etape(etat.etape + 1)}
+            });
+            $("#ars_bouton_precedent").on("click", function () {Aller_etape(etat.etape - 1)});
+            $(".ars_etapes button").on("click", function () {
+                var numero = parseInt($(this).data("etape"));
+                if (numero > etat.etape) {
+                    for (var n = etat.etape; n < numero; n++) {if (!Valider_etape(n)) {return}}
+                }
+                Aller_etape(numero);
+            });
+
+            // ---------------------------------------- Étape 1 : École et année ----------------------------------------
+
+            $("#ars_ecole").on("change", function () {
+                etat.annees = [];
+                $("#ars_resume_ecole").empty();
+                $("#ars_bloc_reference, #ars_bloc_nouvelle, #ars_bloc_options").hide();
+                if (!$(this).val()) {return}
+                Poster(URLS.ecole, {idecole: $(this).val()}).done(function (data) {
+                    etat.annees = data.annees;
+                    if (!data.annees.length) {
+                        $("#ars_resume_ecole").html("<span class='ars_badge alerte'>Aucune classe n'existe pour cette école. Créez d'abord les classes de l'année en cours dans Paramétrage > Classes.</span>");
+                        return;
+                    }
+                    $("#ars_reference").html(data.annees.map(function (a) {return "<option value='" + a.cle + "'>" + Echapper(a.label + (a.a_venir ? " · à venir" : "")) + "</option>"}).join(""));
+                    // Par défaut : l'année la plus récente déjà commencée (une année à venir est déjà en préparation)
+                    var commencee = data.annees.find(function (a) {return !a.a_venir});
+                    if (commencee) {$("#ars_reference").val(commencee.cle)}
+                    $("#ars_bloc_reference, #ars_bloc_nouvelle, #ars_bloc_options").show();
+                    $("#ars_reference").trigger("change");
+                }).fail(Erreur_ajax);
+            });
+
+            $("#ars_reference").on("change", function () {
+                var reference = Get_reference();
+                if (!reference) {return}
+                $("#ars_resume_ecole").html(
+                    "<span class='ars_pastille'>" + Pluriel(reference.nbre_classes, "classe") + " en " + Echapper(reference.libelle_court) + "</span>" +
+                    "<span class='ars_pastille'>" + Pluriel(reference.nbre_eleves, "élève") + "</span>"
+                );
+                Definir_date("debut", reference.nouvelle_debut);
+                Definir_date("fin", reference.nouvelle_fin);
+                $("#ars_origine_dates").text(reference.origine_dates);
+                Maj_titre_nouvelle();
+            });
+
+            function Maj_titre_nouvelle() {
+                $("#ars_titre_nouvelle").text("Nouvelle année scolaire : " + Libelle_nouvelle());
+            }
+            $("#id_date_debut, #id_date_fin").on("change changeDate", function () {
+                Maj_titre_nouvelle();
+            });
+
+            // ---------------------------------------- Étape 2 : Classes ----------------------------------------
+
+            function Preparer_etape_2() {
+                var cle = JSON.stringify([Parametres(), $("#ars_opt_classes").prop("checked")]);
+                if (cle === etat.cle_classes) {Dessiner_classes(); return}
+                $("#ars_corps_classes").html("<tr><td colspan='7' class='text-center text-muted py-4'><i class='fa fa-spinner fa-spin margin-r-5' aria-hidden='true'></i>Chargement des classes...</td></tr>");
+                Poster(URLS.classes, {parametres: JSON.stringify(Parametres())}).done(function (data) {
+                    etat.cle_classes = cle;
+                    etat.cle_eleves = null;
+                    etat.nouveaux = [];
+                    etat.niveaux_ecole = data.niveaux_ecole;
+                    etat.classes = data.classes.filter(function (c) {return c.existante || $("#ars_opt_classes").prop("checked")});
+                    Dessiner_classes();
+                }).fail(function (data) {
+                    $("#ars_corps_classes").html("<tr><td colspan='7' class='text-center text-danger py-4'>" + Echapper(Erreur_ajax(data)) + "</td></tr>");
+                });
+            }
+
+            function Texte_niveaux(niveaux) {
+                var noms = niveaux.slice().sort(function (a, b) {return (NIVEAUX[a] ? NIVEAUX[a].index : 0) - (NIVEAUX[b] ? NIVEAUX[b].index : 0)}).map(Nom_niveau).filter(Boolean);
+                return noms.length ? noms.join(", ") : "Aucun niveau";
+            }
+
+            function Dessiner_classes() {
+                var html = "";
+                etat.classes.forEach(function (c) {
+                    var cle = Echapper(c.cle);
+                    var niveaux = "<div class='dropdown ars_niveaux'><button type='button' class='btn btn-default btn-sm dropdown-toggle' data-toggle='dropdown' aria-haspopup='true' aria-expanded='false' aria-label='Niveaux de la classe " + Echapper(c.nom) + "'>" + Echapper(Texte_niveaux(c.niveaux)) + "</button><div class='dropdown-menu'>";
+                    CONFIG.niveaux.forEach(function (n) {
+                        niveaux += "<label><input type='checkbox' class='ars_niveau_classe' data-cle='" + cle + "' value='" + n.id + "'" + (c.niveaux.indexOf(n.id) !== -1 ? " checked" : "") + "> " + Echapper(n.nom) + "</label>";
+                    });
+                    niveaux += "</div></div>";
+                    var remarque = c.existante ? "<span class='ars_badge succes'>Déjà créée · " + Pluriel(c.nbre_eleves, "élève") + "</span>" : (c.source ? "" : "<span class='ars_badge info'>Nouvelle classe</span>");
+                    html += "<tr class='" + (c.coche || c.existante ? "" : "decoche") + "'>" +
+                        "<td><input type='checkbox' class='ars_coche_classe' data-cle='" + cle + "'" + (c.coche || c.existante ? " checked" : "") + (c.existante ? " disabled" : "") + " aria-label='Créer la classe " + Echapper(c.nom) + "'></td>" +
+                        "<td><input type='text' class='form-control ars_nom_classe' data-cle='" + cle + "' value='" + Echapper(c.nom) + "' maxlength='300' style='width: 220px;' aria-label='Nom de la classe'></td>" +
+                        "<td>" + niveaux + "</td>" +
+                        "<td><input type='number' min='1' class='form-control ars_max_classe' data-cle='" + cle + "' value='" + (c.effectif_max || "") + "' style='width: 80px;' aria-label='Effectif maximal de la classe " + Echapper(c.nom) + "'></td>" +
+                        "<td>" + Echapper(c.source || "") + "</td>" +
+                        "<td>" + remarque + "</td>" +
+                        "<td>" + (c.cle.charAt(0) === "n" ? "<button type='button' class='btn btn-default btn-xs ars_supprimer_classe' data-cle='" + cle + "' title='Supprimer cette classe' aria-label='Supprimer cette classe'><i class='fa fa-times' aria-hidden='true'></i></button>" : "") + "</td>" +
+                        "</tr>";
+                });
+                $("#ars_corps_classes").html(html || "<tr><td colspan='7' class='text-center text-muted py-4'>Aucune classe : ajoutez-en une.</td></tr>");
+                var actives = Classes_actives();
+                $("#ars_info_classes").text(Pluriel(actives.filter(function (c) {return !c.existante}).length, "classe sera créée", "classes seront créées") +
+                    (actives.some(function (c) {return c.existante}) ? " · " + Pluriel(actives.filter(function (c) {return c.existante}).length, "classe existante complétée", "classes existantes complétées") : "") +
+                    " · du " + Date_fr(Date_iso("debut")) + " au " + Date_fr(Date_iso("fin")));
+                Dessiner_jauges();
+            }
+
+            $("#ars_corps_classes").on("change", ".ars_coche_classe", function () {
+                Get_classe($(this).data("cle")).coche = $(this).prop("checked");
+                Dessiner_classes();
+            });
+            $("#ars_corps_classes").on("input", ".ars_nom_classe", function () {
+                Get_classe($(this).data("cle")).nom = $(this).val();
+            });
+            $("#ars_corps_classes").on("change", ".ars_nom_classe", function () {Dessiner_jauges()});
+            $("#ars_corps_classes").on("input", ".ars_max_classe", function () {
+                var valeur = parseInt($(this).val());
+                Get_classe($(this).data("cle")).effectif_max = valeur > 0 ? valeur : null;
+                Dessiner_jauges();
+            });
+            $("#ars_corps_classes").on("click", ".dropdown-menu", function (e) {e.stopPropagation()});
+            $("#ars_corps_classes").on("change", ".ars_niveau_classe", function () {
+                var classe = Get_classe($(this).data("cle")), idniveau = parseInt($(this).val());
+                classe.niveaux = classe.niveaux.filter(function (id) {return id !== idniveau});
+                if ($(this).prop("checked")) {classe.niveaux.push(idniveau)}
+                $(this).closest(".dropdown").find(".dropdown-toggle").text(Texte_niveaux(classe.niveaux));
+            });
+            $("#ars_corps_classes").on("click", ".ars_supprimer_classe", function () {
+                var cle = $(this).data("cle");
+                etat.classes = etat.classes.filter(function (c) {return c.cle !== cle});
+                Dessiner_classes();
+            });
+            $("#ars_ajouter_classe").on("click", function () {
+                etat.compteur_classes += 1;
+                etat.classes.push({cle: "n" + etat.compteur_classes, id: null, nom: "", niveaux: [], effectif_max: null, existante: false, nbre_eleves: 0, source: "", coche: true});
+                Dessiner_classes();
+                $("#ars_corps_classes .ars_nom_classe").last().trigger("focus");
+            });
+
+            // ---------------------------------------- Étape 3 : Passage des élèves ----------------------------------------
+
+            function Preparer_etape_3() {
+                var reference = Get_reference();
+                $("#ars_entete_reference").text("Classe " + (reference ? reference.libelle_court : ""));
+                $(".ars_entete_nouvelle_niveau").text("Niveau " + Libelle_nouvelle());
+                $(".ars_entete_nouvelle_classe").text("Classe " + Libelle_nouvelle());
+                var cle = JSON.stringify([Parametres(), $("#ars_opt_niveau").prop("checked"), $("#ars_opt_repartir").prop("checked")]);
+                if (cle === etat.cle_eleves) {Dessiner_liste("eleves"); return}
+                $("#ars_corps_3").html("<tr><td colspan='6' class='text-center text-muted py-4'><i class='fa fa-spinner fa-spin margin-r-5' aria-hidden='true'></i>Chargement des élèves...</td></tr>");
+                Poster(URLS.eleves, {parametres: JSON.stringify(Parametres())}).done(function (data) {
+                    etat.cle_eleves = cle;
+                    var niveau_max = Niveau_max(), proposer = $("#ars_opt_niveau").prop("checked");
+                    etat.eleves = [];
+                    var effectifs = Effectifs();
+                    data.eleves.forEach(function (e) {
+                        e.bloque = Boolean(e.deja);
+                        e.sortant = Boolean(e.niveau_ref && e.niveau_ref === niveau_max);
+                        e.niveau = e.niveau_ref ? (proposer ? Niveau_suivant(e.niveau_ref) : e.niveau_ref) : null;
+                        if (e.sortant) {e.niveau = e.niveau_ref}
+                        e.coche = !e.bloque && !e.sortant;
+                        e.classe = e.coche ? Proposer_classe(e.niveau, effectifs, e.classe_ref_nom) : "";
+                        etat.eleves.push(e);
+                    });
+                    var classes_origine = {};
+                    etat.eleves.forEach(function (e) {classes_origine[e.classe_ref_nom] = (classes_origine[e.classe_ref_nom] || 0) + 1});
+                    $("#ars_filtre_classe").html("<option value=''>Toutes les classes (" + etat.eleves.length + ")</option>" +
+                        Object.keys(classes_origine).sort().map(function (nom) {return "<option value='" + Echapper(nom) + "'>" + Echapper(nom) + " (" + classes_origine[nom] + ")</option>"}).join(""));
+                    etat.pages.eleves = 1;
+                    Dessiner_liste("eleves");
+                }).fail(function (data) {
+                    $("#ars_corps_3").html("<tr><td colspan='6' class='text-center text-danger py-4'>" + Echapper(Erreur_ajax(data)) + "</td></tr>");
+                });
+            }
+
+            function Remarques(l, liste) {
+                var html = "";
+                if (l.bloque) {return "<span class='ars_badge neutre'>Déjà affecté : " + Echapper(l.deja) + "</span>"}
+                if (liste === "eleves" && l.sortant && !l.coche) {html += "<span class='ars_badge neutre'>Quitte l'école</span>"}
+                if (liste === "eleves" && !l.niveau_ref) {html += "<span class='ars_badge info'>Niveau inconnu</span>"}
+                if (liste === "nouveaux" && l.scolarite_ref) {html += "<span class='ars_badge info'>Actuellement : " + Echapper(l.scolarite_ref) + "</span>"}
+                if (l.coche) {
+                    if (liste === "eleves" && l.niveau_ref && l.niveau === l.niveau_ref) {html += "<span class='ars_badge alerte'>Maintien en " + Echapper(Nom_niveau(l.niveau)) + "</span>"}
+                    var classe = l.classe ? Get_classe(l.classe) : null;
+                    if (!classe) {html += "<span class='ars_badge alerte'>Classe à choisir</span>"}
+                    else if (l.niveau && classe.niveaux.length && classe.niveaux.indexOf(l.niveau) === -1) {html += "<span class='ars_badge alerte'>Niveau absent de cette classe</span>"}
+                }
+                return html;
+            }
+
+            function Corps(liste) {
+                return liste === "eleves" ? "#ars_corps_3" : "#ars_corps_4";
+            }
+
+            function A_verifier(l, liste) {
+                // Lignes qui demandent une décision : classe à choisir, niveau manquant, maintien, niveau absent de la classe
+                if (l.bloque || !l.coche) {return false}
+                if (!l.classe || !l.niveau) {return true}
+                if (liste === "eleves" && l.niveau_ref && l.niveau === l.niveau_ref) {return true}
+                var classe = Get_classe(l.classe);
+                return Boolean(classe && classe.niveaux.length && classe.niveaux.indexOf(l.niveau) === -1);
+            }
+
+            function Cle_tri(l, cle, liste) {
+                if (cle === "classe_ref") {return Normaliser(l.classe_ref_nom)}
+                if (cle === "niveau") {return NIVEAUX[l.niveau] ? NIVEAUX[l.niveau].index : 9999}
+                if (cle === "classe") {var classe = l.classe ? Get_classe(l.classe) : null; return classe ? Normaliser(classe.nom) : "~"}
+                if (cle === "remarque") {return A_verifier(l, liste) ? 0 : (l.bloque ? 3 : (l.coche ? 1 : 2))}
+                if (cle === "date_naiss") {var morceaux = (l.date_naiss || "").split("/"); return morceaux.length === 3 ? morceaux[2] + morceaux[1] + morceaux[0] : "~"}
+                if (cle === "ville") {return Normaliser(l.ville) || "~"}
+                return Normaliser(l.nom + " " + l.prenom);
+            }
+
+            function Lignes_filtrees(liste) {
+                var recherche = Normaliser($(liste === "eleves" ? "#ars_recherche_3" : "#ars_recherche_4").val());
+                var classe_origine = liste === "eleves" ? $("#ars_filtre_classe").val() : "";
+                var masquer = liste === "eleves" && $("#ars_masquer_3").prop("checked");
+                var a_verifier = $(liste === "eleves" ? "#ars_a_verifier_3" : "#ars_a_verifier_4").prop("checked");
+                var lignes = etat[liste].filter(function (l) {
+                    if (recherche && Normaliser(l.nom + " " + l.prenom).indexOf(recherche) === -1 && Normaliser(l.prenom + " " + l.nom).indexOf(recherche) === -1) {return false}
+                    if (classe_origine && l.classe_ref_nom !== classe_origine) {return false}
+                    if (masquer && !l.coche) {return false}
+                    if (a_verifier && !A_verifier(l, liste)) {return false}
+                    return true;
+                });
+                var tri = etat.tri[liste];
+                return lignes.map(function (l) {return {l: l, cle: Cle_tri(l, tri.cle, liste), nom: Normaliser(l.nom + " " + l.prenom)}}).sort(function (a, b) {
+                    if (a.cle < b.cle) {return -tri.sens}
+                    if (a.cle > b.cle) {return tri.sens}
+                    return a.nom < b.nom ? -1 : (a.nom > b.nom ? 1 : 0);
+                }).map(function (x) {return x.l});
+            }
+
+            function Html_ligne(l, liste) {
+                var id = l.individu, nom = Echapper(l.prenom + " " + l.nom);
+                var classe_select = "<select class='form-control ars_classe_ligne" + (l.coche && !l.classe ? " a_choisir" : "") + "' data-liste='" + liste + "' data-id='" + id + "' aria-label='Classe de " + nom + "'>" + Options_classes(l.classe) + "</select>";
+                var niveau_select = "<select class='form-control ars_niveau_ligne' data-liste='" + liste + "' data-id='" + id + "' aria-label='Niveau de " + nom + "'>" + Options_niveaux(l.niveau) + "</select>";
+                var html = "<tr data-id='" + id + "' class='" + (l.bloque ? "bloque" : (l.coche ? "" : "decoche")) + "'>" +
+                    "<td><input type='checkbox' class='ars_coche_ligne' data-liste='" + liste + "' data-id='" + id + "'" + (l.coche ? " checked" : "") + (l.bloque ? " disabled" : "") + " aria-label='Retenir " + nom + "'></td>" +
+                    "<td><strong>" + Echapper(l.nom) + "</strong> " + Echapper(l.prenom) + "</td>";
+                if (liste === "eleves") {
+                    html += "<td>" + Echapper(l.classe_ref_nom) + (l.niveau_ref && Normaliser(Nom_niveau(l.niveau_ref)) !== Normaliser(l.classe_ref_nom) ? " <span class='text-muted'>· " + Echapper(Nom_niveau(l.niveau_ref)) + "</span>" : "") + "</td>";
+                } else {
+                    html += "<td>" + Echapper(l.date_naiss) + "</td><td>" + Echapper(l.ville) + "</td>";
+                }
+                html += "<td>" + (l.bloque ? "—" : niveau_select) + "</td><td>" + (l.bloque ? "—" : classe_select) + "</td><td class='ars_remarque'>" + Remarques(l, liste) + "</td>";
+                if (liste === "nouveaux") {
+                    html += "<td><button type='button' class='btn btn-default btn-xs ars_retirer' data-id='" + id + "' title='Retirer de la liste' aria-label='Retirer " + nom + " de la liste'><i class='fa fa-times' aria-hidden='true'></i></button></td>";
+                }
+                return html + "</tr>";
+            }
+
+            function Maj_ligne(liste, id) {
+                // Mise à jour de la seule ligne modifiée : le focus et la position dans la page sont conservés
+                var l = Get_ligne(liste, id), $tr = $(Corps(liste)).find("tr[data-id='" + id + "']");
+                if (!l || !$tr.length) {return}
+                $tr.attr("class", l.bloque ? "bloque" : (l.coche ? "" : "decoche"));
+                $tr.find(".ars_coche_ligne").prop("checked", l.coche);
+                $tr.find(".ars_niveau_ligne").val(l.niveau ? String(l.niveau) : "");
+                $tr.find(".ars_classe_ligne").val(l.classe || "").toggleClass("a_choisir", Boolean(l.coche && !l.classe));
+                $tr.find(".ars_remarque").html(Remarques(l, liste));
+                Dessiner_compteur(liste);
+                Dessiner_jauges();
+            }
+
+            function Maj_entetes_tri(liste) {
+                var tri = etat.tri[liste];
+                $(".ars_tri[data-liste='" + liste + "']").each(function () {
+                    var actif = $(this).data("cle") === tri.cle;
+                    $(this).closest("th").attr("aria-sort", actif ? (tri.sens === 1 ? "ascending" : "descending") : "none");
+                    $(this).find("i").attr("class", "fa " + (actif ? (tri.sens === 1 ? "fa-sort-asc" : "fa-sort-desc") : "fa-sort"));
+                });
+            }
+
+            function Dessiner_liste(liste) {
+                var lignes = Lignes_filtrees(liste);
+                var nbre_pages = Math.max(1, Math.ceil(lignes.length / PAR_PAGE));
+                etat.pages[liste] = Math.min(etat.pages[liste], nbre_pages);
+                var debut = (etat.pages[liste] - 1) * PAR_PAGE;
+                var html = lignes.slice(debut, debut + PAR_PAGE).map(function (l) {return Html_ligne(l, liste)}).join("");
+                var colonnes = liste === "eleves" ? 6 : 8;
+                $(Corps(liste)).html(html || "<tr><td colspan='" + colonnes + "' class='text-center text-muted py-4'>Aucun élève à afficher.</td></tr>");
+                Maj_entetes_tri(liste);
+
+                // Pagination
+                var $pagination = $(liste === "eleves" ? "#ars_pagination_3" : "#ars_pagination_4").empty();
+                if (lignes.length) {
+                    $pagination.append("<span class='text-muted mr-auto' style='font-size: 14px;'>" + (debut + 1) + " – " + Math.min(debut + PAR_PAGE, lignes.length) + " sur " + lignes.length + "</span>");
+                    if (nbre_pages > 1) {
+                        var $groupe = $("<div class='btn-group btn-group-sm' role='group' aria-label='Pages'></div>");
+                        for (var page = 1; page <= nbre_pages; page++) {
+                            $groupe.append("<button type='button' class='btn " + (page === etat.pages[liste] ? "btn-primary" : "btn-default") + " ars_page' data-liste='" + liste + "' data-page='" + page + "'" + (page === etat.pages[liste] ? " aria-current='page'" : "") + ">" + page + "</button>");
+                        }
+                        $pagination.append($groupe);
+                    }
+                }
+
+                // Sélection en lot de la classe
+                $(".ars_select_lot[data-liste='" + liste + "']").html(Options_classes("", "Choisir une classe..."));
+                Dessiner_compteur(liste);
+                Dessiner_jauges();
+            }
+
+            function Dessiner_compteur(liste) {
+                var lignes = etat[liste];
+                var cochees = lignes.filter(function (l) {return l.coche && !l.bloque});
+                var a_choisir = cochees.filter(function (l) {return !l.classe}).length;
+                var html = "<span><span class='valeur'>" + cochees.length + "</span> " + (liste === "eleves" ? (cochees.length > 1 ? "élèves passent dans la nouvelle année" : "élève passe dans la nouvelle année") : (cochees.length > 1 ? "nouveaux élèves retenus" : "nouvel élève retenu")) + "</span>";
+                if (liste === "eleves") {
+                    var maintiens = cochees.filter(function (l) {return l.niveau_ref && l.niveau === l.niveau_ref}).length;
+                    var sortants = lignes.filter(function (l) {return !l.coche && !l.bloque}).length;
+                    var deja = lignes.filter(function (l) {return l.bloque}).length;
+                    if (maintiens) {html += "<span>· " + Pluriel(maintiens, "maintien") + "</span>"}
+                    if (sortants) {html += "<span>· " + Pluriel(sortants, "élève non retenu", "élèves non retenus") + "</span>"}
+                    if (deja) {html += "<span>· " + Pluriel(deja, "déjà affecté", "déjà affectés") + "</span>"}
+                }
+                if (a_choisir) {html += "<span class='alerte'>· " + Pluriel(a_choisir, "classe à choisir", "classes à choisir") + "</span>"}
+                var a_verifier = lignes.filter(function (l) {return A_verifier(l, liste)}).length;
+                if (a_verifier) {html += "<span class='alerte'>· " + Pluriel(a_verifier, "ligne à vérifier", "lignes à vérifier") + "</span>"}
+                $(liste === "eleves" ? "#ars_compteur_3" : "#ars_compteur_4").html(html);
+            }
+
+            function Get_ligne(liste, id) {
+                return etat[liste].find(function (l) {return l.individu === id}) || null;
+            }
+
+            $(document).on("change", ".ars_coche_ligne", function () {
+                var liste = $(this).data("liste"), ligne = Get_ligne(liste, $(this).data("id"));
+                ligne.coche = $(this).prop("checked");
+                if (ligne.coche && !ligne.classe) {
+                    if (ligne.sortant && !ligne.niveau) {ligne.niveau = ligne.niveau_ref}
+                    ligne.classe = Proposer_classe(ligne.niveau, Effectifs(), ligne.classe_ref_nom);
+                }
+                Maj_ligne(liste, ligne.individu);
+            });
+            $(document).on("change", ".ars_niveau_ligne", function () {
+                var liste = $(this).data("liste"), ligne = Get_ligne(liste, $(this).data("id"));
+                ligne.niveau = parseInt($(this).val()) || null;
+                var classe = ligne.classe ? Get_classe(ligne.classe) : null;
+                if (!classe || (ligne.niveau && classe.niveaux.length && classe.niveaux.indexOf(ligne.niveau) === -1)) {
+                    ligne.classe = "";
+                    ligne.classe = Proposer_classe(ligne.niveau, Effectifs(), ligne.classe_ref_nom);
+                }
+                Maj_ligne(liste, ligne.individu);
+            });
+            $(document).on("change", ".ars_classe_ligne", function () {
+                var liste = $(this).data("liste"), ligne = Get_ligne(liste, $(this).data("id"));
+                ligne.classe = $(this).val();
+                if (ligne.classe && !ligne.coche) {ligne.coche = true}
+                Maj_ligne(liste, ligne.individu);
+            });
+            $(document).on("click", ".ars_tri", function () {
+                var liste = $(this).data("liste"), cle = $(this).data("cle"), tri = etat.tri[liste];
+                etat.tri[liste] = {cle: cle, sens: tri.cle === cle ? -tri.sens : 1};
+                etat.pages[liste] = 1;
+                Dessiner_liste(liste);
+            });
+            $(document).on("change", ".ars_tout_cocher", function () {
+                var liste = $(this).data("liste"), coche = $(this).prop("checked"), effectifs = Effectifs();
+                Lignes_filtrees(liste).forEach(function (l) {
+                    if (l.bloque) {return}
+                    l.coche = coche;
+                    if (coche && !l.classe) {
+                        if (l.sortant && !l.niveau) {l.niveau = l.niveau_ref}
+                        l.classe = Proposer_classe(l.niveau, effectifs, l.classe_ref_nom);
+                    }
+                });
+                $(this).prop("checked", false);
+                Dessiner_liste(liste);
+            });
+            $(".ars_select_lot").on("change", function () {
+                var liste = $(this).data("liste"), cle = $(this).val();
+                if (!cle) {return}
+                var nbre = 0;
+                Lignes_filtrees(liste).forEach(function (l) {if (l.coche && !l.bloque) {l.classe = cle; nbre += 1}});
+                toastr.success(Pluriel(nbre, "élève placé", "élèves placés") + " en " + Get_classe(cle).nom);
+                Dessiner_liste(liste);
+            });
+            $(document).on("click", ".ars_page", function () {
+                var liste = $(this).data("liste");
+                etat.pages[liste] = parseInt($(this).data("page"));
+                Dessiner_liste(liste);
+            });
+            $("#ars_filtre_classe, #ars_masquer_3, #ars_a_verifier_3").on("change", function () {etat.pages.eleves = 1; Dessiner_liste("eleves")});
+            $("#ars_a_verifier_4").on("change", function () {etat.pages.nouveaux = 1; Dessiner_liste("nouveaux")});
+            $("#ars_recherche_3").on("input", function () {etat.pages.eleves = 1; Dessiner_liste("eleves")});
+            $("#ars_recherche_4").on("input", function () {etat.pages.nouveaux = 1; Dessiner_liste("nouveaux")});
+
+            // ---------------------------------------- Étape 4 : Nouveaux élèves ----------------------------------------
+
+            function Preparer_etape_4() {
+                $(".ars_entete_nouvelle_niveau").text("Niveau " + Libelle_nouvelle());
+                $(".ars_entete_nouvelle_classe").text("Classe " + Libelle_nouvelle());
+                // Années de naissance proposées : 2 à 15 ans à la rentrée, 6 ans par défaut
+                var annee_rentree = parseInt((Date_iso("debut") || String(new Date().getFullYear())).substr(0, 4));
+                if ($("#ars_annee_naiss").data("rentree") !== annee_rentree) {
+                    var html = "";
+                    for (var age = 2; age <= 15; age++) {html += "<option value='" + (annee_rentree - age) + "'" + (age === 6 ? " selected" : "") + ">" + (annee_rentree - age) + " (" + age + " ans)</option>"}
+                    $("#ars_annee_naiss").html(html).data("rentree", annee_rentree);
+                }
+                // Niveau proposé par défaut : premier niveau de l'école
+                // École d'origine : l'école préparée n'est pas proposée
+                $("#ars_ecole_source option").each(function () {$(this).prop("disabled", $(this).val() !== "" && $(this).val() === $("#ars_ecole").val())});
+                if ($("#ars_ecole_source").val() === $("#ars_ecole").val()) {$("#ars_ecole_source").val("")}
+                if (!$("#ars_niveau_source").children().length) {
+                    $("#ars_niveau_source").html("<option value=''>Dernier niveau de l'école</option>" + CONFIG.niveaux.map(function (n) {return "<option value='" + n.id + "'>" + Echapper(n.nom) + "</option>"}).join(""));
+                }
+                if (!$("#ars_niveau_nouveaux").data("initialise")) {
+                    var premier = Niveaux_ecole_tries()[0] || null;
+                    $("#ars_niveau_nouveaux").html(Options_niveaux(premier)).data("initialise", true);
+                }
+                if (!etat.villes) {
+                    etat.villes = [];
+                    Poster(URLS.villes, {}).done(function (data) {
+                        etat.villes = data.villes;
+                        $("#ars_liste_villes").html(data.villes.map(function (ville) {return "<option value='" + Echapper(ville) + "'>"}).join(""));
+                    });
+                }
+                $("#ars_bloc_nouveaux").toggle(etat.nouveaux.length > 0);
+                if (etat.nouveaux.length) {Dessiner_liste("nouveaux")}
+            }
+
+            function Choisir_onglet(onglet) {
+                etat.onglet = onglet;
+                $(".ars_sources button").each(function () {$(this).attr("aria-selected", $(this).data("source") === onglet ? "true" : "false")});
+                $(".ars_bloc_source").each(function () {$(this).toggle(String($(this).data("source")).split(" ").indexOf(onglet) !== -1)});
+                $("#ars_message_recherche").empty();
+            }
+            $(".ars_sources button").on("click", function () {Choisir_onglet($(this).data("source"))});
+
+            $("#ars_rechercher").on("click", function () {
+                var p = Parametres();
+                p.source = etat.onglet;
+                p.annees = [$("#ars_annee_naiss").val()];
+                p.idactivite = $("#ars_activite").val();
+                p.idecole_source = $("#ars_ecole_source").val();
+                p.idniveau_source = $("#ars_niveau_source").val();
+                p.texte = $("#ars_liste_noms").val();
+                p.villes = etat.onglet === "liste" ? [] : $("#ars_villes").val().split(",").map(function (v) {return v.trim()}).filter(Boolean);
+                p.exclure = etat.eleves.map(function (e) {return e.individu});
+                var $bouton = $(this).prop("disabled", true);
+                Poster(URLS.nouveaux, {parametres: JSON.stringify(p)}).done(function (data) {
+                    var niveau = parseInt($("#ars_niveau_nouveaux").val()) || null, effectifs = Effectifs();
+                    var deja_listes = {}, ajoutes = 0;
+                    etat.nouveaux.forEach(function (l) {deja_listes[l.individu] = true});
+                    data.lignes.forEach(function (l) {
+                        if (deja_listes[l.individu]) {return}
+                        l.niveau = niveau;
+                        l.coche = true;
+                        l.bloque = false;
+                        l.nouveau = true;
+                        l.classe = Proposer_classe(niveau, effectifs);
+                        etat.nouveaux.push(l);
+                        ajoutes += 1;
+                    });
+                    etat.nouveaux.sort(function (a, b) {return Normaliser(a.nom + " " + a.prenom).localeCompare(Normaliser(b.nom + " " + b.prenom))});
+                    var messages = [(data.info_source ? data.info_source + " : " : "") + Pluriel(ajoutes, "élève ajouté", "élèves ajoutés") + " à la liste"];
+                    if (data.lignes.length - ajoutes) {messages.push(Pluriel(data.lignes.length - ajoutes, "élève était déjà dans la liste", "élèves étaient déjà dans la liste"))}
+                    if (data.nbre_deja) {messages.push(Pluriel(data.nbre_deja, "individu déjà affecté", "individus déjà affectés") + " à une école en " + Libelle_nouvelle() + ", écarté" + (data.nbre_deja > 1 ? "s" : ""))}
+                    var html = "<div class='alert alert-light border py-2'>" + Echapper(messages.join(" · ")) + "</div>";
+                    if (data.non_trouves.length || data.ambigus.length) {
+                        html += "<div class='ars_avertissement'>" +
+                            (data.non_trouves.length ? "<div><strong>Non trouvés :</strong> " + Echapper(data.non_trouves.join(", ")) + "</div>" : "") +
+                            (data.ambigus.length ? "<div><strong>Plusieurs individus possibles :</strong> " + Echapper(data.ambigus.join(", ")) + "</div>" : "") + "</div>";
+                    }
+                    $("#ars_message_recherche").html(html);
+                    $("#ars_bloc_nouveaux").toggle(etat.nouveaux.length > 0);
+                    Dessiner_liste("nouveaux");
+                }).fail(Erreur_ajax).always(function () {$bouton.prop("disabled", false)});
+            });
+
+            $("#ars_corps_4").on("click", ".ars_retirer", function () {
+                var id = $(this).data("id");
+                etat.nouveaux = etat.nouveaux.filter(function (l) {return l.individu !== id});
+                $("#ars_bloc_nouveaux").toggle(etat.nouveaux.length > 0);
+                Dessiner_liste("nouveaux");
+            });
+            $("#ars_vider_nouveaux").on("click", function () {
+                etat.nouveaux = [];
+                $("#ars_bloc_nouveaux").hide();
+                $("#ars_message_recherche").empty();
+                Dessiner_jauges();
+            });
+
+            // ---------------------------------------- Jauges ----------------------------------------
+
+            function Jauges_repliees() {
+                if (etat.jauges_repliees !== null) {return etat.jauges_repliees}
+                try {
+                    var memoire = window.localStorage.getItem("ars_jauges_repliees");
+                    if (memoire !== null) {return memoire === "1"}
+                } catch (e) {}
+                return Classes_actives().length > 8;
+            }
+
+            function Dessiner_jauges() {
+                var $jauges = $("#ars_jauges").empty();
+                if (etat.etape < 2 || etat.etape > 5) {return}
+                var effectifs = Effectifs(), actives = Classes_actives(), total = 0, depassements = 0;
+                var $liste = $("<div class='ars_jauges_liste' id='ars_jauges_liste'></div>");
+                actives.forEach(function (c) {
+                    var n = effectifs[c.cle], max = c.effectif_max;
+                    total += n;
+                    if (max && n > max) {depassements += 1}
+                    var $jauge = $("<div class='ars_jauge'></div>").toggleClass("depassement", Boolean(max && n > max));
+                    $jauge.append($("<span class='libelle'></span>").text(c.nom || "Sans nom").attr("title", c.nom || "")).append($("<span class='valeur'></span>").text(n + (max ? "/" + max : "")));
+                    $jauge.append("<span class='fond'>" + (max ? "<span class='barre' style='width: " + Math.min(100, Math.round(100 * n / max)) + "%'></span>" : "") + "</span>");
+                    $liste.append($jauge);
+                });
+                var sans_classe = etat.eleves.concat(etat.nouveaux).filter(function (l) {return l.coche && !l.bloque && !l.classe}).length;
+                var repliees = Jauges_repliees();
+                var resume = Pluriel(actives.length, "classe") + " · " + Pluriel(total, "élève");
+                var alertes = [];
+                if (depassements) {alertes.push(Pluriel(depassements, "dépassement"))}
+                if (sans_classe) {alertes.push(sans_classe + " sans classe")}
+                var $entete = $("<button type='button' class='ars_basculer_jauges' aria-controls='ars_jauges_liste'></button>").attr("aria-expanded", repliees ? "false" : "true");
+                $entete.append("<i class='fa " + (repliees ? "fa-chevron-right" : "fa-chevron-down") + "' aria-hidden='true'></i>").append($("<span></span>").text("Effectifs : " + resume));
+                if (alertes.length) {$entete.append($("<span class='alerte'></span>").text("· " + alertes.join(" · ")))}
+                $jauges.append($entete).append($liste.toggle(!repliees));
+            }
+
+            $("#ars_jauges").on("click", ".ars_basculer_jauges", function () {
+                etat.jauges_repliees = !Jauges_repliees();
+                try {window.localStorage.setItem("ars_jauges_repliees", etat.jauges_repliees ? "1" : "0")} catch (e) {}
+                Dessiner_jauges();
+            });
+
+            // ---------------------------------------- Étape 5 : Vérification ----------------------------------------
+
+            function Lignes_a_enregistrer() {
+                return etat.eleves.concat(etat.nouveaux).filter(function (l) {return l.coche && !l.bloque});
+            }
+
+            function Dessiner_verification() {
+                var lignes = Lignes_a_enregistrer(), effectifs = Effectifs(), actives = Classes_actives();
+                var passages = lignes.filter(function (l) {return !l.nouveau}), nouveaux = lignes.filter(function (l) {return l.nouveau});
+                var maintiens = passages.filter(function (l) {return l.niveau_ref && l.niveau === l.niveau_ref}).length;
+                var non_retenus = etat.eleves.filter(function (l) {return !l.coche && !l.bloque}).length;
+                var sans_classe = lignes.filter(function (l) {return !l.classe});
+                var hors_niveau = lignes.filter(function (l) {var c = l.classe ? Get_classe(l.classe) : null; return c && l.niveau && c.niveaux.length && c.niveaux.indexOf(l.niveau) === -1});
+                var depassements = actives.filter(function (c) {return c.effectif_max && effectifs[c.cle] > c.effectif_max});
+                var creees = actives.filter(function (c) {return !c.existante}).length, existantes = actives.length - creees;
+
+                function Kpi(libelle, valeur, attention) {
+                    return "<div class='ars_kpi" + (attention ? " attention" : "") + "'><div class='libelle'>" + libelle + "</div><div class='valeur'>" + valeur + "</div></div>";
+                }
+                var html = "<div class='ars_kpis'>" +
+                    Kpi("Classes créées", creees + (existantes ? " <span style='font-size: 14px; font-weight: 400;'>+ " + Pluriel(existantes, "existante") + "</span>" : "")) +
+                    Kpi("Élèves affectés", lignes.length) +
+                    Kpi("Passages", passages.length) +
+                    Kpi("Maintiens", maintiens) +
+                    Kpi("Nouveaux élèves", nouveaux.length) +
+                    Kpi("Élèves non retenus", non_retenus) +
+                    (sans_classe.length ? Kpi("Sans classe", sans_classe.length, true) : "") +
+                    "</div>";
+
+                var points = [];
+                depassements.forEach(function (c) {points.push(Echapper(c.nom) + " : " + effectifs[c.cle] + " élèves pour " + c.effectif_max + " places maximum.")});
+                if (sans_classe.length) {points.push(Pluriel(sans_classe.length, "élève coché n'a", "élèves cochés n'ont") + " pas de classe : " + (sans_classe.length > 1 ? "ils seront inscrits" : "il sera inscrit") + " à l'école sans classe (" + Echapper(sans_classe.slice(0, 5).map(function (l) {return l.nom + " " + l.prenom}).join(", ")) + (sans_classe.length > 5 ? "..." : "") + "). <a href='#' class='ars_aller' data-etape='" + (sans_classe[0].nouveau ? 4 : 3) + "'>Corriger</a>")}
+                if (hors_niveau.length) {points.push(Pluriel(hors_niveau.length, "élève est placé", "élèves sont placés") + " dans une classe qui n'a pas son niveau.")}
+                if (points.length) {
+                    html += "<div class='ars_avertissement'><strong>" + Pluriel(points.length, "point à vérifier", "points à vérifier") + "</strong><ul>" + points.map(function (p) {return "<li>" + p + "</li>"}).join("") + "</ul></div>";
+                }
+
+                html += "<fieldset class='ars_rubrique'><legend>Effectifs par classe</legend><div class='table-responsive mb-3'><table class='table table-sm ars_table'><thead><tr>" +
+                    "<th scope='col'>Classe</th><th scope='col'>Niveaux</th><th scope='col'>Effectif</th><th scope='col' style='width: 180px;'>Remplissage</th><th scope='col'>Répartition</th></tr></thead><tbody>";
+                actives.forEach(function (c) {
+                    var n = effectifs[c.cle], max = c.effectif_max, repartition = {};
+                    lignes.forEach(function (l) {if (l.classe === c.cle) {var nom = Nom_niveau(l.niveau) || "Sans niveau"; repartition[nom] = (repartition[nom] || 0) + 1}});
+                    var detail = Object.keys(repartition).map(function (nom) {return repartition[nom] + " " + nom}).join(" · ");
+                    if (c.existante && c.nbre_eleves) {detail += (detail ? " · " : "") + Pluriel(c.nbre_eleves, "élève déjà inscrit", "élèves déjà inscrits")}
+                    html += "<tr><td><strong>" + Echapper(c.nom) + "</strong>" + (c.existante ? " <span class='ars_badge succes'>Existante</span>" : "") + "</td><td>" + Echapper(Texte_niveaux(c.niveaux)) + "</td>" +
+                        "<td" + (max && n > max ? " style='color: #8a4b00; font-weight: 600;'" : "") + ">" + n + (max ? " / " + max : "") + "</td>" +
+                        "<td>" + (max ? "<span class='ars_jauge" + (n > max ? " depassement" : "") + "'><span class='fond'><span class='barre' style='width: " + Math.min(100, Math.round(100 * n / max)) + "%'></span></span></span>" : "<span class='text-muted'>—</span>") + "</td>" +
+                        "<td>" + Echapper(detail) + "</td></tr>";
+                });
+                html += "</tbody></table></div></fieldset>";
+
+                html += "<fieldset class='ars_rubrique'><legend>Ce qui sera enregistré</legend><ul class='mb-0'>" +
+                    "<li>" + Pluriel(creees, "classe créée", "classes créées") + " pour l'année du " + Date_fr(Date_iso("debut")) + " au " + Date_fr(Date_iso("fin")) + (existantes ? " ; " + Pluriel(existantes, "classe existante complétée", "classes existantes complétées") : "") + ".</li>" +
+                    "<li>" + Pluriel(lignes.length, "étape de scolarité créée", "étapes de scolarité créées") + " (une par élève, avec son niveau et sa classe).</li>" +
+                    "<li>Rien n'est modifié dans l'année de référence : les élèves non retenus gardent leur scolarité passée.</li></ul></fieldset>";
+
+                var exclus = etat.eleves.filter(function (l) {return !l.coche || l.bloque}).sort(function (a, b) {return Normaliser(a.nom + " " + a.prenom).localeCompare(Normaliser(b.nom + " " + b.prenom))});
+                if (exclus.length) {
+                    html += "<fieldset class='ars_rubrique'><legend>Élèves non inscrits sur la nouvelle année (" + exclus.length + ")</legend>" +
+                        "<p class='text-muted mb-2' style='font-size: 14px;'>Élèves de l'année de référence qui ne seront pas inscrits dans l'école : sortants, élèves décochés ou déjà affectés ailleurs. <a href='#' class='ars_aller' data-etape='3'>Modifier</a></p>" +
+                        "<ul class='ars_liste_noms'>" + exclus.map(function (l) {
+                            var motif = l.bloque ? "déjà affecté" : (l.sortant ? "sortant" : "décoché");
+                            return "<li><strong>" + Echapper(l.nom) + "</strong> " + Echapper(l.prenom) + " <span class='text-muted'>· " + Echapper(l.classe_ref_nom) + " · " + motif + "</span></li>";
+                        }).join("") + "</ul></fieldset>";
+                }
+                $("#ars_verification").html(html);
+                $("#ars_bouton_enregistrer").prop("disabled", !lignes.length);
+            }
+
+            $("#ars_verification").on("click", ".ars_aller", function (e) {
+                e.preventDefault();
+                Aller_etape(parseInt($(this).data("etape")));
+            });
+
+            // ---------------------------------------- Enregistrement ----------------------------------------
+
+            $("#ars_bouton_enregistrer").on("click", function () {
+                var lignes = Lignes_a_enregistrer();
+                if (!lignes.length) {toastr.error("Cochez au moins un élève"); return}
+                var p = Parametres();
+                p.classes = Classes_actives().map(function (c) {return {cle: c.cle, id: c.id, nom: c.nom, niveaux: c.niveaux, effectif_max: c.effectif_max, existante: c.existante, coche: true}});
+                p.eleves = lignes.map(function (l) {return {individu: l.individu, niveau: l.niveau, classe: l.classe, nouveau: Boolean(l.nouveau)}});
+                var $bouton = $(this).prop("disabled", true);
+                $bouton.find("i").attr("class", "fa fa-spinner fa-spin margin-r-5");
+                Poster(URLS.enregistrer, {parametres: JSON.stringify(p)}).done(function (data) {
+                    etat.modifie = false;
+                    etat.compte_rendu = data;
+                    Dessiner_compte_rendu(data);
+                    Aller_etape(6);
+                }).fail(Erreur_ajax).always(function () {
+                    $bouton.prop("disabled", false).find("i").attr("class", "fa fa-check margin-r-5");
+                });
+            });
+
+            function Dessiner_compte_rendu(data) {
+                var html = "<div class='ars_succes'><i class='fa fa-check-circle' aria-hidden='true'></i><div>" +
+                    "<h4 id='ars_titre_6' class='mb-1'>La rentrée " + Echapper(data.annee) + " est enregistrée</h4>" +
+                    "<div class='text-muted'>" + Echapper(data.ecole) + "</div></div></div>" +
+                    "<div class='ars_kpis'>" +
+                    "<div class='ars_kpi'><div class='valeur'>" + data.nbre + "</div><div class='libelle'>étapes de scolarité créées</div></div>" +
+                    "<div class='ars_kpi'><div class='valeur'>" + data.classes_creees.length + "</div><div class='libelle'>classes créées</div></div>" +
+                    (data.nbre_ignores ? "<div class='ars_kpi attention'><div class='valeur'>" + data.nbre_ignores + "</div><div class='libelle'>élèves ignorés (affectés entre-temps)</div></div>" : "") +
+                    "</div>" +
+                    "<div class='d-flex flex-wrap' style='gap: 10px;'>" +
+                    "<a class='btn btn-primary' href='" + Echapper(data.url_classes) + "'><i class='fa fa-graduation-cap margin-r-5' aria-hidden='true'></i>Voir les inscriptions scolaires</a>" +
+                    "<button type='button' class='btn btn-default' id='ars_exporter'><i class='fa fa-file-excel-o margin-r-5' aria-hidden='true'></i>Exporter le compte rendu (Excel)</button>" +
+                    "<a class='btn btn-default' href='{% url 'assistant_rentree_scolaire' %}'><i class='fa fa-refresh margin-r-5' aria-hidden='true'></i>Préparer une autre école</a>" +
+                    "<button type='button' class='btn btn-outline-danger ars_annuler_lot'>Annuler cette rentrée</button></div>";
+                $("#ars_compte_rendu").html(html);
+                $("#ars_bandeau_lot").remove();
+            }
+
+            $("#ars_compte_rendu").on("click", "#ars_exporter", function () {
+                Poster(URLS.excel, {compte_rendu: JSON.stringify(etat.compte_rendu)}).done(function (data) {window.location.href = data.nom_fichier}).fail(Erreur_ajax);
+            });
+
+            $(document).on("click", ".ars_annuler_lot", function () {
+                bootbox.dialog({
+                    title: "Annuler la rentrée",
+                    message: "Confirmez-vous la suppression des étapes de scolarité et des classes créées par la dernière rentrée enregistrée ?",
+                    buttons: {
+                        ok: {label: "<i class='fa fa-check'></i> Supprimer", className: "btn-primary", callback: function () {
+                            Poster(URLS.annuler, {}).done(function (data) {
+                                toastr.success(Pluriel(data.nbre_scolarites, "étape de scolarité supprimée", "étapes de scolarité supprimées") + " · " + Pluriel(data.nbre_classes, "classe supprimée", "classes supprimées"));
+                                $("#ars_bandeau_lot").remove();
+                                $(".ars_annuler_lot").prop("disabled", true).text("Rentrée annulée");
+                            }).fail(Erreur_ajax);
+                        }},
+                        cancel: {label: "<i class='fa fa-ban'></i> Annuler", className: "btn-danger"}
+                    }
+                });
+            });
+
+            // ---------------------------------------- Avertissement avant de quitter la page ----------------------------------------
+
+            window.addEventListener("beforeunload", function (e) {
+                if (etat.modifie) {e.preventDefault(); e.returnValue = ""}
+            });
+
+            // ---------------------------------------- Initialisation ----------------------------------------
+
+            Choisir_onglet("naissance");
+            Aller_etape(1);
+            initialisation = false;
+            if ($("#ars_ecole option").length === 2) {$("#ars_ecole").val($("#ars_ecole option").eq(1).val()).trigger("change")}
+        });
+    </script>
+{% endblock scripts %}
