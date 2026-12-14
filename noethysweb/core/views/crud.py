@@ -18,7 +18,7 @@ from django.http import HttpResponseRedirect
 from django.forms import Form
 from core.views.base import CustomView
 from core.views.mydatatableview import MyDatatableView, MyMultipleDatatableView
-from core.utils import utils_texte, utils_historique, utils_dates, utils_formule_filtres
+from core.utils import utils_texte, utils_historique, utils_dates, utils_formule_filtres, utils_label_filtres
 
 # Champs dont seuls les 4 derniers caractères sont mémorisés dans l'historique et les logs
 CHAMPS_IBAN = ("iban", "dft_iban")
@@ -89,6 +89,13 @@ class Liste_commun():
                 dict_filtre = json.loads(item.parametres)
                 dict_filtre.update({"idfiltre": item.pk, "numero": numero})
                 self.filtres_liste.append(dict_filtre)
+
+            # Libellés des filtres spéciaux recalculés (noms des activités, écoles... à jour)
+            noms = utils_label_filtres.Noms(self.filtres_liste)
+            for dict_filtre in self.filtres_liste:
+                labels = utils_label_filtres.Get_label_filtre(dict_filtre, noms)
+                if labels:
+                    dict_filtre["label_filtre"], dict_filtre["label_detail"] = labels
 
         # Conversion en filtre Q
         if mode == "Q":
@@ -320,8 +327,8 @@ class Liste_commun():
                 arbre = self.Get_arbre_formule()
                 if not arbre:
                     return reduce(operator.and_, conditions_filtres, Q())
-                # Un filtre sans condition est toujours vrai
-                return utils_formule_filtres.Evaluer(arbre, feuille=lambda numero: conditions_filtres[numero - 1] or Q(pk__isnull=False), et=operator.and_, ou=operator.or_)
+                # Un filtre sans condition est neutre : toujours vrai, y compris sous un NON
+                return utils_formule_filtres.Evaluer(arbre, feuille=lambda numero: conditions_filtres[numero - 1] or None, et=operator.and_, ou=operator.or_, non=operator.inv, vrai=Q(pk__isnull=False))
 
             return conditions
         else:

@@ -46,7 +46,7 @@
             </select>
         {% endif %}
         {% for filtre in filtres_liste %}
-            <span class="nw-chip" title="{{ filtre.label_filtre }}">
+            <span class="nw-chip" title="{{ filtre.label_detail|default:filtre.label_filtre }}">
                 <button type="button" class="nw-chip-label" onclick="modifier_filtrer({{ filtre.idfiltre }})" aria-label="Modifier le filtre : {{ filtre.label_filtre }}">
                     <span class="nw-chip-num" title="Filtre n°{{ filtre.numero }}">{{ filtre.numero }}</span><i class="fa fa-filter" aria-hidden="true"></i><span>{{ filtre.label_filtre }}</span>
                 </button>
@@ -64,12 +64,12 @@
                 <div class="nw-formule-ligne">
                     <label for="nw_formule_filtres"><i class="fa fa-calculator" aria-hidden="true"></i> Formule</label>
                     <input type="text" id="nw_formule_filtres" value="{{ formule_filtres }}" maxlength="300" autocomplete="off" spellcheck="false"
-                           placeholder="1 ET (2 OU 3)" data-nbre-filtres="{{ filtres_liste|length }}" aria-describedby="nw_formule_message nw_formule_aide"
+                           placeholder="1 ET NON (2 OU 3)" data-nbre-filtres="{{ filtres_liste|length }}" aria-describedby="nw_formule_message nw_formule_aide"
                            oninput="nw_verifier_formule_filtres()" onkeydown="if (event.key === 'Enter') {event.preventDefault(); nw_appliquer_formule_filtres()}">
                     <button type="button" class="btn btn-primary btn-sm" onclick="nw_appliquer_formule_filtres()">Appliquer</button>
                 </div>
                 <div id="nw_formule_message" class="nw-formule-message" role="status" aria-live="polite"></div>
-                <small id="nw_formule_aide" class="nw-formule-aide">Utilisez les numéros des filtres avec <code>ET</code>, <code>OU</code> et des parenthèses. Exemple : <code>1 ET (2 OU 3)</code></small>
+                <small id="nw_formule_aide" class="nw-formule-aide">Utilisez les numéros des filtres avec <code>ET</code>, <code>OU</code>, <code>NON</code> et des parenthèses. Exemple : <code>1 ET NON (2 OU 3)</code></small>
             </div>
         {% endif %}
     </div>

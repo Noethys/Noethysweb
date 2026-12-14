@@ -3,12 +3,15 @@
 #  Noethysweb, application de gestion multi-activités.
 #  Distribué sous licence GNU GPL.
 
-""" Formule avancée des filtres de liste : 1 ET (2 OU 3)
+""" Formule avancée des filtres de liste : 1 ET (2 OU NON 3)
 
 Une formule est représentée par un arbre :
     ["F", n]                 -> filtre n
     ["ET", [enfant, ...]]    -> tous les enfants
     ["OU", [enfant, ...]]    -> au moins un enfant
+    ["NON", enfant]          -> inverse de l'enfant
+
+Priorités : NON, puis ET, puis OU. Ainsi NON 1 ET 2 OU 3 se lit ((NON 1) ET 2) OU 3.
 
 L'arbre saisi par l'utilisateur contient les numéros affichés sur les pastilles (1, 2, 3...).
 L'arbre enregistré contient les ID des filtres (FiltreListe.idfiltre) : ainsi la suppression ou l'ajout
@@ -20,7 +23,7 @@ import re, json
 from functools import reduce
 
 LONGUEUR_MAX = 300
-REGEX_JETON = re.compile(r"\d+|ET(?![A-Z])|OU(?![A-Z])|\(|\)")
+REGEX_JETON = re.compile(r"\d+|ET(?![A-Z])|OU(?![A-Z])|NON(?![A-Z])|\(|\)")
 
 
 class ErreurFormule(ValueError):
@@ -57,6 +60,8 @@ def Analyser(texte="", nbre_filtres=0):
     def Primaire():
         jeton = Suivant()
         position[0] += 1
+        if jeton == "NON":
+            return ["NON", Primaire()]
         if jeton == "(":
             noeud = Expression_ou()
             if Suivant() != ")":
@@ -100,6 +105,8 @@ def Est_valide(arbre):
         return False
     if arbre[0] == "F":
         return isinstance(arbre[1], int)
+    if arbre[0] == "NON":
+        return Est_valide(arbre[1])
     if arbre[0] in ("ET", "OU") and isinstance(arbre[1], list) and arbre[1]:
         return all(Est_valide(enfant) for enfant in arbre[1])
     return False
@@ -112,6 +119,10 @@ def Convertir(arbre, fonction):
     if arbre[0] == "F":
         valeur = fonction(arbre[1])
         return None if valeur is None else ["F", valeur]
+    if arbre[0] == "NON":
+        # Si le filtre inversé a été supprimé, la négation disparaît avec lui
+        enfant = Convertir(arbre[1], fonction)
+        return None if enfant is None else Simplifier(["NON", enfant])
     enfants = [enfant for enfant in (Convertir(enfant, fonction) for enfant in arbre[1]) if enfant is not None]
     if not enfants:
         return None
@@ -119,9 +130,12 @@ def Convertir(arbre, fonction):
 
 
 def Simplifier(arbre):
-    """ Supprime les niveaux inutiles : ET(a) -> a, ET(a, ET(b, c)) -> ET(a, b, c) """
+    """ Supprime les niveaux inutiles : ET(a) -> a, ET(a, ET(b, c)) -> ET(a, b, c), NON(NON(a)) -> a """
     if arbre is None or arbre[0] == "F":
         return arbre
+    if arbre[0] == "NON":
+        enfant = Simplifier(arbre[1])
+        return enfant[1] if enfant[0] == "NON" else ["NON", enfant]
     enfants = []
     for enfant in arbre[1]:
         enfant = Simplifier(enfant)
@@ -137,15 +151,20 @@ def Get_numeros(arbre):
         return set()
     if arbre[0] == "F":
         return {arbre[1]}
+    if arbre[0] == "NON":
+        return Get_numeros(arbre[1])
     return set().union(*[Get_numeros(enfant) for enfant in arbre[1]])
 
 
 def Texte(arbre):
-    """ Convertit un arbre en texte : 1 ET (2 OU 3) """
+    """ Convertit un arbre en texte : 1 ET (2 OU NON 3) """
     if arbre is None:
         return ""
     if arbre[0] == "F":
         return str(arbre[1])
+    if arbre[0] == "NON":
+        texte = Texte(arbre[1])
+        return "NON %s" % (texte if arbre[1][0] in ("F", "NON") else "(%s)" % texte)
     textes = []
     for enfant in arbre[1]:
         texte = Texte(enfant)
@@ -155,12 +174,30 @@ def Texte(arbre):
     return (" %s " % arbre[0]).join(textes)
 
 
-def Evaluer(arbre, feuille, et, ou):
-    """ Évalue l'arbre : feuille(numero) donne la valeur d'un filtre, et/ou combinent deux valeurs """
+def Evaluer(arbre, feuille, et, ou, non=None, vrai=True):
+    """ Évalue l'arbre : feuille(numero) donne la valeur d'un filtre, et/ou combinent deux valeurs, non inverse une valeur.
+    Si feuille renvoie None, le filtre est neutre (il ne s'applique pas) : il vaut 'vrai', y compris sous un NON. """
+    valeur = Evaluer_noeud(arbre, feuille, et, ou, non)
+    return vrai if valeur is None else valeur
+
+
+def Evaluer_noeud(arbre, feuille, et, ou, non):
     if arbre[0] == "F":
         return feuille(arbre[1])
-    valeurs = [Evaluer(enfant, feuille, et, ou) for enfant in arbre[1]]
-    return reduce(et if arbre[0] == "ET" else ou, valeurs)
+    if arbre[0] == "NON":
+        valeur = Evaluer_noeud(arbre[1], feuille, et, ou, non)
+        if valeur is None:
+            return None
+        if non is None:
+            raise ErreurFormule("La négation n'est pas disponible pour cette liste")
+        return non(valeur)
+    # Les filtres neutres sont ignorés (équivalent à 'vrai' dans un ET)
+    valeurs = [Evaluer_noeud(enfant, feuille, et, ou, non) for enfant in arbre[1]]
+    if arbre[0] == "OU" and None in valeurs:
+        # Comme avant : un filtre neutre dans un OU rend le OU toujours vrai
+        return None
+    valeurs = [valeur for valeur in valeurs if valeur is not None]
+    return reduce(et if arbre[0] == "ET" else ou, valeurs) if valeurs else None
 
 
 def Enregistrer(texte="", ids_filtres=[]):

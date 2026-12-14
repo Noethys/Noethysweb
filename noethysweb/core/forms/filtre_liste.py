@@ -18,7 +18,7 @@ from crispy_forms.layout import Layout, Hidden, HTML, Div, ButtonHolder
 from crispy_forms.bootstrap import Field
 from core.forms.select2 import Select2MultipleWidget
 from core.forms.base import FormulaireBase
-from core.utils import utils_dates, utils_formule_filtres
+from core.utils import utils_dates, utils_formule_filtres, utils_label_filtres
 from core.models import FiltreListe, Parametre, QuestionnaireQuestion, LISTE_CONTROLES_QUESTIONNAIRES
 from core.widgets import DatePickerWidget, SelectionActivitesWidget, DateTimePickerWidget
 from consommations.widgets import SelectionEcolesWidget, SelectionClassesWidget, SelectionNiveauxWidget, SelectionEvenementsWidget
@@ -116,15 +116,15 @@ def Ajouter_filtre(request):
                     if not periode_str:
                         return JsonResponse({"erreur": "Le critère date de naissance semble être erronée"}, status=401)
                     dict_resultat["criteres"].append(valeur)
-                    liste_labels_criteres.append("né(e) entre '%s'" % valeur)
             elif "date" in type_critere:
                 dict_resultat["criteres"].append(str(utils_dates.ConvertDateFRtoDate(valeur)))
             else:
                 dict_resultat["criteres"].append(valeur)
             if not valeur and key not in ("critere_date_optionnelle", "critere_date_validite", "critere_periode_naiss"):
                 return JsonResponse({"erreur": "Vous n'avez pas renseigné correctement le critère"}, status=401)
-            if key not in ("critere_etats", "critere_etats_inscriptions", "critere_periode_naiss"):
-                liste_labels_criteres.append("'%s'" % valeur)
+            if valeur and key not in ("critere_etats", "critere_etats_inscriptions", "critere_periode_naiss"):
+                # Guillemets uniquement pour le texte libre (pas pour les dates et les nombres)
+                liste_labels_criteres.append("'%s'" % valeur if key == "critere_texte" else str(valeur))
 
         if key.startswith("liste_"):
             if not valeur:
@@ -159,14 +159,10 @@ def Ajouter_filtre(request):
         if "liste_types_cotisations" not in valeurs and "liste_unites_cotisations" not in valeurs:
             return JsonResponse({"erreur": "Vous devez cocher au moins une ligne dans la liste"}, status=401)
     dict_resultat["label_filtre"] = "%s %s" % (valeurs["label_champ"], traductions_criteres[dict_resultat["condition"].replace("*", "")])
-    if dict_resultat["condition"] in ("ADHERENT_TYPES", "ADHERENT_UNITES", "NON_ADHERENT_TYPES"):
-        # Libellé spécifique aux filtres Adhérent
-        if valeurs["champ"].startswith("fadherent") and dict_resultat["condition"] == "NON_ADHERENT_TYPES":
-            dict_resultat["label_filtre"] = "Ni la famille ni ses membres ne sont adhérents à une sélection de types d'adhésions"
-        if valeurs.get("critere_date_validite"):
-            dict_resultat["label_filtre"] += " au '%s'" % valeurs["critere_date_validite"]
-        if valeurs.get("critere_adhesions_familiales") in (True, "true", "on"):
-            dict_resultat["label_filtre"] += " (adhésions familiales incluses)"
+    labels_speciaux = utils_label_filtres.Get_label_filtre(dict_resultat)
+    if labels_speciaux:
+        # Filtres spéciaux (inscrits, présents, scolarisés, adhérents) : libellé détaillé, recalculé aussi à l'affichage
+        dict_resultat["label_filtre"] = labels_speciaux[0]
     elif liste_labels_criteres:
         dict_resultat["label_filtre"] += " " + " et ".join(liste_labels_criteres)
 

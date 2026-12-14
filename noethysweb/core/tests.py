@@ -101,3 +101,45 @@ class Core(Classe_commune):
                 response = self.client.get(reverse(url.name))
                 self.assertEqual(response.status_code, 302)
 
+
+
+from django.test import SimpleTestCase
+from core.utils import utils_formule_filtres as formule
+
+
+class Formule_filtres(SimpleTestCase):
+    """ Formule avancée des filtres de liste (ET, OU, NON, parenthèses) """
+
+    def test_analyse_non(self):
+        self.assertEqual(formule.Analyser("1 ET NON 2", 3), ["ET", [["F", 1], ["NON", ["F", 2]]]])
+        self.assertEqual(formule.Analyser("non (2 ou 3)", 3), ["NON", ["OU", [["F", 2], ["F", 3]]]])
+        self.assertEqual(formule.Analyser("NON 1 ET 2 OU 3", 3), ["OU", [["ET", [["NON", ["F", 1]], ["F", 2]]], ["F", 3]]])
+        self.assertEqual(formule.Analyser("NON NON 2", 3), ["F", 2])
+        for texte in ("NON", "1 NON 2", "1 ET NON", "NONE 1", "NON ()"):
+            with self.assertRaises(formule.ErreurFormule):
+                formule.Analyser(texte, 3)
+
+    def test_texte(self):
+        for texte in ("1 ET NON 2", "NON (2 OU 3)", "1 ET NON (2 OU 3)", "NON (1 ET 2) OU 3", "1 ET (2 OU NON 3)"):
+            self.assertEqual(formule.Texte(formule.Analyser(texte, 3)), texte)
+
+    def test_suppression_filtre(self):
+        ids = [10, 20, 30]
+        enregistre = formule.Enregistrer("1 ET NON 2", ids)
+        # Le filtre 3, absent de la formule, est ajouté avec ET
+        self.assertEqual(formule.Texte(formule.Charger(enregistre, ids)), "1 ET NON 2 ET 3")
+        # Le filtre 2 (id 20) est supprimé : sa négation disparaît, le filtre 30 est ajouté avec ET
+        self.assertEqual(formule.Texte(formule.Charger(enregistre, [10, 30])), "1 ET 2")
+        self.assertEqual(formule.Texte(formule.Charger(formule.Enregistrer("NON 2", ids), [10, 30])), "1 ET 2")
+
+    def test_evaluation(self):
+        def Evaluer(texte, valeurs):
+            return formule.Evaluer(formule.Analyser(texte, len(valeurs)), feuille=lambda numero: valeurs[numero - 1],
+                                   et=lambda a, b: a and b, ou=lambda a, b: a or b, non=lambda a: not a, vrai=True)
+        self.assertTrue(Evaluer("1 ET NON 2", [True, False]))
+        self.assertFalse(Evaluer("1 ET NON 2", [True, True]))
+        self.assertTrue(Evaluer("NON (1 OU 2)", [False, False]))
+        # Un filtre neutre (None) reste vrai, même inversé
+        self.assertTrue(Evaluer("NON 2", [True, None]))
+        self.assertFalse(Evaluer("1 ET NON 2", [False, None]))
+        self.assertTrue(Evaluer("1 OU 2", [False, None]))

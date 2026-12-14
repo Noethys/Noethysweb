@@ -305,14 +305,15 @@ function nw_modifier_mode_filtres(selecteur) {
 /* Analyse d'une formule (même grammaire que core/utils/utils_formule_filtres.py) : renvoie un message d'erreur ou "" */
 function nw_analyser_formule_filtres(texte, nbre_filtres) {
     if (texte.length > 300) {return "La formule est trop longue (300 caractères maximum)"};
-    var jetons = texte.toUpperCase().match(/\d+|ET(?![A-Z])|OU(?![A-Z])|\(|\)|\S/g) || [];
+    var jetons = texte.toUpperCase().match(/\d+|ET(?![A-Z])|OU(?![A-Z])|NON(?![A-Z])|\(|\)|\S/g) || [];
     if (!jetons.length) {return "Saisissez une formule"};
     for (var j = 0; j < jetons.length; j++) {
-        if (!/^(\d+|ET|OU|\(|\))$/.test(jetons[j])) {return "« " + jetons[j] + " » inattendu"};
+        if (!/^(\d+|ET|OU|NON|\(|\))$/.test(jetons[j])) {return "« " + jetons[j] + " » inattendu"};
     }
     var position = 0;
     function primaire() {
         var jeton = jetons[position++];
+        if (jeton === "NON") {primaire(); return};
         if (jeton === "(") {
             expression("OU");
             if (jetons[position] !== ")") {throw "Parenthèse fermante manquante"};

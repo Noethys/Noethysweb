@@ -31,8 +31,8 @@ class CustomDatatable():
             for ligne in self.lignes:
                 tests = [self.Tester_filtre(ligne, filtre, dict_colonnes) for filtre in filtres]
                 if mode == "FORMULE" and formule:
-                    # Un filtre qui ne concerne aucune colonne (None) est considéré comme vrai
-                    valide = utils_formule_filtres.Evaluer(formule, feuille=lambda numero: tests[numero - 1] is not False, et=lambda a, b: a and b, ou=lambda a, b: a or b)
+                    # Un filtre qui ne concerne aucune colonne (None) est neutre : considéré comme vrai, y compris sous un NON
+                    valide = utils_formule_filtres.Evaluer(formule, feuille=lambda numero: tests[numero - 1], et=lambda a, b: a and b, ou=lambda a, b: a or b, non=lambda a: not a, vrai=True)
                 else:
                     resultats = [resultat for resultat in tests if resultat is not None]
                     valide = not resultats or (any(resultats) if mode == "OU" else all(resultats))
