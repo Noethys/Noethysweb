@@ -37,6 +37,7 @@ class Formulaire(FormulaireBase, ModelForm):
         idindividu = kwargs.pop("idindividu", None)
         idclasse = kwargs.pop("idclasse", None)
         super(Formulaire, self).__init__(*args, **kwargs)
+        self.idclasse = idclasse
         self.helper = FormHelper()
         self.helper.form_id = 'individu_scolarite_form'
         self.helper.form_method = 'post'
@@ -102,6 +103,16 @@ class Formulaire(FormulaireBase, ModelForm):
         if self.cleaned_data["date_debut"] > self.cleaned_data["date_fin"] :
             self.add_error('date_fin', "La date de fin doit être supérieure à la date de début")
             return
+
+        # Depuis la gestion des inscriptions scolaires : pas de chevauchement avec une autre étape de scolarité de l'individu
+        individu = self.cleaned_data.get("individu") or getattr(self.instance, "individu", None)
+        if self.idclasse and individu:
+            autre = Scolarite.objects.select_related("classe", "ecole").filter(individu=individu, date_debut__lte=self.cleaned_data["date_fin"],
+                                                                                date_fin__gte=self.cleaned_data["date_debut"]).exclude(pk=self.instance.pk).first()
+            if autre:
+                self.add_error(None, "%s est déjà scolarisé en %s du %s au %s." % (individu.Get_nom(), autre.classe.nom if autre.classe_id else autre.ecole.nom,
+                                                                                 autre.date_debut.strftime("%d/%m/%Y"), autre.date_fin.strftime("%d/%m/%Y")))
+                return
 
         return self.cleaned_data
 

@@ -86,6 +86,14 @@
         .ars_liste_noms {columns: 3 260px; column-gap: 24px; margin: 0; padding-left: 18px; font-size: 14px}
         .ars_liste_noms li {break-inside: avoid; margin-bottom: 2px}
         .ars_succes {display: flex; gap: 16px; align-items: center; margin-bottom: 18px}
+        .ars_editions {border: 1px solid #dee2e6; border-radius: 8px; padding: 14px 16px; margin: 18px 0}
+        .ars_editions h5 {font-size: 16px; font-weight: 700; margin-bottom: 12px}
+        .ars_edition {display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 8px 0; border-top: 1px solid rgba(0,0,0,.06)}
+        .ars_edition:first-of-type {border-top: none}
+        .ars_edition .titre {font-weight: 600; min-width: 170px}
+        .ars_edition_colonnes {display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 2px 12px; padding: 8px 0 4px 184px}
+        .ars_classes_liens a {display: inline-block; border: 1px solid #dee2e6; border-radius: 999px; padding: 2px 11px; margin: 0 4px 4px 0; font-size: 13px}
+        @media (max-width: 767px) {.ars_edition_colonnes {padding-left: 0}}
         .ars_succes i {font-size: 40px; color: #28a745}
 
         .dark-mode .ars_etapes button, .dark-mode .ars_sources button, .dark-mode .ars_barre_bas {background: #343a40; color: #e9ecef; border-color: #6c757d}
@@ -348,6 +356,8 @@
             <button type="button" class="btn btn-success" id="ars_bouton_enregistrer" style="display: none;"><i class="fa fa-check margin-r-5" aria-hidden="true"></i><span>Enregistrer la rentrée</span></button>
         </div>
     </div>
+
+    {% include 'core/modal_pdf.html' %}
 
 {% endblock contenu_page %}
 
@@ -1188,9 +1198,72 @@
                     "<button type='button' class='btn btn-default' id='ars_exporter'><i class='fa fa-file-excel-o margin-r-5' aria-hidden='true'></i>Exporter le compte rendu (Excel)</button>" +
                     "<a class='btn btn-default' href='{% url 'assistant_rentree_scolaire' %}'><i class='fa fa-refresh margin-r-5' aria-hidden='true'></i>Préparer une autre école</a>" +
                     "<button type='button' class='btn btn-outline-danger ars_annuler_lot'>Annuler cette rentrée</button></div>";
+                html += Html_editions(data);
                 $("#ars_compte_rendu").html(html);
                 $("#ars_bandeau_lot").remove();
             }
+
+            // ---------------------------------------- Éditions de la rentrée ----------------------------------------
+
+            function Html_editions(data) {
+                var ed = CONFIG.editions;
+                if (!ed || !data.idclasse_editions) {return ""}
+                var colonnes = ed.colonnes.map(function (colonne) {
+                    var id = "ars_ed_col_" + colonne.code;
+                    return "<div class='custom-control custom-checkbox'><input type='checkbox' class='custom-control-input ars_ed_colonne' id='" + id + "' value='" + Echapper(colonne.code) + "'" +
+                        (ed.cochees.indexOf(colonne.code) !== -1 ? " checked" : "") + "><label class='custom-control-label' for='" + id + "'>" + Echapper(colonne.label) + "</label></div>";
+                }).join("");
+                var liens = (data.classes || []).map(function (classe) {
+                    return "<a href='" + Echapper(ed.url_liste + "/" + classe.id) + "'>" + Echapper(classe.nom) + "</a>";
+                }).join("");
+                return "<div class='ars_editions'><h5><i class='fa fa-print margin-r-5' aria-hidden='true'></i>Editions de la rentrée</h5>" +
+                    "<div class='ars_edition'><span class='titre'>Listes de classe</span>" +
+                    "<button type='button' class='btn btn-default btn-sm ars_ed_liste' data-format='xlsx'><i class='fa fa-file-excel-o margin-r-5' aria-hidden='true'></i>Excel</button>" +
+                    "<button type='button' class='btn btn-default btn-sm ars_ed_liste' data-format='pdf'><i class='fa fa-file-pdf-o margin-r-5' aria-hidden='true'></i>PDF</button>" +
+                    "<div class='custom-control custom-checkbox'><input type='checkbox' class='custom-control-input' id='ars_ed_par_niveau'><label class='custom-control-label' for='ars_ed_par_niveau'>Séparer aussi par niveau</label></div>" +
+                    "<button type='button' class='btn btn-link btn-sm p-0' id='ars_ed_voir_colonnes' aria-expanded='false' aria-controls='ars_ed_colonnes'>Choisir les colonnes</button></div>" +
+                    "<div class='ars_edition_colonnes' id='ars_ed_colonnes' style='display: none;'>" + colonnes + "</div>" +
+                    "<div class='ars_edition'><span class='titre'>Trombinoscopes</span>" +
+                    "<button type='button' class='btn btn-default btn-sm' id='ars_ed_trombi'><i class='fa fa-file-pdf-o margin-r-5' aria-hidden='true'></i>PDF</button>" +
+                    "<div class='custom-control custom-checkbox'><input type='checkbox' class='custom-control-input' id='ars_ed_trombi_niveau'><label class='custom-control-label' for='ars_ed_trombi_niveau'>Regrouper par niveau</label></div></div>" +
+                    (liens ? "<div class='ars_edition'><span class='titre'>Ouvrir une classe</span><div class='ars_classes_liens'>" + liens + "</div></div>" : "") +
+                    "<div class='text-muted small mt-1'><i class='fa fa-info-circle' aria-hidden='true'></i> Une page (PDF) ou un onglet (Excel) par classe de l'école pour l'année " + Echapper(data.annee) + ". La liste croisée avec les activités reste disponible classe par classe dans Inscriptions scolaires.</div></div>";
+            }
+
+            function Attente_bouton($bouton, actif) {
+                if (actif) {$bouton.data("html", $bouton.html()).prop("disabled", true).html("<i class='fa fa-spinner fa-spin margin-r-5'></i>Patientez...")}
+                else if ($bouton.data("html")) {$bouton.prop("disabled", false).html($bouton.data("html"))}
+            }
+
+            function Erreur_edition(xhr) {
+                toastr.error((xhr.responseJSON && xhr.responseJSON.erreur) ? xhr.responseJSON.erreur : "Une erreur est survenue. Veuillez réessayer.");
+            }
+
+            $("#ars_compte_rendu").on("click", "#ars_ed_voir_colonnes", function () {
+                var $colonnes = $("#ars_ed_colonnes").toggle();
+                $(this).attr("aria-expanded", $colonnes.is(":visible") ? "true" : "false");
+            });
+
+            $("#ars_compte_rendu").on("click", ".ars_ed_liste", function () {
+                var colonnes = $(".ars_ed_colonne:checked").map(function () {return this.value}).get();
+                if (!colonnes.length) {toastr.error("Cochez au moins une colonne"); $("#ars_ed_colonnes").show(); return}
+                var $bouton = $(this), format = $bouton.data("format");
+                var p = {idclasse: etat.compte_rendu.idclasse_editions, colonnes: colonnes, format: format, tri: "niveau",
+                         par_niveau: $("#ars_ed_par_niveau").prop("checked"), toutes_classes: true, memoriser: false};
+                Attente_bouton($bouton, true);
+                Poster(CONFIG.editions.url_liste_classe, {parametres: JSON.stringify(p)}).done(function (data) {
+                    if (data.url) {window.location.href = data.url} else {charge_pdf({nom_fichier: data.nom_fichier})}
+                }).fail(Erreur_edition).always(function () {Attente_bouton($bouton, false)});
+            });
+
+            $("#ars_compte_rendu").on("click", "#ars_ed_trombi", function () {
+                var $bouton = $(this);
+                var p = {idclasse: etat.compte_rendu.idclasse_editions, toutes_classes: true, par_niveau: $("#ars_ed_trombi_niveau").prop("checked"), sortie: "pdf"};
+                Attente_bouton($bouton, true);
+                Poster(CONFIG.editions.url_trombinoscope, {parametres: JSON.stringify(p)}).done(function (data) {
+                    charge_pdf({nom_fichier: data.nom_fichier});
+                }).fail(Erreur_edition).always(function () {Attente_bouton($bouton, false)});
+            });
 
             $("#ars_compte_rendu").on("click", "#ars_exporter", function () {
                 Poster(URLS.excel, {compte_rendu: JSON.stringify(etat.compte_rendu)}).done(function (data) {window.location.href = data.nom_fichier}).fail(Erreur_ajax);

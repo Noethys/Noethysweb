@@ -12,7 +12,10 @@ from django.views.generic import TemplateView
 from core.views.base import CustomView
 from core.models import Ecole, Activite
 from core.widgets import DatePickerWidget
+from django.urls import reverse
+from core.utils import utils_parametres
 from individus.utils import utils_assistant_rentree_scolaire as moteur
+from individus.utils import utils_inscriptions_scolaires
 
 PERMISSION = "core.assistant_rentree_scolaire"
 ERREUR_PERMISSION = "Vous n'avez pas la permission d'accéder à cette fonctionnalité"
@@ -111,6 +114,25 @@ class Formulaire_dates(forms.Form):
 
 class View(CustomView, TemplateView):
     menu_code = "assistant_rentree_scolaire"
+
+    def Get_config_editions(self):
+        """ Éditions proposées à la fin de l'assistant (celles de la page Inscriptions scolaires) """
+        if not self.request.user.has_perm(utils_inscriptions_scolaires.PERMISSION):
+            return None
+        memo = utils_parametres.Get(nom="liste_classe", categorie="inscriptions_scolaires", utilisateur=self.request.user, valeur="")
+        try:
+            memo = json.loads(memo) if memo else {}
+        except ValueError:
+            memo = {}
+        colonnes = utils_inscriptions_scolaires.Get_colonnes_autorisees(self.request)
+        codes = [colonne["code"] for colonne in colonnes]
+        cochees = [code for code in (memo.get("colonnes") or []) if code in codes] if isinstance(memo, dict) else []
+        return {
+            "colonnes": colonnes, "cochees": cochees or utils_inscriptions_scolaires.COLONNES_DEFAUT,
+            "url_liste_classe": reverse("ajax_inscriptions_scolaires_liste_classe"),
+            "url_trombinoscope": reverse("ajax_inscriptions_scolaires_trombinoscope"),
+            "url_liste": reverse("inscriptions_scolaires_liste"),
+        }
     template_name = "individus/assistant_rentree_scolaire.html"
 
     def get_context_data(self, **kwargs):
@@ -120,7 +142,7 @@ class View(CustomView, TemplateView):
         context["ecoles"] = Ecole.objects.all().order_by("nom")
         activites = Activite.objects.filter(structure__in=self.request.user.structures.all()).order_by("-date_fin", "nom")
         context["activites"] = [(activite.pk, activite.nom, activite.Is_active()) for activite in activites]
-        context["config"] = {"niveaux": moteur.Get_niveaux()}
+        context["config"] = {"niveaux": moteur.Get_niveaux(), "editions": self.Get_config_editions()}
         lot = self.request.session.get(moteur.CLE_SESSION)
         context["lot_precedent"] = bool(lot and (lot.get("scolarites") or lot.get("classes")))
         return context

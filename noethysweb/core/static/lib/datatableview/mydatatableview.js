@@ -211,6 +211,8 @@ function nw_nom_elements(api) {
     // « Liste des familles » -> « familles » (titre du cadre qui contient la liste)
     var conteneur = api.table().container();
     var cadre = conteneur ? conteneur.closest(".card") : null;
+    // Nom des éléments imposé par la page (attribut data-nw-nom-elements du cadre), ex : « élèves »
+    if (cadre && cadre.getAttribute("data-nw-nom-elements")) {return cadre.getAttribute("data-nw-nom-elements")};
     var titre = cadre ? cadre.querySelector(".card-title") : null;
     var texte = titre ? titre.textContent.replace(/\s+/g, " ").trim() : "";
     var resultat = texte.match(/^liste\s+(?:des|de la|du|de|d')\s*(.+)$/i);

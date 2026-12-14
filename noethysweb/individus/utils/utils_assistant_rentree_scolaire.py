@@ -426,6 +426,8 @@ def Enregistrer(parametres=None, request=None):
         "ecole": ecole.nom,
         "annee": Libelle_annee(*nouvelle),
         "url_classes": reverse("inscriptions_scolaires_liste", kwargs={"idclasse": premiere_classe[0].pk}) if premiere_classe else reverse("inscriptions_scolaires_liste"),
+        "idclasse_editions": premiere_classe[0].pk if premiere_classe else None,
+        "classes": [{"id": classe.pk, "nom": classe.nom} for classe in premiere_classe],
         "lignes": lignes,
     }
 

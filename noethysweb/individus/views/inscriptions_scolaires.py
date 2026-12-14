@@ -1,76 +1,161 @@
 # -*- coding: utf-8 -*-
-#  Copyright (c) 2019-2021 Ivan LUCAS.
+#  Copyright (c) 2019-2026 Ivan LUCAS.
 #  Noethysweb, application de gestion multi-activités.
 #  Distribué sous licence GNU GPL.
 
+import json, logging
+logger = logging.getLogger(__name__)
+from django import forms
 from django.urls import reverse_lazy, reverse
+from django.db.models import Q
+from django.http import JsonResponse
+from django.utils.safestring import mark_safe
+from django.views.decorators.http import require_POST
+from django.views.generic import TemplateView
 from core.views import crud
-from core.models import Classe, Scolarite
-from individus.forms.inscriptions_scolaires import Formulaire, Formulaire_ajouter_plusieurs
-from fiche_individu.forms.individu_scolarite import Formulaire as Formulaire_scolarite
-from django.contrib import messages
-from django.db.models import Q, Count
-from django.http import HttpResponse, HttpResponseRedirect
-from django.template import Template, RequestContext
+from core.models import Classe, Scolarite, Ecole, Activite
+from core.widgets import DatePickerWidget
+from core.utils import utils_parametres, utils_dates
 from core.views.mydatatableview import MyDatatable, columns, helpers
+from fiche_individu.forms.individu_scolarite import Formulaire as Formulaire_scolarite
+from individus.utils import utils_inscriptions_scolaires as moteur
+from individus.utils import utils_impression_inscriptions_scolaires as impressions
+
+CATEGORIE_PARAMETRES = "inscriptions_scolaires"
+ERREUR_PERMISSION = "Vous n'avez pas la permission d'accéder à cette fonctionnalité"
 
 
+# ---------------------------------------- AJAX ----------------------------------------
 
-def Get_periodes(request):
-    idecole = request.POST.get('idecole')
-    resultat = ""
+def Ajax(fonction):
+    """ Vérifie la permission, lit les paramètres JSON et transforme les erreurs du moteur en réponse JSON """
+    @require_POST
+    def _fonction(request, *args, **kwargs):
+        if not request.user.has_perm(moteur.PERMISSION):
+            return JsonResponse({"erreur": ERREUR_PERMISSION}, status=403)
+        try:
+            parametres = json.loads(request.POST.get("parametres") or "{}")
+            if not isinstance(parametres, dict):
+                raise ValueError
+        except ValueError:
+            return JsonResponse({"erreur": "Les paramètres ne sont pas valides"}, status=400)
+        try:
+            return JsonResponse(fonction(request, parametres))
+        except moteur.Erreur as err:
+            return JsonResponse({"erreur": str(err)}, status=400)
+    return _fonction
+
+
+@Ajax
+def Get_periodes(request, p):
+    idecole = moteur.Get_entier(p.get("idecole"))
     if idecole:
-        periodes = Classe.objects.values("date_debut", "date_fin").filter(ecole_id=idecole).annotate(nbre_classes=Count("pk")).order_by("date_debut")
-        if periodes:
-            html = """
-            <option value="">---------</option>
-            {% for periode in periodes %}
-                <option value="{{ periode.date_debut|date:'Y-m-d' }}_{{ periode.date_fin|date:'Y-m-d' }}">Du {{ periode.date_debut|date:'d/m/Y' }} au {{ periode.date_fin|date:'d/m/Y' }} ({{ periode.nbre_classes }} classes)</option>
-            {% endfor %}
-            """
-            context = {'periodes': periodes}
-            resultat = Template(html).render(RequestContext(request, context))
-    return HttpResponse(resultat)
+        utils_parametres.Set(nom="ecole", categorie=CATEGORIE_PARAMETRES, utilisateur=request.user, valeur=idecole)
+    return moteur.Get_periodes(idecole)
 
 
-
-def Get_classes(request):
-    idecole = request.POST.get('idecole')
-    periode = request.POST.get('periode')
-    resultat = ""
-    if idecole and periode:
-        date_debut, date_fin = periode.split("_")
-        classes = Classe.objects.filter(ecole_id=idecole, date_debut=date_debut, date_fin=date_fin).order_by("nom")
-        if classes:
-            html = """
-            <option value="">---------</option>
-            {% for classe in classes %}
-                <option value="{{ classe.pk }}">{{ classe.nom }}</option>
-            {% endfor %}
-            """
-            context = {'classes': classes}
-            resultat = Template(html).render(RequestContext(request, context))
-    return HttpResponse(resultat)
+@Ajax
+def Get_classes(request, p):
+    return moteur.Get_classes(p.get("idecole"), p.get("periode"))
 
 
+@Ajax
+def Rechercher_eleves(request, p):
+    return moteur.Rechercher_eleves(moteur.Get_classe(p.get("idclasse")), p.get("texte"))
 
-def Get_inscrits(request):
-    idclasse = request.POST.get('idclasse')
-    resultat = ""
-    if idclasse:
-        scolarites = Scolarite.objects.select_related('individu', 'niveau').filter(classe_id=idclasse).order_by("individu__nom", "individu__prenom")
-        if scolarites:
-            html = """
-            {% for scolarite in scolarites %}
-            <tr><td><div class="form-inline">
-                <input name="inscrits" type="checkbox" class="check_item" value="{{ scolarite.pk }}">
-                <span style="margin-left: 4px;margin-right:20px;">{{ scolarite.individu.Get_nom }} ({{ scolarite.niveau.abrege }})</span>
-            </div></td></tr>
-            {% endfor %}
-            """
-            context = {'scolarites': scolarites}
-            resultat = Template(html).render(RequestContext(request, context))
-    return HttpResponse(resultat)
+
+@Ajax
+def Ajouter_eleves(request, p):
+    return moteur.Ajouter_eleves(moteur.Get_classe(p.get("idclasse")), p.get("lignes"), request=request,
+                                 detail_historique=" - ajout par lot" if len(p.get("lignes") or []) > 1 else "")
+
+
+@Ajax
+def Get_sans_classe(request, p):
+    return moteur.Get_sans_classe(moteur.Get_classe(p.get("idclasse")), p.get("filtres") or {}, request=request)
+
+
+@Ajax
+def Get_eleves_classes(request, p):
+    return moteur.Get_eleves_classes(moteur.Get_classe(p.get("idclasse")), p.get("classes"), p.get("mode"), p.get("idniveau"))
+
+
+@Ajax
+def Changer_classe(request, p):
+    return moteur.Changer_classe(moteur.Get_classe(p.get("idclasse")), p.get("ids"), p.get("destination"), p.get("date"),
+                                 conserver_niveau=bool(p.get("conserver_niveau")), request=request)
+
+
+@Ajax
+def Changer_niveau(request, p):
+    return moteur.Changer_niveau(moteur.Get_classe(p.get("idclasse")), p.get("ids"), p.get("idniveau"), request=request)
+
+
+@Ajax
+def Cloturer(request, p):
+    return moteur.Cloturer(moteur.Get_classe(p.get("idclasse")), p.get("ids"), p.get("date"), p.get("motif"), request=request)
+
+
+@Ajax
+def Exporter_compte_rendu(request, p):
+    compte_rendu = p.get("compte_rendu") or {}
+    lignes = [[ligne.get("nom", ""), ligne.get("niveau", ""), compte_rendu.get("titre_valides", "")] for ligne in compte_rendu.get("valides", [])]
+    lignes += [[ligne.get("nom", ""), "", "Ignoré : %s" % ligne.get("motif", "")] for ligne in compte_rendu.get("ignores", [])]
+    donnees = {"titre": "Compte rendu - %s" % str(compte_rendu.get("classe", ""))[:100],
+               "colonnes": [{"label": "Elève", "largeur": 34}, {"label": "Niveau", "largeur": 10}, {"label": "Résultat", "largeur": 70}],
+               "groupes": [{"titre": "Compte rendu - %s" % str(compte_rendu.get("classe", ""))[:100], "lignes": [[str(v)[:300] for v in l] for l in lignes]}]}
+    return {"url": impressions.Exporter_liste_xlsx(donnees)}
+
+
+@Ajax
+def Liste_classe(request, p):
+    classe = moteur.Get_classe(p.get("idclasse"))
+    options = {cle: p.get(cle) for cle in ("colonnes", "tri", "par_niveau", "toutes_classes", "format")}
+    if p.get("memoriser", True):
+        utils_parametres.Set(nom="liste_classe", categorie=CATEGORIE_PARAMETRES, utilisateur=request.user, valeur=json.dumps(options))
+    donnees = moteur.Get_donnees_liste(classe, options, request=request)
+    if p.get("format") == "xlsx":
+        return {"url": impressions.Exporter_liste_xlsx(donnees)}
+    impression = impressions.Impression_liste(titre=donnees["titre"], dict_donnees=donnees, request=request)
+    return {"nom_fichier": impression.Get_nom_fichier()}
+
+
+@Ajax
+def Liste_croisee(request, p):
+    classe = moteur.Get_classe(p.get("idclasse"))
+    utils_parametres.Set(nom="liste_croisee", categorie=CATEGORIE_PARAMETRES, utilisateur=request.user,
+                         valeur=json.dumps({"activites": moteur.Get_liste_entiers(p.get("activites")), "mode": p.get("mode")}))
+    donnees = moteur.Get_donnees_croisee(classe, p, request=request)
+    if p.get("sortie") == "pdf":
+        impression = impressions.Impression_croisee(titre=donnees["titre"], dict_donnees=donnees, request=request)
+        return {"nom_fichier": impression.Get_nom_fichier()}
+    return donnees
+
+
+@Ajax
+def Trombinoscope(request, p):
+    donnees = moteur.Get_donnees_trombinoscope(moteur.Get_classe(p.get("idclasse")), par_niveau=bool(p.get("par_niveau")), toutes_classes=bool(p.get("toutes_classes")))
+    if p.get("sortie") == "pdf":
+        impression = impressions.Impression_trombinoscope(titre=donnees["titre"], dict_donnees=donnees, request=request)
+        return {"nom_fichier": impression.Get_nom_fichier()}
+    return donnees
+
+
+# ---------------------------------------- Pages ----------------------------------------
+
+class Formulaire_dates(forms.Form):
+    """ Sélecteurs de dates habituels de Noethysweb utilisés dans les fenêtres de la page """
+    date_changement = forms.DateField(required=False, widget=DatePickerWidget(attrs={"afficher_fleches": False, "class": "form-control"}))
+    date_cloture = forms.DateField(required=False, widget=DatePickerWidget(attrs={"afficher_fleches": False, "class": "form-control"}))
+    date_croisee = forms.DateField(required=False, widget=DatePickerWidget(attrs={"afficher_fleches": True, "class": "form-control"}))
+
+
+def Lire_json(valeur=None, defaut=None):
+    try:
+        resultat = json.loads(valeur) if valeur else defaut
+        return resultat if isinstance(resultat, type(defaut)) else defaut
+    except (ValueError, TypeError):
+        return defaut
 
 
 class Page(crud.Page):
@@ -87,16 +172,12 @@ class Page(crud.Page):
     objet_pluriel = "des inscriptions scolaires"
 
     def get_context_data(self, **kwargs):
-        """ Context data spécial pour onglet """
         context = super(Page, self).get_context_data(**kwargs)
         context['box_titre'] = "Scolarité"
         context['onglet_actif'] = "scolarite"
-        if "form_parametres" not in kwargs:
-            context['form_parametres'] = Formulaire(idclasse=self.Get_idclasse(), request=self.request)
         return context
 
     def get_success_url(self):
-        """ Renvoie vers la liste après le formulaire """
         return reverse_lazy(self.url_liste, kwargs={'idclasse': self.Get_idclasse()})
 
     def Get_idclasse(self):
@@ -107,22 +188,14 @@ class Page(crud.Page):
         form_kwargs["idclasse"] = self.Get_idclasse()
         return form_kwargs
 
+    def Get_detail_historique(self, instance):
+        return "Classe %s (%s) du %s au %s" % (instance.classe.nom if instance.classe_id else instance.ecole.nom, moteur.Get_niveau_label(instance.niveau),
+                                             utils_dates.ConvertDateToFR(instance.date_debut), utils_dates.ConvertDateToFR(instance.date_fin))
 
 
 class Liste(Page, crud.Liste):
     model = Scolarite
     template_name = "individus/inscriptions_scolaires.html"
-
-    def post(self, request, **kwargs):
-        form = Formulaire(request.POST, request=self.request)
-        if not form.is_valid():
-            return HttpResponseRedirect(reverse_lazy(self.url_liste))
-        if not form.cleaned_data.get("ecole") or not form.cleaned_data.get("periode") or not form.cleaned_data.get("classe"):
-            messages.add_message(request, messages.ERROR, "Veuillez sélectionner une école, une période et une classe")
-            return HttpResponseRedirect(reverse_lazy(self.url_liste))
-
-        classe = form.cleaned_data.get("classe")
-        return HttpResponseRedirect(reverse_lazy(self.url_liste, kwargs={'idclasse': classe.pk}))
 
     def get_queryset(self):
         return Scolarite.objects.select_related("individu", "niveau", "ecole", "classe").filter(Q(classe=self.Get_idclasse()) & self.Get_filtres("Q"))
@@ -133,20 +206,53 @@ class Liste(Page, crud.Liste):
         context['impression_conclusion'] = ""
         context['url_supprimer_plusieurs'] = reverse_lazy(self.url_supprimer_plusieurs, kwargs={"idclasse": self.Get_idclasse(), "listepk": "xxx"})
         context["active_checkbox"] = True
-        if self.Get_idclasse():
-            context['box_introduction'] = "Sélectionnez les individus à ajouter dans la classe choisie dans le cadre Paramètres, puis cliquez sur le bouton Enregistrer."
-            context['boutons_liste'] = [
-                {"label": "Ajouter", "classe": "btn btn-success", "href": reverse_lazy(self.url_ajouter, kwargs={'idclasse': self.Get_idclasse()}), "icone": "fa fa-plus"},
-                {"label": "Ajouter plusieurs individus", "classe": "btn btn-default", "href": reverse_lazy(self.url_ajouter_plusieurs, kwargs={'idclasse': self.Get_idclasse()}), "icone": "fa fa-plus"},
-            ]
+        context["form"] = Formulaire_dates()
+        context["ecoles"] = Ecole.objects.all().order_by("nom")
+        context['boutons_liste'] = []
+
+        classe = Classe.objects.select_related("ecole").filter(pk=self.Get_idclasse()).first() if self.Get_idclasse() else None
+        context["classe"] = classe
+        idecole = classe.ecole_id if classe else utils_parametres.Get(nom="ecole", categorie=CATEGORIE_PARAMETRES, utilisateur=self.request.user, valeur=None)
+        if not idecole or not Ecole.objects.filter(pk=idecole).exists():
+            premiere = Ecole.objects.all().order_by("nom").first()
+            idecole = premiere.pk if premiere else None
+        config = {
+            "idecole": idecole, "idclasse": classe.pk if classe else None,
+            "periode": moteur.Get_cle_periode(classe.date_debut, classe.date_fin) if classe else None,
+            "url_liste": reverse("inscriptions_scolaires_liste"),
+            "urls": {nom: reverse("ajax_inscriptions_scolaires_%s" % nom) for nom in (
+                "get_periodes", "get_classes", "rechercher", "ajouter_eleves", "sans_classe", "changer_classe", "changer_niveau",
+                "cloturer", "exporter_compte_rendu", "liste_classe", "liste_croisee", "trombinoscope")},
+        }
+
+        if classe:
+            context['box_introduction'] = "Ajoutez des élèves avec le bandeau ci-dessous. Cochez des lignes de la liste pour changer de classe ou de niveau, clôturer ou supprimer des scolarités."
+            context["synthese"] = moteur.Get_synthese(classe)
+            config["synthese_classe"] = context["synthese"]
+            niveaux_classe = moteur.Get_niveaux_classe(classe)
+            config.update({
+                "classe_nom": classe.nom,
+                "niveaux": [{"id": n.pk, "label": moteur.Get_niveau_label(n)} for n in niveaux_classe],
+                "tous_niveaux": [{"id": n.pk, "label": moteur.Get_niveau_label(n)} for n in moteur.NiveauScolaire.objects.all().order_by("ordre", "pk")],
+                "destinations": moteur.Get_classes_destination(classe),
+                "colonnes": moteur.Get_colonnes_autorisees(self.request),
+                "colonnes_defaut": moteur.COLONNES_DEFAUT,
+                "liste_classe": Lire_json(utils_parametres.Get(nom="liste_classe", categorie=CATEGORIE_PARAMETRES, utilisateur=self.request.user, valeur=""), {}),
+                "liste_croisee": Lire_json(utils_parametres.Get(nom="liste_croisee", categorie=CATEGORIE_PARAMETRES, utilisateur=self.request.user, valeur=""), {}),
+                "activites": [{"id": a.pk, "nom": a.nom, "active": a.Is_active()} for a in Activite.objects.filter(structure__in=self.request.user.structures.all()).order_by("-date_fin", "nom")],
+                "date_reference": utils_dates.ConvertDateToFR(moteur.Get_date_reference(classe)),
+                "url_seance_photo": reverse("seance_photo") if self.request.user.has_perm("core.seance_photo") else "",
+            })
+            # Actions sur les lignes cochées (pastilles de la barre d'outils de la liste)
+            context['boutons_coches'] = json.dumps([
+                {"id": "bouton_changer_classe", "action": "ins_ouvrir_action(\"classe\")", "title": "Transférer les élèves cochés dans une autre classe", "label": "<i class=\"fa fa-exchange margin-r-5\"></i>Changer de classe"},
+                {"id": "bouton_changer_niveau", "action": "ins_ouvrir_action(\"niveau\")", "title": "Modifier le niveau des élèves cochés", "label": "<i class=\"fa fa-level-up margin-r-5\"></i>Changer de niveau"},
+                {"id": "bouton_cloturer", "action": "ins_ouvrir_action(\"cloture\")", "title": "Terminer la scolarité des élèves cochés à une date", "label": "<i class=\"fa fa-calendar-times-o margin-r-5\"></i>Clôturer"},
+            ])
         else:
-            context['box_introduction'] = "Affectez ici les élèves aux écoles et aux classes. Sélectionnez une école, une période et une classe dans le cadre Paramètres pour afficher ses élèves et pouvoir en ajouter."
-            context['boutons_liste'] = []
+            context['box_introduction'] = "Affectez ici les élèves aux écoles et aux classes. Sélectionnez une école et une période, puis cliquez sur une classe dans le cadre Paramètres."
 
-        # Lien vers l'assistant de rentrée scolaire
-        if self.request.user.has_perm("core.assistant_rentree_scolaire"):
-            context['boutons_liste'].append({"label": "Assistant de rentrée scolaire", "classe": "btn btn-default", "href": reverse_lazy("assistant_rentree_scolaire"), "icone": "fa fa-magic"})
-
+        context["config_json"] = mark_safe(json.dumps(config).replace("</", "<\\/"))
         return context
 
     class datatable_class(MyDatatable):
@@ -172,9 +278,7 @@ class Liste(Page, crud.Liste):
         def Get_actions_speciales(self, instance, *args, **kwargs):
             """ Inclut l'idclasse dans les boutons d'actions """
             view = kwargs["view"]
-            # Récupère l'idclasse
-            kwargs = view.kwargs
-            # Ajoute l'id de la ligne
+            kwargs = dict(view.kwargs)
             kwargs["pk"] = instance.pk
             html = [
                 self.Create_bouton_modifier(url=reverse(view.url_modifier, kwargs=kwargs)),
@@ -183,57 +287,42 @@ class Liste(Page, crud.Liste):
             return self.Create_boutons_actions(html)
 
 
-
 class Ajouter(Page, crud.Ajouter):
     form_class = Formulaire_scolarite
 
 
-class Ajouter_plusieurs(Page, crud.Ajouter):
-    form_class = Formulaire_ajouter_plusieurs
+class Ajouter_plusieurs(Page, TemplateView):
+    """ Inscription de plusieurs élèves récupérés d'autres classes, avec un niveau par élève """
+    template_name = "individus/inscriptions_scolaires_ajouter_plusieurs.html"
 
     def get_context_data(self, **kwargs):
-        """ Context data spécial pour onglet """
-        context = super(Page, self).get_context_data(**kwargs)
-        classe = Classe.objects.get(pk=self.kwargs["idclasse"])
+        context = super(Ajouter_plusieurs, self).get_context_data(**kwargs)
+        classe = moteur.Get_classe(self.kwargs["idclasse"]) if Classe.objects.filter(pk=self.kwargs["idclasse"]).exists() else None
         context['box_titre'] = "Ajouter plusieurs inscriptions scolaires"
-        context["idclasse"] = self.kwargs["idclasse"]
-        context['box_introduction'] = "Vous pouvez inscrire ici plusieurs individus dans la classe %s. Commencez par sélectionner un niveau puis récupérez la liste des inscrits d'une autre classe en sélectionnant une classe existante. Enfin, cochez les individus à inscrire dans la classe et cliquez sur Enregistrer." % classe.nom
+        context["classe"] = classe
+        context["ecoles"] = Ecole.objects.all().order_by("nom")
+        if classe:
+            niveaux_classe = moteur.Get_niveaux_classe(classe)
+            context['box_introduction'] = "Inscrivez ici plusieurs élèves dans la classe %s (%s). Récupérez les élèves d'une ou plusieurs autres classes : un niveau est proposé pour chacun et reste modifiable ligne par ligne." % (
+                classe.nom, moteur.Libelle_periode(classe.date_debut, classe.date_fin))
+            # Période précédente de la même école présélectionnée
+            precedente = Classe.objects.filter(ecole=classe.ecole, date_fin__lt=classe.date_debut).order_by("-date_debut").first()
+            config = {
+                "idclasse": classe.pk, "classe_nom": classe.nom, "idecole": classe.ecole_id,
+                "periode": moteur.Get_cle_periode(precedente.date_debut, precedente.date_fin) if precedente else moteur.Get_cle_periode(classe.date_debut, classe.date_fin),
+                "niveaux": [{"id": n.pk, "label": moteur.Get_niveau_label(n)} for n in (niveaux_classe or moteur.NiveauScolaire.objects.all().order_by("ordre"))],
+                "synthese": moteur.Get_synthese(classe),
+                "url_liste": reverse("inscriptions_scolaires_liste", kwargs={"idclasse": classe.pk}),
+                "urls": {nom: reverse("ajax_inscriptions_scolaires_%s" % nom) for nom in ("get_periodes", "get_classes", "eleves_classes", "ajouter_eleves", "exporter_compte_rendu")},
+            }
+            context["config_json"] = mark_safe(json.dumps(config).replace("</", "<\\/"))
         return context
-
-    def form_valid(self, form):
-        if form.is_valid() == False:
-            return self.render_to_response(self.get_context_data(form=form))
-
-        if not form.cleaned_data.get("inscrits"):
-            messages.add_message(self.request, messages.ERROR, "Vous devez cocher au moins un individu")
-            return self.render_to_response(self.get_context_data(form=form))
-
-        # Récupération des paramètres de l'inscription
-        niveau = form.cleaned_data.get("niveau")
-        classe = Classe.objects.get(pk=form.cleaned_data.get("idclasse"))
-        inscrits = [int(idscolarite) for idscolarite in form.cleaned_data.get("inscrits").split(";")]
-
-        # Enregistrement des scolarités
-        nbre_inscriptions_succes = 0
-        for idscolarite in inscrits:
-            individu = Scolarite.objects.select_related('individu').get(pk=idscolarite).individu
-            if Scolarite.objects.filter(individu_id=individu.pk, date_debut__lte=classe.date_fin, date_fin__gte=classe.date_debut).exists():
-                messages.add_message(self.request, messages.ERROR, "Inscription impossible : %s est déjà inscrit sur une classe sur cette période." % individu.Get_nom())
-            else:
-                Scolarite.objects.create(date_debut=classe.date_debut, date_fin=classe.date_fin, classe=classe, ecole=classe.ecole,
-                                         individu_id=individu.pk, niveau=niveau)
-                nbre_inscriptions_succes += 1
-
-        messages.add_message(self.request, messages.SUCCESS, "%d inscriptions scolaires enregistrées" % nbre_inscriptions_succes)
-        return HttpResponseRedirect(self.get_success_url())
-
 
 
 class Modifier(Page, crud.Modifier):
     form_class = Formulaire_scolarite
 
     def get_context_data(self, **kwargs):
-        """ Context data spécial pour onglet """
         context = super(Page, self).get_context_data(**kwargs)
         scolarite = Scolarite.objects.get(pk=self.kwargs["pk"])
         context['box_introduction'] = "Vous pouvez modifier ici l'étape de scolarité de %s :" % scolarite.individu.Get_nom()
