@@ -10,7 +10,7 @@ import datetime
 from django.test import TestCase, RequestFactory
 from core.models import Activite, Consommation, Prestation, Facture, Historique, Tarif, Ouverture, PortailPeriode
 from consommations.tests.test_double_inscription import Base, Grille
-from parametrage.forms.activites_portail_parametres import Formulaire as Formulaire_parametres
+from parametrage.forms.activites_portail_reservations import Formulaire as Formulaire_parametres
 from portail.templatetags.planning import is_annulation_sans_frais, is_suppression_allowed
 
 AUJOURDHUI = datetime.date.today()

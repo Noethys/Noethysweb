@@ -12,7 +12,11 @@ from crispy_forms.layout import Layout, HTML, Fieldset, Div
 from crispy_forms.bootstrap import Field, InlineCheckboxes
 from core.utils.utils_commandes import Commandes
 from core.utils.utils_texte import Creation_tout_cocher
-from core.models import Activite, ModeleEmail, JOURS_SEMAINE, JOURS_COMPLETS_SEMAINE
+from core.models import Activite, ModeleEmail, PortailPeriode, Vacance, JOURS_SEMAINE, JOURS_COMPLETS_SEMAINE
+from portail.utils import utils_delais
+
+# Ecart maximal habituel entre deux périodes de vacances (pour détecter un calendrier incomplet)
+NBRE_JOURS_MAX_SANS_VACANCES = 75
 
 
 class Formulaire(FormulaireBase, ModelForm):
@@ -56,6 +60,11 @@ class Formulaire(FormulaireBase, ModelForm):
     # Délais spécifiques par jour de la semaine
     delais_jours_ajout = forms.BooleanField(label="Définir un délai différent selon le jour de la semaine", required=False, initial=False, help_text="Cochez cette case si le délai d'ajout dépend du jour réservé. Exemple : réservation des lundis jusqu'au jeudi précédent et des vendredis jusqu'au mardi. Les jours laissés sur 'Identique au délai général' utilisent le délai ci-dessus.")
     delais_jours_suppr = forms.BooleanField(label="Définir un délai différent selon le jour de la semaine", required=False, initial=False, help_text="Cochez cette case si le délai de suppression dépend du jour réservé. Les jours laissés sur 'Identique au délai général' utilisent le délai ci-dessus.")
+    delais_jours_absenti = forms.BooleanField(label="Définir un délai différent selon le jour de la semaine", required=False, initial=False, help_text="Cochez cette case si le délai d'annulation sans frais dépend du jour réservé. Les jours laissés sur 'Identique au délai général' utilisent le délai ci-dessus. Avec 'Aucun délai', l'annulation est toujours sans frais.")
+    help_text_vacances = "Cochez cette case pour saisir des délais différents pendant les vacances. C'est la date réservée qui compte, et non la date à laquelle la famille effectue sa demande. Les vacances sont celles du menu Paramétrage > Périodes de vacances."
+    delais_vacances_ajout = forms.BooleanField(label="Distinguer les périodes scolaires et les vacances", required=False, initial=False, help_text=help_text_vacances)
+    delais_vacances_suppr = forms.BooleanField(label="Distinguer les périodes scolaires et les vacances", required=False, initial=False, help_text=help_text_vacances)
+    delais_vacances_absenti = forms.BooleanField(label="Distinguer les périodes scolaires et les vacances", required=False, initial=False, help_text=help_text_vacances)
     liste_choix_jour = [(None, "Identique au délai général"), (-1, "Aucun délai")] + liste_choix[1:]
 
     class Meta:
@@ -126,20 +135,21 @@ class Formulaire(FormulaireBase, ModelForm):
             self.fields["exclure_weekends_absenti"].initial = "exclure_weekends" in self.instance.portail_reservations_limite_absenti
             self.fields["exclure_feries_absenti"].initial = "exclure_feries" in self.instance.portail_reservations_limite_absenti
 
-        # Délais spécifiques par jour de la semaine
-        for action, valeur in (("ajout", self.instance.portail_reservations_limite), ("suppr", self.instance.portail_reservations_limite_suppr)):
-            for num_jour, label_jour in JOURS_COMPLETS_SEMAINE:
-                self.fields["delai_jour%d_%s" % (num_jour, action)] = forms.TypedChoiceField(label=label_jour, choices=self.liste_choix_jour, initial=None, required=False, widget=forms.Select(attrs={"class": "form-control form-control-sm"}))
-                self.fields["heure_jour%d_%s" % (num_jour, action)] = forms.TimeField(label="Heure limite", required=False, widget=forms.TimeInput(attrs={"type": "time", "class": "form-control form-control-sm"}))
-            if valeur and valeur != "-1":
-                for chaine in valeur.split("#")[2:]:
-                    if chaine.startswith("jour") and "=" in chaine:
-                        num_jour = int(chaine[4])
-                        delai_jour, heure_jour = chaine.split("=")[1].split("@")
-                        self.fields["delais_jours_%s" % action].initial = True
-                        self.fields["delai_jour%d_%s" % (num_jour, action)].initial = int(delai_jour)
-                        if heure_jour:
-                            self.fields["heure_jour%d_%s" % (num_jour, action)].initial = datetime.datetime.strptime(heure_jour, "%H:%M")
+        # Délais spécifiques par jour de la semaine (colonne vac = vacances, colonne jour = période scolaire ou toute l'année)
+        for action, valeur in (("ajout", self.instance.portail_reservations_limite), ("suppr", self.instance.portail_reservations_limite_suppr), ("absenti", self.instance.portail_reservations_limite_absenti)):
+            for colonne, label_colonne in (("jour", ""), ("vac", " (vacances)")):
+                for num_jour, label_jour in JOURS_COMPLETS_SEMAINE:
+                    label = label_jour + label_colonne
+                    self.fields["delai_%s%d_%s" % (colonne, num_jour, action)] = forms.TypedChoiceField(label=label, choices=self.liste_choix_jour, initial=None, required=False, widget=forms.Select(attrs={"class": "form-control form-control-sm", "aria-label": "Délai : %s" % label}))
+                    self.fields["heure_%s%d_%s" % (colonne, num_jour, action)] = forms.TimeField(label="Heure limite", required=False, widget=forms.TimeInput(attrs={"type": "time", "class": "form-control form-control-sm", "aria-label": "Heure limite : %s" % label}))
+            for (periode, num_jour), (delai_jour, heure_jour) in utils_delais.Get_delais_jours(valeur).items():
+                colonne = "vac" if periode == "vac" else "jour"
+                self.fields["delais_jours_%s" % action].initial = True
+                self.fields["delai_%s%d_%s" % (colonne, num_jour, action)].initial = delai_jour
+                if heure_jour:
+                    self.fields["heure_%s%d_%s" % (colonne, num_jour, action)].initial = datetime.datetime.strptime(heure_jour, "%H:%M")
+            self.fields["delais_vacances_%s" % action].initial = utils_delais.Is_distinction_vacances(valeur)
+        self.avertissement_vacances = self.Get_avertissement_vacances()
 
         # Modèle d'email de validation
         self.fields["validation_modele_email"].queryset = ModeleEmail.objects.filter(categorie="portail_demande_reservation")
@@ -170,6 +180,7 @@ class Formulaire(FormulaireBase, ModelForm):
                     Field("exclure_feries_ajout"),
                     InlineCheckboxes("exclure_jours_ajout"),
                     Field("delais_jours_ajout"),
+                    Div(Field("delais_vacances_ajout"), id="bloc_delais_vacances_ajout"),
                     HTML(Get_html_delais_jours("ajout")),
                     id="bloc_limite_ajout"
                 ),
@@ -182,6 +193,7 @@ class Formulaire(FormulaireBase, ModelForm):
                     Field("exclure_feries_suppr"),
                     InlineCheckboxes("exclure_jours_suppr"),
                     Field("delais_jours_suppr"),
+                    Div(Field("delais_vacances_suppr"), id="bloc_delais_vacances_suppr"),
                     HTML(Get_html_delais_jours("suppr")),
                     id="bloc_limite_suppr"
                 ),
@@ -192,6 +204,9 @@ class Formulaire(FormulaireBase, ModelForm):
                     Field("limite_heure_absenti"),
                     Field("exclure_weekends_absenti"),
                     Field("exclure_feries_absenti"),
+                    Field("delais_jours_absenti"),
+                    Div(Field("delais_vacances_absenti"), id="bloc_delais_vacances_absenti"),
+                    HTML(Get_html_delais_jours("absenti")),
                     id="bloc_limite_absenti"
                 ),
             ),
@@ -260,20 +275,14 @@ class Formulaire(FormulaireBase, ModelForm):
             if not self.cleaned_data["limite_heure_absenti"]:
                 self.add_error("limite_heure_absenti", "Vous devez spécifier une heure limite pour le délai d'annulation sans frais")
                 return
-            # Cohérence avec le délai de suppression (comparable uniquement pour deux délais de type 'Jour J-x')
-            delai_suppr = self.cleaned_data["portail_reservations_limite_suppr"]
-            if delai_suppr is None:
-                delai_suppr = self.cleaned_data["portail_reservations_limite"]
-            if delai_suppr and delai_suppr != "-1":
-                jours_suppr, heure_suppr = int(delai_suppr.split("#")[0]), delai_suppr.split("#")[1]
-                jours_absenti, heure_absenti = int(self.cleaned_data["limite_delai_absenti"]), self.cleaned_data["limite_heure_absenti"].strftime('%H:%M')
-                if jours_suppr < 1000 and jours_absenti < 1000 and (jours_absenti < jours_suppr or (jours_absenti == jours_suppr and heure_absenti >= heure_suppr)):
-                    self.add_error("limite_delai_absenti", "Le délai d'annulation sans frais doit se terminer avant le délai de suppression. Sinon, il n'aura aucun effet")
-                    return
             parametres_limite = [self.cleaned_data["limite_delai_absenti"], self.cleaned_data["limite_heure_absenti"].strftime('%H:%M')]
             if self.cleaned_data["exclure_weekends_absenti"]: parametres_limite.append("exclure_weekends")
             if self.cleaned_data["exclure_feries_absenti"]: parametres_limite.append("exclure_feries")
+            if not self.Ajouter_delais_jours(parametres_limite, "absenti"):
+                return
             self.cleaned_data["portail_reservations_limite_absenti"] = "#".join(parametres_limite)
+            if not self.Verifier_coherence_absenti():
+                return
         else:
             self.cleaned_data["portail_reservations_limite_absenti"] = None
 
@@ -298,43 +307,104 @@ class Formulaire(FormulaireBase, ModelForm):
         return self.cleaned_data
 
     def Ajouter_delais_jours(self, parametres_limite, action="ajout"):
-        """ Ajoute les délais spécifiques par jour de la semaine sous la forme jour4=3@09:30 """
+        """ Ajoute les délais spécifiques par jour de la semaine (format : voir portail/utils/utils_delais.py) """
         if not self.cleaned_data["delais_jours_%s" % action]:
             return True
-        for num_jour, label_jour in JOURS_COMPLETS_SEMAINE:
-            delai_jour = self.cleaned_data["delai_jour%d_%s" % (num_jour, action)]
-            if not delai_jour:
-                continue
-            heure_jour = self.cleaned_data["heure_jour%d_%s" % (num_jour, action)]
-            if delai_jour != "-1" and not heure_jour:
-                self.add_error("heure_jour%d_%s" % (num_jour, action), "Vous devez spécifier une heure limite pour le %s" % label_jour.lower())
-                return False
-            parametres_limite.append("jour%d=%s@%s" % (num_jour, delai_jour, heure_jour.strftime("%H:%M") if heure_jour and delai_jour != "-1" else ""))
+        distinguer_vacances = self.cleaned_data["delais_vacances_%s" % action]
+        for colonne, periode in ((("jour", "scol"), ("vac", "vac")) if distinguer_vacances else (("jour", "jour"),)):
+            for num_jour, label_jour in JOURS_COMPLETS_SEMAINE:
+                delai_jour = self.cleaned_data.get("delai_%s%d_%s" % (colonne, num_jour, action))
+                if not delai_jour:
+                    continue
+                nom_champ_heure = "heure_%s%d_%s" % (colonne, num_jour, action)
+                heure_jour = self.cleaned_data.get(nom_champ_heure)
+                if delai_jour != "-1" and not heure_jour:
+                    if nom_champ_heure not in self.errors:
+                        self.add_error(nom_champ_heure, "Vous devez spécifier une heure limite pour le %s%s" % (label_jour.lower(), " (vacances)" if colonne == "vac" else ""))
+                    return False
+                parametres_limite.append("%s%d=%s@%s" % (periode, num_jour, delai_jour, heure_jour.strftime("%H:%M") if delai_jour != "-1" else ""))
         return True
+
+    def Verifier_coherence_absenti(self):
+        """ Le délai d'annulation sans frais doit se terminer avant le délai de suppression, pour chaque jour de la semaine
+        en période scolaire et en vacances (comparable uniquement pour deux délais de type 'Jour J-x') """
+        limite_absenti = self.cleaned_data["portail_reservations_limite_absenti"]
+        limite_suppr = self.cleaned_data["portail_reservations_limite_suppr"]
+        if limite_suppr is None:
+            limite_suppr = self.cleaned_data["portail_reservations_limite"]
+        distinguer_vacances = utils_delais.Is_distinction_vacances(limite_absenti) or utils_delais.Is_distinction_vacances(limite_suppr)
+
+        anomalies = []
+        for vacances in ((False, True) if distinguer_vacances else (False,)):
+            for num_jour, label_jour in JOURS_COMPLETS_SEMAINE:
+                absenti = utils_delais.Get_delai_applicable(limite_absenti, num_jour, vacances)
+                suppr = utils_delais.Get_delai_applicable(limite_suppr, num_jour, vacances)
+                if not absenti or not suppr or absenti[0] >= 1000 or suppr[0] >= 1000:
+                    continue
+                if absenti[0] < suppr[0] or (absenti[0] == suppr[0] and absenti[1] >= suppr[1]):
+                    anomalies.append("%s%s" % (label_jour.lower(), ((" (vacances)" if vacances else " (période scolaire)") if distinguer_vacances else "")))
+        if not anomalies:
+            return True
+
+        message = "Le délai d'annulation sans frais doit se terminer avant le délai de suppression. Sinon, il n'aura aucun effet"
+        if len(anomalies) < (14 if distinguer_vacances else 7):
+            message += ". Jours concernés : %s" % ", ".join(anomalies)
+        self.add_error("limite_delai_absenti", message)
+        return False
+
+    def Get_avertissement_vacances(self):
+        """ Signale un calendrier des vacances absent ou incomplet : les dates concernées suivraient les délais scolaires """
+        aujourdhui = datetime.date.today()
+        derniere_vacance = Vacance.objects.filter(date_fin__gte=aujourdhui).order_by("-date_fin").first()
+        if not derniere_vacance:
+            return "Aucune période de vacances à venir n'est enregistrée. Toutes les dates suivront donc les délais de la période scolaire."
+        derniere_periode = PortailPeriode.objects.filter(activite=self.instance, date_fin__gte=aujourdhui).order_by("-date_fin").first() if self.instance.pk else None
+        if derniere_periode and (derniere_periode.date_fin - derniere_vacance.date_fin).days > NBRE_JOURS_MAX_SANS_VACANCES:
+            return "Les vacances ne sont enregistrées que jusqu'au %s alors que les périodes de réservation vont jusqu'au %s. Au-delà, toutes les dates suivront les délais de la période scolaire." % (
+                derniere_vacance.date_fin.strftime("%d/%m/%Y"), derniere_periode.date_fin.strftime("%d/%m/%Y"))
+        return None
 
 
 def Get_html_delais_jours(action="ajout"):
     """ Tableau des délais spécifiques par jour de la semaine """
-    lignes = "".join("""
-        <tr>
-            <td class="align-middle">%s</td>
-            <td>{{ form.delai_jour%d_%s }}</td>
-            <td>{{ form.heure_jour%d_%s }}{%% for error in form.heure_jour%d_%s.errors %%}<div class="text-danger small">{{ error }}</div>{%% endfor %%}</td>
-        </tr>""" % (label_jour, num_jour, action, num_jour, action, num_jour, action) for num_jour, label_jour in JOURS_COMPLETS_SEMAINE)
+    def Get_cellules(colonne, num_jour, classe=""):
+        nom = "%s%d_%s" % (colonne, num_jour, action)
+        erreurs = "{%% for error in form.%s.errors %%}<div class='text-danger small'>{{ error }}</div>{%% endfor %%}"
+        return "<td class='%s'>{{ form.delai_%s }}%s</td><td class='%s'>{{ form.heure_%s }}%s</td>" % (
+            classe, nom, erreurs % ("delai_%s" % nom), classe, nom, erreurs % ("heure_%s" % nom))
+
+    lignes = "".join("<tr><td class='align-middle'>%s</td>%s%s</tr>" % (label_jour, Get_cellules("jour", num_jour), Get_cellules("vac", num_jour, "delais_col_vacances"))
+                     for num_jour, label_jour in JOURS_COMPLETS_SEMAINE)
     return """
     <div class="form-group row" id="bloc_delais_jours_%s">
-        <div class="col-md-3"></div>
-        <div class="col-md-9">
-            <table class="table table-sm table-bordered mb-1" style="max-width: 650px;">
-                <thead class="thead-light"><tr><th style="width: 110px;">Jour</th><th>Délai</th><th style="width: 140px;">Heure limite</th></tr></thead>
-                <tbody>%s</tbody>
-            </table>
-            <small class="form-text text-muted">Les exclusions ci-dessus (week-ends, fériés, jours) s'appliquent également aux délais spécifiques.</small>
+        <div class="col-md-3 delais_marge"></div>
+        <div class="col-md-9 delais_contenu">
+            {%% if form.avertissement_vacances %%}
+                <div class="alert alert-warning delais_avertissement_vacances"><i class="icon fa fa-warning"></i>{{ form.avertissement_vacances }} <a class="alert-link" href="{%% url 'vacances_liste' %%}">Voir les vacances</a></div>
+            {%% endif %%}
+            <div class="table-responsive">
+                <table class="table table-sm table-bordered mb-1 delais_jours">
+                    <thead class="thead-light">
+                        <tr class="delais_entete_periodes"><th></th><th colspan="2">Période scolaire</th><th colspan="2" class="delais_col_vacances">Vacances</th></tr>
+                        <tr><th style="width: 110px;">Jour</th><th>Délai</th><th style="width: 130px;">Heure limite</th><th class="delais_col_vacances">Délai</th><th class="delais_col_vacances" style="width: 130px;">Heure limite</th></tr>
+                    </thead>
+                    <tbody>%s</tbody>
+                </table>
+            </div>
+            <small class="form-text text-muted">Les exclusions ci-dessus s'appliquent également aux délais spécifiques.</small>
         </div>
     </div>""" % (action, lignes)
 
 
 EXTRA_SCRIPT = """
+<style>
+    .delais_jours {max-width: 650px;}
+    .delais_jours.avec_vacances {max-width: none; min-width: 700px;}
+    .delais_jours:not(.avec_vacances) .delais_col_vacances, .delais_jours:not(.avec_vacances) .delais_entete_periodes {display: none;}
+    .delais_jours td.delais_col_vacances {background-color: #fff8d6;}
+    .delais_jours .thead-light th.delais_col_vacances {background-color: #ffe9a3;}
+    .dark-mode .delais_jours td.delais_col_vacances, .dark-mode .delais_jours .thead-light th.delais_col_vacances {background-color: #4a4630;}
+</style>
 <script>
 
 // Type de validation
@@ -383,13 +453,35 @@ $(document).ready(function() {
     On_change_limite_reservations_suppr.call($('#id_limite_delai_suppr').get(0));
 });
 
-// Délais par jour
-function On_change_delais_jours() {
-    var action = this.id.replace('id_delais_jours_', '');
-    $('#bloc_delais_jours_' + action).toggle($(this).prop('checked'));
+// Délais par jour et distinction des vacances
+function Maj_delais_jours(action) {
+    var jours = $('#id_delais_jours_' + action).prop('checked');
+    var vacances = $('#id_delais_vacances_' + action).prop('checked');
+    $('#bloc_delais_vacances_' + action).toggle(jours);
+    $('#bloc_delais_jours_' + action).toggle(jours);
+    $('#bloc_delais_jours_' + action + ' .delais_jours').toggleClass('avec_vacances', vacances);
+    // Le tableau dédoublé occupe toute la largeur du cadre
+    $('#bloc_delais_jours_' + action + ' .delais_marge').toggle(!vacances);
+    $('#bloc_delais_jours_' + action + ' .delais_contenu').toggleClass('col-md-9', !vacances).toggleClass('col-md-12', vacances);
+    $('#bloc_delais_jours_' + action + ' .delais_avertissement_vacances').toggle(vacances);
+}
+// A l'activation, les vacances reprennent les délais déjà saisis (sinon elles passeraient sur le délai général)
+function Copier_delais_vacances(action) {
+    var cellules = $('#bloc_delais_jours_' + action + ' td.delais_col_vacances').find('select, input');
+    if (cellules.filter(function() {return $(this).val();}).length) {return;}
+    cellules.each(function() {
+        $(this).val($('#' + this.id.replace('_vac', '_jour')).val());
+    });
 }
 $(document).ready(function() {
-    $('#id_delais_jours_ajout, #id_delais_jours_suppr').change(On_change_delais_jours).each(On_change_delais_jours);
+    $.each(['ajout', 'suppr', 'absenti'], function(index, action) {
+        $('#id_delais_jours_' + action).change(function() {Maj_delais_jours(action);});
+        $('#id_delais_vacances_' + action).change(function() {
+            if ($(this).prop('checked')) {Copier_delais_vacances(action);}
+            Maj_delais_jours(action);
+        });
+        Maj_delais_jours(action);
+    });
 });
 
 </script>
