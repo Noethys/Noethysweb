@@ -8,6 +8,7 @@ from core.views import crud
 from core.models import Individu, Destinataire, Mail
 from core.views.mydatatableview import MyDatatable, columns, helpers
 from outils.views.editeur_emails import Page_destinataires
+from individus.utils import utils_anonymisation
 
 
 
@@ -18,9 +19,9 @@ class Liste(Page_destinataires, crud.Liste):
 
     def get_queryset(self):
         try:
-            return Individu.objects.filter(self.Get_filtres("Q"))
+            return Individu.objects.filter(self.Get_filtres("Q")).exclude(utils_anonymisation.Conditions_individus_anonymes())
         except:
-            return Individu.objects.filter()
+            return Individu.objects.exclude(utils_anonymisation.Conditions_individus_anonymes())
 
     def get_context_data(self, **kwargs):
         context = super(Liste, self).get_context_data(**kwargs)

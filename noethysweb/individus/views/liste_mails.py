@@ -6,6 +6,7 @@
 from core.views.mydatatableview import MyDatatable, columns
 from core.views import crud
 from core.models import Rattachement
+from individus.utils import utils_anonymisation
 
 
 class Page(crud.Page):
@@ -20,7 +21,7 @@ class Liste(Page, crud.Liste):
     model = Rattachement
 
     def get_queryset(self):
-        return Rattachement.objects.select_related("individu", "famille").filter(self.Get_filtres("Q"))
+        return Rattachement.objects.select_related("individu", "famille").filter(self.Get_filtres("Q")).exclude(utils_anonymisation.Conditions_rattachements_anonymes())
 
     def get_context_data(self, **kwargs):
         context = super(Liste, self).get_context_data(**kwargs)

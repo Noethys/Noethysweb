@@ -14,6 +14,7 @@ from core.views import crud
 from core.models import Inscription, Rattachement
 from core.utils import utils_dates
 from individus.forms.inscriptions_saisir_lot import Formulaire_activite, Formulaire_options
+from individus.utils import utils_anonymisation
 
 
 def Appliquer(request):
@@ -61,7 +62,7 @@ class Liste(Page, crud.Liste):
     def get_queryset(self):
         # Exclut les individus déjà inscrits à cette activité
         inscriptions_existantes = ["%d_%d" % (i.individu_id, i.famille_id) for i in Inscription.objects.filter(activite_id=self.kwargs.get("idactivite", None))]
-        rattachements = Rattachement.objects.select_related("individu", "famille").annotate(code=Concat(F("individu_id"), Value("_"), F("famille_id"), output_field=CharField())).exclude(code__in=inscriptions_existantes).filter(self.Get_filtres("Q"))
+        rattachements = Rattachement.objects.select_related("individu", "famille").annotate(code=Concat(F("individu_id"), Value("_"), F("famille_id"), output_field=CharField())).exclude(code__in=inscriptions_existantes).filter(self.Get_filtres("Q")).exclude(utils_anonymisation.Conditions_rattachements_anonymes())
         return rattachements
 
     def get_context_data(self, **kwargs):

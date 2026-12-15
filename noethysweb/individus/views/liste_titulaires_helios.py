@@ -9,11 +9,12 @@ from django.contrib import messages
 from core.views.mydatatableview import MyDatatable, columns, helpers
 from core.views import crud
 from core.models import Famille
+from individus.utils import utils_anonymisation
 
 
 def Generer_tiers_solidaires(request):
     # Génération automatique des tiers solidaires de toutes les familles
-    for famille in Famille.objects.all():
+    for famille in Famille.objects.exclude(utils_anonymisation.Conditions_familles_anonymes()):
         if not famille.tiers_solidaire:
             famille.Maj_infos(maj_adresse=False, maj_mail=False, maj_mobile=False, maj_titulaire_helios=False, maj_tiers_solidaire=True, maj_code_compta=False)
 
@@ -34,9 +35,9 @@ class Liste(Page, crud.Liste):
 
     def get_queryset(self):
         try:
-            return Famille.objects.select_related("titulaire_helios", "tiers_solidaire").filter(self.Get_filtres("Q"))
+            return Famille.objects.select_related("titulaire_helios", "tiers_solidaire").filter(self.Get_filtres("Q")).exclude(utils_anonymisation.Conditions_familles_anonymes())
         except:
-            return Famille.objects.select_related("titulaire_helios", "tiers_solidaire")
+            return Famille.objects.select_related("titulaire_helios", "tiers_solidaire").exclude(utils_anonymisation.Conditions_familles_anonymes())
 
     def get_context_data(self, **kwargs):
         context = super(Liste, self).get_context_data(**kwargs)

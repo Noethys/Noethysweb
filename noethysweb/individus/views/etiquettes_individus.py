@@ -8,6 +8,7 @@ from core.views import crud
 from core.models import Individu
 from core.views.mydatatableview import MyDatatable, columns, helpers
 from individus.views import etiquettes
+from individus.utils import utils_anonymisation
 
 
 
@@ -16,7 +17,7 @@ class Liste(etiquettes.Page, crud.Liste):
     model = Individu
 
     def get_queryset(self):
-        return Individu.objects.filter(self.Get_filtres("Q"))
+        return Individu.objects.filter(self.Get_filtres("Q")).exclude(utils_anonymisation.Conditions_individus_anonymes())
 
     def get_context_data(self, **kwargs):
         context = super(Liste, self).get_context_data(**kwargs)

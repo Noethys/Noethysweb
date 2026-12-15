@@ -11,6 +11,7 @@ from django.contrib import messages
 from core.views.base import CustomView
 from core.models import Rattachement
 from individus.forms.recherche_avancee import Formulaire
+from individus.utils import utils_anonymisation
 
 
 class View(CustomView, TemplateView):
@@ -43,7 +44,7 @@ class View(CustomView, TemplateView):
         import jellyfish
 
         resultats = {}
-        rattachements = Rattachement.objects.select_related("individu", "famille").all()
+        rattachements = Rattachement.objects.select_related("individu", "famille").exclude(utils_anonymisation.Conditions_rattachements_anonymes())
         for rattachement in rattachements:
             score = resultats.get(rattachement, 0)
 

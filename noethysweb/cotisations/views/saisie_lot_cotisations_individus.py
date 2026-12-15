@@ -10,6 +10,7 @@ from core.views import crud
 from core.models import Rattachement, Cotisation
 from core.utils import utils_dates
 from cotisations.views.saisie_lot_cotisations import Page
+from individus.utils import utils_anonymisation
 
 
 class Liste(Page, crud.Liste):
@@ -21,7 +22,7 @@ class Liste(Page, crud.Liste):
         exclusions = []
         if affichage_beneficiaires == 1:
             exclusions = list({cotisation.individu_id: True for cotisation in Cotisation.objects.filter(unite_cotisation=idunite_cotisation)}.keys())
-        return Rattachement.objects.select_related("individu", "famille").filter(self.Get_filtres("Q")).exclude(individu_id__in=exclusions)
+        return Rattachement.objects.select_related("individu", "famille").filter(self.Get_filtres("Q")).exclude(utils_anonymisation.Conditions_rattachements_anonymes()).exclude(individu_id__in=exclusions)
 
     class datatable_class(MyDatatable):
         filtres = ["igenerique:individu", "fgenerique:famille"]

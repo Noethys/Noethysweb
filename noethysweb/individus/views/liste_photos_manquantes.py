@@ -6,6 +6,7 @@
 from core.views.mydatatableview import MyDatatable, columns, helpers
 from core.views import crud
 from core.models import Individu
+from individus.utils import utils_anonymisation
 
 
 class Page(crud.Page):
@@ -20,7 +21,7 @@ class Liste(Page, crud.Liste):
     model = Individu
 
     def get_queryset(self):
-        return Individu.objects.filter(self.Get_filtres("Q"), photo="")
+        return Individu.objects.filter(self.Get_filtres("Q"), photo="").exclude(utils_anonymisation.Conditions_individus_anonymes())
 
     def get_context_data(self, **kwargs):
         context = super(Liste, self).get_context_data(**kwargs)

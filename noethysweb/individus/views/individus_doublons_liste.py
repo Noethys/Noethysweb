@@ -8,6 +8,7 @@ from django.db.models.functions import Concat
 from core.views import crud
 from core.models import Individu
 from core.views.customdatatable import CustomDatatable, Colonne
+from individus.utils import utils_anonymisation
 
 
 class Page(crud.Page):
@@ -33,7 +34,7 @@ class Liste(Page, crud.CustomListe):
 
     def Get_customdatatable(self):
         # Recherche des doublons
-        qs = Individu.objects.annotate(nom_complet=Concat(F('nom'), Value(' '), F('prenom'), output_field=CharField()))
+        qs = Individu.objects.exclude(utils_anonymisation.Conditions_individus_anonymes()).annotate(nom_complet=Concat(F('nom'), Value(' '), F('prenom'), output_field=CharField()))
         resultats = qs.values('nom_complet').annotate(nbre_occurences=Count('nom_complet')).filter(nbre_occurences__gt=1)
 
         # Formatage des résultats

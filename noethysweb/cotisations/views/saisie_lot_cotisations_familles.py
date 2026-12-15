@@ -9,6 +9,7 @@ from core.views.mydatatableview import MyDatatable, columns
 from core.views import crud
 from core.models import Famille, Cotisation
 from cotisations.views.saisie_lot_cotisations import Page
+from individus.utils import utils_anonymisation
 
 
 class Liste(Page, crud.Liste):
@@ -20,7 +21,7 @@ class Liste(Page, crud.Liste):
         exclusions = []
         if affichage_beneficiaires == 1:
             exclusions = list({cotisation.famille_id: True for cotisation in Cotisation.objects.filter(unite_cotisation=idunite_cotisation)}.keys())
-        return Famille.objects.filter(self.Get_filtres("Q")).exclude(pk__in=exclusions)
+        return Famille.objects.filter(self.Get_filtres("Q")).exclude(utils_anonymisation.Conditions_familles_anonymes()).exclude(pk__in=exclusions)
 
     class datatable_class(MyDatatable):
         filtres = ["fgenerique:pk", "idfamille", "caisse__nom"]

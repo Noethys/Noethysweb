@@ -8,6 +8,7 @@ from django.urls import reverse_lazy, reverse
 from core.views.mydatatableview import MyDatatable, columns, helpers
 from core.views import crud
 from core.models import Famille
+from individus.utils import utils_anonymisation
 
 
 class Page(crud.Page):
@@ -21,7 +22,7 @@ class Liste(Page, crud.Liste):
 
     def get_queryset(self):
         liste_familles = Famille.objects.values("nom", "pk").annotate(nbre=Count("rattachement__individu__inscription", distinct=True)).filter(nbre=0).order_by("nbre")
-        return Famille.objects.filter(pk__in=[dict_famille["pk"] for dict_famille in liste_familles]).filter(self.Get_filtres("Q"))
+        return Famille.objects.filter(pk__in=[dict_famille["pk"] for dict_famille in liste_familles]).filter(self.Get_filtres("Q")).exclude(utils_anonymisation.Conditions_familles_anonymes())
 
     def get_context_data(self, **kwargs):
         context = super(Liste, self).get_context_data(**kwargs)

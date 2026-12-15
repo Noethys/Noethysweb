@@ -15,6 +15,7 @@ from core.utils import utils_texte, utils_dates
 from fiche_individu.utils.utils_individu import LISTE_ONGLETS
 from individus.utils import utils_pieces_manquantes, utils_vaccinations, utils_assurances
 from cotisations.utils import utils_cotisations_manquantes
+from individus.utils import utils_anonymisation
 
 
 class Page(crud.Page):
@@ -34,9 +35,9 @@ class Liste(Page, crud.Liste):
 
     def get_queryset(self):
         try:
-            return Rattachement.objects.select_related('individu', 'famille').filter(self.Get_filtres("Q"))
+            return Rattachement.objects.select_related('individu', 'famille').filter(self.Get_filtres("Q")).exclude(utils_anonymisation.Conditions_rattachements_anonymes())
         except:
-            return Rattachement.objects.select_related('individu', 'famille').all()
+            return Rattachement.objects.select_related('individu', 'famille').exclude(utils_anonymisation.Conditions_rattachements_anonymes())
 
     def get_context_data(self, **kwargs):
         context = super(Liste, self).get_context_data(**kwargs)

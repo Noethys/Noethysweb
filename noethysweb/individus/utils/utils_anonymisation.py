@@ -42,6 +42,11 @@ def Conditions_individus_anonymes(prefixe=""):
     return Q(**{"%setat" % prefixe: ETAT_ANONYME}) | Q(**{"%snom" % prefixe: "Individu effacé"})
 
 
+def Conditions_rattachements_anonymes(prefixe=""):
+    """ Renvoie un Q() qui sélectionne les rattachements dont l'individu ou la famille est déjà anonymisé """
+    return Conditions_individus_anonymes("%sindividu__" % prefixe) | Conditions_familles_anonymes("%sfamille__" % prefixe)
+
+
 def Effacer_donnees_medicales(individu=None):
     """ Efface les données de santé d'un individu (article 9 du RGPD). Renvoie True si des données ont été effacées. """
     modification = False

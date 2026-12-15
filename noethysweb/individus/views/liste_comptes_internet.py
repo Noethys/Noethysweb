@@ -14,6 +14,7 @@ from core.views import crud
 from core.models import Famille, Mail, Utilisateur, Destinataire, ModeleEmail
 from fiche_famille.utils import utils_internet
 from core.utils import utils_mdp_impose
+from individus.utils import utils_anonymisation
 
 
 def secure_comptes_internet(function):
@@ -231,7 +232,7 @@ class Liste(Page, crud.Liste):
     model = Famille
 
     def get_queryset(self):
-        return Famille.objects.select_related("utilisateur").annotate(derniere_action=Max("historique__horodatage")).filter(self.Get_filtres("Q"))
+        return Famille.objects.select_related("utilisateur").annotate(derniere_action=Max("historique__horodatage")).filter(self.Get_filtres("Q")).exclude(utils_anonymisation.Conditions_familles_anonymes())
 
     def get_context_data(self, **kwargs):
         context = super(Liste, self).get_context_data(**kwargs)

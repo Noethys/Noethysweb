@@ -9,6 +9,7 @@ from django.http import HttpResponseRedirect
 from core.views import crud
 from core.models import Individu, ListeDiffusion
 from core.views.mydatatableview import MyDatatable, columns
+from individus.utils import utils_anonymisation
 
 
 class Liste(crud.Page, crud.Liste):
@@ -17,7 +18,7 @@ class Liste(crud.Page, crud.Liste):
     template_name = "individus/abonnes_listes_diffusion_ajouter.html"
 
     def get_queryset(self):
-        return Individu.objects.filter(self.Get_filtres("Q"))
+        return Individu.objects.filter(self.Get_filtres("Q")).exclude(utils_anonymisation.Conditions_individus_anonymes())
 
     def get_context_data(self, **kwargs):
         context = super(Liste, self).get_context_data(**kwargs)

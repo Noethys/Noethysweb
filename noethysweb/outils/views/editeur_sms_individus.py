@@ -7,6 +7,7 @@ from core.views import crud
 from core.models import Individu, DestinataireSMS
 from core.views.mydatatableview import MyDatatable, columns, helpers
 from outils.views.editeur_sms import Page_destinataires
+from individus.utils import utils_anonymisation
 
 
 class Liste(Page_destinataires, crud.Liste):
@@ -15,7 +16,7 @@ class Liste(Page_destinataires, crud.Liste):
     categorie = "individu"
 
     def get_queryset(self):
-        return Individu.objects.filter(self.Get_filtres("Q"))
+        return Individu.objects.filter(self.Get_filtres("Q")).exclude(utils_anonymisation.Conditions_individus_anonymes())
 
     def get_context_data(self, **kwargs):
         context = super(Liste, self).get_context_data(**kwargs)

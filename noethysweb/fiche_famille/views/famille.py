@@ -21,6 +21,7 @@ from fiche_individu.forms.individu import Formulaire
 from fiche_famille.utils.utils_famille import LISTE_ONGLETS
 from fiche_famille.utils import utils_transfert_familles
 from cotisations.utils import utils_cotisations_manquantes
+from individus.utils import utils_anonymisation
 
 
 def Definir_titulaire(request):
@@ -107,7 +108,7 @@ class Liste(Page, crud.Liste):
     template_name = "fiche_famille/familles_liste_transfert.html"
 
     def get_queryset(self):
-        return Famille.objects.filter(self.Get_filtres("Q"))
+        return Famille.objects.filter(self.Get_filtres("Q")).exclude(utils_anonymisation.Conditions_familles_anonymes())
 
     def Transfert_autorise(self):
         """ Export et import de fiches familles : réservés aux super-utilisateurs """

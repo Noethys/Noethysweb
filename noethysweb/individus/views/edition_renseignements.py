@@ -11,6 +11,7 @@ from core.views import crud
 from core.models import Rattachement
 from core.utils import utils_parametres
 from individus.forms.edition_renseignements import Formulaire
+from individus.utils import utils_anonymisation
 
 
 def Check_options(request):
@@ -66,7 +67,7 @@ class Liste(Page, crud.Liste):
     model = Rattachement
 
     def get_queryset(self):
-        return Rattachement.objects.select_related("famille", "individu").filter(self.Get_filtres("Q"))
+        return Rattachement.objects.select_related("famille", "individu").filter(self.Get_filtres("Q")).exclude(utils_anonymisation.Conditions_rattachements_anonymes())
 
     def get_context_data(self, **kwargs):
         context = super(Liste, self).get_context_data(**kwargs)
