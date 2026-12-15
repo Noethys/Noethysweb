@@ -8,7 +8,7 @@ from core.views import toc
 from parametrage.views import calendrier
 from consommations.forms import grille_forfaits
 from consommations.views import grille, gestionnaire, suivi_consommations, etat_global, synthese_consommations, liste_attente, liste_absences, edition_liste_conso, \
-                                pointeuse, pointeuse_compacte, liste_consommations, liste_repas, etat_nomin, liste_durees, consommations_traitement_lot, assistant_traitement_lot, evolution_reservations, \
+                                pointeuse, pointeuse_compacte, liste_consommations, liste_repas, etat_nomin, liste_durees, consommations_traitement_lot, assistant_traitement_lot, importer_consommations, evolution_reservations, \
                                 detail_consommations, liste_demandes, liste_reservations_a_payer, suivi_pointage, analyse_ia_frequentation, statistiques_consommations, frequentation_caf #, pointeuse_barcodes
 from core.decorators import secure_ajax
 
@@ -38,6 +38,7 @@ urlpatterns = [
     path('consommations/consommations_traitement_lot/selection_activite', consommations_traitement_lot.Selection_activite.as_view(), name='consommations_traitement_lot'),
     path('consommations/consommations_traitement_lot/liste/<int:idactivite>', consommations_traitement_lot.Liste.as_view(), name='consommations_traitement_lot_liste'),
     path('consommations/assistant_traitement_lot', assistant_traitement_lot.View.as_view(), name='assistant_traitement_lot'),
+    path('consommations/importer_consommations', importer_consommations.View.as_view(), name='importer_consommations'),
 
     path('consommations/suivi_pointage', suivi_pointage.View.as_view(), name='suivi_pointage'),
 
@@ -111,6 +112,17 @@ urlpatterns = [
     path('consommations/assistant_traitement_lot/appliquer', secure_ajax(assistant_traitement_lot.Appliquer), name='ajax_assistant_traitement_lot_appliquer'),
     path('consommations/assistant_traitement_lot/annuler', secure_ajax(assistant_traitement_lot.Annuler), name='ajax_assistant_traitement_lot_annuler'),
     path('consommations/assistant_traitement_lot/exporter_excel', secure_ajax(assistant_traitement_lot.Exporter_excel), name='ajax_assistant_traitement_lot_exporter_excel'),
+    path('consommations/importer_consommations/infos', secure_ajax(importer_consommations.Get_infos_activite), name='ajax_importer_consommations_infos'),
+    path('consommations/importer_consommations/supprimer_modele', secure_ajax(importer_consommations.Supprimer_modele), name='ajax_importer_consommations_supprimer_modele'),
+    path('consommations/importer_consommations/fichier', secure_ajax(importer_consommations.Lire_fichier), name='ajax_importer_consommations_fichier'),
+    path('consommations/importer_consommations/structure', secure_ajax(importer_consommations.Get_structure), name='ajax_importer_consommations_structure'),
+    path('consommations/importer_consommations/correspondances', secure_ajax(importer_consommations.Get_correspondances), name='ajax_importer_consommations_correspondances'),
+    path('consommations/importer_consommations/individus', secure_ajax(importer_consommations.Get_individus), name='ajax_importer_consommations_individus'),
+    path('consommations/importer_consommations/rechercher', secure_ajax(importer_consommations.Rechercher), name='ajax_importer_consommations_rechercher'),
+    path('consommations/importer_consommations/simuler', secure_ajax(importer_consommations.Simuler), name='ajax_importer_consommations_simuler'),
+    path('consommations/importer_consommations/appliquer', secure_ajax(importer_consommations.Appliquer), name='ajax_importer_consommations_appliquer'),
+    path('consommations/importer_consommations/annuler', secure_ajax(importer_consommations.Annuler), name='ajax_importer_consommations_annuler'),
+    path('consommations/importer_consommations/exporter_excel', secure_ajax(importer_consommations.Exporter_excel), name='ajax_importer_consommations_exporter_excel'),
 
     # AJAX fréquentation CAF
     path('consommations/frequentation_caf/get_unites', secure_ajax(frequentation_caf.Get_unites), name='ajax_frequentation_caf_get_unites'),

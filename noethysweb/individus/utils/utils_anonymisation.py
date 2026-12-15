@@ -19,7 +19,7 @@ logger = logging.getLogger(__name__)
 from django.db.models import Q
 from core.models import Individu, Rattachement, Note, Piece, QuestionnaireReponse, Information, Vaccin, Mandat, Payeur, \
                         Historique, Lien, Destinataire, DestinataireSMS, ContactUrgence, Assurance, PortailMessage, PortailRenseignement, \
-                        Scolarite, Inscription, Quotient, Consentement, Lecture, SondageRepondant
+                        Scolarite, Inscription, Quotient, Consentement, Lecture, SondageRepondant, CorrespondanceImportConso
 
 ETAT_ANONYME = "efface"
 
@@ -111,6 +111,7 @@ def Anonymiser_individu(individu=None, date_jour=None):
         assurance.delete()
     PortailRenseignement.objects.filter(individu=individu).delete()
     SondageRepondant.objects.filter(individu=individu).delete()
+    CorrespondanceImportConso.objects.filter(individu=individu).delete()
     Destinataire.objects.filter(individu=individu).update(adresse=None)
     DestinataireSMS.objects.filter(individu=individu).update(mobile=None)
     Historique.objects.filter(individu=individu).delete()

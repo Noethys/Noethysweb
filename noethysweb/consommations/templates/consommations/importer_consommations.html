@@ -1,0 +1,1044 @@
+{% extends "core/page.html" %}
+{% load static %}
+
+{% block styles %}
+    {{ block.super }}
+    {{ form_activite.media.css }}
+    <style>
+        #imc_assistant {--imc: var(--couleur-principale, #3c8dbc); --imc-clair: color-mix(in srgb, var(--imc) 12%, #fff); --imc-fonce: color-mix(in srgb, var(--imc) 62%, #000)}
+
+        /* Étapes */
+        .imc_etapes {display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none}
+        .imc_etapes button {display: flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1px solid #dee2e6; border-radius: 999px; background: #ffffff; color: #495057; font-size: 13.5px}
+        .imc_etapes button:disabled {cursor: default; opacity: .75}
+        .imc_etapes .numero {display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: #e9ecef; font-size: 12px; font-weight: 700}
+        .imc_etapes button.active {border-color: var(--imc); background: var(--imc-clair); color: var(--imc-fonce); font-weight: 600}
+        .imc_etapes button.active .numero {background: var(--imc); color: #ffffff}
+        .imc_etapes button.valide .numero {background: #28a745; color: #ffffff}
+        .imc_etape {display: none}
+        .imc_etape.active {display: block}
+        .imc_etape h4 {margin-bottom: 4px; font-size: 17px; font-weight: 600}
+        .imc_etape h5 {font-size: 15px; font-weight: 600}
+        .imc_intro {margin-bottom: 16px; color: #6c757d}
+        .imc_section {margin-top: 22px; padding-top: 16px; border-top: 1px solid #f1f3f5}
+        .imc_label {display: block; margin-bottom: 6px; font-weight: 600}
+        .imc_champ {max-width: 560px; margin-bottom: 18px}
+        .imc_case {display: flex; align-items: baseline; gap: 8px; margin: 0; font-weight: normal}
+        .imc_case input {flex-shrink: 0; position: relative; top: 1px}
+        .imc_pastilles {display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px}
+        .imc_pastille {display: inline-block; padding: 2px 9px; border-radius: 4px; background: #f1f3f5; color: #495057; font-size: 13px}
+        .imc_cartes {display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 16px}
+        .imc_cartes button {text-align: left; border: 2px solid #dee2e6; background: #ffffff; border-radius: 6px; padding: 12px 14px; color: #212529}
+        .imc_cartes .titre {display: block; font-weight: 600; font-size: 15.5px}
+        .imc_cartes .description {display: block; font-size: 13.5px; color: #6c757d; margin-top: 2px}
+        .imc_cartes button[aria-checked=true] {border-color: var(--imc); background: color-mix(in srgb, var(--imc) 6%, #fff)}
+        .imc_aide {background: #f8f9fa; border-radius: 4px; padding: 10px 14px; color: #495057; font-size: 14px}
+        .imc_avertissement {background: #fff3cd; border: 1px solid #ffe08a; border-radius: 4px; padding: 12px 14px; margin-bottom: 18px}
+        .imc_compteur {display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 4px; background: var(--imc-clair); color: var(--imc-fonce)}
+        .imc_compteur .valeur {font-size: 22px; font-weight: 700}
+        .imc_compteur .valeur + span {flex: 1 1 0; min-width: 200px}
+        .imc_compteur.erreur {background: #fdecea; color: #8a1c13}
+
+        /* Fichier */
+        .imc_fichier {display: flex; align-items: center; gap: 14px; max-width: 720px; border: 1px solid #dee2e6; border-radius: 6px; padding: 12px 14px; margin-bottom: 18px}
+        .imc_fichier > i {font-size: 30px; color: #1d7a45}
+        .imc_feuilles {display: grid; gap: 8px; max-width: 720px}
+        .imc_feuilles label {display: flex; gap: 10px; align-items: center; margin: 0; padding: 9px 12px; border: 1px solid #dee2e6; border-radius: 6px; font-weight: normal}
+        .imc_feuilles label.coche {border-color: var(--imc); background: color-mix(in srgb, var(--imc) 6%, #fff)}
+
+        /* Structure */
+        .imc_structure {display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 26px; align-items: start}
+        @media (max-width: 991px) {.imc_structure {grid-template-columns: minmax(0, 1fr)}}
+        .imc_groupe {border: 1px solid #dee2e6; border-radius: 6px; padding: 10px 12px 2px; margin-bottom: 12px}
+        .imc_groupe > .titre {font-weight: 600; font-size: 14.5px; margin-bottom: 8px}
+        .imc_groupe label {font-weight: normal; margin-bottom: 3px; color: #495057}
+        .imc_groupe .imc_champ {margin-bottom: 10px}
+        .imc_colonnes {display: flex; gap: 12px}
+        .imc_colonnes > * {flex: 1 1 0; min-width: 0}
+        .imc_onglets {display: flex; flex-wrap: wrap; gap: 4px}
+        .imc_onglets button {padding: 4px 12px; border: 1px solid #dee2e6; border-bottom: 0; border-radius: 5px 5px 0 0; background: #f1f3f5; font-size: 13px; color: #6c757d}
+        .imc_onglets button[aria-selected=true] {background: #ffffff; color: #212529; font-weight: 600}
+        .imc_apercu {border: 1px solid #dee2e6; border-radius: 0 0 6px 6px; overflow: auto; max-height: 620px}
+        .imc_apercu table {border-collapse: collapse; width: 100%; font-size: 12.5px}
+        .imc_apercu td, .imc_apercu th {border: 1px solid #e3e6e9; padding: 4px 5px; text-align: center; white-space: nowrap; max-width: 170px; overflow: hidden; text-overflow: ellipsis}
+        .imc_apercu th {background: #f1f3f5; color: #6c757d; font-weight: normal}
+        .imc_apercu td.zone_date, .imc_zone_date {background: #d6e9f8; color: #0b4a75; font-weight: 600}
+        .imc_apercu td.zone_creneau, .imc_zone_creneau {background: #e4f0d9; color: #33591a; font-weight: 600}
+        .imc_apercu td.zone_nom, .imc_zone_nom {background: #fdebd0; color: #6b4100; text-align: left}
+        .imc_apercu td.zone_hors {background: #f4f4f4; color: #6c757d}
+        .imc_apercu td.zone_ignore, .imc_zone_ignore {background: repeating-linear-gradient(45deg, #f4f4f4, #f4f4f4 6px, #eaeaea 6px, #eaeaea 12px); color: #6c757d; text-align: left}
+        .imc_legende {display: flex; flex-wrap: wrap; gap: 12px; font-size: 13px; color: #495057; margin: 12px 0}
+        .imc_legende > span {display: inline-flex; gap: 6px; align-items: center}
+        .imc_legende i {display: inline-block; width: 14px; height: 14px; border-radius: 3px; border: 1px solid rgba(0,0,0,.08)}
+
+        /* Correspondances et individus */
+        .imc_table td, .imc_table th {vertical-align: middle; font-size: 14px}
+        .imc_table tr.decoche td:not(:first-child) {opacity: .5}
+        .imc_source {display: inline-block; padding: 2px 9px; border-radius: 4px; background: #f1f3f5; font-family: monospace; font-size: 13.5px; color: #212529}
+        .imc_kpis {display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 18px}
+        .imc_kpi {background: #f8f9fa; color: #495057; border-radius: 4px; padding: 10px 12px}
+        .imc_kpi .valeur {font-weight: 700; font-size: 22px}
+        .imc_kpi .libelle {font-size: 13px}
+        .imc_kpi.succes, .imc_badge.succes {background: #e8f6ec; color: #1b5e2b}
+        .imc_kpi.attention, .imc_badge.attention {background: #fff3cd; color: #6b4e00}
+        .imc_kpi.erreur, .imc_badge.erreur {background: #fdecea; color: #8a1c13}
+        .imc_badge {display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 12.5px; background: #e9ecef; color: #495057}
+        .imc_outils {display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-bottom: 10px}
+        .imc_resultats button {display: block; width: 100%; text-align: left; border: 0; border-bottom: 1px solid #f1f3f5; background: transparent; padding: 6px 10px; color: inherit}
+        .imc_resultats button:hover, .imc_resultats button:focus {background: rgba(60, 141, 188, .12)}
+
+        /* Simulation */
+        .imc_jour {border-left: 2px solid #dee2e6 !important}
+        .imc_code {display: inline-block; min-width: 26px; padding: 1px 5px; border-radius: 4px; font-size: 12.5px; font-weight: 600; text-align: center}
+        .imc_code.creer {background: #d4f0dc; color: #1b5e2b}
+        .imc_code.attente, .imc_code.reserve {background: #fff3cd; color: #6b4e00}
+        .imc_code.modifier, .imc_code.supprimer {background: #dcecf8; color: #0b4a75}
+        .imc_code.inchange {background: #e9ecef; color: #495057}
+        .imc_code.erreur {background: #fdecea; color: #8a1c13}
+        .imc_progression {height: 14px; background: #e9ecef; border-radius: 7px; overflow: hidden; margin: 14px 0}
+        .imc_progression div {height: 14px; width: 0; background: var(--imc); transition: width .3s}
+        .imc_succes {display: flex; gap: 16px; align-items: center; margin-bottom: 18px}
+        .imc_succes i {font-size: 40px; color: #28a745}
+        .imc_barre_bas {position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 20px; background: #ffffff; border-top: 1px solid #dee2e6; box-shadow: 0 -2px 6px rgba(0,0,0,.06)}
+
+        .dark-mode #imc_assistant {--imc-clair: #2f3a43; --imc-fonce: color-mix(in srgb, var(--imc) 55%, #fff)}
+        .dark-mode .imc_etapes button, .dark-mode .imc_cartes button, .dark-mode .imc_barre_bas, .dark-mode .imc_onglets button[aria-selected=true] {background-color: #343a40; color: #e9ecef; border-color: #6c757d}
+        .dark-mode .imc_etapes button.active, .dark-mode .imc_cartes button[aria-checked=true], .dark-mode .imc_feuilles label.coche {background-color: #2f3a43; border-color: var(--imc)}
+        .dark-mode .imc_etapes .numero {background: #495057; color: #e9ecef}
+        .dark-mode .imc_cartes .description, .dark-mode .imc_groupe label, .dark-mode .imc_legende {color: #ced4da}
+        .dark-mode .imc_aide, .dark-mode .imc_pastille, .dark-mode .imc_source, .dark-mode .imc_kpi:not(.succes):not(.attention):not(.erreur), .dark-mode .imc_apercu th, .dark-mode .imc_onglets button, .dark-mode .imc_apercu td.zone_hors {background: #3a4047; color: #ced4da}
+        .dark-mode .imc_avertissement {background: #4d3d12; color: #ffe08a; border-color: #6b5518}
+        .dark-mode .imc_groupe, .dark-mode .imc_fichier, .dark-mode .imc_feuilles label, .dark-mode .imc_apercu, .dark-mode .imc_apercu td, .dark-mode .imc_apercu th, .dark-mode .imc_section, .dark-mode .imc_jour {border-color: #4b545c !important}
+    </style>
+{% endblock styles %}
+
+{% block contenu_page %}
+
+    {% csrf_token %}
+    {{ config|json_script:"imc_config" }}
+
+    {% if lot_precedent %}
+        <div class="alert alert-light border d-flex flex-wrap align-items-center" id="imc_bandeau_lot" style="gap: 10px;">
+            <span class="flex-grow-1"><i class="fa fa-info-circle margin-r-5" aria-hidden="true"></i>Vous pouvez encore annuler votre dernier import de consommations.</span>
+            <button type="button" class="btn btn-outline-danger btn-sm imc_annuler_lot">Annuler le dernier import</button>
+        </div>
+    {% endif %}
+
+    <div class="card card-default" id="imc_assistant">
+        <div class="card-header">
+            <ol class="imc_etapes" aria-label="Étapes de l'import">
+                <li><button type="button" data-etape="1" class="active" aria-current="step"><span class="numero">1</span>Fichier</button></li>
+                <li><button type="button" data-etape="2" disabled><span class="numero">2</span>Structure</button></li>
+                <li><button type="button" data-etape="3" disabled><span class="numero">3</span>Correspondances</button></li>
+                <li><button type="button" data-etape="4" disabled><span class="numero">4</span>Individus</button></li>
+                <li><button type="button" data-etape="5" disabled><span class="numero">5</span>Simulation</button></li>
+            </ol>
+        </div>
+
+        <div class="card-body">
+
+            {# ---------- Étape 1 : Fichier ---------- #}
+            <section class="imc_etape active" data-etape="1" aria-labelledby="imc_titre_1">
+                <h4 id="imc_titre_1">Quel fichier importer ?</h4>
+                <p class="imc_intro">Choisissez l'activité, puis le fichier Excel (XLSX) ou CSV qui contient les consommations.</p>
+                <div class="imc_champ">
+                    <label class="imc_label" for="imc_activite">Activité</label>
+                    {{ form_activite.activite }}
+                    <div class="imc_pastilles" id="imc_resume_activite" aria-live="polite"></div>
+                </div>
+                <div id="imc_zone_fichier" style="display: none;">
+                    <div class="imc_champ">
+                        <label class="imc_label" for="imc_modele">Modèle d'import</label>
+                        <div class="d-flex" style="gap: 8px;">
+                            <select class="form-control" id="imc_modele"></select>
+                            <button type="button" class="btn btn-default" id="imc_supprimer_modele" title="Supprimer ce modèle" aria-label="Supprimer ce modèle"><i class="fa fa-trash" aria-hidden="true"></i></button>
+                        </div>
+                        <small class="form-text text-muted">Un modèle mémorise la structure et les correspondances. Vous pourrez en enregistrer un à la fin de l'import.</small>
+                    </div>
+                    <span class="imc_label">Fichier</span>
+                    <div class="imc_fichier">
+                        <i class="fa fa-file-excel-o" aria-hidden="true"></i>
+                        <div class="flex-grow-1" aria-live="polite"><div class="font-weight-bold" id="imc_nom_fichier">Aucun fichier sélectionné</div><div class="text-muted" id="imc_detail_fichier">Formats XLSX ou CSV, 10 Mo maximum</div></div>
+                        <input type="file" id="imc_fichier" accept=".xlsx,.xlsm,.csv" class="sr-only" tabindex="-1" aria-label="Fichier à importer">
+                        <button type="button" class="btn btn-default btn-sm" id="imc_parcourir">Choisir un fichier</button>
+                    </div>
+                    <div id="imc_zone_feuilles" style="display: none;">
+                        <span class="imc_label">Feuilles à importer <span class="font-weight-normal text-muted">(une ou plusieurs)</span></span>
+                        <div class="imc_feuilles" id="imc_feuilles"></div>
+                        <small class="form-text text-muted">Cochez plusieurs feuilles si elles ont la même organisation, par exemple une feuille par jour, par semaine ou par classe.</small>
+                    </div>
+                </div>
+            </section>
+
+            {# ---------- Étape 2 : Structure ---------- #}
+            <section class="imc_etape" data-etape="2" aria-labelledby="imc_titre_2">
+                <h4 id="imc_titre_2">Comment le fichier est-il organisé ?</h4>
+                <p class="imc_intro">La structure est détectée automatiquement. Vérifiez les zones colorées et corrigez les réglages si nécessaire.</p>
+                <div class="imc_cartes" role="radiogroup" aria-label="Disposition du fichier">
+                    <button type="button" role="radio" aria-checked="true" data-disposition="tableau"><span class="titre">Tableau croisé</span><span class="description">Une ligne par individu, les dates et les créneaux en colonnes</span></button>
+                    <button type="button" role="radio" aria-checked="false" data-disposition="liste"><span class="titre">Liste</span><span class="description">Une ligne par consommation : nom, prénom, date, unité, état…</span></button>
+                </div>
+                <div class="imc_structure">
+                    <div id="imc_reglages">
+                        <div class="imc_groupe" data-si="tableau">
+                            <div class="titre">En-têtes</div>
+                            <div class="imc_champ"><label for="imc_organisation">Organisation</label>
+                                <select class="form-control" id="imc_organisation" data-champ="organisation">
+                                    <option value="deux">Deux lignes : dates, puis créneaux</option><option value="ensemble">Une ligne : date et créneau ensemble</option>
+                                    <option value="dates">Une ligne : dates seules</option><option value="creneaux">Une ligne : créneaux seuls</option>
+                                </select></div>
+                            <div class="imc_colonnes">
+                                <div class="imc_champ" data-si="deux ensemble dates"><label for="imc_ligne_dates">Ligne des dates</label><input type="number" min="1" class="form-control" id="imc_ligne_dates" data-champ="ligne_dates"></div>
+                                <div class="imc_champ" data-si="deux creneaux"><label for="imc_ligne_creneaux">Ligne des créneaux</label><input type="number" min="1" class="form-control" id="imc_ligne_creneaux" data-champ="ligne_creneaux"></div>
+                            </div>
+                            <div class="imc_colonnes">
+                                <div class="imc_champ"><label for="imc_col_debut">Première colonne</label><select class="form-control imc_choix_colonne" id="imc_col_debut" data-champ="col_debut"></select></div>
+                                <div class="imc_champ"><label for="imc_col_fin">Dernière colonne</label><select class="form-control imc_choix_colonne" id="imc_col_fin" data-champ="col_fin"></select></div>
+                            </div>
+                        </div>
+                        <div class="imc_groupe" data-si="liste">
+                            <div class="titre">Colonnes</div>
+                            <div class="imc_colonnes">
+                                <div class="imc_champ"><label for="imc_col_date">Date</label><select class="form-control imc_choix_colonne" id="imc_col_date" data-champ="col_date"></select></div>
+                                <div class="imc_champ"><label for="imc_col_creneau">Unité</label><select class="form-control imc_choix_colonne" id="imc_col_creneau" data-champ="col_creneau" data-vide="Aucune"></select></div>
+                            </div>
+                            <div class="imc_colonnes">
+                                <div class="imc_champ"><label for="imc_col_valeur">État</label><select class="form-control imc_choix_colonne" id="imc_col_valeur" data-champ="col_valeur" data-vide="Aucune"></select></div>
+                                <div class="imc_champ"><label for="imc_col_quantite">Quantité</label><select class="form-control imc_choix_colonne" id="imc_col_quantite" data-champ="col_quantite" data-vide="Aucune"></select></div>
+                            </div>
+                            <div class="imc_colonnes">
+                                <div class="imc_champ"><label for="imc_col_heure_debut">Heure de début</label><select class="form-control imc_choix_colonne" id="imc_col_heure_debut" data-champ="col_heure_debut" data-vide="Aucune"></select></div>
+                                <div class="imc_champ"><label for="imc_col_heure_fin">Heure de fin</label><select class="form-control imc_choix_colonne" id="imc_col_heure_fin" data-champ="col_heure_fin" data-vide="Aucune"></select></div>
+                            </div>
+                        </div>
+                        <div class="imc_groupe">
+                            <div class="titre">Dates</div>
+                            <div class="imc_champ" id="imc_zone_format"><label for="imc_format_dates">Format</label>
+                                <select class="form-control" id="imc_format_dates" data-champ="format_dates">
+                                    <option value="complete">Date complète (16/11/2026)</option><option value="jour_mois">Jour et mois (16/11)</option>
+                                    <option value="jour_semaine">Jours de la semaine (Lundi…)</option><option value="num_jour">Numéros de jour (1 à 31)</option>
+                                </select></div>
+                            <div class="imc_champ" id="imc_zone_annee"><label for="imc_annee">Année</label><input type="number" min="2000" max="2100" class="form-control" id="imc_annee" data-champ="annee"></div>
+                            <div class="imc_champ" id="imc_zone_periode"><label for="imc_periode_par_feuille">Contenu des feuilles</label>
+                                <select class="form-control" id="imc_periode_par_feuille"><option value="">Même période (une feuille par groupe)</option><option value="1">Une période par feuille (jour, semaine, mois)</option></select></div>
+                            <div id="imc_references"></div>
+                        </div>
+                        <div class="imc_groupe">
+                            <div class="titre">Individus</div>
+                            <div class="imc_champ"><label for="imc_noms">Nom et prénom</label>
+                                <select class="form-control" id="imc_noms" data-champ="noms"><option value="deux">Deux colonnes</option><option value="nom_prenom">Une colonne : NOM Prénom</option><option value="prenom_nom">Une colonne : Prénom NOM</option></select></div>
+                            <div class="imc_colonnes">
+                                <div class="imc_champ"><label for="imc_col_nom" id="imc_label_col_nom">Colonne nom</label><select class="form-control imc_choix_colonne" id="imc_col_nom" data-champ="col_nom"></select></div>
+                                <div class="imc_champ" id="imc_zone_prenom"><label for="imc_col_prenom">Colonne prénom</label><select class="form-control imc_choix_colonne" id="imc_col_prenom" data-champ="col_prenom"></select></div>
+                            </div>
+                            <div class="imc_colonnes">
+                                <div class="imc_champ"><label for="imc_ligne_debut">Première ligne</label><input type="number" min="1" class="form-control" id="imc_ligne_debut" data-champ="ligne_debut"></div>
+                                <div class="imc_champ"><label for="imc_ligne_fin">Dernière ligne</label><input type="number" min="1" class="form-control" id="imc_ligne_fin" data-champ="ligne_fin"></div>
+                            </div>
+                            <label class="imc_case mb-2"><input type="checkbox" id="imc_ignorer_titres"> <span>Ignorer les titres et les totaux <span class="text-muted" id="imc_nbre_ignorees"></span></span></label>
+                        </div>
+                        <button type="button" class="btn btn-default btn-sm mb-3" id="imc_redetecter"><i class="fa fa-refresh margin-r-5" aria-hidden="true"></i>Relancer la détection</button>
+                    </div>
+                    <div>
+                        <div class="imc_onglets" id="imc_onglets" role="tablist" aria-label="Feuilles"></div>
+                        <div class="imc_apercu" id="imc_apercu" tabindex="0" aria-label="Aperçu du fichier"></div>
+                        <div class="imc_legende" aria-hidden="true">
+                            <span><i class="imc_zone_date"></i>Dates</span><span><i class="imc_zone_creneau"></i>Créneaux</span><span><i class="imc_zone_nom"></i>Individus</span><span><i class="imc_zone_ignore"></i>Ignoré</span>
+                        </div>
+                        <div class="imc_compteur" id="imc_resume_structure" role="status" aria-live="polite"></div>
+                    </div>
+                </div>
+            </section>
+
+            {# ---------- Étape 3 : Correspondances ---------- #}
+            <section class="imc_etape" data-etape="3" aria-labelledby="imc_titre_3">
+                <h4 id="imc_titre_3">Que signifient les données du fichier ?</h4>
+                <p class="imc_intro">Associez chaque créneau à une unité de consommation, puis chaque valeur à une action.</p>
+                <div id="imc_correspondances"></div>
+                <div class="imc_aide mt-3"><i class="fa fa-lock margin-r-5" aria-hidden="true"></i>Les consommations déjà pointées, facturées ou liées à un forfait ne sont jamais modifiées. Elles sont signalées dans la simulation.</div>
+            </section>
+
+            {# ---------- Étape 4 : Individus ---------- #}
+            <section class="imc_etape" data-etape="4" aria-labelledby="imc_titre_4">
+                <h4 id="imc_titre_4">Les individus sont-ils bien reconnus ?</h4>
+                <p class="imc_intro">Les noms du fichier sont comparés aux inscrits de l'activité, sans tenir compte des accents, des tirets ni des majuscules.</p>
+                <div id="imc_individus"></div>
+            </section>
+
+            {# ---------- Étape 5 : Simulation ---------- #}
+            <section class="imc_etape" data-etape="5" aria-labelledby="imc_titre_5">
+                <h4 id="imc_titre_5">Voici ce qui va se passer</h4>
+                <p class="imc_intro">Simulation calculée sans rien enregistrer. Décochez un individu pour l'exclure de l'import.</p>
+                <div id="imc_simulation"></div>
+                <div class="imc_section" id="imc_zone_modele">
+                    <label class="imc_case" for="imc_enregistrer_modele"><input type="checkbox" id="imc_enregistrer_modele"> Enregistrer ces réglages comme modèle d'import</label>
+                    <input type="text" class="form-control mt-2" id="imc_nom_modele" maxlength="200" style="max-width: 400px; display: none;" placeholder="Nom du modèle" aria-label="Nom du modèle">
+                </div>
+            </section>
+
+            {# ---------- Traitement ---------- #}
+            <section class="imc_etape" data-etape="6" aria-labelledby="imc_titre_6" tabindex="-1">
+                <h4 id="imc_titre_6">Import en cours…</h4>
+                <div class="imc_progression" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Avancement de l'import"><div></div></div>
+                <p id="imc_etat_traitement" aria-live="polite"></p>
+                <button type="button" class="btn btn-outline-danger" id="imc_interrompre">Interrompre après ce paquet</button>
+            </section>
+
+            {# ---------- Compte rendu ---------- #}
+            <section class="imc_etape" data-etape="7" aria-labelledby="imc_titre_7" tabindex="-1">
+                <div id="imc_compte_rendu"></div>
+            </section>
+        </div>
+
+        <div class="imc_barre_bas" id="imc_barre_bas">
+            <a href="{% url 'consommations_toc' %}" class="btn btn-link text-secondary">Annuler</a>
+            <span class="flex-grow-1"></span>
+            <button type="button" class="btn btn-default" id="imc_bouton_precedent" style="display: none;"><i class="fa fa-arrow-left margin-r-5" aria-hidden="true"></i>Précédent</button>
+            <button type="button" class="btn btn-primary" id="imc_bouton_suivant"></button>
+            <button type="button" class="btn btn-success" id="imc_bouton_importer" style="display: none;"><i class="fa fa-bolt margin-r-5" aria-hidden="true"></i><span>Importer</span></button>
+        </div>
+    </div>
+
+{% endblock contenu_page %}
+
+
+{% block scripts %}
+    {{ block.super }}
+    {{ form_activite.media.js }}
+
+    <script>
+        $(document).ready(function () {
+
+            var CONFIG = JSON.parse(document.getElementById("imc_config").textContent);
+            var URLS = {
+                infos: "{% url 'ajax_importer_consommations_infos' %}",
+                supprimer_modele: "{% url 'ajax_importer_consommations_supprimer_modele' %}",
+                fichier: "{% url 'ajax_importer_consommations_fichier' %}",
+                structure: "{% url 'ajax_importer_consommations_structure' %}",
+                correspondances: "{% url 'ajax_importer_consommations_correspondances' %}",
+                individus: "{% url 'ajax_importer_consommations_individus' %}",
+                rechercher: "{% url 'ajax_importer_consommations_rechercher' %}",
+                simuler: "{% url 'ajax_importer_consommations_simuler' %}",
+                appliquer: "{% url 'ajax_importer_consommations_appliquer' %}",
+                annuler: "{% url 'ajax_importer_consommations_annuler' %}",
+                excel: "{% url 'ajax_importer_consommations_exporter_excel' %}",
+                grille: "{% url 'famille_consommations' idfamille=999999991 idindividu=999999992 %}",
+                nouveau: "{% url 'importer_consommations' %}"
+            };
+            var TITRES_ETAPES = {1: "Fichier", 2: "Structure", 3: "Correspondances", 4: "Individus", 5: "Simulation"};
+            var PAR_PAGE = 50;
+            // Affichage des groupes de résultats de la simulation
+            var GROUPES = {
+                creer: {code: "+", label: "Créée"}, modifier: {code: "P", label: "Réservation modifiée"}, supprimer: {code: "S", label: "Réservation supprimée"}, attente: {code: "A", label: "Créée en attente"},
+                inchange: {code: "=", label: "Inchangée"}, reserve: {code: "R", label: "Réservation conservée"}, erreur: {code: "×", label: "Non importée"}
+            };
+
+            var csrftoken = $("[name=csrfmiddlewaretoken]").val();
+            $.ajaxSetup({beforeSend: function (xhr, settings) {if (!/^(GET|HEAD|OPTIONS|TRACE)$/.test(settings.type) && !this.crossDomain) {xhr.setRequestHeader("X-CSRFToken", csrftoken)}}});
+
+            var etat;
+            function Reinitialiser_fichier() {
+                etat = $.extend(etat || {}, {
+                    jeton: null, feuilles: [], structure: null, infos_structure: null, modele: null, feuille_active: 0,
+                    correspondances: null, creneaux: {}, valeurs: {}, regles: {etat: "present", existante: "actualiser", heure_manquante: "signaler"},
+                    lignes_individus: null, individus: {}, confirmes: {}, limite: PAR_PAGE, simulation: null, exclus: {},
+                    cle_structure: null, cle_correspondances: null, cle_individus: null, cle_simulation: null, etape_max: 1
+                });
+            }
+            etat = {etape: 1, activite: null, interrompre: false};
+            Reinitialiser_fichier();
+
+            // ---------------------------------------- Outils ----------------------------------------
+
+            function Echapper(texte) {return String(texte === null || texte === undefined ? "" : texte).replace(/[&<>"']/g, function (c) {return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]})}
+            function Normaliser(texte) {return String(texte || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()}
+            function Nombre(n) {return Number(n || 0).toLocaleString("fr-FR")}
+            function Pluriel(nbre, singulier, pluriel) {return Nombre(nbre) + " " + (nbre > 1 ? (pluriel || singulier + "s") : singulier)}
+            function Erreur_ajax(data) {
+                if (data && data.statusText === "abort") {return ""}
+                var message = (data && data.responseJSON && data.responseJSON.erreur) || "Une erreur s'est produite. Veuillez réessayer.";
+                toastr.error(message);
+                return message;
+            }
+            function Poster(url, donnees) {return $.ajax({type: "POST", url: url, data: donnees, dataType: "json"})}
+            function Chargement(texte) {return "<div class='text-center text-muted py-4'><i class='fa fa-spinner fa-spin margin-r-5' aria-hidden='true'></i>" + texte + "</div>"}
+            function Options(choix, valeur, vide) {
+                return (vide === undefined ? "" : "<option value=''>" + Echapper(vide) + "</option>") + choix.map(function (c) {return "<option value='" + Echapper(c[0]) + "'" + (String(c[0]) === String(valeur === null || valeur === undefined ? "" : valeur) ? " selected" : "") + ">" + Echapper(c[1]) + "</option>"}).join("");
+            }
+            function Nom_colonne(n) {var texte = ""; while (n) {var reste = (n - 1) % 26; texte = String.fromCharCode(65 + reste) + texte; n = Math.floor((n - 1) / 26)} return texte}
+            function Kpi(valeur, libelle, classe) {return "<div class='imc_kpi " + (classe || "") + "'><div class='valeur'>" + Nombre(valeur) + "</div><div class='libelle'>" + Echapper(libelle) + "</div></div>"}
+            function Get_unite(id) {return etat.activite.unites.find(function (u) {return String(u.id) === String(id)})}
+
+            function Get_parametres(etape) {
+                // Uniquement les paramètres utiles à l'étape : ils servent aussi de clé pour savoir si les données sont à jour
+                var p = {idactivite: etat.activite.id, jeton: etat.jeton, feuilles: etat.selection};
+                if (etape >= 2) {p.structure = etat.structure}
+                if (etape >= 4) {p.creneaux = etat.creneaux; p.valeurs = Get_valeurs_utiles(); p.regles = etat.regles}
+                if (etape >= 5) {p.individus = etat.individus}
+                return p;
+            }
+
+            // ---------------------------------------- Navigation ----------------------------------------
+
+            function Aller_etape(numero) {
+                etat.etape = numero;
+                etat.etape_max = Math.max(etat.etape_max, Math.min(numero, 5));
+                $(".imc_etape").removeClass("active").filter("[data-etape='" + numero + "']").addClass("active");
+                $(".imc_etapes button").each(function () {
+                    var n = parseInt($(this).data("etape"));
+                    $(this).toggleClass("active", n === numero).toggleClass("valide", (n < numero || n < etat.etape_max) && n !== numero).prop("disabled", numero >= 6 || n > etat.etape_max).attr("aria-current", n === numero ? "step" : null);
+                });
+                $("#imc_barre_bas").toggle(numero < 6);
+                $("#imc_bouton_precedent").toggle(numero > 1);
+                $("#imc_bouton_suivant").toggle(numero < 5).html("Suivant : " + Echapper(TITRES_ETAPES[numero + 1] || "") + "<i class='fa fa-arrow-right ml-2' aria-hidden='true'></i>");
+                $("#imc_bouton_importer").toggle(numero === 5);
+                if (numero === 2) {Charger_structure()}
+                if (numero === 3) {Charger_correspondances()}
+                if (numero === 4) {Charger_individus()}
+                if (numero === 5) {Charger_simulation()}
+                if (numero > 1) {$("html, body").scrollTop($("#imc_assistant").offset().top - 70)}
+            }
+
+            function Valider_etape(numero) {
+                var erreur = "";
+                if (numero === 1) {
+                    if (!etat.activite) {erreur = "Veuillez sélectionner une activité"}
+                    else if (!etat.jeton) {erreur = "Sélectionnez un fichier"}
+                    else if (!etat.selection.length) {erreur = "Cochez au moins une feuille"}
+                }
+                if (numero === 2) {
+                    if (etat.structure_en_cours || !etat.infos_structure) {erreur = "L'analyse du fichier n'est pas terminée"}
+                    else if (etat.infos_structure.erreur) {erreur = etat.infos_structure.erreur}
+                }
+                if (numero === 3) {erreur = etat.correspondances ? Verifier_correspondances() : "Les données ne sont pas encore chargées"}
+                if (numero === 4) {
+                    if (!etat.lignes_individus) {erreur = "Les données ne sont pas encore chargées"}
+                    else {
+                        var restants = etat.lignes_individus.filter(function (l) {return l.presences && Get_statut_individu(l) === "verifier"}).length;
+                        if (restants) {erreur = "Confirmez ou corrigez " + Pluriel(restants, "individu") + " à vérifier"}
+                        else if (!etat.lignes_individus.some(function (l) {return etat.individus[l.cle]})) {erreur = "Aucun individu n'est associé à un inscrit"}
+                    }
+                }
+                if (erreur) {toastr.error(Echapper(erreur))}
+                return !erreur;
+            }
+
+            $("#imc_bouton_suivant").on("click", function () {if (Valider_etape(etat.etape)) {Aller_etape(etat.etape + 1)}});
+            $("#imc_bouton_precedent").on("click", function () {Aller_etape(etat.etape - 1)});
+            $(".imc_etapes button").on("click", function () {
+                var numero = parseInt($(this).data("etape"));
+                if (numero === etat.etape) {return}
+                // En avançant, chaque étape intermédiaire est rechargée : on avance donc d'une étape à la fois
+                if (numero > etat.etape) {if (Valider_etape(etat.etape)) {Aller_etape(etat.etape + 1)} return}
+                Aller_etape(numero);
+            });
+
+            // ---------------------------------------- Étape 1 : fichier ----------------------------------------
+
+            function Dessiner_modeles(valeur) {
+                $("#imc_modele").html(Options(etat.activite.modeles.map(function (m) {return [m.id, m.nom]}), valeur, "Nouvel import (sans modèle)"));
+                $("#imc_supprimer_modele").toggle(!!$("#imc_modele").val());
+            }
+            function Dessiner_fichier() {
+                $("#imc_nom_fichier").text(etat.jeton ? etat.nom_fichier : "Aucun fichier sélectionné");
+                $("#imc_detail_fichier").text(etat.jeton ? Pluriel(etat.feuilles.length, "feuille trouvée", "feuilles trouvées") : "Formats XLSX ou CSV, 10 Mo maximum");
+                $("#imc_parcourir").prop("disabled", false).text(etat.jeton ? "Changer de fichier" : "Choisir un fichier");
+                $("#imc_zone_feuilles").toggle(!!etat.jeton);
+                $("#imc_feuilles").html(etat.feuilles.map(function (f) {
+                    var coche = etat.selection.indexOf(f.index) !== -1;
+                    return "<label class='" + (coche ? "coche" : "") + "'><input type='checkbox' value='" + f.index + "'" + (coche ? " checked" : "") + "><span class='flex-grow-1'>" + Echapper(f.nom) + "</span><span class='text-muted'>" + Pluriel(f.lignes, "ligne") + ", " + Pluriel(f.colonnes, "colonne") + "</span></label>";
+                }).join(""));
+                Aller_etape(1);
+            }
+            $("#imc_activite").on("change", function () {
+                etat.activite = null;
+                Reinitialiser_fichier();
+                $("#imc_resume_activite").empty();
+                $("#imc_zone_fichier").hide();
+                Dessiner_fichier();
+                var idactivite = $(this).val();
+                if (!idactivite) {return}
+                Poster(URLS.infos, {idactivite: idactivite}).done(function (data) {
+                    if (String($("#imc_activite").val()) !== String(idactivite)) {return}
+                    var a = etat.activite = data.activite, pastilles = [];
+                    if (a.illimitee) {pastilles.push("Validité illimitée")} else if (a.date_debut_fr) {pastilles.push("Du " + a.date_debut_fr + " au " + a.date_fin_fr)}
+                    pastilles.push(Pluriel(a.inscrits, "inscrit"));
+                    pastilles.push(Pluriel(a.unites.length, "unité") + (a.unites.length ? " : " + a.unites.map(function (u) {return u.nom}).join(", ") : ""));
+                    $("#imc_resume_activite").html(pastilles.map(function (p) {return "<span class='imc_pastille'>" + Echapper(p) + "</span>"}).join(""));
+                    Dessiner_modeles("");
+                    $("#imc_zone_fichier").show();
+                }).fail(Erreur_ajax);
+            });
+            $("#imc_parcourir").on("click", function () {$("#imc_fichier").val("").trigger("click")});
+            $("#imc_fichier").on("change", function () {
+                if (!this.files.length) {return}
+                var donnees = new FormData();
+                donnees.append("fichier", this.files[0]);
+                donnees.append("idactivite", etat.activite.id);
+                $("#imc_parcourir").prop("disabled", true).html("<i class='fa fa-spinner fa-spin margin-r-5' aria-hidden='true'></i>Lecture...");
+                $.ajax({type: "POST", url: URLS.fichier, data: donnees, dataType: "json", processData: false, contentType: false}).done(function (data) {
+                    Reinitialiser_fichier();
+                    etat.jeton = data.jeton; etat.nom_fichier = data.nom_fichier; etat.feuilles = data.feuilles;
+                    // Les feuilles de même largeur que la première sont probablement organisées de la même façon
+                    etat.selection = data.feuilles.filter(function (f) {return f.colonnes === data.feuilles[0].colonnes}).map(function (f) {return f.index});
+                    Dessiner_fichier();
+                }).fail(function (data) {Erreur_ajax(data); Dessiner_fichier()});
+            });
+            $("#imc_feuilles").on("change", "input", function () {
+                etat.selection = $("#imc_feuilles input:checked").map(function () {return parseInt(this.value)}).get();
+                $(this).closest("label").toggleClass("coche", this.checked);
+                etat.structure = null; etat.cle_structure = null; etat.etape_max = 1; Aller_etape(1);
+            });
+            $("#imc_modele").on("change", function () {
+                $("#imc_supprimer_modele").toggle(!!$(this).val());
+                etat.structure = null; etat.cle_structure = null; etat.modele = null; etat.creneaux = {}; etat.valeurs = {}; etat.cle_correspondances = null; etat.etape_max = 1;
+                Aller_etape(1);
+            });
+            $("#imc_supprimer_modele").on("click", function () {
+                var $option = $("#imc_modele option:selected");
+                bootbox.dialog({
+                    title: "Supprimer le modèle", message: "Confirmez-vous la suppression du modèle « " + Echapper($option.text()) + " » ?",
+                    buttons: {
+                        ok: {label: "<i class='fa fa-trash'></i> Supprimer", className: "btn-danger", callback: function () {
+                            Poster(URLS.supprimer_modele, {idactivite: etat.activite.id, idmodele: $option.val()}).done(function (data) {etat.activite.modeles = data.modeles; Dessiner_modeles(""); $("#imc_modele").trigger("change")}).fail(Erreur_ajax);
+                        }},
+                        cancel: {label: "<i class='fa fa-ban'></i> Retour", className: "btn-default"}
+                    }
+                });
+            });
+
+            // ---------------------------------------- Étape 2 : structure ----------------------------------------
+
+            var requete_structure = null, minuterie_structure = null;
+            function Charger_structure() {
+                var cle = JSON.stringify(Get_parametres(2));
+                if (etat.structure && cle === etat.cle_structure) {return}
+                if (requete_structure) {requete_structure.abort()}
+                etat.structure_en_cours = true;
+                if (!etat.structure) {$("#imc_apercu").html(Chargement("Analyse du fichier...")); $("#imc_onglets").empty()}
+                $("#imc_resume_structure").removeClass("erreur").html("<span><i class='fa fa-spinner fa-spin margin-r-5' aria-hidden='true'></i>Analyse en cours...</span>");
+                var parametres = Get_parametres(2);
+                if (!etat.structure) {parametres.modele = $("#imc_modele").val()}
+                requete_structure = Poster(URLS.structure, {parametres: JSON.stringify(parametres)}).done(function (data) {
+                    etat.structure_en_cours = false;
+                    etat.structure = data.structure;
+                    etat.infos_structure = data;
+                    if (data.modele) {etat.modele = data.modele; etat.regles = $.extend({}, etat.regles, data.modele.parametres.regles)}
+                    etat.cle_structure = JSON.stringify(Get_parametres(2));
+                    Dessiner_structure();
+                }).fail(function (data) {
+                    if (data.statusText === "abort") {return}
+                    etat.structure_en_cours = false;
+                    etat.infos_structure = {erreur: Erreur_ajax(data)};
+                    $("#imc_resume_structure").addClass("erreur").text(etat.infos_structure.erreur);
+                });
+            }
+
+            function Dessiner_structure() {
+                var s = etat.structure, i = etat.infos_structure;
+                $(".imc_cartes [data-disposition]").each(function () {$(this).attr("aria-checked", String($(this).data("disposition") === s.disposition))});
+                var colonnes = [];
+                for (var n = 1; n <= i.nbre_colonnes; n++) {colonnes.push([n, Nom_colonne(n)])}
+                $(".imc_choix_colonne").each(function () {
+                    var valeur = s[$(this).data("champ")], vide = $(this).data("vide");
+                    $(this).html(Options(colonnes, valeur, vide || (valeur ? undefined : "Choisir")));
+                });
+                $("#imc_reglages [data-champ]").not(".imc_choix_colonne").not(":focus").each(function () {$(this).val(s[$(this).data("champ")] || "")});
+                $("#imc_reglages .imc_groupe[data-si]").each(function () {$(this).toggle($(this).data("si") === s.disposition)});
+                $("#imc_reglages .imc_champ[data-si]").each(function () {$(this).toggle($(this).data("si").split(" ").indexOf(s.organisation) !== -1)});
+                var liste = s.disposition === "liste", format = s.format_dates, periode = !liste && ["jour_semaine", "num_jour", "feuille"].indexOf(format) !== -1;
+                $("#imc_zone_format").toggle(format !== "feuille");
+                $("#imc_format_dates option").filter("[value=jour_semaine], [value=num_jour]").prop("disabled", liste).prop("hidden", liste);
+                $("#imc_zone_annee").toggle(format === "jour_mois");
+                $("#imc_zone_periode").toggle(periode && etat.selection.length > 1);
+                $("#imc_periode_par_feuille").val(s.periode_par_feuille ? "1" : "");
+                $("#imc_zone_prenom").toggle(s.noms === "deux");
+                $("#imc_label_col_nom").text(s.noms === "deux" ? "Colonne nom" : "Colonne de l'individu");
+                $("#imc_ignorer_titres").prop("checked", s.ignorer_titres);
+                $("#imc_nbre_ignorees").text(i.nbre_ignorees ? "(" + Pluriel(i.nbre_ignorees, "ligne ignorée", "lignes ignorées") + ")" : "");
+
+                // Période du fichier ou de chaque feuille
+                if (!$("#imc_references :focus").length) {
+                    var champs = "";
+                    if (periode) {
+                        var type = format === "num_jour" ? "month" : "date", libelle = {num_jour: "Mois", jour_semaine: "Semaine du", feuille: "Date"}[format];
+                        var feuilles = s.periode_par_feuille ? etat.selection : etat.selection.slice(0, 1);
+                        champs = feuilles.map(function (index) {
+                            var valeur = s.references[index] || (s.periode_par_feuille ? "" : Object.values(s.references).filter(Boolean)[0]) || "";
+                            return "<div class='imc_champ'><label for='imc_reference_" + index + "'>" + libelle + (s.periode_par_feuille ? " · " + Echapper(etat.feuilles[index].nom) : "") + "</label><input type='" + type + "' class='form-control imc_reference' id='imc_reference_" + index + "' data-index='" + index + "' value='" + Echapper(type === "month" ? valeur.slice(0, 7) : valeur) + "'></div>";
+                        }).join("");
+                    }
+                    $("#imc_references").html(champs);
+                }
+
+                Dessiner_apercu();
+                var $resume = $("#imc_resume_structure").toggleClass("erreur", !!i.erreur);
+                if (i.erreur) {$resume.text(i.erreur)}
+                else {
+                    $resume.html("<span class='valeur'>" + Nombre(i.nbre_dates) + "</span><span>" + (i.nbre_dates > 1 ? "dates reconnues" : "date reconnue") + " : " + Echapper(i.texte_dates) + ", pour " + Pluriel(i.nbre_individus, "individu") + "</span>" +
+                        (i.dates_invalides.length ? "<span class='w-100'><i class='fa fa-exclamation-triangle margin-r-5' aria-hidden='true'></i>Date non reconnue, ligne non importée : " + Echapper(i.dates_invalides.join(" · ")) + "</span>" : ""));
+                }
+            }
+            function Dessiner_apercu() {
+                var apercus = etat.infos_structure.apercu;
+                if (!apercus.length) {return}
+                etat.feuille_active = Math.min(etat.feuille_active, apercus.length - 1);
+                $("#imc_onglets").html(apercus.length < 2 ? "" : apercus.map(function (a, n) {return "<button type='button' role='tab' data-n='" + n + "' aria-selected='" + (n === etat.feuille_active) + "'>" + Echapper(a.nom) + "</button>"}).join(""));
+                var a = apercus[etat.feuille_active];
+                $("#imc_apercu").html("<table><thead><tr><th></th>" + a.colonnes.map(function (c) {return "<th scope='col'>" + c + "</th>"}).join("") + (a.tronque ? "<th>…</th>" : "") + "</tr></thead><tbody>" + a.lignes.map(function (l) {
+                    if (!l.numero) {return "<tr><th>…</th><td class='zone_hors' colspan='" + (a.colonnes.length + 1) + "'>…</td></tr>"}
+                    return "<tr><th scope='row'>" + l.numero + "</th>" + l.cellules.map(function (c) {return "<td class='" + (c[1] ? "zone_" + c[1] : "") + "'" + (c[0].length > 18 ? " title='" + Echapper(c[0]) + "'" : "") + ">" + Echapper(c[0]) + "</td>"}).join("") + "</tr>";
+                }).join("") + "</tbody></table>");
+            }
+            $("#imc_onglets").on("click", "button", function () {etat.feuille_active = $(this).data("n"); Dessiner_apercu()});
+
+            function Modifier_structure(delai) {
+                etat.etape_max = 2;
+                etat.structure_en_cours = true;
+                $(".imc_etapes button").each(function () {if ($(this).data("etape") > 2) {$(this).prop("disabled", true).removeClass("valide")}});
+                clearTimeout(minuterie_structure);
+                minuterie_structure = setTimeout(Charger_structure, delai || 0);
+            }
+            $("#imc_reglages").on("change input", "[data-champ]", function (e) {
+                if (e.type === "input" && this.type !== "number") {return}
+                var champ = $(this).data("champ"), valeur = $(this).val();
+                if (!etat.structure || String(etat.structure[champ] || "") === String(valeur)) {return}
+                etat.structure[champ] = this.type === "number" || $(this).hasClass("imc_choix_colonne") ? (parseInt(valeur) || null) : valeur;
+                if (champ === "organisation" && valeur !== "creneaux" && etat.structure.format_dates === "feuille") {etat.structure.format_dates = "complete"}
+                Modifier_structure(this.type === "number" ? 500 : 0);
+            });
+            $("#imc_reglages").on("change", ".imc_reference", function () {
+                if (!etat.structure.periode_par_feuille) {etat.structure.references = {}}
+                etat.structure.references[$(this).data("index")] = $(this).val();
+                Modifier_structure();
+            });
+            $("#imc_periode_par_feuille").on("change", function () {etat.structure.periode_par_feuille = !!$(this).val(); Modifier_structure()});
+            $("#imc_ignorer_titres").on("change", function () {etat.structure.ignorer_titres = this.checked; Modifier_structure()});
+            $(".imc_cartes [data-disposition]").on("click", function () {
+                if (!etat.structure || etat.structure.disposition === $(this).data("disposition")) {return}
+                etat.structure.disposition = $(this).data("disposition");
+                if (etat.structure.disposition === "liste" && ["complete", "jour_mois"].indexOf(etat.structure.format_dates) === -1) {etat.structure.format_dates = "complete"; etat.structure.organisation = "deux"}
+                Modifier_structure();
+            });
+            $("#imc_redetecter").on("click", function () {$("#imc_modele").val(""); $("#imc_supprimer_modele").hide(); etat.structure = null; Modifier_structure()});
+
+            // ---------------------------------------- Étape 3 : correspondances ----------------------------------------
+
+            function Charger_correspondances() {
+                var cle = JSON.stringify(Get_parametres(3));
+                if (cle === etat.cle_correspondances) {Dessiner_correspondances(); return}
+                etat.correspondances = null;
+                $("#imc_correspondances").html(Chargement("Lecture des créneaux et des valeurs..."));
+                Poster(URLS.correspondances, {parametres: cle}).done(function (data) {
+                    etat.correspondances = data;
+                    etat.cle_correspondances = cle;
+                    var modele = (etat.modele && etat.modele.parametres) || {}, anciens = etat.creneaux, anciennes = etat.valeurs;
+                    etat.creneaux = {}; etat.valeurs = {};
+                    // Priorité aux choix déjà faits, puis au modèle, puis aux propositions
+                    data.creneaux.forEach(function (c) {
+                        var choix = anciens[c.cle] || (modele.creneaux || {})[c.cle];
+                        if (choix && choix.unite && choix.unite !== "0" && !Get_unite(choix.unite)) {choix = null}
+                        etat.creneaux[c.cle] = choix ? $.extend({}, choix) : {unite: c.unite || "", contenu: c.contenu};
+                        if (!choix) {Ajuster_contenu(c)}
+                    });
+                    $.each(data.valeurs, function (valeur, infos) {etat.valeurs[valeur] = $.extend({}, anciennes[valeur] || (modele.valeurs || {})[valeur] || infos.proposition)});
+                    Dessiner_correspondances();
+                }).fail(function (data) {$("#imc_correspondances").html("<div class='text-danger py-3'>" + Echapper(Erreur_ajax(data)) + "</div>")});
+            }
+            function Ajuster_contenu(creneau) {
+                var choix = etat.creneaux[creneau.cle], unite = Get_unite(choix.unite);
+                if (!unite) {return}
+                var contenu = unite.type === "Quantite" && creneau.quantites ? "quantite" : creneau.contenu;
+                choix.contenu = unite.contenus.indexOf(contenu) !== -1 ? contenu : unite.contenus[0];
+            }
+            function Get_valeurs_presence() {
+                // Valeurs des créneaux importés dont les cellules indiquent une présence : {clé: nombre de cases}
+                var valeurs = {};
+                etat.correspondances.creneaux.forEach(function (c) {
+                    var choix = etat.creneaux[c.cle];
+                    if (choix.unite && choix.unite !== "0" && choix.contenu === "presence") {$.each(c.valeurs, function (cle, nbre) {valeurs[cle] = (valeurs[cle] || 0) + nbre})}
+                });
+                return valeurs;
+            }
+            function Get_valeurs_utiles() {
+                var utiles = {};
+                if (etat.correspondances) {Object.keys(Get_valeurs_presence()).forEach(function (cle) {utiles[cle] = etat.valeurs[cle]})}
+                return utiles;
+            }
+            function Has_detail() {
+                return (etat.correspondances.liste && etat.correspondances.detail_liste.length > 0) || Object.values(etat.creneaux).some(function (c) {return c.unite && c.unite !== "0" && c.contenu !== "presence"});
+            }
+            function Dessiner_correspondances() {
+                var c = etat.correspondances, unites = etat.activite.unites.map(function (u) {return [u.id, u.nom]}).concat([["0", "Ne pas importer"]]);
+                var html = "<h5>Créneaux</h5><div class='table-responsive'><table class='table table-sm imc_table'><thead><tr><th scope='col'>Dans le fichier</th><th scope='col' class='text-right'>Cases remplies</th><th scope='col' style='width: 280px;'>Unité de consommation</th><th scope='col' style='width: 250px;'>Contenu des cellules</th><th scope='col'>Horaires</th></tr></thead><tbody>" +
+                    c.creneaux.map(function (creneau, n) {
+                        var choix = etat.creneaux[creneau.cle], unite = Get_unite(choix.unite), horaires = "";
+                        if (unite) {
+                            if (["debut", "fin", "plage"].indexOf(choix.contenu) !== -1 || (c.liste && c.detail_liste.indexOf("debut") !== -1 && ["Horaire", "Multihoraires"].indexOf(unite.type) !== -1)) {horaires = "Lus dans le fichier"}
+                            else if (unite.type === "Evenement") {horaires = "<span class='text-muted'>Ceux de l'événement</span>"}
+                            else if (unite.heure_debut && unite.heure_fin) {horaires = Echapper(unite.heure_debut + " - " + unite.heure_fin) + " <span class='text-muted'>(de l'unité)</span>"}
+                        }
+                        var titre = creneau.titre || "Toutes les dates";
+                        return "<tr data-n='" + n + "'><td><span class='imc_source'>" + Echapper(titre) + "</span></td><td class='text-right'>" + Nombre(creneau.nbre) + "</td>" +
+                            "<td><select class='form-control imc_unite' aria-label='Unité pour " + Echapper(titre) + "'>" + Options(unites, choix.unite, choix.unite ? undefined : "Choisir une unité") + "</select></td>" +
+                            "<td>" + (unite ? "<select class='form-control imc_contenu' aria-label='Contenu pour " + Echapper(titre) + "'>" + Options(unite.contenus.map(function (code) {return [code, CONFIG.contenus[code]]}), choix.contenu) + "</select>" : "") + "</td><td>" + horaires + "</td></tr>";
+                    }).join("") + "</tbody></table></div>";
+                var valeurs = Get_valeurs_presence(), cles = Object.keys(valeurs).sort(function (a, b) {return valeurs[b] - valeurs[a]});
+                if (cles.length) {
+                    html += "<div class='imc_section'><h5>Valeurs</h5>";
+                    if (cles.length > c.nbre_max_valeurs) {
+                        html += "<div class='imc_avertissement'>Ces créneaux contiennent trop de valeurs différentes. Vérifiez le contenu des cellules ci-dessus ou la structure du fichier.</div>";
+                    } else {
+                        html += "<div class='table-responsive'><table class='table table-sm imc_table'><thead><tr><th scope='col'>Dans le fichier</th><th scope='col' class='text-right'>Cases</th><th scope='col' style='width: 320px;'>Si aucune consommation n'existe</th><th scope='col' style='width: 320px;'>Si une réservation existe déjà</th></tr></thead><tbody>" +
+                            cles.map(function (cle) {
+                                var choix = etat.valeurs[cle], texte = c.valeurs[cle].texte || "(vide)";
+                                return "<tr data-valeur='" + Echapper(cle) + "'><td><span class='imc_source'>" + Echapper(texte) + "</span></td><td class='text-right'>" + Nombre(valeurs[cle]) + "</td>" +
+                                    "<td><select class='form-control imc_action' data-action='absente' aria-label='Action pour " + Echapper(texte) + " sans consommation existante'>" + Options(Object.entries(CONFIG.actions_absente), choix.absente, choix.absente ? undefined : "Choisir une action") + "</select></td>" +
+                                    "<td><select class='form-control imc_action' data-action='reservation' aria-label='Action pour " + Echapper(texte) + " avec une réservation existante'>" + Options(Object.entries(CONFIG.actions_reservation), choix.reservation, choix.reservation ? undefined : "Choisir une action") + "</select></td></tr>";
+                            }).join("") + "</tbody></table></div>";
+                    }
+                    html += "</div>";
+                }
+                if (Has_detail()) {
+                    var choix_existante = [["actualiser", etat.regles.etat === "present" ? "Passer en présent et actualiser" : "Actualiser les heures et quantités"], ["conserver", "Conserver telle quelle"]];
+                    html += "<div class='imc_section'><h5>Heures et quantités</h5><div class='d-flex flex-wrap' style='gap: 16px;'>" +
+                        (c.liste ? "" : "<div class='imc_champ' style='width: 280px;'><label class='imc_label' for='imc_regle_etat'>Consommations importées comme</label><select class='form-control imc_regle' id='imc_regle_etat' data-regle='etat'>" + Options([["present", "Présent"], ["reservation", "Réservation"]], etat.regles.etat) + "</select></div>" +
+                            "<div class='imc_champ' style='width: 280px;'><label class='imc_label' for='imc_regle_existante'>Si une réservation existe déjà</label><select class='form-control imc_regle' id='imc_regle_existante' data-regle='existante'>" + Options(choix_existante, etat.regles.existante) + "</select></div>") +
+                        "<div class='imc_champ' style='width: 280px;'><label class='imc_label' for='imc_regle_heure'>Si une heure manque</label><select class='form-control imc_regle' id='imc_regle_heure' data-regle='heure_manquante'>" + Options([["signaler", "Ne pas importer et signaler"], ["unite", "Utiliser l'heure de l'unité"]], etat.regles.heure_manquante) + "</select></div></div></div>";
+                }
+                $("#imc_correspondances").html(html);
+            }
+            $("#imc_correspondances").on("change", ".imc_unite", function () {
+                var creneau = etat.correspondances.creneaux[$(this).closest("tr").data("n")];
+                etat.creneaux[creneau.cle].unite = $(this).val();
+                Ajuster_contenu(creneau);
+                Dessiner_correspondances();
+            });
+            $("#imc_correspondances").on("change", ".imc_contenu", function () {etat.creneaux[etat.correspondances.creneaux[$(this).closest("tr").data("n")].cle].contenu = $(this).val(); Dessiner_correspondances()});
+            $("#imc_correspondances").on("change", ".imc_action", function () {etat.valeurs[$(this).closest("tr").attr("data-valeur")][$(this).data("action")] = $(this).val()});
+            $("#imc_correspondances").on("change", ".imc_regle", function () {etat.regles[$(this).data("regle")] = $(this).val(); Dessiner_correspondances()});
+
+            function Verifier_correspondances() {
+                var c = etat.correspondances, choix = c.creneaux.map(function (creneau) {return etat.creneaux[creneau.cle]});
+                if (choix.some(function (x) {return !x.unite})) {return "Choisissez une unité pour chaque créneau"}
+                if (choix.every(function (x) {return x.unite === "0"})) {return "Associez au moins un créneau à une unité"}
+                var valeurs = Object.keys(Get_valeurs_presence());
+                if (valeurs.length > c.nbre_max_valeurs) {return "Trop de valeurs différentes : vérifiez le contenu des cellules"}
+                var manquante = valeurs.find(function (cle) {return !etat.valeurs[cle].absente || !etat.valeurs[cle].reservation});
+                if (manquante !== undefined) {return "Choisissez une action pour la valeur « " + (c.valeurs[manquante].texte || "(vide)") + " »"}
+                return "";
+            }
+
+            // ---------------------------------------- Étape 4 : individus ----------------------------------------
+
+            function Charger_individus() {
+                var cle = JSON.stringify(Get_parametres(4));
+                if (cle === etat.cle_individus) {Dessiner_individus(); return}
+                etat.lignes_individus = null;
+                $("#imc_individus").html(Chargement("Recherche des individus..."));
+                Poster(URLS.individus, {parametres: cle}).done(function (data) {
+                    var anciens = etat.individus, confirmes = etat.confirmes;
+                    etat.lignes_individus = data.lignes;
+                    etat.cle_individus = cle;
+                    etat.individus = {}; etat.confirmes = {}; etat.limite = PAR_PAGE;
+                    data.lignes.forEach(function (l) {
+                        if (confirmes[l.cle]) {etat.individus[l.cle] = anciens[l.cle]; etat.confirmes[l.cle] = confirmes[l.cle]}
+                        else {etat.individus[l.cle] = l.choix}
+                    });
+                    $("#imc_individus").html("<div class='imc_kpis' id='imc_kpis_individus'></div><div class='imc_outils'><input type='search' class='form-control form-control-sm' id='imc_filtre_individus' placeholder='Rechercher...' style='width: 230px;' aria-label='Rechercher un individu'>" +
+                        "<label class='imc_case'><input type='checkbox' id='imc_avec_presence' checked> Masquer les individus sans présence</label><label class='imc_case'><input type='checkbox' id='imc_anomalies'> Anomalies uniquement</label></div>" +
+                        "<div class='table-responsive'><table class='table table-sm table-hover imc_table'><thead><tr><th scope='col'>Dans le fichier</th><th scope='col' class='text-center'>Présences</th><th scope='col'>Résultat</th><th scope='col' style='width: 320px;'>Inscrit dans Noethysweb</th><th scope='col' style='width: 130px;'><span class='sr-only'>Actions</span></th></tr></thead><tbody id='imc_corps_individus'></tbody></table></div>" +
+                        "<div class='d-flex align-items-center' style='gap: 12px;'><span class='text-muted' id='imc_info_individus'></span><button type='button' class='btn btn-default btn-sm' id='imc_plus_individus'>Afficher plus</button></div>" +
+                        "<div class='imc_aide mt-3'><i class='fa fa-bookmark-o margin-r-5' aria-hidden='true'></i>Les correspondances que vous confirmez sont mémorisées pour cette activité : elles ne seront plus demandées aux prochains imports.</div>");
+                    Dessiner_individus();
+                }).fail(function (data) {$("#imc_individus").html("<div class='text-danger py-3'>" + Echapper(Erreur_ajax(data)) + "</div>")});
+            }
+            function Get_statut_individu(ligne) {
+                // Statut après les choix de l'utilisateur
+                if (etat.confirmes[ligne.cle]) {return etat.individus[ligne.cle] ? "confirme" : "ignore"}
+                return ligne.statut;
+            }
+            function Dessiner_individus() {
+                var lignes = etat.lignes_individus, filtre = Normaliser($("#imc_filtre_individus").val()), masquer = $("#imc_avec_presence").prop("checked"), anomalies = $("#imc_anomalies").prop("checked");
+                var compteurs = {reconnu: 0, confirme: 0, verifier: 0, introuvable: 0, ignore: 0};
+                lignes.forEach(function (l) {compteurs[Get_statut_individu(l)] += 1});
+                $("#imc_kpis_individus").html(Kpi(lignes.length, lignes.length > 1 ? "individus dans le fichier" : "individu dans le fichier") + Kpi(compteurs.reconnu + compteurs.confirme, "reconnus", "succes") + Kpi(compteurs.verifier, "à vérifier", compteurs.verifier ? "attention" : "") + Kpi(compteurs.introuvable + compteurs.ignore, "non importés", compteurs.introuvable + compteurs.ignore ? "erreur" : ""));
+                var visibles = lignes.filter(function (l) {
+                    return (!masquer || l.presences) && (!anomalies || l.statut !== "reconnu") && (!filtre || Normaliser(l.texte).indexOf(filtre) !== -1);
+                });
+                var BADGES = {reconnu: ["succes", "Reconnu"], confirme: ["succes", "Confirmé"], verifier: ["attention", "À vérifier"], introuvable: ["erreur", "Introuvable"], ignore: ["", "Non importé"]};
+                $("#imc_corps_individus").html(visibles.slice(0, etat.limite).map(function (l) {
+                    var statut = Get_statut_individu(l), choix = etat.individus[l.cle];
+                    var propositions = l.propositions.map(function (p) {return [p.id, p.label]});
+                    var valeur = statut === "verifier" ? (propositions[0] || [""])[0] : (choix || "0");
+                    var inscrit = "<select class='form-control imc_inscrit' aria-label='Inscrit correspondant à " + Echapper(l.texte) + "'>" + Options(propositions.concat([["0", "Ne pas importer"], ["autre", "Choisir un autre inscrit…"]]), valeur) + "</select>";
+                    var bouton = statut === "verifier" ? "<button type='button' class='btn btn-success btn-sm imc_confirmer'><i class='fa fa-check margin-r-5' aria-hidden='true'></i>Confirmer</button>" : statut === "introuvable" || statut === "ignore" ? "<button type='button' class='btn btn-default btn-sm imc_rechercher'><i class='fa fa-search margin-r-5' aria-hidden='true'></i>Rechercher</button>" : "";
+                    var nom = l.prenom ? "<b>" + Echapper(l.nom) + "</b> " + Echapper(l.prenom) : "<b>" + Echapper(l.texte) + "</b>";
+                    return "<tr data-cle='" + Echapper(l.cle) + "'><td>" + nom + "</td><td class='text-center'>" + Nombre(l.presences) + "</td><td><span class='imc_badge " + BADGES[statut][0] + "'>" + BADGES[statut][1] + "</span> <span class='text-muted'>" + Echapper(statut === "confirme" || statut === "ignore" ? "" : l.info) + "</span></td><td>" + inscrit + "</td><td class='text-right'>" + bouton + "</td></tr>";
+                }).join("") || "<tr><td colspan='5' class='text-center text-muted py-3'>Aucun individu à afficher</td></tr>");
+                $("#imc_info_individus").text(Pluriel(Math.min(etat.limite, visibles.length), "individu affiché", "individus affichés") + " sur " + visibles.length);
+                $("#imc_plus_individus").toggle(visibles.length > etat.limite);
+            }
+            function Get_ligne_individu(element) {var cle = $(element).closest("tr").attr("data-cle"); return etat.lignes_individus.find(function (l) {return l.cle === cle})}
+            function Choisir_individu(ligne, id) {etat.individus[ligne.cle] = id || null; etat.confirmes[ligne.cle] = true; Dessiner_individus()}
+            $("#imc_individus").on("input", "#imc_filtre_individus", function () {etat.limite = PAR_PAGE; Dessiner_individus()});
+            $("#imc_individus").on("change", "#imc_avec_presence, #imc_anomalies", function () {etat.limite = PAR_PAGE; Dessiner_individus()});
+            $("#imc_individus").on("click", "#imc_plus_individus", function () {etat.limite += 200; Dessiner_individus()});
+            $("#imc_individus").on("click", ".imc_confirmer", function () {Choisir_individu(Get_ligne_individu(this), parseInt($(this).closest("tr").find(".imc_inscrit").val()))});
+            $("#imc_individus").on("click", ".imc_rechercher", function () {Rechercher_individu(Get_ligne_individu(this))});
+            $("#imc_individus").on("change", ".imc_inscrit", function () {
+                var ligne = Get_ligne_individu(this);
+                if ($(this).val() === "autre") {Dessiner_individus(); Rechercher_individu(ligne); return}
+                Choisir_individu(ligne, parseInt($(this).val()));
+            });
+            function Rechercher_individu(ligne) {
+                var dialogue = bootbox.dialog({
+                    title: "Inscrit correspondant à " + Echapper(ligne.texte),
+                    message: "<label for='imc_recherche'>Nom ou prénom d'un inscrit à l'activité</label><input type='search' class='form-control' id='imc_recherche' autocomplete='off'><div class='imc_resultats mt-2' id='imc_resultats' aria-live='polite' style='max-height: 260px; overflow-y: auto;'></div>",
+                    buttons: {cancel: {label: "<i class='fa fa-ban'></i> Retour", className: "btn-default"}}
+                });
+                var minuterie = null, requete = null;
+                function Lancer() {
+                    var texte = $("#imc_recherche").val().trim();
+                    if (requete) {requete.abort()}
+                    if (texte.length < 2) {$("#imc_resultats").empty(); return}
+                    requete = Poster(URLS.rechercher, {idactivite: etat.activite.id, texte: texte}).done(function (data) {
+                        $("#imc_resultats").html(data.resultats.map(function (r) {return "<button type='button' data-id='" + r.id + "'>" + Echapper(r.label) + " <span class='text-muted'>" + Echapper(r.groupes) + "</span></button>"}).join("") || "<p class='text-muted'>Aucun inscrit trouvé</p>");
+                        $("#imc_resultats button").on("click", function () {
+                            var id = parseInt($(this).data("id")), resultat = data.resultats.find(function (r) {return r.id === id});
+                            if (!ligne.propositions.some(function (p) {return p.id === id})) {ligne.propositions.unshift({id: id, label: resultat.label})}
+                            dialogue.modal("hide");
+                            Choisir_individu(ligne, id);
+                        });
+                    }).fail(Erreur_ajax);
+                }
+                dialogue.on("shown.bs.modal", function () {$("#imc_recherche").val((ligne.nom || "").split(" ")[0]).trigger("focus"); Lancer()});
+                dialogue.on("input", "#imc_recherche", function () {clearTimeout(minuterie); minuterie = setTimeout(Lancer, 250)});
+            }
+
+            // ---------------------------------------- Étape 5 : simulation ----------------------------------------
+
+            function Charger_simulation() {
+                var cle = JSON.stringify(Get_parametres(5));
+                if (cle === etat.cle_simulation) {Dessiner_simulation(); return}
+                etat.simulation = null;
+                $("#imc_simulation").html(Chargement("Simulation en cours..."));
+                $("#imc_zone_modele").hide();
+                $("#imc_bouton_importer").prop("disabled", true);
+                if (etat.modele && !$("#imc_nom_modele").val()) {$("#imc_nom_modele").val(etat.modele.nom)}
+                Poster(URLS.simuler, {parametres: cle}).done(function (data) {
+                    etat.simulation = data;
+                    etat.cle_simulation = cle;
+                    etat.exclus = {}; etat.limite_simulation = PAR_PAGE;
+                    Dessiner_simulation();
+                }).fail(function (data) {$("#imc_simulation").html("<div class='text-danger py-3'>" + Echapper(Erreur_ajax(data)) + "</div>")});
+            }
+            function Get_code(cellule) {
+                var groupe = etat.simulation.statuts[cellule.statut].groupe;
+                return groupe === "modifier" && cellule.etat !== "present" ? ({absentj: "AJ", absenti: "AI"}[cellule.etat] || "M") : GROUPES[groupe].code;
+            }
+            function Get_lignes_a_traiter() {return etat.simulation.lignes.filter(function (l) {return l.individu && l.a_traiter > 0 && !etat.exclus[l.individu]})}
+
+            function Dessiner_kpis(totaux) {
+                var statuts = etat.simulation.statuts, t = {};
+                Object.keys(totaux).forEach(function (code) {var g = statuts[code].groupe; t[g] = (t[g] || 0) + totaux[code]});
+                return "<div class='imc_kpis'>" + Kpi(t.creer, "consommations créées", "succes") + Kpi(t.modifier, "réservations modifiées", "succes") + (t.supprimer ? Kpi(t.supprimer, "réservations supprimées") : "") + (t.attente ? Kpi(t.attente, "créées en attente (complet)", "attention") : "") +
+                    (t.inchange ? Kpi(t.inchange, "déjà saisies, inchangées") : "") + (t.reserve ? Kpi(t.reserve, "réservations conservées, à vérifier", "attention") : "") + (t.erreur ? Kpi(t.erreur, "non importées", "erreur") : "") + "</div>";
+            }
+            function Dessiner_simulation() {
+                var s = etat.simulation;
+                var html = Dessiner_kpis(s.totaux);
+                if (s.alertes.length) {html += "<div class='imc_avertissement'><b><i class='fa fa-exclamation-triangle margin-r-5' aria-hidden='true'></i>À contrôler dans le fichier</b><ul class='mb-0 mt-1 pl-3'>" + s.alertes.map(function (a) {return "<li>" + Echapper(a) + "</li>"}).join("") + "</ul></div>"}
+                if (s.depassements.length) {html += "<div class='imc_avertissement'><b>Places dépassées</b><ul class='mb-0 mt-1 pl-3'>" + s.depassements.map(function (d) {return "<li>" + Echapper(d.date_fr + " · " + d.libelle) + " (" + d.capacite + " places) : " + Pluriel(d.nbre, "réservation créée", "réservations créées") + " en attente</li>"}).join("") + "</ul></div>"}
+                if (!s.lignes.some(function (l) {return l.a_traiter})) {html += "<div class='alert alert-light border'>Il n'y a rien à importer avec ces réglages.</div>"}
+
+                // Colonnes affichées : celles qui contiennent au moins un résultat
+                etat.colonnes = [];
+                var utilisees = {};
+                s.lignes.forEach(function (l) {l.cellules.forEach(function (c) {utilisees[c.date + "_" + c.unite] = true})});
+                s.dates.forEach(function (d) {
+                    var unites = s.unites.filter(function (u) {return utilisees[d.date + "_" + u.id]});
+                    unites.forEach(function (u, n) {etat.colonnes.push({cle: d.date + "_" + u.id, date: d, unite: u, premiere: n === 0, nbre: unites.length})});
+                });
+                html += "<div class='imc_outils'><input type='search' class='form-control form-control-sm' id='imc_filtre_simulation' placeholder='Rechercher...' style='width: 230px;' aria-label='Rechercher un individu'><label class='imc_case'><input type='checkbox' id='imc_anomalies_simulation'> À vérifier uniquement</label></div>" +
+                    "<div class='table-responsive'><table class='table table-sm table-hover imc_table'><thead><tr><th rowspan='2' style='width: 34px;'><span class='sr-only'>Importer</span></th><th rowspan='2' scope='col'>Individu</th>" +
+                    etat.colonnes.filter(function (c) {return c.premiere}).map(function (c) {return "<th scope='colgroup' colspan='" + c.nbre + "' class='text-center imc_jour' title='" + Echapper(c.date.complet) + "'>" + Echapper(c.date.jour + " " + c.date.label) + "</th>"}).join("") + "</tr><tr>" +
+                    etat.colonnes.map(function (c) {return "<th scope='col' class='text-center font-weight-normal" + (c.premiere ? " imc_jour" : "") + "' title='" + Echapper(c.unite.nom) + "'>" + Echapper(c.unite.abrege) + "</th>"}).join("") + "</tr></thead><tbody id='imc_corps_simulation'></tbody></table></div>" +
+                    "<div class='d-flex align-items-center' style='gap: 12px;'><span class='text-muted' id='imc_info_simulation'></span><button type='button' class='btn btn-default btn-sm' id='imc_plus_simulation'>Afficher plus</button></div><div class='imc_legende' id='imc_legende_simulation'></div>";
+
+                // Contrôle des totaux
+                var controle = {};
+                s.controle.forEach(function (c) {controle[c.date + "_" + c.unite] = c});
+                var dates = s.dates.filter(function (d) {return s.unites.some(function (u) {return controle[d.date + "_" + u.id]})});
+                html += "<div class='imc_section'><h5>Contrôle des totaux <span class='font-weight-normal text-muted'>(présences retenues / présences du fichier)</span></h5><div class='table-responsive'><table class='table table-sm imc_table' style='width: auto;'><thead><tr><th scope='col'>Unité</th>" +
+                    dates.map(function (d) {return "<th scope='col' class='text-center'>" + Echapper(d.jour + " " + d.label) + "</th>"}).join("") + "<th scope='col' class='text-center'>Total</th></tr></thead><tbody>" + s.unites.map(function (u) {
+                        var retenues = 0, fichier = 0;
+                        var cellules = dates.map(function (d) {
+                            var c = controle[d.date + "_" + u.id] || {retenues: 0, fichier: 0};
+                            retenues += c.retenues; fichier += c.fichier;
+                            return "<td class='text-center'>" + Nombre(c.retenues) + (c.retenues !== c.fichier ? " <span class='text-danger'>/ " + Nombre(c.fichier) + "</span>" : "") + "</td>";
+                        }).join("");
+                        return "<tr><td>" + Echapper(u.nom) + "</td>" + cellules + "<td class='text-center'><b>" + Nombre(retenues) + "</b> / " + Nombre(fichier) + "</td></tr>";
+                    }).join("") + "</tbody></table></div></div>";
+                $("#imc_simulation").html(html);
+                $("#imc_zone_modele").show();
+
+                var groupes = {};
+                s.lignes.forEach(function (l) {l.cellules.forEach(function (c) {groupes[s.statuts[c.statut].groupe] = true})});
+                $("#imc_legende_simulation").html(Object.keys(GROUPES).filter(function (g) {return groupes[g]}).map(function (g) {return "<span><b class='imc_code " + g + "'>" + GROUPES[g].code + "</b>" + GROUPES[g].label + "</span>"}).join("") + "<span class='text-muted'>Survolez une case pour voir le détail.</span>");
+                Dessiner_lignes_simulation();
+            }
+            function Dessiner_lignes_simulation() {
+                var s = etat.simulation, filtre = Normaliser($("#imc_filtre_simulation").val()), anomalies = $("#imc_anomalies_simulation").prop("checked");
+                var visibles = s.lignes.filter(function (l) {
+                    return (!filtre || Normaliser(l.nom).indexOf(filtre) !== -1) && (!anomalies || l.cellules.some(function (c) {return ["attente", "reserve", "erreur"].indexOf(s.statuts[c.statut].groupe) !== -1}));
+                });
+                $("#imc_corps_simulation").html(visibles.slice(0, etat.limite_simulation).map(function (l) {
+                    var cellules = {}, exclu = !!etat.exclus[l.individu];
+                    l.cellules.forEach(function (c) {(cellules[c.date + "_" + c.unite] = cellules[c.date + "_" + c.unite] || []).push(c)});
+                    return "<tr data-individu='" + (l.individu || "") + "' class='" + (exclu ? "decoche" : "") + "'><td><input type='checkbox' class='imc_inclure' aria-label='Importer " + Echapper(l.nom) + "'" + (l.individu && l.a_traiter ? (exclu ? "" : " checked") : " disabled") + "></td><td>" + Echapper(l.nom) + "</td>" +
+                        etat.colonnes.map(function (col) {
+                            return "<td class='text-center" + (col.premiere ? " imc_jour" : "") + "'>" + (cellules[col.cle] || []).map(function (c) {
+                                var infos = s.statuts[c.statut], texte = infos.label + (c.detail ? " (" + c.detail + ")" : "");
+                                return "<span class='imc_code " + infos.groupe + "' title='" + Echapper(texte) + "'><span aria-hidden='true'>" + Get_code(c) + "</span><span class='sr-only'>" + Echapper(texte) + "</span></span>";
+                            }).join(" ") + "</td>";
+                        }).join("") + "</tr>";
+                }).join("") || "<tr><td colspan='" + (etat.colonnes.length + 2) + "' class='text-center text-muted py-3'>Aucun individu à afficher</td></tr>");
+                $("#imc_info_simulation").text(Pluriel(Math.min(etat.limite_simulation, visibles.length), "individu affiché", "individus affichés") + " sur " + visibles.length);
+                $("#imc_plus_simulation").toggle(visibles.length > etat.limite_simulation);
+                Maj_bouton_importer();
+            }
+            function Maj_bouton_importer() {
+                var total = Get_lignes_a_traiter().reduce(function (t, l) {return t + l.a_traiter}, 0);
+                $("#imc_bouton_importer").prop("disabled", !total).find("span").text("Importer " + Pluriel(total, "consommation"));
+            }
+            $("#imc_simulation").on("input", "#imc_filtre_simulation", Dessiner_lignes_simulation);
+            $("#imc_simulation").on("change", "#imc_anomalies_simulation", Dessiner_lignes_simulation);
+            $("#imc_simulation").on("click", "#imc_plus_simulation", function () {etat.limite_simulation += 200; Dessiner_lignes_simulation()});
+            $("#imc_simulation").on("change", ".imc_inclure", function () {
+                var $ligne = $(this).closest("tr"), id = $ligne.data("individu");
+                if (this.checked) {delete etat.exclus[id]} else {etat.exclus[id] = true}
+                $ligne.toggleClass("decoche", !this.checked);
+                Maj_bouton_importer();
+            });
+            $("#imc_enregistrer_modele").on("change", function () {$("#imc_nom_modele").toggle(this.checked); if (this.checked) {$("#imc_nom_modele").trigger("focus")}});
+
+            // ---------------------------------------- Import par paquets ----------------------------------------
+
+            $("#imc_bouton_importer").on("click", function () {
+                var lignes = Get_lignes_a_traiter(), paquets = [];
+                if (!lignes.length) {return}
+                var parametres = Get_parametres(5);
+                if ($("#imc_enregistrer_modele").prop("checked")) {
+                    parametres.nom_modele = $("#imc_nom_modele").val().trim();
+                    if (!parametres.nom_modele) {toastr.error("Saisissez le nom du modèle d'import"); $("#imc_nom_modele").trigger("focus"); return}
+                }
+                parametres.confirmes = Object.keys(etat.confirmes).filter(function (cle) {return etat.individus[cle]});
+                parametres = JSON.stringify(parametres);
+                for (var i = 0; i < lignes.length; i += CONFIG.taille_paquet) {paquets.push(lignes.slice(i, i + CONFIG.taille_paquet))}
+                var cumul = {totaux: {}, erreurs: [], traites: 0, annulable: false, echecs: {}};
+                etat.interrompre = false;
+                $("#imc_interrompre").prop("disabled", false).text("Interrompre après ce paquet");
+                $("#imc_bandeau_lot").remove();
+                Aller_etape(6);
+                $(".imc_etape[data-etape='6']").trigger("focus");
+
+                function Avancer(index) {
+                    var pourcentage = Math.round(100 * index / paquets.length);
+                    $(".imc_progression").attr("aria-valuenow", pourcentage).find("div").css("width", pourcentage + "%");
+                    $("#imc_etat_traitement").text(Nombre(cumul.traites) + " / " + Pluriel(lignes.length, "individu traité", "individus traités"));
+                    if (index >= paquets.length || etat.interrompre) {Terminer(index < paquets.length, index); return}
+                    Poster(URLS.appliquer, {parametres: parametres, individus: JSON.stringify(paquets[index].map(function (l) {return l.individu})), premier: index === 0 ? "true" : "false", dernier: index === paquets.length - 1 ? "true" : "false"}).done(function (data) {
+                        cumul.traites += data.traites;
+                        cumul.erreurs = cumul.erreurs.concat(data.erreurs);
+                        cumul.annulable = cumul.annulable || data.annulable;
+                        Object.keys(data.totaux).forEach(function (k) {cumul.totaux[k] = (cumul.totaux[k] || 0) + data.totaux[k]});
+                        Avancer(index + 1);
+                    }).fail(function (data) {
+                        cumul.erreurs.push({nom: "Paquet " + (index + 1), message: (data.responseJSON && data.responseJSON.erreur) || "Le serveur n'a pas répondu"});
+                        Terminer(true, index);
+                    });
+                }
+                function Terminer(interrompu, index) {
+                    cumul.interrompu = interrompu;
+                    paquets.slice(index).forEach(function (paquet) {paquet.forEach(function (l) {cumul.echecs[l.individu] = true})});
+                    etat.cumul = cumul;
+                    Dessiner_compte_rendu();
+                    Aller_etape(7);
+                    $(".imc_etape[data-etape='7']").trigger("focus");
+                }
+                Avancer(0);
+            });
+            $("#imc_interrompre").on("click", function () {etat.interrompre = true; $(this).prop("disabled", true).text("Interruption après ce paquet...")});
+
+            // ---------------------------------------- Compte rendu ----------------------------------------
+
+            function Get_lignes_compte_rendu() {
+                // Toutes les cases : [individu, date, unité, résultat, détail, groupe, ligne]
+                var s = etat.simulation, dates = {}, unites = {}, resultats = [];
+                s.dates.forEach(function (d) {dates[d.date] = d.jour + " " + d.label});
+                s.unites.forEach(function (u) {unites[u.id] = u.nom});
+                s.lignes.forEach(function (l) {
+                    var non_traite = etat.exclus[l.individu] ? "Exclu de l'import" : etat.cumul.echecs[l.individu] ? "Non traité (import interrompu)" : "";
+                    l.cellules.forEach(function (c) {
+                        var infos = s.statuts[c.statut], action = ["creer", "attente", "modifier", "supprimer"].indexOf(c.statut) !== -1;
+                        resultats.push([l.nom, dates[c.date], unites[c.unite], action && non_traite ? non_traite : infos.label, c.detail, action && non_traite ? (etat.exclus[l.individu] ? "inchange" : "erreur") : infos.groupe, l]);
+                    });
+                });
+                return resultats;
+            }
+            function Dessiner_compte_rendu() {
+                var cumul = etat.cumul, total = Object.keys(cumul.totaux).reduce(function (t, k) {return t + cumul.totaux[k]}, 0);
+                var totaux = $.extend({}, cumul.totaux);
+                Object.keys(etat.simulation.totaux).forEach(function (k) {if (["creer", "attente", "modifier", "supprimer"].indexOf(k) === -1) {totaux[k] = etat.simulation.totaux[k]}});
+                var a_verifier = Get_lignes_compte_rendu().filter(function (l) {return ["attente", "reserve", "erreur"].indexOf(l[5]) !== -1});
+                var html = "<div class='imc_succes'><i class='fa " + (cumul.interrompu ? "fa-pause-circle text-warning" : "fa-check-circle") + "' aria-hidden='true'></i><div><h4 id='imc_titre_7' class='mb-0'>" + (cumul.interrompu ? "Import interrompu" : "Import terminé") + "</h4><div class='text-muted'>" + Echapper(etat.activite.nom) + " · " + Pluriel(total, "consommation enregistrée", "consommations enregistrées") + ". Les prestations ont été recalculées.</div></div></div>" + Dessiner_kpis(totaux);
+                if (cumul.erreurs.length) {html += "<div class='alert alert-danger'><b>Erreurs</b><ul class='mb-0 pl-3'>" + cumul.erreurs.map(function (e) {return "<li>" + Echapper(e.nom + " : " + e.message) + "</li>"}).join("") + "</ul></div>"}
+                if (a_verifier.length) {
+                    html += "<h5>À vérifier (" + Nombre(a_verifier.length) + ")</h5><div class='table-responsive' style='max-height: 420px; overflow-y: auto;'><table class='table table-sm imc_table'><thead><tr><th scope='col'>Individu</th><th scope='col'>Date</th><th scope='col'>Unité</th><th scope='col'>Motif</th><th scope='col'><span class='sr-only'>Actions</span></th></tr></thead><tbody>" + a_verifier.slice(0, 500).map(function (l) {
+                        var lien = l[6].individu && l[6].famille ? "<a href='" + URLS.grille.replace("999999991", l[6].famille).replace("999999992", l[6].individu) + "' target='_blank' rel='noopener'>Ouvrir la grille</a>" : "";
+                        return "<tr><td>" + Echapper(l[0]) + "</td><td>" + Echapper(l[1]) + "</td><td>" + Echapper(l[2]) + "</td><td><span class='imc_badge " + (l[5] === "erreur" ? "erreur" : "attention") + "'>" + Echapper(l[3]) + "</span></td><td class='text-right'>" + lien + "</td></tr>";
+                    }).join("") + "</tbody></table></div>";
+                }
+                html += "<div class='d-flex flex-wrap align-items-center pt-3 border-top' style='gap: 10px;'><button type='button' class='btn btn-default' id='imc_exporter'><i class='fa fa-file-excel-o margin-r-5' aria-hidden='true'></i>Exporter le compte rendu (Excel)</button><a class='btn btn-default' href='" + URLS.nouveau + "'>Nouvel import</a><span class='flex-grow-1'></span>" +
+                    (cumul.annulable ? "<button type='button' class='btn btn-outline-danger imc_annuler_lot'>Annuler cet import</button>" : "") + "</div>" +
+                    (cumul.annulable ? "<p class='text-muted mt-2 mb-0' style='font-size: 13px;'>« Annuler cet import » supprime les consommations créées et rétablit les réservations modifiées, sauf celles facturées ou modifiées entre-temps. Possible jusqu'au prochain import ou à la déconnexion.</p>" : "");
+                $("#imc_compte_rendu").html(html);
+            }
+            $("#imc_compte_rendu").on("click", "#imc_exporter", function () {
+                var lignes = Get_lignes_compte_rendu().map(function (l) {return l.slice(0, 5)}).concat(etat.cumul.erreurs.map(function (e) {return [e.nom, "", "", e.message, ""]}));
+                Poster(URLS.excel, {compte_rendu: JSON.stringify({titre: "Import des consommations · " + etat.activite.nom + " · " + etat.nom_fichier, lignes: lignes})}).done(function (data) {window.location.href = data.nom_fichier}).fail(Erreur_ajax);
+            });
+
+            $(document).on("click", ".imc_annuler_lot", function () {
+                bootbox.dialog({
+                    title: "Annuler l'import",
+                    message: "Confirmez-vous l'annulation du dernier import ? Les consommations créées seront supprimées et les réservations modifiées seront rétablies.",
+                    buttons: {
+                        ok: {label: "<i class='fa fa-check'></i> Annuler l'import", className: "btn-danger", callback: function () {
+                            var annulees = 0, conservees = 0;
+                            $(".imc_annuler_lot").prop("disabled", true).html("<i class='fa fa-spinner fa-spin margin-r-5' aria-hidden='true'></i>Annulation en cours...");
+                            function Paquet() {
+                                Poster(URLS.annuler, {}).done(function (data) {
+                                    annulees += data.annulees; conservees += data.conservees;
+                                    if (data.restantes) {Paquet(); return}
+                                    toastr.success("Import annulé : " + Pluriel(annulees, "consommation rétablie ou supprimée", "consommations rétablies ou supprimées") + (conservees ? " · " + Pluriel(conservees, "conservée") + " (facturées ou modifiées depuis)" : ""));
+                                    $("#imc_bandeau_lot").remove();
+                                    $(".imc_annuler_lot").text("Import annulé");
+                                }).fail(function (data) {Erreur_ajax(data); $(".imc_annuler_lot").prop("disabled", false).text("Annuler cet import")});
+                            }
+                            Paquet();
+                        }},
+                        cancel: {label: "<i class='fa fa-ban'></i> Retour", className: "btn-default"}
+                    }
+                });
+            });
+
+            // ---------------------------------------- Initialisation ----------------------------------------
+
+            etat.selection = [];
+            Aller_etape(1);
+            if ($("#imc_activite").val()) {$("#imc_activite").trigger("change")}
+        });
+    </script>
+{% endblock scripts %}

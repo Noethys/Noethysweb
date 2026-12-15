@@ -5293,3 +5293,36 @@ class Nettoyage(models.Model):
 
     def __str__(self):
         return "Nettoyage ID%d" % self.idnettoyage if self.idnettoyage else "Nouveau nettoyage"
+
+
+class ModeleImportConso(models.Model):
+    """ Réglages réutilisables pour l'import des consommations depuis un fichier Excel ou CSV """
+    idmodele = models.AutoField(verbose_name="ID", db_column="IDmodele", primary_key=True)
+    activite = models.ForeignKey(Activite, verbose_name="Activité", on_delete=models.CASCADE)
+    nom = models.CharField(verbose_name="Nom", max_length=200)
+    parametres = models.TextField(verbose_name="Paramètres")
+
+    class Meta:
+        db_table = "modeles_imports_conso"
+        verbose_name = "modèle d'import de consommations"
+        verbose_name_plural = "modèles d'import de consommations"
+
+    def __str__(self):
+        return self.nom if self.nom else "Nouveau modèle"
+
+
+class CorrespondanceImportConso(models.Model):
+    """ Nom d'un fichier importé associé manuellement à un individu inscrit à l'activité """
+    idcorrespondance = models.AutoField(verbose_name="ID", db_column="IDcorrespondance", primary_key=True)
+    activite = models.ForeignKey(Activite, verbose_name="Activité", on_delete=models.CASCADE)
+    individu = models.ForeignKey(Individu, verbose_name="Individu", on_delete=models.CASCADE)
+    texte = models.CharField(verbose_name="Nom dans le fichier", max_length=200)
+
+    class Meta:
+        db_table = "correspondances_imports_conso"
+        verbose_name = "correspondance d'import de consommations"
+        verbose_name_plural = "correspondances d'import de consommations"
+        constraints = [models.UniqueConstraint(fields=["activite", "texte"], name="corresp_import_conso_unique")]
+
+    def __str__(self):
+        return self.texte if self.texte else "Nouvelle correspondance"

@@ -423,6 +423,7 @@ COMMANDES = {
     "suivi_consommations": ("tachometer", "s", "Visualiser le remplissage des activités par date."),
     "consommations_traitement_lot": ("clone", "a", "Ajouter ou supprimer des consommations en masse."),
     "assistant_traitement_lot": ("magic", "a", "Ajouter, pointer ou supprimer des consommations en masse, avec simulation."),
+    "importer_consommations": ("upload", "a", "Importer des présences ou des réservations depuis un fichier Excel ou CSV."),
     "suivi_pointage": ("check-square-o", "l", "Repérer les consommations non pointées."),
 
     # Listes
@@ -582,6 +583,7 @@ NOUVEAUTES = {
     "inscriptions_assistant_lot": "2026-10-13",
     "assistant_rentree_scolaire": "2026-12-13",
     "assistant_traitement_lot": "2026-10-13",
+    "importer_consommations": "2026-12-15",
     "statistiques_locations": "2026-11-08",
     "planning_equipe": "2026-11-11",
     "planning_individuel": "2026-11-13",
