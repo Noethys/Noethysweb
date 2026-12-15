@@ -1,0 +1,48 @@
+<div class="buttonHolder commandes">
+    <button type="button" class="btn btn-primary" id="bouton_lancer_consultation" title="Lancer la recherche des quotients"><i class="fa fa-search margin-r-5"></i>Lancer la recherche</button>
+    <a class="btn btn-danger" href="{% url 'individus_toc' %}"><i class='fa fa-ban margin-r-5'></i>Annuler</a>
+    <button type="button" class="btn btn-default" onclick="acces_api_particulier()" title="Contrôler à nouveau les fiches après correction"><i class="fa fa-refresh margin-r-5"></i>Contrôler à nouveau</button>
+    <button type="button" class="btn btn-default" onclick="revenir_page_parametres()" title="Revenir aux paramètres"><i class="fa fa-reply margin-r-5"></i>Revenir aux paramètres</button>
+</div>
+
+<p>
+    <b>{{ nbre_familles }}</b> famille{{ nbre_familles|pluralize }} sélectionnée{{ nbre_familles|pluralize }},
+    dont <b>{{ fiches|length }}</b> avec une fiche incomplète. Pour <b>{{ nbre_bloquantes }}</b> d'entre elles, aucun quotient ne pourra être trouvé sans correction.
+</p>
+
+<div class="div_table_familles margin-bottom">
+    <table id="table_controle" class="table table-bordered table_familles">
+        <thead>
+            <tr>
+                <th>Famille</th>
+                <th>Recherche</th>
+                <th>Données à corriger</th>
+                <th style="min-width: 80px;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for fiche in fiches %}
+                <tr>
+                    <td>{{ fiche.famille.nom }}</td>
+                    <td class="text-center">
+                        {% if fiche.bloquante %}<span class="badge badge-danger">Impossible</span>{% else %}<span class="badge badge-warning">Possible</span>{% endif %}
+                    </td>
+                    <td>
+                        {% if not fiche.autorisation %}
+                            <div>Autorisation de consultation désactivée. <a href="{% url 'famille_caisse_modifier' idfamille=fiche.famille.pk %}" target="_blank">Ouvrir la rubrique Caisse</a></div>
+                        {% endif %}
+                        {% if fiche.sans_individu and fiche.autorisation %}
+                            <div>Aucun allocataire ni représentant titulaire dans cette famille.</div>
+                        {% endif %}
+                        {% for item in fiche.individus %}
+                            <div><a href="{% url 'individu_identite_modifier' idfamille=fiche.famille.pk idindividu=item.individu.pk %}" target="_blank" title="Modifier l'identité dans un nouvel onglet">{{ item.individu }}</a> : {{ item.anomalies|join:" " }}</div>
+                        {% endfor %}
+                    </td>
+                    <td class="text-center">
+                        <a class="btn btn-default btn-xs" href="{% url 'famille_resume' idfamille=fiche.famille.pk %}" target="_blank" title="Ouvrir la fiche famille dans un nouvel onglet"><i class="fa fa-fw fa-users"></i></a>
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>

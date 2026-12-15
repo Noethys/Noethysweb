@@ -8,9 +8,13 @@ logger = logging.getLogger(__name__)
 from django.core.cache import cache
 from django.template import Template, RequestContext
 from core.models import Organisateur, Famille, Rattachement
+from core.data import data_civilites
 from fiche_famille.forms.famille_quotients import Formulaire_saisie_api_particulier
 
 URL_API = "https://particulier.api.gouv.fr"
+DELAI_MAX_REPONSE = 15  # en secondes
+INTERVALLE_REQUETES = 0.06  # en secondes (la volumétrie est limitée à 20 requêtes par seconde)
+NBRE_MAX_ESSAIS = 3  # si l'API répond qu'elle reçoit trop de requêtes (code 429)
 
 
 def Check_token(token):
@@ -20,7 +24,7 @@ def Check_token(token):
 
 
 class Resultat:
-    def __init__(self, request=None, famille=None, individu=None, reponse=None, erreurs=[]):
+    def __init__(self, request=None, famille=None, individu=None, reponse=None, erreurs=[], relancable=False):
         self.request = request
         self.famille = famille
         self.individu = individu
@@ -28,6 +32,10 @@ class Resultat:
         self.json_reponse = reponse.json() if reponse != None else {}
         self.succes = self.code_reponse == 200
         self.data = self.json_reponse.get("data", {}) if self.json_reponse else None
+        # relancable : l'échec vient de l'API et non de la fiche, la recherche peut donc être retentée
+        self.relancable = relancable or self.code_reponse == 429 or (self.code_reponse or 0) >= 500
+        # La valeur peut être égale à 0 : il faut la distinguer d'une absence de valeur
+        self.valeur = ((self.data or {}).get("quotient_familial") or {}).get("valeur") if self.succes else None
         if erreurs:
             # Erreurs données manuellement
             self.erreurs = erreurs
@@ -112,7 +120,7 @@ class Resultat:
         </div>
         <div class="buttonHolder">
             <div class="modal-footer" style="padding-bottom:0px;padding-right:0px;padding-left:0px;">
-                {% if data.quotient_familial.valeur %}
+                {% if data.quotient_familial.valeur is not None %}
                     <button type="button" class="btn btn-primary" onclick="enregistrer_quotient()"><i class="fa fa-check margin-r-5"></i> Enregistrer ce quotient</button>
                 {% endif %}
                 <button type="button" class="btn btn-danger" data-dismiss="modal"><i class='fa fa-ban margin-r-5'></i> Annuler</button>
@@ -128,9 +136,10 @@ class Api_particulier:
         self.request = request
         self.erreurs_generales = []
         self.erreurs_familles = {}
+        self.familles_a_relancer = set()
         self.mois = mois
         self.annee = annee
-        self.nbre_requetes = 0
+        self.heure_derniere_requete = 0
         self.Initialisation()
 
     def Initialisation(self):
@@ -154,6 +163,27 @@ class Api_particulier:
             else:
                 self.token += mdp
 
+    @staticmethod
+    def Get_individus_famille(famille=None, titulaires=None):
+        """ Individus à rechercher dans l'ordre : Allocataire, titulaire hélios, représentants """
+        if titulaires is None:
+            titulaires = [r.individu for r in Rattachement.objects.select_related("individu").filter(famille=famille, categorie=1, titulaire=True).order_by("pk")]
+        individus = []
+        for individu in [famille.allocataire, famille.titulaire_helios] + titulaires:
+            if individu and individu not in individus:
+                individus.append(individu)
+        return individus
+
+    @staticmethod
+    def Get_anomalies_individu(individu=None):
+        """ Renvoie les données manquantes qui empêchent la recherche d'un individu """
+        anomalies = []
+        if not (data_civilites.GetCiviliteForIndividu(individu) or {}).get("sexe"):
+            anomalies.append("La civilité ne permet pas de déterminer le sexe de l'individu.")
+        if (individu.pays_naiss_insee or "99100") == "99100" and not individu.ville_naiss_insee:
+            anomalies.append("La ville de naissance n'a pas été renseignée ou le code INSEE de cette ville n'a pas été trouvée.")
+        return anomalies
+
     def Consulter_famille(self, famille=None):
         """ famille = objet Famille ou idfamille """
         if self.erreurs_generales:
@@ -168,19 +198,22 @@ class Api_particulier:
             self.erreurs_familles[famille.pk] = ["Autorisation de consultation désactivée pour cette famille (Voir fiche famille > Rubrique Caisse).",]
             return None
 
-        # Recherche QF pour chaque individu dans l'ordre : Allocataire, titulaire hélios, représentants.
-        individus_etudies = []
-        rattachements = [r.individu for r in Rattachement.objects.select_related("individu").filter(famille=famille, categorie=1, titulaire=True).order_by("pk")]
-        for individu in [famille.allocataire, famille.titulaire_helios] + rattachements:
-            if individu and individu not in individus_etudies and not self.erreurs_generales:
+        # Recherche QF pour chaque individu
+        individus = self.Get_individus_famille(famille=famille)
+        if not individus:
+            self.erreurs_familles[famille.pk] = ["Aucun allocataire ni représentant titulaire dans cette famille."]
+        for individu in individus:
+            if not self.erreurs_generales:
                 resultat = self.Consulter_individu(famille=famille, individu=individu)
                 if resultat:
                     if resultat.succes:
+                        self.familles_a_relancer.discard(famille.pk)
                         return resultat
                     else:
                         self.erreurs_familles.setdefault(famille.pk, [])
                         self.erreurs_familles[famille.pk] += resultat.erreurs
-            individus_etudies.append(individu)
+                        if resultat.relancable:
+                            self.familles_a_relancer.add(famille.pk)
 
         return None
 
@@ -193,7 +226,7 @@ class Api_particulier:
         parametres = {
             "recipient": self.num_siret,
             "codeCogInseePaysNaissance": individu.pays_naiss_insee or "99100",
-            "sexeEtatCivil": individu.Get_sexe(),
+            "sexeEtatCivil": (data_civilites.GetCiviliteForIndividu(individu) or {}).get("sexe"),
             "nomNaissance": individu.nom_jfille or individu.nom,
             "prenoms[]": individu.prenom.split(" ") if individu.prenom else [],
         }
@@ -213,9 +246,7 @@ class Api_particulier:
             parametres["anneeDateNaissance"] = individu.date_naiss.year
 
         # Recherche d'erreurs avant la requête
-        erreurs_preventives = []
-        if parametres["codeCogInseePaysNaissance"] == "99100" and not parametres["codeCogInseeCommuneNaissance"]:
-            erreurs_preventives.append("%s : La ville de naissance n'a pas été renseignée ou le code INSEE de cette ville n'a pas été trouvée." % individu)
+        erreurs_preventives = ["%s : %s" % (individu, anomalie) for anomalie in self.Get_anomalies_individu(individu)]
         if erreurs_preventives:
             return Resultat(request=self.request, famille=famille, individu=individu, erreurs=erreurs_preventives)
 
@@ -227,16 +258,35 @@ class Api_particulier:
             "Accept": "application/json"
         }
 
-        # Compteur de requêtes pour respecter la volumétrie de 20 requêtes par seconde
-        self.nbre_requetes += 1
-        if self.nbre_requetes >= 20:
-            time.sleep(1)
-            self.nbre_requetes = 0
-
         # Appel HTTP
-        reponse = requests.get(URL_API + "/v3/dss/quotient_familial/identite", headers=headers, params=parametres)
+        try:
+            for num_essai in range(1, NBRE_MAX_ESSAIS + 1):
+                # Espace les requêtes pour respecter la volumétrie
+                time.sleep(max(0, INTERVALLE_REQUETES - (time.monotonic() - self.heure_derniere_requete)))
+                self.heure_derniere_requete = time.monotonic()
+                reponse = requests.get(URL_API + "/v3/dss/quotient_familial/identite", headers=headers, params=parametres, timeout=DELAI_MAX_REPONSE)
+                if reponse.status_code != 429 or num_essai == NBRE_MAX_ESSAIS:
+                    break
+                # Trop de requêtes : on attend le délai demandé par l'API avant de réessayer (10 secondes au maximum)
+                try:
+                    attente = int(reponse.headers.get("Retry-After", 2))
+                except ValueError:
+                    attente = 2
+                time.sleep(min(max(attente, 1), 10))
+        except requests.exceptions.RequestException as err:
+            logger.error("API Particulier injoignable : %s" % type(err).__name__)
+            return Resultat(request=self.request, famille=famille, individu=individu, erreurs=["%s : L'API Particulier n'a pas répondu. Réessayez plus tard." % individu], relancable=True)
+
+        # Vérifie que la réponse est bien un JSON (une page HTML peut être renvoyée en cas d'incident)
+        try:
+            json_reponse = reponse.json()
+        except ValueError:
+            logger.error("Réponse illisible de l'API Particulier (code %s)" % reponse.status_code)
+            return Resultat(request=self.request, famille=famille, individu=individu, erreurs=["%s : Réponse illisible de l'API Particulier (code %s). Réessayez plus tard." % (individu, reponse.status_code)], relancable=True)
+
         if reponse.status_code in (401, 403):
-            self.erreurs_generales.append("%s : %s" % (reponse.json()["errors"][0]["title"], reponse.json()["errors"][0]["detail"]))
+            erreur = (json_reponse.get("errors") or [{}])[0]
+            self.erreurs_generales.append("%s : %s" % (erreur.get("title", "Accès refusé"), erreur.get("detail", "code %s" % reponse.status_code)))
             return None
 
         return Resultat(request=self.request, famille=famille, individu=individu, reponse=reponse)

@@ -1,0 +1,69 @@
+{% load embed %}
+{% load l10n %}
+{% for famille in familles %}
+    <tr class="ligne_famille" data-idfamille="{{ famille.pk|unlocalize }}" data-etat="{{ famille.etat_import }}" data-relancer="{{ famille.a_relancer|yesno:'1,0' }}"
+        data-actuel="{% if famille.quotient_actuel %}{{ famille.quotient_actuel.quotient|unlocalize }}{% endif %}"
+        data-precedent="{% if famille.quotient_precedent %}{{ famille.quotient_precedent.quotient|unlocalize }}{% endif %}"
+        data-ecart="{% if famille.ecart is not None %}{{ famille.ecart|unlocalize }}{% endif %}"
+        data-remarques="{{ famille.erreurs|join:' ' }}">
+        <td>
+            <div class="form-inline">
+                <input class="check_famille" type="checkbox" value="{{ famille.idfamille|unlocalize }}"
+                    data-nom="{{ famille.nom }}"
+                    {% if famille.valeur is not None %}
+                        data-valeur="{{ famille.valeur|unlocalize }}"
+                        data-fournisseur="{{ famille.resultat.data.quotient_familial.fournisseur }}"
+                        {% if famille.etat_import != "inchange" %}checked{% endif %}
+                    {% endif %}>
+            </div>
+        </td>
+        <td>{{ famille.nom }}</td>
+        <td>
+            {% if famille.valeur is not None %}
+                <i class="fa fa-check-circle text-success margin-r-5"></i><b>{{ famille.valeur }}</b> <span class='text-xs'>({{ famille.resultat.data.quotient_familial.fournisseur }})</span>
+                {% embed 'core/modal.html' %}
+                    {% block modal_id %}modal_detail_famille_{{ famille.pk }}{% endblock %}
+                    {% block modal_titre %}Détail du résultat{% endblock %}
+                    {% block modal_classe %}modal-lg{% endblock %}
+                    {% block modal_body %}
+                        {{famille.resultat.Get_html_detail }}
+                        <div class="buttonHolder">
+                            <div class="modal-footer" style="padding-bottom:0px;padding-right:0px;padding-left:0px;">
+                                <button type="button" class="btn btn-danger" data-dismiss="modal"><i class='fa fa-ban margin-r-5'></i> Fermer</button>
+                            </div>
+                        </div>
+                    {% endblock %}
+                {% endembed %}
+            {% else %}
+                <ul class='p-0 m-0' style='list-style-type:none;'>
+                    {% for erreur in famille.erreurs %}
+                        <li><i class='icon fa fa-warning text-danger'></i> {{ erreur }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </td>
+        <td>
+            {% if famille.quotient_actuel %}
+                <b>{{ famille.quotient_actuel.quotient }}</b> <span class="text-xs">({{ famille.quotient_actuel.date_debut|date:'d/m/y' }}>{{ famille.quotient_actuel.date_fin|date:'d/m/y' }})</span>
+            {% endif %}
+        </td>
+        <td>
+            {% if famille.quotient_precedent %}
+                <b>{{ famille.quotient_precedent.quotient }}</b> <span class="text-xs">({{ famille.quotient_precedent.date_debut|date:'d/m/y' }}>{{ famille.quotient_precedent.date_fin|date:'d/m/y' }})</span>
+            {% endif %}
+        </td>
+        <td class="text-center">
+            {% if famille.etat_import == "nouveau" %}<span class="badge badge-success">Nouveau</span>{% endif %}
+            {% if famille.etat_import == "modifie" %}<span class="badge badge-info">Modifié</span>{% endif %}
+            {% if famille.etat_import == "inchange" %}<span class="badge badge-secondary">Inchangé</span>{% endif %}
+            {% if famille.etat_import == "echec" %}<span class="badge badge-{{ famille.a_relancer|yesno:'warning,danger' }}">{{ famille.a_relancer|yesno:"À relancer,Non trouvé" }}</span>{% endif %}
+            {% if famille.ecart %}<div class="text-xs text-nowrap" title="Écart avec le quotient actuel ou précédent">{% if famille.ecart > 0 %}+{% endif %}{{ famille.ecart }}</div>{% endif %}
+        </td>
+        <td class="text-center">
+            {% if famille.valeur is not None %}
+                <a class="btn btn-default btn-xs" onclick="$('#modal_detail_famille_' + {{ famille.pk }}).modal('show');" title="Visualiser le détail du résultat"><i class="fa fa-fw fa-search"></i></a>
+            {% endif %}
+            <a type="button" class="btn btn-default btn-xs" href="{% url 'famille_resume' idfamille=famille.idfamille %}" target="_blank" title="Ouvrir la fiche famille dans un nouvel onglet"><i class="fa fa-fw fa-users"></i></a>
+        </td>
+    </tr>
+{% endfor %}

@@ -1,0 +1,17 @@
+{% for resultat in resultats %}
+    <tr>
+        <td>
+            {{ resultat.famille.nom }}
+        </td>
+        <td>
+            {% if not resultat.erreur %}
+                <i class="fa fa-check-circle text-success margin-r-5"></i>Enregistré
+                {% for quotient in resultat.quotients_clotures %}
+                    <span class="text-muted text-sm">(ancien quotient {{ quotient.quotient }} clôturé au {{ quotient.date_fin|date:'d/m/Y' }})</span>
+                {% endfor %}
+            {% else %}
+                <i class='icon fa fa-warning text-danger margin-r-5'></i>{{ resultat.erreur }}
+            {% endif %}
+        </td>
+    </tr>
+{% endfor %}

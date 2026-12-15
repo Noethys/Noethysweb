@@ -13,6 +13,7 @@ from core.utils.utils_commandes import Commandes
 from core.models import Famille, Quotient
 from core.widgets import DatePickerWidget
 from core.utils import utils_preferences
+from individus.utils import utils_quotients
 
 
 class Formulaire(FormulaireBase, ModelForm):
@@ -127,22 +128,17 @@ class Formulaire_saisie_api_particulier(FormulaireBase, ModelForm):
         self.helper.label_class = 'col-md-3'
         self.helper.field_class = 'col-md-9'
 
-        # Insertion des valeurs du précédent quotient saisi
+        # Propose une période de validité qui couvre la date du jour
         if not self.instance.pk:
-            dernier_quotient = Quotient.objects.last()
-            if dernier_quotient:
-                self.fields["date_debut"].initial = dernier_quotient.date_debut
-                self.fields["date_fin"].initial = dernier_quotient.date_fin
+            self.fields["date_debut"].initial, self.fields["date_fin"].initial = utils_quotients.Get_periode_defaut()
 
         # Type de quotient
-        for data, label in self.fields["type_quotient"].choices:
-            if data and ((data_quotient["fournisseur"] == "CNAF" and "CAF" in label) or (data_quotient["fournisseur"] == "MSA" and "MSA" in label)):
-                self.fields["type_quotient"].initial = data.instance.pk
+        self.fields["type_quotient"].initial = utils_quotients.Get_type_quotient_defaut(data_quotient["fournisseur"])
 
         # Affichage
         self.helper.layout = Layout(
             Hidden("famille", value=idfamille),
-            Hidden("quotient", value=int(data_quotient["valeur"])),
+            Hidden("quotient", value=int(data_quotient["valeur"] or 0)),
             Div(
                 Field("date_debut", wrapper_class="col-md-4"),
                 Field("date_fin", wrapper_class="col-md-4"),

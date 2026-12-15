@@ -24,6 +24,11 @@
             font-weight: bold;
             text-align: center;
         }
+        #filtres_etats .active {
+            background-color: #3c8dbc;
+            border-color: #3c8dbc;
+            color: white;
+        }
         .table_resultats th {
             background-color: #f1f1f1;
             font-weight: bold;
@@ -47,18 +52,41 @@
 
             <div id="div_loader_recherche" style="display: none;text-align: center;margin: 50px;" class="text-primary">
                 <h4><i class='fa fa-spinner fa-spin'></i> <strong>Recherche des quotients en cours</strong></h4>
-                <p>Veuillez patienter quelques minutes...</p>
+                <p>Veuillez patienter quelques minutes... <span class="progression_lots"></span></p>
             </div>
 
             <div id="div_loader_enregistrer" style="display: none;text-align: center;margin: 50px;" class="text-primary">
                 <h4><i class='fa fa-spinner fa-spin margin-r-5'></i> <strong>Enregistrement des quotients en cours</strong></h4>
-                <p>Veuillez patienter quelques minutes...</p>
+                <p>Veuillez patienter quelques minutes... <span class="progression_lots"></span></p>
+            </div>
+
+            <div id="div_controle" style="display: none;">
             </div>
 
             <div id="div_selection_familles" style="display: none;">
             </div>
 
             <div id="div_resultats" style="display: none;">
+                <div class="buttonHolder commandes">
+                    <a class="btn btn-danger" href="{% url 'individus_toc' %}"><i class='fa fa-ban margin-r-5'></i>Fermer</a>
+                    <button type="button" class="btn btn-default" onclick="revenir_page_parametres()" title="Revenir aux paramètres"><i class="fa fa-reply margin-r-5"></i>Revenir aux paramètres</button>
+                </div>
+
+                <div id="div_table_resultats" class="div_table_resultats margin-bottom">
+                    <table id="table_resultats" class="table table-bordered table_resultats">
+
+                        <thead>
+                            <tr>
+                                <th>Famille</th>
+                                <th>Résultat</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="lignes_resultats">
+                        </tbody>
+
+                    </table>
+                </div>
             </div>
 
         {% endblock %}
@@ -75,6 +103,10 @@
 
     <script>
     var maj_lot_checkboxes = false;
+
+        // Paramètres de la recherche en cours et familles non encore consultées (si interruption)
+        var recherche = {familles: [], date: null, mois: ""};
+        var familles_restantes = [];
 
         function init_page_parametres() {
 
@@ -99,39 +131,192 @@
 
         };
 
+        // Renvoie le message d'erreur du serveur ou, à défaut, un message générique (erreur 500, délai dépassé...)
+        function get_message_erreur(data) {
+            if (data.responseJSON && data.responseJSON.erreur) {return data.responseJSON.erreur};
+            return "Le serveur n'a pas pu traiter la demande (erreur " + (data.status || "réseau") + ").";
+        };
+
+        // Traite les éléments par petits lots successifs pour ne pas dépasser le délai maximal du serveur
+        function traiter_par_lots(elements, taille_lot, url, get_parametres, sur_lot, sur_fin) {
+            var position = 0;
+            function suivant() {
+                $(".progression_lots").text(position + " / " + elements.length);
+                if (position >= elements.length) {
+                    sur_fin(null, position);
+                    return;
+                }
+                var lot = elements.slice(position, position + taille_lot);
+                $.ajax({
+                    type: "POST",
+                    url: url,
+                    data: $.extend({csrfmiddlewaretoken: "{{ csrf_token }}"}, get_parametres(lot)),
+                    success: function (data) {
+                        sur_lot(data, lot);
+                        position += lot.length;
+                        suivant();
+                    },
+                    error: function (data) {
+                        sur_fin(get_message_erreur(data), position);
+                    }
+                });
+            };
+            suivant();
+        };
+
+        function afficher_erreur(message) {
+            $("#box_introduction").empty().append($("<span class='text-red'></span>").text(message));
+            toastr.error($("<div></div>").text(message).html());
+        };
+
         function acces_api_particulier() {
             $("#div_form").hide();
+            $("#div_controle").hide();
+            $(".progression_lots").text("");
             $("#div_loader_recherche").show();
             $("#box_introduction").html("")
+
             $.ajax({
                 type: "POST",
                 url: "{% url 'ajax_importer_quotients_rechercher' %}",
                 data: $("#form_importer_quotients").serialize(),
                 datatype: "json",
                 success: function(data){
-                    $("#div_selection_familles").html(data);
-                    $("#div_selection_familles").show();
-                    $("#div_loader_recherche").hide();
-                    maj_nbre_selections(get_familles_cochees().length);
-                    $("#box_introduction").html("Sélectionnez les quotients à enregistrer et cliquez sur le bouton Enregistrer les quotients.");
+                    recherche = {familles: data.familles, date: data.date, mois: data.mois};
+                    $("#div_selection_familles").html(data.html);
                     init_page_selection();
+
+                    // S'il existe des fiches incomplètes, on les signale avant d'interroger l'API
+                    if (data.html_controle) {
+                        $("#div_controle").html(data.html_controle).show();
+                        $("#bouton_lancer_consultation").on("click", consulter_familles);
+                        $("#div_loader_recherche").hide();
+                        $("#box_introduction").html("Des fiches sont incomplètes. Vous pouvez les corriger puis cliquer sur Contrôler à nouveau, ou lancer directement la recherche.");
+                        return;
+                    }
+                    consulter_familles();
                 },
                 error: function(data) {
-                    $("#div_form").html(data.html);
-                    $("#div_form").show();
                     $("#div_loader_recherche").hide();
-                    $("#box_introduction").html("<span class='text-red'>" + data.responseJSON.erreur + "</span>");
-                    toastr.error(data.responseJSON.erreur);
+                    $("#div_form").show();
+                    afficher_erreur(get_message_erreur(data));
+                }
+            });
+        };
+
+        function consulter_familles() {
+            familles_restantes = recherche.familles.slice();
+            lancer_consultation(familles_restantes);
+        };
+
+        // Interroge l'API et ajoute (ou remplace) les lignes dans le tableau
+        function lancer_consultation(liste_familles) {
+            $("#div_controle").hide();
+            $("#div_selection_familles").hide();
+            $("#div_loader_recherche").show();
+            $("#box_introduction").html("");
+            traiter_par_lots(liste_familles, 5, "{% url 'ajax_importer_quotients_consulter_lot' %}",
+                function (lot) {return {liste_familles: JSON.stringify(lot), date: recherche.date, mois: recherche.mois}},
+                function (html, lot) {
+                    $($.parseHTML($.trim(html))).filter("tr").each(function () {
+                        var ancienne_ligne = $(".ligne_famille[data-idfamille='" + $(this).data("idfamille") + "']");
+                        if (ancienne_ligne.length) {ancienne_ligne.replaceWith(this)} else {$("#lignes_familles").append(this)}
+                    });
+                    familles_restantes = familles_restantes.filter(function (idfamille) {return !lot.includes(idfamille)});
+                },
+                function (erreur, nbre_traitees) {
+                    $("#div_loader_recherche").hide();
+                    // Si aucune famille n'a pu être consultée, on revient aux paramètres
+                    if (erreur && !$(".ligne_famille").length) {
+                        $("#div_form").show();
+                        afficher_erreur(erreur);
+                        return;
+                    }
+                    $("#div_selection_familles").show();
+                    maj_tableau();
+                    if (erreur) {
+                        afficher_erreur("Recherche interrompue après " + nbre_traitees + " familles sur " + liste_familles.length + " : " + erreur);
+                    } else {
+                        $("#box_introduction").html("Sélectionnez les quotients à enregistrer et cliquez sur le bouton Enregistrer les quotients. Les quotients inchangés ne sont pas cochés.");
+                    }
+                }
+            );
+        };
+
+        // Familles pour lesquelles l'API n'a pas répondu ou qui n'ont pas encore été consultées
+        function get_familles_a_relancer() {
+            return $(".ligne_famille[data-relancer='1']").map(function () {return parseInt($(this).data("idfamille"))}).get().concat(familles_restantes);
+        };
+
+        function relancer_echecs() {
+            lancer_consultation(get_familles_a_relancer());
+        };
+
+        function a_un_quotient(checkbox) {
+            // Un quotient égal à 0 est valide
+            return $(checkbox).attr("data-valeur") !== undefined;
+        };
+
+        // Applique le filtre et met à jour les compteurs
+        function maj_tableau() {
+            var filtre = $("#filtres_etats .active").data("filtre");
+            $(".ligne_famille").each(function () {
+                $(this).toggle(!filtre || $(this).data("etat") === filtre);
+            });
+            $("#filtres_etats button").each(function () {
+                var etat = $(this).data("filtre");
+                $(this).find("span").text($(".ligne_famille" + (etat ? "[data-etat='" + etat + "']" : "")).length);
+            });
+            var nbre_relances = get_familles_a_relancer().length;
+            $("#nbre_relances").text(nbre_relances);
+            $("#bouton_relancer").toggle(nbre_relances > 0);
+            $("#nbre_familles").text($(".ligne_famille:visible").length);
+            maj_nbre_selections(get_familles_cochees().length);
+        };
+
+        function exporter_excel() {
+            var libelles = {nouveau: "Nouveau", modifie: "Modifié", inchange: "Inchangé", echec: "Sans résultat"};
+            var lignes = $(".ligne_famille:visible").map(function () {
+                var checkbox = $(this).find(".check_famille");
+                return {
+                    nom: checkbox.attr("data-nom"), etat: libelles[$(this).attr("data-etat")],
+                    valeur: checkbox.attr("data-valeur") || "", fournisseur: checkbox.attr("data-fournisseur") || "",
+                    actuel: $(this).attr("data-actuel"), precedent: $(this).attr("data-precedent"),
+                    ecart: $(this).attr("data-ecart"), remarques: $(this).attr("data-remarques")
+                };
+            }).get();
+            $.ajax({
+                type: "POST",
+                url: "{% url 'ajax_importer_quotients_exporter_excel' %}",
+                data: {lignes: JSON.stringify(lignes), csrfmiddlewaretoken: "{{ csrf_token }}"},
+                xhrFields: {responseType: "blob"},
+                success: function (data) {
+                    var lien = document.createElement("a");
+                    lien.href = URL.createObjectURL(data);
+                    lien.download = "quotients_api_particulier.xlsx";
+                    document.body.appendChild(lien);
+                    lien.click();
+                    lien.remove();
+                    setTimeout(function () {URL.revokeObjectURL(lien.href)}, 10000);
+                },
+                error: function () {
+                    toastr.error("L'export Excel n'a pas pu être généré.");
                 }
             });
         };
 
         function init_page_selection() {
-            $(".check_famille").on("change", function () {
+            $("#lignes_familles").on("change", ".check_famille", function () {
                 if (maj_lot_checkboxes == false) {
                     maj_nbre_selections(get_familles_cochees().length);
                 };
             });
+            $("#filtres_etats button").on("click", function () {
+                $("#filtres_etats button").removeClass("active");
+                $(this).addClass("active");
+                maj_tableau();
+            });
+            $("#famille_quotients_enregistrer_form [name=date_debut], #famille_quotients_enregistrer_form [name=date_fin]").on("change changeDate input", verifier_periode);
         };
 
         function maj_nbre_selections(nbre_familles) {
@@ -141,10 +326,10 @@
         function tout_cocher(etat) {
             tout_decocher();
             maj_lot_checkboxes = true;
-            $(".check_famille").each(function (index) {
+            $(".ligne_famille:visible .check_famille").each(function (index) {
                 if (!(etat)) {$(this).prop("checked", true)}
-                if ((etat === "valides") && ($(this).data("valeur"))) {$(this).prop("checked", true)}
-                if ((etat === "invalides") && (!($(this).data("valeur")))) {$(this).prop("checked", true)}
+                if ((etat === "valides") && (a_un_quotient(this))) {$(this).prop("checked", true)}
+                if ((etat === "invalides") && (!(a_un_quotient(this)))) {$(this).prop("checked", true)}
             });
             maj_lot_checkboxes = false;
             maj_nbre_selections(get_familles_cochees().length);
@@ -152,7 +337,7 @@
         
         function tout_decocher() {
             maj_lot_checkboxes = true;
-            $(".check_famille").each(function (index) {
+            $(".ligne_famille:visible .check_famille").each(function (index) {
                 $(this).prop("checked", false);
             });
             maj_lot_checkboxes = false;
@@ -173,6 +358,7 @@
         function revenir_page_parametres() {
             $("#div_selection_familles").hide();
             $("#div_resultats").hide();
+            $("#div_controle").hide();
             $("#div_form").show();
             $("#box_introduction").html("{{ box_introduction|safe }}");
         };
@@ -182,7 +368,7 @@
             var liste_anomalies = [];
             $(".check_famille").each(function (index) {
                 if ($(this).prop("checked")) {
-                    if (!($(this).data("valeur"))) {
+                    if (!(a_un_quotient(this))) {
                         liste_anomalies.push($(this).data("nom"))
                     }
                 }
@@ -192,10 +378,50 @@
                 return
             }
 
+            if (!get_familles_cochees().length) {
+                toastr.error("Veuillez cocher au moins une ligne dans la liste.");
+                return
+            }
+
+            verifier_periode();
             $("#modal_form_enregistrer").modal("show");
         }
 
+        function convertir_date(texte) {
+            var parties = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec($.trim(texte));
+            return parties ? parties[3] + "-" + parties[2] + "-" + parties[1] : null;
+        };
+
+        // Alerte si la période de validité ne couvre pas la date de situation
+        function verifier_periode() {
+            var date_debut = convertir_date($("#famille_quotients_enregistrer_form [name=date_debut]").val());
+            var date_fin = convertir_date($("#famille_quotients_enregistrer_form [name=date_fin]").val());
+            var hors_periode = date_debut && date_fin && (recherche.date < date_debut || recherche.date > date_fin);
+            if (hors_periode) {
+                $("#alerte_periode").text("Attention, cette période ne couvre pas la date de situation (" + recherche.date.split("-").reverse().join("/") + "). Les quotients ne seront pas valables à cette date.");
+            }
+            $("#alerte_periode").toggle(!!hors_periode);
+        };
+
         function enregistrer() {
+            var form = $("#famille_quotients_enregistrer_form");
+
+            // Vérifie les dates
+            var date_debut = convertir_date(form.find("[name=date_debut]").val());
+            var date_fin = convertir_date(form.find("[name=date_fin]").val());
+            if (!date_debut || !date_fin || date_debut > date_fin) {
+                toastr.error("Veuillez saisir une période de validité correcte.");
+                return;
+            }
+
+            // Vérifie qu'un type est sélectionné pour chaque caisse concernée
+            var caisses = {};
+            $(".check_famille:checked").each(function () {caisses[$(this).data("fournisseur") === "MSA" ? "MSA" : "CAF"] = true});
+            if ((caisses["CAF"] && !form.find("[name=type_cnaf]").val()) || (caisses["MSA"] && !form.find("[name=type_msa]").val())) {
+                toastr.error("Veuillez sélectionner un type de quotient pour chaque caisse concernée (" + Object.keys(caisses).join(", ") + ").");
+                return;
+            }
+
             $("#modal_form_enregistrer").modal("hide");
             $("#div_selection_familles").hide();
             $("#div_loader_enregistrer").show();
@@ -212,29 +438,29 @@
                 }
             });
 
-            $.ajax({
-                type: "POST",
-                url: "{% url 'ajax_importer_quotients_enregistrer' %}",
-                data: {
-                    form_parametres: JSON.stringify($("#famille_quotients_enregistrer_form").serializeObject()),
-                    liste_familles: JSON.stringify(liste_familles),
-                    csrfmiddlewaretoken: '{{ csrf_token }}',
-                },
-                datatype: "json",
-                success: function(data){
-                    $("#div_resultats").html(data);
-                    $("#div_resultats").show();
+            var form_parametres = JSON.stringify($("#famille_quotients_enregistrer_form").serializeObject());
+            $("#lignes_resultats").empty();
+            traiter_par_lots(liste_familles, 5, "{% url 'ajax_importer_quotients_enregistrer' %}",
+                function (lot) {return {form_parametres: form_parametres, liste_familles: JSON.stringify(lot)}},
+                function (html) {$("#lignes_resultats").append(html)},
+                function (erreur, nbre_traitees) {
                     $("#div_loader_enregistrer").hide();
-                    $("#box_introduction").html("Voici la liste des résultats.");
-                    init_page_selection();
-                },
-                error: function(data) {
-                    $("#box_introduction").html("Erreur.");
-                    toastr.error(data.responseJSON.erreur);
+                    // Si aucun quotient n'a été traité, on revient à la sélection
+                    if (erreur && !nbre_traitees) {
+                        $("#div_selection_familles").show();
+                        afficher_erreur(erreur);
+                        return;
+                    }
+                    $("#div_resultats").show();
+                    if (erreur) {
+                        afficher_erreur("Enregistrement interrompu après " + nbre_traitees + " familles sur " + liste_familles.length + " : " + erreur);
+                    } else {
+                        $("#box_introduction").html("Voici la liste des résultats.");
+                    }
                 }
-            });
+            );
         };
-    
+
         function envoi_emails() {
             var liste_familles = [];
             $(".check_famille").each(function (index) {
