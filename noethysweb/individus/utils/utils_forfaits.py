@@ -7,7 +7,7 @@ import logging
 logger = logging.getLogger(__name__)
 from core.models import Vacance, Activite, Ouverture, CombiTarif, TarifLigne, Tarif, Inscription, Consommation, Quotient, \
                         Prestation, Unite, CategorieTarif, Aide, CombiAide, Deduction
-from core.utils import utils_dates
+from core.utils import utils_dates, utils_tranches_qf
 from django.contrib import messages
 import datetime, decimal
 
@@ -147,11 +147,7 @@ class Forfaits():
                             montant_tarif = 0.0
 
                             # Label personnalisé
-                            label_forfait = tarif.nom_tarif.nom
-                            if tarif.label_prestation == "description_tarif":
-                                label_forfait = tarif.description
-                            if tarif.label_prestation and tarif.label_prestation.startswith("autre:"):
-                                label_forfait = tarif.label_prestation[6:]
+                            label_forfait = tarif.Get_label_prestation(tarif.nom_tarif.nom)
 
                             # Recherche de la date de facturation
                             date_facturation = tarif.date_debut_forfait if tarif.date_debut_forfait else activite.date_debut
@@ -221,10 +217,11 @@ class Forfaits():
                             # ------------ Recherche du montant à appliquer : QUOTIENT FAMILIAL
                             if tarif.methode == "qf":
                                 montant_tarif = 0.0
+                                QFfamille = RechercheQF()
+                                qf_tranche = utils_tranches_qf.Get_qf_tranche(QFfamille, [(ligne.qf_min, ligne.qf_max) for ligne in tarif.lignes_calcul])
                                 for ligne in tarif.lignes_calcul:
                                     montant_tarif = ligne.montant_unique
-                                    QFfamille = RechercheQF()
-                                    if QFfamille and ligne.qf_min <= QFfamille <= ligne.qf_max:
+                                    if QFfamille and ligne.qf_min <= qf_tranche <= ligne.qf_max:
                                         break
 
                             # ------------ Recherche du montant du tarif : CHOIX (MONTANT ET LABEL SELECTIONNES PAR L'UTILISATEUR)

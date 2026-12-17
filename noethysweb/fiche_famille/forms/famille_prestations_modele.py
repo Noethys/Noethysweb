@@ -13,7 +13,7 @@ from crispy_forms.layout import Layout, Hidden, Submit, HTML, Fieldset, ButtonHo
 from crispy_forms.bootstrap import Field, PrependedText
 from core.forms.base import FormulaireBase
 from core.utils.utils_commandes import Commandes
-from core.utils import utils_preferences
+from core.utils import utils_preferences, utils_tranches_qf
 from core.models import Rattachement, Prestation, ModelePrestation, Quotient
 from core.widgets import DatePickerWidget
 
@@ -70,13 +70,14 @@ class Formulaire(FormulaireBase, ModelForm):
         montant = modele.montant
         if modele.tarifs:
             qf_famille = Quotient.objects.filter(famille_id=idfamille, date_debut__lte=datetime.date.today(), date_fin__gte=datetime.date.today()).first()
+            qf_tranche = utils_tranches_qf.Get_qf_tranche(qf_famille.quotient, [ligne.split("=")[0].split("-") for ligne in modele.tarifs.splitlines()]) if qf_famille else None
             liste_montants = []
             montant_found = False
             for ligne in modele.tarifs.splitlines():
                 tranches, montant_tarif = ligne.split("=")
                 qf_min, qf_max = tranches.split("-")
                 liste_montants.append(float(montant_tarif))
-                if qf_famille and float(qf_min) <= qf_famille.quotient <= float(qf_max):
+                if qf_famille and float(qf_min) <= qf_tranche <= float(qf_max):
                     montant = float(montant_tarif)
                     montant_found = True
             if not qf_famille or not montant_found:

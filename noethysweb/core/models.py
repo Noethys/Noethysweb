@@ -1687,6 +1687,18 @@ class Tarif(models.Model):
     def __str__(self):
         return "Tarif ID%d - %s - à partir du %s" % (self.idtarif, self.nom_tarif.nom if self.nom_tarif else "", self.date_debut.strftime("%d/%m/%Y")) if self.idtarif else "Nouveau tarif"
 
+    def Get_label_prestation(self, nom=""):
+        """ Renvoie le label à donner à la prestation. nom = Nom du tarif ou de l'évènement, utilisé par défaut """
+        label = (self.label_prestation or "").strip()
+        if label in ("", "nom_tarif", "NOM_TARIF"):
+            return nom
+        if label in ("description_tarif", "DESCRIPTION"):
+            return self.description[:200] if self.description else nom
+        # Label personnalisé : le préfixe "autre:" provient des données importées de Noethys
+        if label.startswith("autre:"):
+            label = label[6:].strip()
+        return label[:200] or nom
+
     def Has_condition_age(self):
         return self.age_min is not None or self.age_max is not None
 

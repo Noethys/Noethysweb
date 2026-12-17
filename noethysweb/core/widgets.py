@@ -51,6 +51,9 @@ class DatePickerWidget(Widget):
         if 'format' not in context:
             context['format'] = 'dd/mm/yyyy'
         context['djformat'] = settings.DATE_FORMAT
+
+        # Identifiant utilisable dans les noms de fonctions JS (Ex : id_forfait-0-date dans un formset)
+        context['id_js'] = str(context.get("id", "")).replace("-", "_")
         return context
 
     def render(self, name, value, attrs=None, renderer=None):

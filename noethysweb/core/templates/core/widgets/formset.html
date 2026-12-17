@@ -89,6 +89,12 @@
                 row.find('select').val('');
                 row.find('select').trigger('change');
             } catch (error) {};
+            // Initialise le calendrier des champs date de la nouvelle ligne (la classe datepicker_ID est celle de la ligne copiée)
+            row.find('input[class*="datepicker_"]').each(function () {
+                var nom = (this.className.match(/datepicker_([\w-]+)/) || [])[1];
+                var fonction = nom && window['init_datepicker_' + nom.replace(/-/g, '_')];
+                if (typeof fonction === 'function') {fonction()}
+            });
             if (typeof formset_apres_ajout == 'function') {
                 formset_apres_ajout(row);
             }

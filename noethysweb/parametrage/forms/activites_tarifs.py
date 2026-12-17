@@ -315,12 +315,14 @@ class Formulaire(FormulaireBase, ModelForm):
         # Label perso
         if self.instance.label_prestation in ("NOM_TARIF", "nom_tarif", None, ""):
             self.fields['label_type'].initial = "NOM_TARIF"
-            self.fields['label_prestation'].initial = None
+            self.initial['label_prestation'] = None
         elif self.instance.label_prestation in ("DESCRIPTION", "description_tarif"):
             self.fields['label_type'].initial = "DESCRIPTION"
-            self.fields['label_prestation'].initial = None
+            self.initial['label_prestation'] = None
         else:
             self.fields['label_type'].initial = "PERSO"
+            self.initial['label_prestation'] = self.instance.Get_label_prestation()
+        self.fields['label_prestation'].widget.attrs["maxlength"] = 200
 
         # Conditions d'application
         if self.instance.pk:

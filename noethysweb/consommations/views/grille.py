@@ -20,7 +20,7 @@ from crispy_forms.utils import render_crispy_form
 from core.models import Ouverture, Remplissage, UniteRemplissage, Vacance, Unite, Consommation, MemoJournee, Evenement, Groupe, Ventilation, Famille, \
                         Tarif, CombiTarif, TarifLigne, Quotient, Prestation, Aide, Deduction, CombiAide, Individu, Activite, Scolarite, QuestionnaireReponse, Inscription, \
                         Note, Information
-from core.utils import utils_dates, utils_decimal, utils_historique, utils_parametres, utils_formule_tarif
+from core.utils import utils_dates, utils_decimal, utils_historique, utils_parametres, utils_formule_tarif, utils_tranches_qf
 from consommations.utils import utils_consommations, utils_limitations_evenements
 from consommations.forms.grille_questionnaire import Formulaire as Formulaire_questionnaire
 from portail.forms.fiche import FormulaireBase as FormulaireBasePortail
@@ -1608,7 +1608,9 @@ class Facturation():
 
                 # Renvoie prestation existante si la prestation apparaît déjà sur une facture même si le montant est différent
                 keys = ["date", "individu", "tarif", "famille"]
-                if evenement:
+                # Tarif d'évènement avec label personnalisé : la prestation a pu être facturée avec le nom de l'évènement
+                label_remplace = evenement and tarif.evenement_id and tarif.Get_label_prestation() and dict_prestation_2["label"] == evenement.nom
+                if evenement and not label_remplace:
                     keys.append("label")
                 if dict_prestation_2["facture"] != None and CompareDict(dictPrestation, dict_prestation_2, keys=keys) == True:
                     logger.debug("Récupération d'un IDprestation facturé existant : " + str(IDprestation))
@@ -1806,16 +1808,12 @@ class Facturation():
         nom_tarif = tarif.nom_tarif.nom
         if hasattr(tarif, "nom_evenement"):
             nom_tarif = tarif.nom_evenement
-        description_tarif = tarif.description
         montant_tarif = 0.0
         methode_calcul = tarif.methode
         ligne_calcul = None
 
         # Label de la prestation personnalisé
-        if tarif.label_prestation == "description_tarif":
-            nom_tarif = description_tarif
-        if tarif.label_prestation and tarif.label_prestation.startswith("autre:"):
-            nom_tarif = tarif.label_prestation[6:]
+        nom_tarif = tarif.Get_label_prestation(nom_tarif)
 
         # Récupération des lignes de tarifs mémorisés
         def Get_lignes_tarif():
@@ -1840,9 +1838,10 @@ class Facturation():
         if methode_calcul == "qf":
             lignes_calcul = Get_lignes_tarif()
             qf_famille = self.Recherche_QF(tarif, case_tableau)
+            qf_tranche = utils_tranches_qf.Get_qf_tranche(qf_famille, [(ligne.qf_min, ligne.qf_max) for ligne in lignes_calcul])
             for ligne_calcul in lignes_calcul:
                 montant_tarif = ligne_calcul.montant_unique
-                if qf_famille != None and qf_famille >= ligne_calcul.qf_min and qf_famille <= ligne_calcul.qf_max:
+                if qf_famille != None and qf_tranche >= ligne_calcul.qf_min and qf_tranche <= ligne_calcul.qf_max:
                     break
 
         # Recherche du montant du tarif : HORAIRE - MONTANT UNIQUE OU SELON QF
@@ -1864,6 +1863,7 @@ class Facturation():
 
             if "qf" in methode_calcul:
                 qf_famille = self.Recherche_QF(tarif, case_tableau)
+                qf_tranche = utils_tranches_qf.Get_qf_tranche(qf_famille, [(ligne.qf_min, ligne.qf_max) for ligne in lignes_calcul])
 
             for ligne_calcul in lignes_calcul:
                 if ligne_calcul.heure_debut_min <= heure_debut <= ligne_calcul.heure_debut_max and ligne_calcul.heure_fin_min <= heure_fin <= ligne_calcul.heure_fin_max:
@@ -1890,7 +1890,7 @@ class Facturation():
                         nom_tarif = label
 
                     if "qf" in methode_calcul:
-                        if qf_famille and ligne_calcul.qf_min <= qf_famille <= ligne_calcul.qf_max:
+                        if qf_famille and ligne_calcul.qf_min <= qf_tranche <= ligne_calcul.qf_max:
                             break
                     else:
                         break
@@ -1906,6 +1906,7 @@ class Facturation():
 
             if "qf" in methode_calcul:
                 qf_famille = self.Recherche_QF(tarif, case_tableau)
+                qf_tranche = utils_tranches_qf.Get_qf_tranche(qf_famille, [(ligne.qf_min, ligne.qf_max) for ligne in lignes_calcul])
 
             for ligne_calcul in lignes_calcul:
                 if utils_dates.TimeEnDelta(ligne_calcul.duree_min) <= duree <= utils_dates.TimeEnDelta(ligne_calcul.duree_max):
@@ -1928,7 +1929,7 @@ class Facturation():
                         nom_tarif = label
 
                     if "qf" in methode_calcul and qf_famille:
-                        if ligne_calcul.qf_min <= qf_famille <= ligne_calcul.qf_max:
+                        if ligne_calcul.qf_min <= qf_tranche <= ligne_calcul.qf_max:
                             break
 
 
@@ -1939,6 +1940,7 @@ class Facturation():
 
             if "qf" in methode_calcul:
                 qf_famille = self.Recherche_QF(tarif, case_tableau)
+                qf_tranche = utils_tranches_qf.Get_qf_tranche(qf_famille, [(ligne.qf_min, ligne.qf_max) for ligne in lignes_calcul])
 
             for ligne_calcul in lignes_calcul:
                 montant_tarif = ligne_calcul.montant_unique
@@ -1946,7 +1948,7 @@ class Facturation():
                     nom_tarif = ligne_calcul.label
 
                 if "qf" in methode_calcul and qf_famille:
-                    if ligne_calcul.qf_min <= qf_famille <= ligne_calcul.qf_max:
+                    if ligne_calcul.qf_min <= qf_tranche <= ligne_calcul.qf_max:
                         break
 
 
@@ -1967,9 +1969,10 @@ class Facturation():
                 ligne_calcul = lignes_calcul.first()
 
             if "qf" in methode_calcul:
+                qf_famille = self.Recherche_QF(tarif, case_tableau)
+                qf_tranche = utils_tranches_qf.Get_qf_tranche(qf_famille, [(ligne.qf_min, ligne.qf_max) for ligne in lignes_calcul])
                 for ligne_calcul in lignes_calcul:
-                    qf_famille = self.Recherche_QF(tarif, case_tableau)
-                    if qf_famille and ligne_calcul.qf_min <= qf_famille <= ligne_calcul.qf_max:
+                    if qf_famille and ligne_calcul.qf_min <= qf_tranche <= ligne_calcul.qf_max:
                         break
 
             if "horaire" in methode_calcul:
@@ -2027,6 +2030,7 @@ class Facturation():
                 qf_famille = self.Recherche_QF(tarif, case_tableau)
                 if qf_famille == None:
                     qf_famille = max([ligne_calcul.qf_max for ligne_calcul in lignes_calcul])
+                qf_tranche = utils_tranches_qf.Get_qf_tranche(qf_famille, [(ligne.qf_min, ligne.qf_max) for ligne in lignes_calcul])
 
             for ligne_calcul in lignes_calcul:
                 duree_min = utils_dates.TimeEnDelta(ligne_calcul.duree_min)
@@ -2056,7 +2060,7 @@ class Facturation():
                 # Condition QF
                 conditionQF = True
                 if "qf" in methode_calcul and qf_famille != None:
-                    if qf_famille >= ligne_calcul.qf_min and qf_famille <= ligne_calcul.qf_max:
+                    if qf_tranche >= ligne_calcul.qf_min and qf_tranche <= ligne_calcul.qf_max:
                         conditionQF = True
                     else:
                         conditionQF = False
@@ -2115,13 +2119,14 @@ class Facturation():
 
             # Recherche QF de la famille
             qf_famille = self.Recherche_QF(tarif, case_tableau)
+            qf_tranche = utils_tranches_qf.Get_qf_tranche(qf_famille, [(ligne.qf_min, ligne.qf_max) for ligne in lignes_calcul])
 
             for ligne_calcul in lignes_calcul:
                 # Vérifie si QF ok pour le calcul basé également sur paliers de QF
                 conditions = True
                 if "qf" in methode_calcul:
                     if qf_famille != None:
-                        if qf_famille >= ligne_calcul.qf_min and qf_famille <= ligne_calcul.qf_max:
+                        if qf_tranche >= ligne_calcul.qf_min and qf_tranche <= ligne_calcul.qf_max:
                             conditions = True
                         else:
                             conditions = False
@@ -2172,6 +2177,7 @@ class Facturation():
 
             # Recherche QF de la famille
             qf_famille = self.Recherche_QF(tarif, case_tableau)
+            qf_tranche = utils_tranches_qf.Get_qf_tranche(qf_famille, [(ligne.qf_min, ligne.qf_max) for ligne in lignes_calcul])
 
             # Recherche de la durée
             duree, heure_debut_delta, heure_fin_delta = self.Calcule_duree(case_tableau, combinaisons_unites)
@@ -2188,7 +2194,7 @@ class Facturation():
                 # Vérifie si QF ok pour le calcul basé également sur paliers de QF
                 conditionQF = True
                 if "qf" in methode_calcul and qf_famille != None:
-                    if qf_famille >= ligne_calcul.qf_min and qf_famille <= ligne_calcul.qf_max:
+                    if qf_tranche >= ligne_calcul.qf_min and qf_tranche <= ligne_calcul.qf_max:
                         conditionQF = True
                     else:
                         conditionQF = False
@@ -2238,6 +2244,7 @@ class Facturation():
 
             # Recherche QF de la famille
             qf_famille = self.Recherche_QF(tarif, case_tableau)
+            qf_tranche = utils_tranches_qf.Get_qf_tranche(qf_famille, [(ligne.qf_min, ligne.qf_max) for ligne in lignes_calcul])
 
             # Recherche des heures debut et fin des unités cochées
             duree, heure_debut_delta, heure_fin_delta = self.Calcule_duree(case_tableau, combinaisons_unites)
@@ -2266,7 +2273,7 @@ class Facturation():
                 # Vérifie si QF ok pour le calcul basé également sur paliers de QF
                 conditionQF = True
                 if qf_famille != None:
-                    if qf_famille >= ligne_calcul.qf_min and qf_famille <= ligne_calcul.qf_max:
+                    if qf_tranche >= ligne_calcul.qf_min and qf_tranche <= ligne_calcul.qf_max:
                         conditionQF = True
                     else:
                         conditionQF = False

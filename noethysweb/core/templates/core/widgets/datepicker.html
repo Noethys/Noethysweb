@@ -1,9 +1,9 @@
 {% load i18n %}
 <script>
 
-var multidate_{{ id }} = {% if multidate %}true{% else %}false{% endif %};
+var multidate_{% firstof id_js id %} = {% if multidate %}true{% else %}false{% endif %};
 
-function init_datepicker_{{ id }}() {
+function init_datepicker_{% firstof id_js id %}() {
     {% include 'core/csrftoken.html' %}
 
     $.ajax({
@@ -11,7 +11,7 @@ function init_datepicker_{{ id }}() {
         url: "{% url 'ajax_get_calendrier' %}",
         datatype: "json",
         success:function(data){
-            maj_datepicker_{{ id }}(data);
+            maj_datepicker_{% firstof id_js id %}(data);
             {% if dates %}
                 var dates = [];
                 {% for date in dates %}
@@ -26,7 +26,7 @@ function init_datepicker_{{ id }}() {
 $(function () {
 
     // Initialisation du datepicker
-    init_datepicker_{{ id }}()
+    init_datepicker_{% firstof id_js id %}()
 
     // Boutons changement de date
     function change_jour(valeur) {
@@ -57,7 +57,7 @@ $(function () {
 
 });
 
-function maj_datepicker_{{ id }}(data){
+function maj_datepicker_{% firstof id_js id %}(data){
 
     // Initiales des jours (L M M J V S D)
     if ($.fn.datepicker.dates.fr) {
@@ -80,7 +80,7 @@ function maj_datepicker_{{ id }}(data){
         todayBtn: "linked",
         language: "fr",
         todayHighlight: true,
-        multidate: multidate_{{ id }},
+        multidate: multidate_{% firstof id_js id %},
         multidateSeparator: ";",
         templates: {
             leftArrow: '<i class="fa fa-chevron-left" aria-hidden="true"></i>',

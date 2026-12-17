@@ -11,7 +11,7 @@ from django.db.models import Max, Q
 from core.views.mydatatableview import MyDatatable, columns, helpers
 from core.views import crud
 from core.models import Famille, Cotisation, TypeCotisation, UniteCotisation, Prestation, Quotient
-from core.utils import utils_dates, utils_texte
+from core.utils import utils_dates, utils_texte, utils_tranches_qf
 from fiche_famille.forms.famille_cotisations import Formulaire
 from fiche_famille.views.famille import Onglet
 from cotisations.utils import utils_cotisations_manquantes, utils_cotisations
@@ -62,12 +62,13 @@ def On_change_unite_cotisation(request):
     montant = 0.0
     if unite_cotisation.tarifs:
         qf_famille = Quotient.objects.filter(famille_id=idfamille, date_debut__lte=datetime.date.today(), date_fin__gte=datetime.date.today()).first()
+        qf_tranche = utils_tranches_qf.Get_qf_tranche(qf_famille.quotient, [ligne.split("=")[0].split("-") for ligne in unite_cotisation.tarifs.splitlines()]) if qf_famille else None
         liste_montants = []
         for ligne in unite_cotisation.tarifs.splitlines():
             tranches, montant_tarif = ligne.split("=")
             qf_min, qf_max = tranches.split("-")
             liste_montants.append(float(montant_tarif))
-            if qf_famille and float(qf_min) <= qf_famille.quotient <= float(qf_max):
+            if qf_famille and float(qf_min) <= qf_tranche <= float(qf_max):
                 montant = float(montant_tarif)
         if not qf_famille:
             montant = max(liste_montants)
