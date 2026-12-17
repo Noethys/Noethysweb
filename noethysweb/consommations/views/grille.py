@@ -19,7 +19,7 @@ from django.templatetags.static import static
 from crispy_forms.utils import render_crispy_form
 from core.models import Ouverture, Remplissage, UniteRemplissage, Vacance, Unite, Consommation, MemoJournee, Evenement, Groupe, Ventilation, Famille, \
                         Tarif, CombiTarif, TarifLigne, Quotient, Prestation, Aide, Deduction, CombiAide, Individu, Activite, Scolarite, QuestionnaireReponse, Inscription, \
-                        Note, Information
+                        Note, Information, Cotisation
 from core.utils import utils_dates, utils_decimal, utils_historique, utils_parametres, utils_formule_tarif, utils_tranches_qf
 from consommations.utils import utils_consommations, utils_limitations_evenements
 from consommations.forms.grille_questionnaire import Formulaire as Formulaire_questionnaire
@@ -993,6 +993,7 @@ class Facturation():
         # Optimisation : caches valables le temps d'un calcul (la base de données n'est pas modifiée pendant le calcul
         # et les données de la grille transmises ne sont pas modifiées par le calcul)
         self.cache_tarifs_valides = {}
+        self.cache_cotisations_familles = {}
         self.cache_combis_aides = {}
         self.cache_deductions = {}
         self.cache_tarifs = {}
@@ -1031,7 +1032,7 @@ class Facturation():
                 # Mémorise les tarifs
                 key = (case_tableau["activite"], case_tableau["categorie_tarif"])
                 if key not in self.dict_tarifs:
-                    self.dict_tarifs[key] = Tarif.objects.prefetch_related('groupes', 'caisses', 'nom_tarif').filter(activite_id=case_tableau["activite"], categories_tarifs=case_tableau["categorie_tarif"]).order_by("date_debut")
+                    self.dict_tarifs[key] = Tarif.objects.prefetch_related('groupes', 'caisses', 'cotisations', 'nom_tarif').filter(activite_id=case_tableau["activite"], categories_tarifs=case_tableau["categorie_tarif"]).order_by("date_debut")
 
                 # Recherche un tarif valable pour cette date
                 tarifs_valides1 = []
@@ -1066,6 +1067,8 @@ class Facturation():
                                 tarifs_valides2.append(tarif)
 
                 # Tri des tarifs par date de début puis par nbre d'unités
+                # (à date égale, un tarif réservé à des adhérents est prioritaire sur un tarif sans condition d'adhésion)
+                tarifs_valides2.sort(key=lambda tarif: 1 if tarif.cotisations.all() else 0, reverse=True)
                 tarifs_valides2.sort(key=lambda tarif: tarif.date_debut, reverse=True)
                 tarifs_valides2.sort(key=lambda tarif: tarif.nbre_max_unites_combi, reverse=True)
 
@@ -1695,7 +1698,25 @@ class Facturation():
             if not tarif.Verifie_age(date_naiss=self.cache_dates_naiss[idindividu], date=case_tableau["date"]):
                 return False
 
+        # Vérifie si adhésion à jour (peut dépendre de l'individu : vérifié hors du cache ci-dessus)
+        if tarif.cotisations.all():
+            idfamille = case_tableau["famille"]
+            if idfamille not in self.cache_cotisations_familles:
+                self.cache_cotisations_familles[idfamille] = list(Cotisation.objects.filter(famille_id=idfamille))
+            if not tarif.Verifie_cotisations(idindividu=case_tableau.get("individu"), date=case_tableau["date"], cotisations=self.cache_cotisations_familles[idfamille]) and not self.Is_tarif_facture(tarif, case_tableau):
+                return False
+
         return True
+
+    def Is_tarif_facture(self, tarif=None, case_tableau=None):
+        """ Vérifie si ce tarif a déjà été facturé à cette date : la prestation facturée ne doit être ni remplacée ni supprimée """
+        for dict_prestation in self.donnees["prestations"].values():
+            if dict_prestation["facture"] and dict_prestation["tarif"] == tarif.pk and dict_prestation["famille"] == case_tableau["famille"] and dict_prestation["individu"] in (None, case_tableau.get("individu")):
+                date_debut = dict_prestation["forfait_date_debut"] or dict_prestation["date"]
+                date_fin = dict_prestation["forfait_date_fin"] or dict_prestation["date"]
+                if date_debut <= case_tableau["date"] <= date_fin:
+                    return True
+        return False
 
     def Recherche_tarif_valide_calcul(self, tarif=None, case_tableau=None):
         # Vérifie si dates validité ok
@@ -1725,12 +1746,6 @@ class Facturation():
         #         if IDetiquette in listeEtiquettes:
         #             valide = True
         #     if valide == False:
-        #         return False
-
-        # Vérifie si cotisation à jour
-        # if dictTarif["cotisations"] != None:
-        #     cotisationsValide = self.VerificationCotisations(listeCotisations=dictTarif["cotisations"], date=date, IDindividu=IDindividu, IDfamille=IDfamille)
-        #     if cotisationsValide == False:
         #         return False
 
         # Vérifie si caisse ok

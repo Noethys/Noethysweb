@@ -40,7 +40,7 @@ class Forfaits():
             dict_activites[ouverture.activite_id].ouvertures.append(ouverture)
 
         # Recherche des tarifs
-        dict_tarifs = {tarif.pk: tarif for tarif in Tarif.objects.select_related("nom_tarif").prefetch_related("categories_tarifs", "groupes").filter(activite__in=self.selection_activites, type="FORFAIT", forfait_saisie_manuelle=self.saisie_manuelle, forfait_saisie_auto=self.saisie_auto)}
+        dict_tarifs = {tarif.pk: tarif for tarif in Tarif.objects.select_related("nom_tarif").prefetch_related("categories_tarifs", "groupes", "cotisations").filter(activite__in=self.selection_activites, type="FORFAIT", forfait_saisie_manuelle=self.saisie_manuelle, forfait_saisie_auto=self.saisie_auto)}
 
         # Recherche les combinaisons d'unités
         for combi_tarif in CombiTarif.objects.prefetch_related('unites').filter(tarif__activite__in=self.selection_activites):
@@ -142,6 +142,13 @@ class Forfaits():
                             # Âge calculé à la date de début du forfait
                             date_reference_age = tarif.date_debut_forfait or activite.date_debut
                             if not tarif.Verifie_age(date_naiss=inscription.individu.date_naiss, date=date_reference_age):
+                                continue
+                        if False not in conditions and tarif.cotisations.all():
+                            # Adhésion vérifiée à la date de début du forfait, ou à la date du jour si l'activité a déjà commencé
+                            date_reference_cotisation = tarif.date_debut_forfait or max(activite.date_debut or datetime.date.today(), datetime.date.today())
+                            if not tarif.Verifie_cotisations(idfamille=inscription.famille_id, idindividu=inscription.individu_id, date=date_reference_cotisation):
+                                messages.add_message(self.request, messages.WARNING, "Le forfait '%s' n'a pas été appliqué à %s car l'adhésion demandée n'est pas à jour au %s (%s)." % (
+                                    tarif.nom_tarif.nom, inscription.individu.prenom or inscription.individu.nom, utils_dates.ConvertDateToFR(date_reference_cotisation), ", ".join([cotisation.nom for cotisation in tarif.cotisations.all()])))
                                 continue
                         if False not in conditions:
                             montant_tarif = 0.0

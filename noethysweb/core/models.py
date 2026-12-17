@@ -1721,6 +1721,22 @@ class Tarif(models.Model):
             return False
         return True
 
+    def Verifie_cotisations(self, idfamille=None, idindividu=None, date=None, cotisations=None):
+        """ Vérifie si l'individu ou sa famille est à jour, à la date donnée, d'au moins une des adhésions demandées par le tarif.
+            cotisations = liste des adhésions de la famille (facultatif, évite une requête) """
+        types_cotisations = {type_cotisation.pk: type_cotisation.type for type_cotisation in self.cotisations.all()}
+        if not types_cotisations:
+            return True
+        if isinstance(date, str):
+            date = datetime.date.fromisoformat(date[:10])
+        if cotisations is None:
+            cotisations = Cotisation.objects.filter(famille_id=idfamille)
+        for cotisation in cotisations:
+            if cotisation.type_cotisation_id in types_cotisations and cotisation.date_debut <= date <= cotisation.date_fin:
+                if types_cotisations[cotisation.type_cotisation_id] != "individu" or cotisation.individu_id == idindividu:
+                    return True
+        return False
+
 
 class ModelePrestation(models.Model):
     idmodele = models.AutoField(verbose_name="ID", db_column='IDmodele', primary_key=True)
