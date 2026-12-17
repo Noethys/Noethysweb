@@ -1045,7 +1045,7 @@
                 }
 
                 var actions = [];
-                if (p.appliquer_forfaits && p.statut === "ok") {actions.push("Forfait(s) daté(s) " + Echapper(etat.activite.forfaits.join(", ")) + " appliqué(s) à chaque inscription validée")}
+                if (p.appliquer_forfaits && p.statut === "ok") {actions.push("Forfait(s) daté(s) " + Echapper(etat.activite.forfaits.join(", ")) + " appliqué(s) à chaque inscription validée, selon la période de validité des tarifs")}
                 actions.push("Une ligne d'historique par inscription");
                 actions.push(p.internet_reservations ? "Réservations sur le portail autorisées" : "Réservations sur le portail non autorisées");
                 html += "<h5 class='mt-2' style='font-size: 15px; font-weight: 600;'>Sera fait également</h5><ul class='ail_liste_actions'>" +

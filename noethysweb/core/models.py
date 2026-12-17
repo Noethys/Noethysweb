@@ -1721,6 +1721,23 @@ class Tarif(models.Model):
             return False
         return True
 
+    def Verifie_dates_forfait(self, dates_consommations=None, calendrier=False, date_inscription=None, date_debut_activite=None):
+        """ Vérifie si la période de validité d'un forfait daté permet son application automatique à l'inscription.
+            dates_consommations = (première date, dernière date) des consommations créées par le forfait, None s'il n'en crée pas
+            calendrier = True si ces dates sont celles du calendrier des ouvertures, qui peut couvrir plusieurs années """
+        if dates_consommations and not calendrier:
+            # Dates choisies dans le tarif : il suffit que l'une d'elles puisse être comprise dans la période du tarif
+            debut, fin = dates_consommations
+        else:
+            # Date de début de l'inscription, ramenée au début de l'activité si l'inscription est anticipée
+            debut = date_inscription
+            if dates_consommations:
+                debut = min(max(debut, dates_consommations[0]), dates_consommations[1])
+            elif date_debut_activite:
+                debut = max(debut, date_debut_activite)
+            fin = debut
+        return self.date_debut <= fin and (not self.date_fin or self.date_fin >= debut)
+
     def Verifie_cotisations(self, idfamille=None, idindividu=None, date=None, cotisations=None):
         """ Vérifie si l'individu ou sa famille est à jour, à la date donnée, d'au moins une des adhésions demandées par le tarif.
             cotisations = liste des adhésions de la famille (facultatif, évite une requête) """

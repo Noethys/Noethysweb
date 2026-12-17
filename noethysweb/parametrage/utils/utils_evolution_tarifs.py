@@ -107,6 +107,8 @@ class Evolution():
                     self.tarifs[tarif.pk] = tarif
 
     def Get_motif_exclusion(self, tarif):
+        if tarif.type == "FORFAIT":
+            return "Forfait daté : dupliquez le tarif, puis saisissez une date de fin dans l'ancien"
         if tarif.type not in ("JOURN", "CREDIT"):
             return "%s : dupliquez le tarif si besoin" % tarif.get_type_display()
         if tarif.methode == "montant_evenement":

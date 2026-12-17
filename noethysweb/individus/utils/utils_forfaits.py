@@ -129,6 +129,9 @@ class Forfaits():
                     # individu a plusieurs inscriptions sur la même activité avec des catégories différentes)
                     categorie_tarif_inscription = categorie_tarif or inscription.categorie_tarif
 
+                    # Forfaits automatiques écartés en raison de leurs dates
+                    forfaits_hors_periode, nbre_forfaits_periode = [], 0
+
                     for tarif in getattr(activite, "tarifs", []):
                         # Conditions
                         groupes_tarif = tarif.groupes.all()
@@ -143,6 +146,13 @@ class Forfaits():
                             date_reference_age = tarif.date_debut_forfait or activite.date_debut
                             if not tarif.Verifie_age(date_naiss=inscription.individu.date_naiss, date=date_reference_age):
                                 continue
+                        if False not in conditions and mode_inscription:
+                            # Application automatique : la période de validité du tarif doit être respectée (lors d'une saisie manuelle, l'utilisateur choisit le forfait)
+                            if not tarif.Verifie_dates_forfait(dates_consommations=(tarif.date_debut_forfait, tarif.date_fin_forfait) if tarif.date_debut_forfait else None,
+                                                               calendrier=bool(tarif.options and "calendrier" in tarif.options), date_inscription=inscription.date_debut, date_debut_activite=activite.date_debut):
+                                forfaits_hors_periode.append(tarif)
+                                continue
+                            nbre_forfaits_periode += 1
                         if False not in conditions and tarif.caisses.all() and inscription.famille.caisse_id not in [caisse.pk for caisse in tarif.caisses.all()]:
                             # A l'inscription, seule une caisse non renseignée est signalée : un forfait prévu pour une autre caisse est un cas normal
                             if not mode_inscription or not inscription.famille.caisse_id:
@@ -354,6 +364,12 @@ class Forfaits():
                             # Message
                             Get_resultat_forfait((IDindividu, IDactivite, tarif.pk))["succes"] = True
                             messages.add_message(self.request, messages.SUCCESS, "Application du forfait '%s'" % label_forfait)
+
+                    # Signale une inscription sans forfait alors que des forfaits automatiques existent sur une autre période
+                    if forfaits_hors_periode and not nbre_forfaits_periode:
+                        messages.add_message(self.request, messages.WARNING, "Aucun forfait n'a été appliqué à %s car la période de validité des tarifs ne correspond pas à l'inscription : %s." % (
+                            inscription.individu.prenom or inscription.individu.nom, ", ".join(["'%s' %s" % (tarif.nom_tarif.nom, "du %s au %s" % (utils_dates.ConvertDateToFR(tarif.date_debut), utils_dates.ConvertDateToFR(tarif.date_fin)) if tarif.date_fin
+                            else "à partir du %s" % utils_dates.ConvertDateToFR(tarif.date_debut)) for tarif in forfaits_hors_periode])))
 
         # Affichage différé des erreurs "consommations déjà existantes" : uniquement si le forfait
         # n'a pu être appliqué sur AUCUNE inscription de l'individu pour cette activité.

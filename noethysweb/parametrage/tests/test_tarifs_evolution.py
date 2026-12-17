@@ -143,7 +143,7 @@ class Evolutions(Base_tarifs):
         forfait = self.Creer("2025-09-01", nom=NomTarif.objects.create(activite=self.activite, nom="Séjour"), type="FORFAIT")
         evolution = Evolution(self.activite.pk)
         self.assertEqual({idtarif: tarif.coche for idtarif, tarif in evolution.tarifs.items()}, {simple.pk: True, prevu.pk: False, suivant.pk: True, taux.pk: False, credit.pk: False})
-        self.assertEqual(evolution.exclus, {"Forfait daté : dupliquez le tarif si besoin": ["Séjour"]})
+        self.assertEqual(evolution.exclus, {"Forfait daté : dupliquez le tarif, puis saisissez une date de fin dans l'ancien": ["Séjour"]})
         # Ouverture depuis un tarif
         tarifs = self.client.get(self.url_evolution, {"tarif": prevu.pk}).context["tarifs"]
         self.assertEqual([tarif.pk for tarif in tarifs if tarif.coche], [prevu.pk])
