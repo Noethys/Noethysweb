@@ -1,0 +1,37 @@
+{% extends "parametrage/activite.html" %}
+{% load crispy_forms_tags %}
+{% load static %}
+{% load embed %}
+
+{% block styles %}
+    {{ block.super }}
+    <link rel="stylesheet" type="text/css" href="{% static 'css/calendrier_ouvertures.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/periodes_reservation.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/tarifs_activite.css' %}">
+{% endblock styles %}
+
+{% block detail_activite %}
+    <div class="col-md-9">
+        {% embed 'core/box.html' %}
+            {% block box_theme %}card-outline card-lightblue{% endblock %}
+            {% block box_titre %}{{ box_titre }}{% endblock %}
+            {% block box_introduction %}{{ box_introduction|safe }}{% endblock %}
+
+            {% block box_contenu %}
+                {% include 'core/erreurs_form.html' %}
+                {% if utilisation.nbre %}
+                    <div class="co-app">
+                        <div class="co-alertes ta-utilisation">
+                            <i class="fa fa-info-circle margin-r-5" aria-hidden="true"></i> Ce tarif est utilisé par <b>{{ utilisation.nbre }} prestation{{ utilisation.nbre|pluralize }}</b>{% if utilisation.nbre_facturees %}, dont {{ utilisation.nbre_facturees }} facturée{{ utilisation.nbre_facturees|pluralize }}{% endif %}.
+                            Pour un changement de prix, <a href="{{ url_duplication }}">dupliquez-le</a> avec une nouvelle date de début. Si vous modifiez ce tarif, pensez à <a href="{% url 'recalculer_prestations' %}">recalculer les prestations</a>.
+                        </div>
+                    </div>
+                {% endif %}
+                {% crispy form %}
+                {{ liste_methodes_tarifs|json_script:"ta_methodes" }}
+                {{ champs_erreurs|json_script:"ta_erreurs" }}
+                <script src="{% static 'js/tarifs_formulaire.js' %}"></script>
+            {% endblock %}
+        {% endembed %}
+    </div>
+{% endblock %}

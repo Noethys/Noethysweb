@@ -107,7 +107,7 @@ class ClasseCommune(Page, activites_tarifs.ClasseCommune):
 
 class Ajouter(ClasseCommune, crud.Ajouter):
     form_class = Formulaire
-    template_name = "parametrage/activite_edit.html"
+    template_name = "parametrage/activite_tarifs_edit.html"
 
     def get_context_data(self, **kwargs):
         """ Context data spécial pour onglet """
@@ -119,7 +119,7 @@ class Ajouter(ClasseCommune, crud.Ajouter):
 
 class Modifier(ClasseCommune, crud.Modifier):
     form_class = Formulaire
-    template_name = "parametrage/activite_edit.html"
+    template_name = "parametrage/activite_tarifs_edit.html"
 
     def get_context_data(self, **kwargs):
         """ Context data spécial pour onglet """

@@ -5,15 +5,21 @@
 
 from django.urls import reverse_lazy, reverse
 from django.utils.safestring import mark_safe
-from django.forms.models import model_to_dict
 from django.http import HttpResponseRedirect
+from django.contrib import messages
+from django.views.generic import TemplateView
 from core.views.mydatatableview import MyDatatable, columns, helpers, Deplacer_lignes
 from core.views import crud
 from parametrage.views.activites import Onglet
-from core.models import Tarif, Activite, TarifLigne, CombiTarif, NomTarif, LISTE_METHODES_TARIFS, DICT_COLONNES_TARIFS
+from core.utils import utils_historique
+from core.models import Tarif, Activite, TarifLigne, CombiTarif, NomTarif, CategorieTarif, Prestation, LISTE_METHODES_TARIFS, DICT_COLONNES_TARIFS
+from parametrage.forms.activites_noms_tarifs import Formulaire as Formulaire_nom_tarif
 from parametrage.forms.activites_tarifs import Formulaire, FORMSET_UNITES_JOURN, FORMSET_UNITES_FORFAIT, FORMSET_UNITES_CREDIT
-from django.db.models import Q
+from parametrage.utils import utils_vue_tarifs
+from django.db import models
+from django.db.models import Count, Q
 from copy import deepcopy
+import decimal
 
 
 
@@ -69,14 +75,49 @@ class Page(Onglet):
 
     def get_success_url(self):
         """ Renvoie vers la liste après le formulaire """
-        url = self.url_liste
         if "SaveAndNew" in self.request.POST:
-            url = self.url_ajouter
-        return reverse_lazy(url, kwargs={'idactivite': self.Get_idactivite(), 'categorie': self.Get_categorie()})
+            return reverse(self.url_ajouter, kwargs={'idactivite': self.Get_idactivite(), 'categorie': self.Get_categorie()})
+        return "%s#nom_%s" % (reverse(self.url_liste, kwargs={'idactivite': self.Get_idactivite()}), self.Get_categorie())
 
+
+
+class Vue_ensemble(Page, TemplateView):
+    """ Tous les tarifs de l'activité, regroupés par nom de tarif """
+    template_name = "parametrage/activite_tarifs.html"
+
+    def get_context_data(self, **kwargs):
+        context = super(Vue_ensemble, self).get_context_data(**kwargs)
+        vue = utils_vue_tarifs.Vue(idactivite=self.Get_idactivite())
+        context["box_introduction"] = "Voici les tarifs de l'activité, regroupés par nom de tarif. <b>Important</b> : en cas de changement de prix, créez un nouveau tarif à partir de la date de changement (Dupliquer) au lieu de modifier le tarif existant. " \
+                                      "Si des prestations existent déjà sur la période, lancez ensuite un recalcul depuis le menu Facturation > Recalculer des prestations."
+        context["noms_tarifs"] = vue.Get_noms()
+        context["conflits"] = vue.Get_conflits()
+        context["categories"] = CategorieTarif.objects.filter(activite_id=self.Get_idactivite()).order_by("nom")
+        return context
+
+    def post(self, request, *args, **kwargs):
+        """ Ajoute ou renomme un nom de tarif """
+        idactivite = self.Get_idactivite()
+        idnom_tarif = request.POST.get("idnom_tarif", "")
+        instance = None
+        if idnom_tarif:
+            instance = NomTarif.objects.filter(pk=idnom_tarif, activite_id=idactivite).first() if idnom_tarif.isdigit() else None
+            if not instance:
+                messages.add_message(request, messages.ERROR, "Ce nom de tarif n'existe plus")
+                return HttpResponseRedirect(reverse(self.url_liste, kwargs={'idactivite': idactivite}))
+        form = Formulaire_nom_tarif({"activite": idactivite, "nom": request.POST.get("nom", "")}, instance=instance, idactivite=idactivite)
+        if not form.is_valid():
+            messages.add_message(request, messages.ERROR, "Le nom de tarif n'a pas été enregistré : %s" % " ".join([erreur for erreurs in form.errors.values() for erreur in erreurs]))
+            return HttpResponseRedirect(reverse(self.url_liste, kwargs={'idactivite': idactivite}))
+        nom_tarif = form.save()
+        utils_historique.Ajouter(titre="%s un nom de tarif" % ("Modifier" if instance else "Ajouter"), detail="Nom=%s" % nom_tarif.nom, utilisateur=request.user, objet="Nom de tarif",
+                                 idobjet=nom_tarif.pk, classe="NomTarif")
+        messages.add_message(request, messages.SUCCESS, "Modification enregistrée" if instance else "Ajout enregistré")
+        return HttpResponseRedirect("%s#nom_%d" % (reverse(self.url_liste, kwargs={'idactivite': idactivite}), nom_tarif.pk))
 
 
 class Liste(Page, crud.Liste):
+    """ Liste en tableau des tarifs d'un nom de tarif """
     model = Tarif
     template_name = "parametrage/activite_liste.html"
 
@@ -87,6 +128,9 @@ class Liste(Page, crud.Liste):
     def get_context_data(self, **kwargs):
         context = super(Liste, self).get_context_data(**kwargs)
         # context['colonne_regroupement'] = 2
+        context['boutons_liste'] = context.get('boutons_liste', []) + [
+            {"label": "Retour à la vue d'ensemble", "classe": "btn btn-default", "href": reverse_lazy(self.url_liste, kwargs={'idactivite': self.Get_idactivite()}), "icone": "fa fa-arrow-circle-o-left"},
+        ]
         return context
 
     class datatable_class(MyDatatable):
@@ -125,13 +169,35 @@ class Liste(Page, crud.Liste):
 
 
 
+def Get_valeurs_ligne(ligne):
+    """ Renvoie les valeurs d'une ligne de tarif sous une forme comparable, qu'elle provienne du formulaire ou de la base de données """
+    valeurs = {}
+    for champ in TarifLigne._meta.concrete_fields:
+        if not champ.primary_key:
+            valeur = getattr(ligne, champ.attname)
+            if isinstance(champ, models.DecimalField) and valeur is not None:
+                valeur = round(decimal.Decimal(str(valeur)), champ.decimal_places)
+            elif isinstance(champ, (models.CharField, models.TextField)) and valeur is not None:
+                valeur = str(valeur)
+            valeurs[champ.attname] = valeur
+    return valeurs
+
+
 class ClasseCommune(Page):
     form_class = Formulaire
-    template_name = "parametrage/activite_edit.html"
+    template_name = "parametrage/activite_tarifs_edit.html"
 
     def get_context_data(self, **kwargs):
         context_data = super(ClasseCommune, self).get_context_data(**kwargs)
         activite = context_data["activite"]
+
+        # Prestations générées par ce tarif
+        if self.object and self.object.pk:
+            context_data["utilisation"] = Prestation.objects.filter(tarif=self.object).aggregate(nbre=Count("pk"), nbre_facturees=Count("facture"))
+            context_data["url_duplication"] = reverse(self.url_dupliquer, args=[self.Get_idactivite(), self.kwargs.get("evenement") or self.object.nom_tarif_id, self.object.pk])
+
+        # Champs en erreur : permet de signaler les onglets concernés
+        context_data["champs_erreurs"] = list(context_data["form"].errors.keys()) if context_data["form"].is_bound else []
 
         # Traitement du Combis tarifs
         if self.request.POST:
@@ -165,11 +231,7 @@ class ClasseCommune(Page):
         self.object = form.save()
 
         # Lecture des lignes de tarifs existantes
-        liste_lignes_existantes = []
-        for ligne in TarifLigne.objects.filter(tarif=self.object).order_by("num_ligne"):
-            dict_ligne = model_to_dict(ligne)
-            dict_ligne.pop("idligne")
-            liste_lignes_existantes.append(dict_ligne)
+        liste_lignes_existantes = [Get_valeurs_ligne(ligne) for ligne in TarifLigne.objects.filter(tarif=self.object).order_by("num_ligne")]
 
         # Sauvegarde des lignes de tarifs
         index_ligne = 0
@@ -189,14 +251,12 @@ class ClasseCommune(Page):
                 # Sauvegarde de la ligne
                 ligne = TarifLigne(**data_dict)
                 liste_lignes.append(ligne)
-
-                dict_ligne = model_to_dict(ligne)
-                dict_ligne.pop("idligne")
-                liste_dict_lignes.append(dict_ligne)
+                liste_dict_lignes.append(Get_valeurs_ligne(ligne))
 
             index_ligne += 1
 
         # Si la liste existante et la nouvelle liste sont différentes, on supprime et sauvegarde tout
+        # (les lignes inchangées sont conservées car les prestations y sont rattachées)
         if liste_lignes_existantes != liste_dict_lignes:
             TarifLigne.objects.filter(tarif=self.object).order_by("num_ligne").delete()
             for ligne in liste_lignes:
@@ -226,7 +286,7 @@ class ClasseCommune(Page):
 
 class Ajouter(ClasseCommune, crud.Ajouter):
     form_class = Formulaire
-    template_name = "parametrage/activite_edit.html"
+    template_name = "parametrage/activite_tarifs_edit.html"
 
     def get_context_data(self, **kwargs):
         """ Context data spécial pour onglet """
@@ -237,7 +297,7 @@ class Ajouter(ClasseCommune, crud.Ajouter):
 
 class Modifier(ClasseCommune, crud.Modifier):
     form_class = Formulaire
-    template_name = "parametrage/activite_edit.html"
+    template_name = "parametrage/activite_tarifs_edit.html"
 
     def get_context_data(self, **kwargs):
         """ Context data spécial pour onglet """

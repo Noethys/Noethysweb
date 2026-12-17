@@ -136,7 +136,7 @@ urlpatterns = [
     path('parametrage/activites/noms_tarifs/modifier/<int:idactivite>/<int:pk>', activites_noms_tarifs.Modifier.as_view(), name='activites_noms_tarifs_modifier'),
     path('parametrage/activites/noms_tarifs/supprimer/<int:idactivite>/<int:pk>', activites_noms_tarifs.Supprimer.as_view(), name='activites_noms_tarifs_supprimer'),
 
-    path('parametrage/activites/tarifs/liste/<int:idactivite>', activites_tarifs.Liste.as_view(), name='activites_tarifs_liste'),
+    path('parametrage/activites/tarifs/liste/<int:idactivite>', activites_tarifs.Vue_ensemble.as_view(), name='activites_tarifs_liste'),
     path('parametrage/activites/tarifs/liste/<int:idactivite>/<int:categorie>', activites_tarifs.Liste.as_view(), name='activites_tarifs_liste'),
     path('parametrage/activites/tarifs/ajouter/<int:idactivite>/<int:categorie>', activites_tarifs.Ajouter.as_view(), name='activites_tarifs_ajouter'),
     path('parametrage/activites/tarifs/modifier/<int:idactivite>/<int:categorie>/<int:pk>', activites_tarifs.Modifier.as_view(), name='activites_tarifs_modifier'),

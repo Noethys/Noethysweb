@@ -1,0 +1,124 @@
+{% extends "parametrage/activite.html" %}
+{% load static %}
+{% load embed %}
+
+{% block styles %}
+    {{ block.super }}
+    <link rel="stylesheet" type="text/css" href="{% static 'css/calendrier_ouvertures.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/periodes_reservation.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/tarifs_activite.css' %}">
+{% endblock styles %}
+
+{% block detail_activite %}
+    <div class="col-md-9">
+        {% embed 'core/box.html' %}
+            {% block box_theme %}card-outline card-lightblue{% endblock %}
+            {% block box_titre %}{{ box_titre }}{% endblock %}
+            {% block box_introduction %}{{ box_introduction|safe }}{% endblock %}
+
+            {% block box_contenu %}
+                <div class="co-app" id="ta_vue">
+
+                    <h2 class="co-titre-impression">{{ activite.nom }} - Tarifs</h2>
+
+                    {# Commandes #}
+                    <div class="ta-commandes co-non-imprime">
+                        {% if noms_tarifs %}
+                            <div class="btn-group">
+                                <button type="button" class="btn btn-success dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><i class="fa fa-plus margin-r-5"></i> Ajouter un tarif </button>
+                                <div class="dropdown-menu ta-menu-noms">
+                                    {% for nom in noms_tarifs %}<a class="dropdown-item" href="{% url 'activites_tarifs_ajouter' idactivite=idactivite categorie=nom.pk %}">{{ nom.nom }}</a>{% endfor %}
+                                </div>
+                            </div>
+                        {% endif %}
+                        <button type="button" class="btn {% if noms_tarifs %}btn-default{% else %}btn-success{% endif %}" data-nom-tarif=""><i class="fa fa-plus margin-r-5"></i> Nouveau nom de tarif</button>
+                        {% if noms_tarifs %}
+                            <a class="btn btn-default" href="{% url 'activites_tarifs_liste' idactivite=idactivite categorie=noms_tarifs.0.pk %}"><i class="fa fa-table margin-r-5"></i> Affichage en tableau</a>
+                            <button type="button" class="btn btn-default" id="ta_imprimer"><i class="fa fa-print margin-r-5"></i> Imprimer</button>
+                        {% endif %}
+                    </div>
+
+                    {% if not categories %}
+                        <div class="co-alertes"><i class="fa fa-exclamation-triangle margin-r-5" aria-hidden="true"></i> Vous devez créer au moins une catégorie de tarif avant de pouvoir ajouter un tarif. <a href="{% url 'activites_categories_tarifs_ajouter' idactivite=idactivite %}">Ajouter une catégorie</a></div>
+                    {% endif %}
+
+                    {# Conflits #}
+                    {% if conflits %}
+                        <div class="co-alertes co-non-imprime">
+                            <i class="fa fa-exclamation-triangle margin-r-5" aria-hidden="true"></i> <b>Tarifs en conflit</b> : ces tarifs s'appliquent aux mêmes consommations, un seul des deux sera facturé.
+                            <ul>
+                                {% for conflit in conflits %}
+                                    <li>
+                                        {% for tarif in conflit.tarifs %}{% if not forloop.first %} et {% endif %}<a href="{% url 'activites_tarifs_modifier' idactivite=idactivite categorie=tarif.nom_tarif_id pk=tarif.pk %}">{{ tarif.nom_tarif.nom }} {{ tarif.dates }}</a>{% endfor %}
+                                        ({{ conflit.categorie }}, {{ conflit.unites }})
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    {% endif %}
+
+                    {# Filtres #}
+                    {% if noms_tarifs %}
+                        <div class="ta-filtres co-non-imprime">
+                            <input type="search" class="ta-recherche" id="ta_recherche" placeholder="Rechercher..." aria-label="Rechercher un tarif">
+                            <select class="custom-select" id="ta_categorie" aria-label="Filtrer par catégorie de tarif">
+                                <option value="">Toutes les catégories</option>
+                                {% for categorie in categories %}<option value="{{ categorie.pk }}">{{ categorie.nom }}</option>{% endfor %}
+                            </select>
+                        </div>
+                    {% endif %}
+
+                    {% for nom in noms_tarifs %}
+                        <section class="ta-nom{% if nom.vide %} co-non-imprime{% endif %}" id="nom_{{ nom.pk }}">
+                            <header>
+                                <h3>{{ nom.nom }}</h3>
+                                <button type="button" class="ta-renommer co-non-imprime" data-nom-tarif="{{ nom.pk }}" data-nom="{{ nom.nom }}" title="Renommer" aria-label="Renommer {{ nom.nom }}"><i class="fa fa-pencil" aria-hidden="true"></i></button>
+                                <small>{{ nom.types|join:", " }}</small>
+                                <div class="co-non-imprime">
+                                    {% if nom.vide and not nom.nbre_tarifs_evenements %}<a class="btn btn-default btn-sm" href="{% url 'activites_noms_tarifs_supprimer' idactivite=idactivite pk=nom.pk %}"><i class="fa fa-times margin-r-5"></i> Supprimer</a>{% endif %}
+                                    <a class="btn btn-default btn-sm" href="{% url 'activites_tarifs_ajouter' idactivite=idactivite categorie=nom.pk %}" title="Ajouter un tarif à {{ nom.nom }}"><i class="fa fa-plus margin-r-5"></i> Ajouter</a>
+                                </div>
+                            </header>
+                            {% for tarif in nom.tarifs %}{% include "parametrage/activite_tarifs_ligne.html" %}{% endfor %}
+                            {% if nom.vide %}<div class="ta-note">Aucun tarif n'a été saisi pour ce nom de tarif.{% if nom.nbre_tarifs_evenements %} Il est utilisé par {{ nom.nbre_tarifs_evenements }} tarif{{ nom.nbre_tarifs_evenements|pluralize }} avancé{{ nom.nbre_tarifs_evenements|pluralize }} d'évènement.{% endif %}</div>{% endif %}
+                            {% if nom.categories_absentes %}<div class="ta-note ta-absentes co-non-imprime"><i class="fa fa-info-circle margin-r-5" aria-hidden="true"></i> Aucun tarif en vigueur pour : {{ nom.categories_absentes|join:", " }}</div>{% endif %}
+                            {% if nom.anciens %}
+                                <details class="ta-anciens co-non-imprime">
+                                    <summary>{{ nom.anciens|length }} ancien{{ nom.anciens|length|pluralize }} tarif{{ nom.anciens|length|pluralize }}</summary>
+                                    {% for tarif in nom.anciens %}{% include "parametrage/activite_tarifs_ligne.html" %}{% endfor %}
+                                </details>
+                            {% endif %}
+                        </section>
+                    {% empty %}
+                        <div class="co-vide">Commencez par créer un nom de tarif. Exemples : Journée avec repas, Repas, Garderie du soir...</div>
+                    {% endfor %}
+                    <div class="co-vide" id="ta_aucun" hidden>Aucun tarif ne correspond à votre recherche.</div>
+                </div>
+
+                {# Ajout ou modification d'un nom de tarif #}
+                {% embed 'core/modal.html' %}
+                    {% block modal_id %}modal_nom_tarif{% endblock %}
+                    {% block modal_titre %}Nom de tarif{% endblock %}
+                    {% block modal_body %}
+                        <form method="post" id="form_nom_tarif">
+                            {% csrf_token %}
+                            <input type="hidden" name="idnom_tarif" id="nom_tarif_id">
+                            <div class="form-group">
+                                <label for="nom_tarif_nom">Nom*</label>
+                                <input type="text" class="form-control" name="nom" id="nom_tarif_nom" maxlength="200" required autocomplete="off" aria-describedby="nom_tarif_aide">
+                                <small class="form-text text-muted" id="nom_tarif_aide">Le nom apparaît sur les prestations et les factures. Exemples : Journée avec repas, Atelier, Yoga - Saison 2026-27...</small>
+                                <small class="form-text text-muted" id="nom_tarif_renommage" hidden>Les prestations non facturées prendront le nouveau nom lors de leur prochain calcul. Les prestations facturées ne changent pas.</small>
+                            </div>
+                            <div class="text-right">
+                                <button type="submit" class="btn btn-primary"><i class="fa fa-check margin-r-5"></i> Enregistrer</button>
+                                <button type="button" class="btn btn-danger" data-dismiss="modal"><i class="fa fa-ban margin-r-5"></i> Annuler</button>
+                            </div>
+                        </form>
+                    {% endblock %}
+                {% endembed %}
+
+                <script src="{% static 'js/tarifs_activite.js' %}"></script>
+            {% endblock box_contenu %}
+        {% endembed %}
+    </div>
+{% endblock %}

@@ -1,0 +1,30 @@
+<div class="ta-tarif ta-{{ tarif.etat }}" data-categories="{% for categorie in tarif.categories %} {{ categorie.pk }}{% endfor %} ">
+    <div>
+        <div class="ta-tete ta-recherchable">
+            <span class="pr-etat {% if tarif.etat == 'actif' %}pr-etat-ouverte{% elif tarif.etat == 'avenir' %}pr-etat-avenir{% endif %}">{{ tarif.label_etat }}</span>
+            <a href="{% url 'activites_tarifs_modifier' idactivite=idactivite categorie=nom.pk pk=tarif.pk %}">{{ tarif.dates }}</a>
+            {% for categorie in tarif.categories %}<span class="ta-puce">{{ categorie.nom }}</span>{% endfor %}
+        </div>
+        {% if tarif.description %}<div class="ta-infos ta-recherchable">{{ tarif.description }}</div>{% endif %}
+    </div>
+    <div class="btn-group align-self-start co-non-imprime">
+        <a class="btn btn-default btn-sm" href="{% url 'activites_tarifs_modifier' idactivite=idactivite categorie=nom.pk pk=tarif.pk %}"><i class="fa fa-pencil margin-r-5"></i> Modifier</a>
+        <button type="button" class="btn btn-default btn-sm dropdown-toggle dropdown-toggle-split" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-label="Autres actions"></button>
+        <div class="dropdown-menu dropdown-menu-right">
+            <a class="dropdown-item" href="{% url 'activites_tarifs_dupliquer' idactivite=idactivite categorie=nom.pk pk=tarif.pk %}"><i class="fa fa-copy fa-fw margin-r-5"></i> Dupliquer</a>
+            <a class="dropdown-item" href="{% url 'activites_tarifs_supprimer' idactivite=idactivite categorie=nom.pk pk=tarif.pk %}"><i class="fa fa-times fa-fw margin-r-5"></i> Supprimer</a>
+        </div>
+    </div>
+    <div class="ta-montants">
+        {% if tarif.methode != "montant_unique" and tarif.methode != "qf" and tarif.methode != "formule" and tarif.methode != "montant_evenement" %}<p>{{ tarif.get_methode_display }}</p>{% endif %}
+        {% for tranche in tarif.montants.tranches %}<div><span>QF {{ tranche.label }}</span><b>{{ tranche.montant }}</b></div>{% empty %}<div><b>{{ tarif.montants.texte }}</b></div>{% endfor %}
+    </div>
+    {% if tarif.combis or tarif.conditions or tarif.type != "JOURN" %}
+    <div class="ta-infos ta-recherchable ta-ligne">
+        {% if tarif.combis %}<span title="Unités qui déclenchent ce tarif"><i class="fa fa-tag" aria-hidden="true"></i>{% for combi in tarif.combis %}{% if not forloop.first %}<em>ou</em>{% endif %}<b>{% for unite in combi %}{% if not forloop.first %} + {% endif %}{{ unite.nom }}{% endfor %}</b>{% endfor %}</span>{% endif %}
+        {% if tarif.type != "JOURN" and nom.types|length > 1 %}<span><i class="fa fa-ticket"></i>{{ tarif.get_type_display }}</span>{% endif %}
+        {% if tarif.forfait_saisie_auto and tarif.type == "FORFAIT" %}<span><i class="fa fa-magic"></i>Appliqué automatiquement à l'inscription</span>{% endif %}
+        {% for icone, titre, texte in tarif.conditions %}<span title="Condition : {{ titre }}"><i class="fa {{ icone }}"></i>{{ texte }}</span>{% endfor %}
+    </div>
+    {% endif %}
+</div>

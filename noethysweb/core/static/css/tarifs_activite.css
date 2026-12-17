@@ -1,0 +1,93 @@
+/*  Copyright (c) 2019-2026 Ivan LUCAS.
+    Noethysweb, application de gestion multi-activités.
+    Distribué sous licence GNU GPL.
+    Tarifs d'une activité (vue d'ensemble et formulaire).
+    Complète calendrier_ouvertures.css et periodes_reservation.css */
+
+/* ---------------- Vue d'ensemble ---------------- */
+.ta-menu-noms {max-height: 60vh; overflow: auto;}
+.ta-commandes {display: flex; flex-wrap: wrap; align-items: center; gap: 6px;}
+.ta-filtres {display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 16px 0 4px 0;}
+.ta-filtres .ta-recherche {flex: 0 1 240px; height: 32px; padding: 4px 14px; border: 1px solid var(--co-bordure); border-radius: 20px; background: var(--co-fond); color: var(--co-texte);}
+.ta-filtres select {width: auto; height: 32px; padding-top: 2px; padding-bottom: 2px;}
+.ta-nom {margin-top: 18px; border: 1px solid var(--co-bordure); border-radius: 6px;}
+.ta-nom > header {display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; padding: 9px 10px 9px 14px; background: var(--co-fond-doux); border-radius: 6px 6px 0 0;}
+.ta-nom > header h3 {margin: 0; font-size: 16px; font-weight: 700;}
+.ta-renommer {border: 0; padding: 0 4px; background: none; color: var(--co-discret); font-size: 13px;}
+.ta-renommer:hover {color: var(--co-texte);}
+.ta-renommer:focus-visible, .ta-types button:focus-visible {outline: 2px solid var(--co-texte); outline-offset: 2px;}
+.ta-nom > header small {color: var(--co-discret);}
+.ta-nom > header > div {margin-left: auto;}
+.ta-tarif {display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; padding: 11px 10px 12px 14px; border-top: 1px solid var(--co-bordure);}
+.ta-tete {display: flex; flex-wrap: wrap; align-items: center; gap: 5px 10px;}
+.ta-tete a {color: var(--co-texte) !important; font-weight: 600;}
+.ta-puce {padding: 1px 8px; border: 1px solid var(--co-bordure); border-radius: 4px; font-size: 13px;}
+.ta-infos {display: flex; flex-wrap: wrap; gap: 3px 18px; font-size: 13px; color: var(--co-discret);}
+.ta-infos i {margin-right: 5px;}
+.ta-infos b {font-weight: 500; color: var(--co-texte);}
+.ta-infos em {font-style: normal; padding: 0 3px;}
+.ta-montants {grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px;}
+.ta-ligne {grid-column: 1 / -1;}
+.ta-montants > p {flex: 0 0 100%; margin: 0; font-size: 13px; color: var(--co-discret);}
+.ta-montants > div {min-width: 92px; padding: 3px 11px 4px 11px; border-radius: 5px; background: var(--co-fond-doux);}
+.ta-montants span {display: block; font-size: 12px; color: var(--co-discret); white-space: nowrap;}
+.ta-montants b {font-size: 15px; white-space: nowrap;}
+.ta-ancien .ta-montants, .ta-ancien .ta-infos {opacity: .75;}
+.ta-note, .ta-anciens > summary {padding: 8px 14px; border-top: 1px solid var(--co-bordure); font-size: 13px; color: var(--co-discret);}
+.ta-anciens > summary {cursor: pointer;}
+.ta-anciens > summary:hover {color: var(--co-texte);}
+
+/* ---------------- Formulaire ---------------- */
+#ta_resume p {margin: 0;}
+.ta-utilisation {margin: 0 0 16px 0;}
+.ta-onglet-erreur {color: #c9473b !important; font-weight: 600;}
+.ta-onglet-erreur::before {content: "\f06a"; margin-right: 5px; font-family: FontAwesome; font-weight: 400;}
+.dark-mode .ta-onglet-erreur {color: #ff9d92 !important;}
+#activites_tarifs_form .nav-tabs {margin-bottom: 18px;}
+#activites_tarifs_form .nav-tabs .ta-compteur {display: inline-block; min-width: 19px; margin-left: 5px; padding: 0 6px; border-radius: 10px; font-size: 12px; text-align: center; background: var(--pr-avenir-fond); color: var(--pr-avenir-texte);}
+.ta-types {display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px;}
+.ta-types button {padding: 11px 14px; border: 1px solid var(--co-bordure); border-radius: 6px; background: var(--co-fond); color: var(--co-texte); text-align: left;}
+.ta-types button:hover {border-color: var(--co-primaire);}
+.ta-types button.active {border-color: var(--co-primaire); box-shadow: inset 0 0 0 1px var(--co-primaire); background: var(--pr-avenir-fond);}
+.ta-types b {display: block;}
+.ta-types b i {width: 20px; margin-right: 4px; color: var(--co-primaire);}
+.ta-types span {display: block; margin-top: 3px; font-size: 12.5px; color: var(--co-discret);}
+#formset_journ th {display: none;}
+#formset_journ .formset_row-journ .form-text {display: none;}
+#formset_journ td {padding: 0 0 8px 0;}
+#formset_journ td:last-child {padding-left: 10px; vertical-align: bottom; padding-bottom: 18px;}
+#formset_journ .ta-ou td:first-child {position: relative; padding-top: 22px;}
+#formset_journ .ta-ou td:first-child::before {content: "ou"; position: absolute; top: -3px; left: 2px; font-size: 13px; font-weight: 600; color: var(--pr-discret);}
+.ta-condition {display: grid; grid-template-columns: 170px auto minmax(0, 1fr); align-items: center; gap: 8px 16px; padding: 12px 4px; border-bottom: 1px solid var(--co-bordure);}
+.ta-condition-nom {font-weight: 500;}
+.ta-condition-nom i {width: 22px; color: var(--co-discret);}
+.ta-condition .co-segment button {padding: 5px 14px;}
+.ta-detail {display: flex; flex-wrap: wrap;}
+.ta-detail > .form-group {flex: 1 1 150px;}
+.ta-condition .form-group {margin: 0;}
+.ta-condition .form-group > label, .ta-condition .form-text {display: none;}
+#div_id_jours_scolaires, #div_id_jours_vacances {flex: 0 0 100%;}
+#div_id_jours_scolaires > label, #div_id_jours_vacances > label {display: block; flex: 0 0 100%; max-width: 100%; padding: 4px 8px 2px 8px; text-align: left; font-size: 13px;}
+.ta-condition .form-group > div {flex: 0 0 100%; max-width: 100%; padding: 0 8px;}
+
+/* Grille des montants */
+#activites_tarifs_form .jexcel {border: 0; border-collapse: separate; border-spacing: 0;}
+#activites_tarifs_form .jexcel > thead > tr > td {padding: 8px 12px; border: 0; border-bottom: 2px solid var(--pr-bordure); background: transparent; font-weight: 600; text-align: right !important;}
+#activites_tarifs_form .jexcel > tbody > tr > td {padding: 8px 12px; border: 0; border-bottom: 1px solid var(--pr-bordure); text-align: right !important; font-size: 15px;}
+#activites_tarifs_form .jexcel > tbody > tr > td:first-child, #activites_tarifs_form .jexcel > thead > tr > td:first-child {background: transparent; color: var(--pr-discret); font-size: 13px; text-align: center !important;}
+#activites_tarifs_form .jexcel > tbody > tr:hover > td {background: var(--pr-avenir-fond);}
+.dark-mode #activites_tarifs_form .jexcel, .dark-mode #activites_tarifs_form .jexcel > tbody > tr > td:not(:first-child) {background-color: transparent; color: #f8f9fa;}
+.dark-mode #activites_tarifs_form .jexcel > thead > tr > td {color: #f8f9fa;}
+.dark-mode #activites_tarifs_form .jexcel .editor {background: #454d55;}
+.dark-mode #activites_tarifs_form .jexcel .editor input {background: transparent; color: #f8f9fa;}
+.ta-controle {margin: 0 0 10px 0; padding: 9px 14px; border-radius: 5px; background: var(--pr-ouverte-fond); color: var(--pr-ouverte-texte);}
+.ta-controle.ta-probleme {background: var(--pr-consultation-fond); color: var(--pr-consultation-texte);}
+
+@media (max-width: 767.98px) {
+    .ta-condition {grid-template-columns: 1fr;}
+}
+
+@media print {
+    .ta-nom {break-inside: avoid;}
+    .ta-montants > div {border: 1px solid var(--co-bordure);}
+}

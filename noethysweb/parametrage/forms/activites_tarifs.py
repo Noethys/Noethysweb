@@ -17,6 +17,7 @@ from core.forms.base import FormulaireBase
 from core.forms.select2 import Select2MultipleWidget
 from core.utils.utils_commandes import Commandes
 from core.utils import utils_formule_tarif
+from parametrage.utils.utils_vue_tarifs import Formate_nombre
 from core.models import Tarif, CategorieTarif, Activite, Groupe, TypeCotisation, Caisse, TarifLigne, \
                                 LISTE_METHODES_TARIFS, DICT_COLONNES_TARIFS, CombiTarif, Unite, Evenement, QuestionnaireQuestion
 from core.widgets import DatePickerWidget, Formset
@@ -124,6 +125,16 @@ FORMSET_UNITES_CREDIT = inlineformset_factory(Tarif, CombiTarif, form=CombiTarif
 
 
 
+def Ligne_condition(label, icone, champ_choix, *champs):
+    """ Condition d'application : label, choix Sans limite / Limiter et champs associés sur une même ligne """
+    return Div(
+        HTML("<div class='ta-condition-nom' id='label_%s'><i class='fa %s' aria-hidden='true'></i> %s</div>" % (champ_choix, icone, label)),
+        Div(Field(champ_choix), css_class="ta-choix"),
+        Div(*champs, css_class="ta-detail"),
+        css_class="co-app ta-condition",
+    )
+
+
 class Formulaire(FormulaireBase, ModelForm):
     # Dates de validité
     date_debut = forms.DateField(label="Date de début", required=True, widget=DatePickerWidget(), help_text="Saisissez obligatoirement la date de début d'application de ce tarif.")
@@ -139,7 +150,7 @@ class Formulaire(FormulaireBase, ModelForm):
     choix_label = [("NOM_TARIF", "Nom du tarif"), ("DESCRIPTION", "Description du tarif"), ("PERSO", "Un label personnalisé")]
     label_type = forms.TypedChoiceField(label="Label de la prestation", choices=choix_label, initial='NOM_TARIF', required=False, help_text="""La prestation générée automatiquement
                                         portera par défaut le label du 'nom de tarif' associé à ce tarif. Mais vous pouvez aussi choisir de donner à la prestation le nom correspondant au champ 
-                                        'Description' du tarif (Voir plus sur cette page) ou un nom personnalisé à renseigner ci-dessous.""")
+                                        'Description' du tarif (onglet Période et catégories) ou un nom personnalisé à renseigner ci-dessous.""")
     # label_prestation = forms.CharField(label="Label personnalisé", required=False)
 
     # Conditions
@@ -414,9 +425,8 @@ class Formulaire(FormulaireBase, ModelForm):
                             valeur = float(valeur)
                         if dict_colonne["editeur"] == "questionnaire":
                             if valeur == None: valeur = ''
-                        elif dict_colonne["editeur"] in ("decimal", "decimal4"):
-                            if valeur == None: valeur = 0
-                            valeur = float(valeur)
+                        elif dict_colonne["editeur"] in ("decimal", "decimal4", "decimal6"):
+                            valeur = Formate_nombre(valeur or 0, decimales=2 if valeur and nom_champ.startswith("montant") else 0)
                         elif valeur and dict_colonne["editeur"] == "heure":
                             valeur = valeur.strftime('%H:%M')
                             if valeur == None: valeur = ''
@@ -440,50 +450,20 @@ class Formulaire(FormulaireBase, ModelForm):
             Commandes(annuler_url="{{ view.get_success_url }}"),
             Hidden('activite', value=activite.idactivite),
             Hidden('nom_tarif', value=nom_tarif),
+            HTML("""<div class="co-app pr-resume" id="ta_resume" hidden></div>"""),
             TabHolder(
-                Tab("Généralités",
+                Tab("Période et catégories",
                     Field("date_debut"),
                     Field("date_fin"),
-                    Field("description"),
-                    Field("observations"),
                     Field("categories_tarifs"),
-                    Fieldset("Label de la prestation",
-                        Field("label_type"),
-                        Field("label_prestation"),
-                    ),
-                    Field("code_compta"),
-                    PrependedText('tva', '%'),
+                    Field("description"),
                 ),
-                Tab("Conditions d'application",
-                    Fieldset("Groupes associés",
-                        Field("groupes_type"),
-                        Field("groupes"),
-                    ),
-                    Fieldset("Adhésions associées",
-                        Field("cotisations_type"),
-                        Field("cotisations"),
-                    ),
-                    Fieldset("Caisses associées",
-                        Field("caisses_type"),
-                        Field("caisses"),
-                    ),
-                    Fieldset("Âges",
-                        Field("ages_type"),
-                        AppendedText("age_min", "ans"),
-                        AppendedText("age_max", "ans"),
-                    ),
-                    Fieldset("Périodes",
-                        Field("periodes_type"),
-                        InlineCheckboxes("jours_scolaires"),
-                        InlineCheckboxes("jours_vacances"),
-                    ),
-                ),
-                Tab("Type de tarif",
+                Tab("Déclenchement",
                     Field("type"),
                     # Prestation journalière
                     Div(
                         Div(
-                            HTML("<label class='col-form-label col-md-2 requiredField'>Paramètres*</label>"),
+                            HTML("<label class='col-form-label col-md-2 requiredField'>Unités*</label>"),
                             Div(
                                 Formset("formset_unites_journ"),
                                 css_class="controls col-md-10"
@@ -550,13 +530,27 @@ class Formulaire(FormulaireBase, ModelForm):
                         id="div_type_credit"
                     ),
                 ),
-                Tab("Calcul du tarif",
+                Tab("Montants",
                     Field("methode"),
                     Hidden("tarifs_lignes_data", value='', id='tarifs_lignes_data'),
-                    # HTML(TABLEAU_TARIFS_LIGNES),
-                    Field("parametres_tarif"),
                     Field("type_quotient"),
+                    Field("parametres_tarif"),
                     Field("facturation_unite"),
+                ),
+                Tab("Conditions",
+                    HTML("<p>Par défaut, le tarif s'applique à tous les inscrits des catégories choisies. Limitez-le ici si besoin.</p>"),
+                    Ligne_condition("Groupes", "fa-users", "groupes_type", Field("groupes")),
+                    Ligne_condition("Adhésions", "fa-folder-o", "cotisations_type", Field("cotisations")),
+                    Ligne_condition("Caisses", "fa-building-o", "caisses_type", Field("caisses")),
+                    Ligne_condition("Âges", "fa-birthday-cake", "ages_type", AppendedText("age_min", "ans min."), AppendedText("age_max", "ans max.")),
+                    Ligne_condition("Jours", "fa-calendar-o", "periodes_type", InlineCheckboxes("jours_scolaires"), InlineCheckboxes("jours_vacances")),
+                ),
+                Tab("Options",
+                    Field("label_type"),
+                    Field("label_prestation"),
+                    Field("code_compta"),
+                    PrependedText('tva', '%'),
+                    Field("observations"),
                 ),
             ),
             HTML(EXTRA_SCRIPT),
@@ -713,7 +707,7 @@ def Clean_tarifs_lignes_data(self=None, tarifs_lignes_data=[], code_methode=""):
 
             def RaiseError():
                 if self:
-                    self.add_error("parametres_tarif", "La valeur '%s' de la ligne %d n'est pas valide dans l'onglet Calcul du tarif" % (dict_colonne["label"], index_ligne + 1))
+                    self.add_error("parametres_tarif", "La valeur '%s' de la ligne %d n'est pas valide dans l'onglet Montants" % (dict_colonne["label"], index_ligne + 1))
                 else:
                     raise ValidationError("Paramètres du tarif : La valeur '%s' de la ligne %d n'est pas valide ! " % (dict_colonne["label"], index_ligne + 1))
 
@@ -721,11 +715,15 @@ def Clean_tarifs_lignes_data(self=None, tarifs_lignes_data=[], code_methode=""):
             if valeur == "":
                 valeur = None
 
-            if valeur and dict_colonne["editeur"] in ("decimal", "decimal4"):
+            if valeur and dict_colonne["editeur"] in ("decimal", "decimal4", "decimal6"):
                 try:
-                    valeur = float(valeur)
-                except:
+                    # La virgule décimale et les espaces sont acceptés. Ex : 1 250,50
+                    valeur = decimal.Decimal("".join(str(valeur).split()).replace(",", "."))
+                    if not valeur.is_finite():
+                        raise ValueError
+                except (ValueError, decimal.InvalidOperation):
                     RaiseError()
+                    valeur = None
 
             if valeur and dict_colonne["editeur"] == "heure":
                 try:
@@ -759,7 +757,7 @@ def Clean_tarifs_lignes_data(self=None, tarifs_lignes_data=[], code_methode=""):
             if nom_champ not in dict_ligne:
                 label_colonne = DICT_COLONNES_TARIFS[nom_champ]["label"]
                 if self:
-                    self.add_error("parametres_tarif", "Vous devez obligatoirement renseigner la valeur '%s' de la ligne %d dans l'onglet Calcul du tarif" % (label_colonne, index_ligne + 1))
+                    self.add_error("parametres_tarif", "Vous devez obligatoirement renseigner la valeur '%s' de la ligne %d dans l'onglet Montants" % (label_colonne, index_ligne + 1))
                 else:
                     raise ValidationError("Paramètres du tarif : Vous devez obligatoirement renseigner la valeur '%s' de la ligne %d ! " % (label_colonne, index_ligne + 1))
 
