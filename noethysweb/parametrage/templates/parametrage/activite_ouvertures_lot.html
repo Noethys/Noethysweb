@@ -1,0 +1,177 @@
+{% load embed %}
+
+{# Saisie par lot : assistant en trois étapes (action, réglages, dates) #}
+{% embed 'core/modal.html' %}
+    {% block modal_id %}modal_traitement_lot{% endblock %}
+    {% block modal_classe %}modal-xl co-modal-lot{% endblock %}
+    {% block modal_titre %}Saisie par lot{% endblock %}
+    {% block modal_body_classe %}co-modal{% endblock %}
+    {% block modal_body %}
+        <form id="form_lot" autocomplete="off" novalidate>
+            <input type="hidden" name="action_type" id="lot_action" value="OUVRIR">
+            <input type="hidden" name="dates" id="lot_dates" value="">
+
+            <ol class="co-etapes" id="lot_etapes" aria-label="Étapes">
+                <li><button type="button" data-etape="1"><b></b><span>Action</span></button></li>
+                <li><button type="button" data-etape="2"><b></b><span></span></button></li>
+                <li><button type="button" data-etape="3"><b></b><span>Dates</span></button></li>
+            </ol>
+
+            {# ---------- Etape 1 : action ---------- #}
+            <section class="co-etape" data-etape="1">
+                <h4 tabindex="-1">Que voulez-vous faire ?</h4>
+                <p class="co-intro">Choisissez une action. Rien n'est modifié avant la dernière étape.</p>
+                <div class="co-cartes" id="lot_actions" role="radiogroup" aria-label="Action">
+                    {% for action in actions_lot %}
+                        <button type="button" role="radio" data-action="{{ action.code }}">
+                            <i class="fa {{ action.icone }}" aria-hidden="true"></i>
+                            <b>{{ action.label }}</b>
+                            <small>{{ action.description }}</small>
+                        </button>
+                    {% endfor %}
+                </div>
+            </section>
+
+            {# ---------- Etape 2 : réglages ---------- #}
+            <section class="co-etape" data-etape="2" hidden>
+                <h4 tabindex="-1" id="lot_titre_reglages"></h4>
+                <p class="co-intro" data-pour="OUVRIR FERMER">Cliquez sur les cases voulues, ou sur un titre de colonne ou un nom de groupe pour tout sélectionner d'un coup.</p>
+                <p class="co-intro" data-pour="CAPACITES">Saisissez uniquement les capacités à modifier.</p>
+                <p class="co-intro" data-pour="COPIER_DATE">Les unités ouvertes et les capacités de cette date seront reprises.</p>
+                <p class="co-intro" data-pour="COPIER_SEMAINE">Choisissez une date de la semaine modèle : chaque lundi reprendra le lundi de cette semaine, chaque mardi le mardi, etc.</p>
+
+                <div class="co-champ-date" data-pour="COPIER_DATE COPIER_SEMAINE">
+                    <label for="id_date_modele" id="lot_label_modele">Date à recopier</label>
+                    {{ form_lot.date_modele }}
+                </div>
+
+                <div class="co-tableau-cadre" data-pour="OUVRIR FERMER CAPACITES">
+                    <table class="co-tableau" id="lot_tableau">
+                        <thead>
+                            <tr class="co-tableau-groupes" data-pour="OUVRIR">
+                                <td></td>
+                                <th scope="colgroup" colspan="{{ structure.unites|length }}">Unités à ouvrir</th>
+                                {% if structure.unites_remplissage %}<th scope="colgroup" class="co-separe" colspan="{{ structure.unites_remplissage|length }}">Nombre de places (facultatif)</th>{% endif %}
+                            </tr>
+                            <tr>
+                                <td></td>
+                                {% for unite in structure.unites %}
+                                    <th scope="col" data-pour="OUVRIR FERMER"><button type="button" data-colonne="{{ unite.pk }}" title="Sélectionner ou désélectionner toute la colonne">{{ unite.nom }}</button></th>
+                                {% endfor %}
+                                {% for ur in structure.unites_remplissage %}
+                                    <th scope="col" class="{% if forloop.first %}co-separe{% endif %}" data-pour="OUVRIR CAPACITES">{{ ur.nom }}</th>
+                                {% endfor %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for groupe in structure.groupes %}
+                                <tr>
+                                    <th scope="row"><button type="button" data-ligne="{{ groupe.pk }}" title="Sélectionner ou désélectionner toute la ligne">{{ groupe.nom }}</button></th>
+                                    {% for unite in structure.unites %}
+                                        <td data-pour="OUVRIR FERMER">
+                                            <label class="co-bascule">
+                                                <input type="checkbox" class="sr-only" name="cases" value="{{ groupe.pk }}_{{ unite.pk }}" data-groupe="{{ groupe.pk }}" data-unite="{{ unite.pk }}" aria-label="{{ groupe.nom }}, {{ unite.nom }}">
+                                                <span aria-hidden="true"></span>
+                                            </label>
+                                        </td>
+                                    {% endfor %}
+                                    {% for ur in structure.unites_remplissage %}
+                                        <td class="{% if forloop.first %}co-separe{% endif %}" data-pour="OUVRIR CAPACITES"><input type="number" min="0" class="form-control" name="places_{{ groupe.pk }}_{{ ur.pk }}" aria-label="Nombre de places, {{ groupe.nom }}, {{ ur.nom }}"></td>
+                                    {% endfor %}
+                                </tr>
+                            {% endfor %}
+                            {% if structure.unites_remplissage %}
+                                <tr data-pour="OUVRIR CAPACITES">
+                                    <th scope="row">Total</th>
+                                    <td colspan="{{ structure.unites|length }}" data-pour="OUVRIR"></td>
+                                    {% for ur in structure.unites_remplissage %}
+                                        <td class="{% if forloop.first %}co-separe{% endif %}"><input type="number" min="0" class="form-control" name="places_0_{{ ur.pk }}" aria-label="Nombre de places, total, {{ ur.nom }}"></td>
+                                    {% endfor %}
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+
+                {% if structure.unites_remplissage %}
+                    <p class="co-info" data-pour="OUVRIR"><i class="fa fa-info-circle margin-r-5" aria-hidden="true"></i> Une case de places vide conserve la capacité déjà saisie.</p>
+                {% else %}
+                    <p class="co-info" data-pour="CAPACITES"><i class="fa fa-info-circle margin-r-5" aria-hidden="true"></i> Cette activité ne comporte aucune unité de remplissage.</p>
+                {% endif %}
+                <p class="co-info" data-pour="FERMER"><i class="fa fa-info-circle margin-r-5" aria-hidden="true"></i> Les unités utilisées par des consommations ou des événements resteront ouvertes.</p>
+
+                <div class="co-options" data-pour="CAPACITES">
+                    <div class="custom-control custom-checkbox">
+                        <input type="checkbox" class="custom-control-input" id="lot_dates_ouvertes" name="dates_ouvertes" checked>
+                        <label class="custom-control-label" for="lot_dates_ouvertes">Uniquement sur les dates ouvertes</label>
+                    </div>
+                    <div class="custom-control custom-checkbox">
+                        <input type="checkbox" class="custom-control-input" id="lot_vider" name="vider_capacites">
+                        <label class="custom-control-label" for="lot_vider">Supprimer les capacités des cases laissées vides (places illimitées)</label>
+                    </div>
+                </div>
+
+                <p class="co-erreur" id="lot_erreur" role="alert" hidden></p>
+            </section>
+
+            {# ---------- Etape 3 : dates ---------- #}
+            <section class="co-etape" data-etape="3" hidden>
+                <h4 tabindex="-1" id="lot_titre_dates">Sur quelles dates ?</h4>
+                <p class="co-intro" id="lot_intro_dates"></p>
+                <div class="co-periode">
+
+                    {# Dates cochées dans la grille #}
+                    <div id="lot_bloc_dates" hidden>
+                        <div id="lot_texte_dates"></div>
+                        <button type="button" class="btn btn-sm btn-default mt-3" id="lot_choisir_periode"><i class="fa fa-calendar margin-r-5"></i> Choisir plutôt une période</button>
+                    </div>
+
+                    {# Période #}
+                    <div id="lot_bloc_periode">
+                        <div class="co-bloc"><label for="id_periode">Période</label>{{ form_lot.get_periode }}</div>
+                        {% if raccourcis %}
+                            <div class="co-raccourcis" role="group" aria-label="Périodes prédéfinies">
+                                {% for raccourci in raccourcis %}<button type="button" data-raccourci-debut="{{ raccourci.debut|date:'Y-m-d' }}" data-raccourci-fin="{{ raccourci.fin|date:'Y-m-d' }}">{{ raccourci.label }}</button>{% endfor %}
+                            </div>
+                        {% endif %}
+                        <div class="co-bloc">
+                            <p class="co-titre-champ">Jours de la semaine</p>
+                            <div class="co-semaine-jours">
+                                {% for nom, titre in champs_jours %}
+                                    <button type="button" data-jours="{{ nom }}" title="Sélectionner ou désélectionner tous les jours">{{ titre }}</button>
+                                    {% for code, label in jours_semaine %}
+                                        <label class="co-jour-bascule">
+                                            <input type="checkbox" class="sr-only" name="{{ nom }}" value="{{ code }}" {% if code < "5" %}checked{% endif %} aria-label="{{ titre }}, jour {{ forloop.counter }}">
+                                            <span aria-hidden="true">{{ label }}</span>
+                                        </label>
+                                    {% endfor %}
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <div class="co-bloc">
+                            <label for="id_frequence_type">Fréquence</label>
+                            <select class="custom-select" name="frequence_type" id="id_frequence_type">
+                                {% for code, label in form_lot.fields.frequence_type.choices %}<option value="{{ code }}">{{ label }}</option>{% endfor %}
+                            </select>
+                        </div>
+                        <div class="custom-control custom-checkbox">
+                            <input type="checkbox" class="custom-control-input" id="lot_inclure_feries" name="inclure_feries">
+                            <label class="custom-control-label" for="lot_inclure_feries">Inclure les jours fériés</label>
+                        </div>
+                    </div>
+
+                    {# Aperçu #}
+                    <div class="co-apercu" id="lot_apercu" aria-live="polite"></div>
+                </div>
+            </section>
+
+            <div class="co-pied">
+                <span id="lot_resume"></span>
+                <button type="button" class="btn btn-default" id="lot_precedent"><i class="fa fa-chevron-left margin-r-5"></i> Précédent</button>
+                <button type="submit" class="btn btn-primary" id="lot_suivant">Suivant <i class="fa fa-chevron-right"></i></button>
+                <button type="button" class="btn btn-primary" id="lot_appliquer" disabled><i class="fa fa-check margin-r-5"></i> <span>Appliquer</span></button>
+                <button type="button" class="btn btn-danger" data-dismiss="modal"><i class="fa fa-ban margin-r-5"></i> Annuler</button>
+            </div>
+        </form>
+    {% endblock %}
+{% endembed %}

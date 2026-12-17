@@ -747,6 +747,7 @@ urlpatterns = [
     path('parametrage/activites/unites_conso/liste/deplacer_lignes', secure_ajax(activites_unites_conso.Deplacer.as_view()), name='ajax_deplacer_lignes_activites_unites_conso'),
     path('parametrage/activites/unites_remplissage/liste/deplacer_lignes', secure_ajax(activites_unites_remplissage.Deplacer.as_view()), name='ajax_deplacer_lignes_activites_unites_remplissage'),
     path('parametrage/get_calendrier_annuel_ouvertures', secure_ajax(activites_calendrier.Get_calendrier_annuel_ouvertures), name='ajax_get_calendrier_annuel_ouvertures'),
+    path('parametrage/get_detail_date_ouvertures', secure_ajax(activites_calendrier.Get_detail_date_ouvertures), name='ajax_get_detail_date_ouvertures'),
     path('parametrage/get_calendrier_ouvertures', secure_ajax(activites_ouvertures.Get_calendrier_ouvertures), name='ajax_get_calendrier_ouvertures'),
     path('parametrage/activites/tarifs/tester_formule', secure_ajax(activites_tarifs_formule.Tester_formule), name='ajax_tester_formule_tarif'),
     path('parametrage/traitement_lot_ouvertures', secure_ajax(activites_ouvertures.Traitement_lot_ouvertures), name='ajax_traitement_lot_ouvertures'),

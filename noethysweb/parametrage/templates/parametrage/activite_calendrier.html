@@ -1,18 +1,11 @@
 {% extends "parametrage/activite_edit.html" %}
-{% load crispy_forms_tags %}
 {% load static %}
 {% load embed %}
 
 {% block styles %}
     {{ block.super }}
-    <link rel="stylesheet" type="text/css" href="{% static 'lib/js-year-calendar/js-year-calendar.min.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/calendrier_ouvertures.css' %}">
 {% endblock styles %}
-
-{% block scripts %}
-    {{ block.super }}
-    <script type="text/javascript" src="{% static 'lib/js-year-calendar/js-year-calendar.min.js' %}"></script>
-    <script type="text/javascript" src="{% static 'lib/js-year-calendar/js-year-calendar.fr.js' %}"></script>
-{% endblock scripts %}
 
 {% block detail_activite %}
     <div class="col-md-9">
@@ -23,98 +16,87 @@
 
             {% block box_contenu %}
 
-                {# Boutons de liste #}
-                <div class="btn-group">
-                    {% for bouton in boutons_liste %}
-                        <a class="{{ bouton.classe }}" href="{{ bouton.href }}"><i class="{{ bouton.icone }} margin-r-5"></i> {{ bouton.label }}</a>
-                    {% endfor %}
+                <div class="co-app" id="co_consultation">
+                    {% csrf_token %}
+
+                    <h2 class="co-titre-impression">{{ activite.nom }}</h2>
+
+                    {# Commandes #}
+                    <div class="co-non-imprime">
+                        <a class="btn btn-success" href="{% url 'activites_ouvertures' idactivite=idactivite %}"><i class="fa fa-pencil margin-r-5"></i> Modifier</a>
+                        <a class="btn btn-default" href="{% url 'activites_ouvertures' idactivite=idactivite %}?lot=OUVRIR"><i class="fa fa-magic margin-r-5"></i> Saisie par lot</a>
+                        <button type="button" class="btn btn-default" id="co_imprimer"><i class="fa fa-print margin-r-5"></i> Imprimer</button>
+                    </div>
+
+                    {# Filtres #}
+                    <div class="co-filtres">
+                        <div class="co-champ-annee">
+                            <label id="co_label_annee">Année</label>
+                            <div class="co-annee-choix" role="group" aria-labelledby="co_label_annee">
+                                <div class="co-segment" id="co_type_annee">
+                                    <button type="button" data-valeur="civile">Civile</button>
+                                    <button type="button" data-valeur="scolaire">Scolaire</button>
+                                </div>
+                                <div class="co-fleches">
+                                    <button type="button" data-sens="-1" title="Année précédente" aria-label="Année précédente"><i class="fa fa-chevron-left" aria-hidden="true"></i></button>
+                                    <span id="co_valeur_annee" aria-live="polite"></span>
+                                    <button type="button" data-sens="1" title="Année suivante" aria-label="Année suivante"><i class="fa fa-chevron-right" aria-hidden="true"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <label for="co_groupe">Groupe</label>
+                            <select class="custom-select" id="co_groupe">
+                                <option value="">Tous les groupes</option>
+                                {% for groupe in structure.groupes %}<option value="{{ groupe.pk }}">{{ groupe.nom }}</option>{% endfor %}
+                            </select>
+                        </div>
+                        <div>
+                            <label for="co_unite">Unité</label>
+                            <select class="custom-select" id="co_unite">
+                                <option value="">Toutes les unités</option>
+                                {% for unite in structure.unites %}<option value="{{ unite.pk }}">{{ unite.nom }}</option>{% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="co-stats" id="co_stats"></div>
+                    <div class="co-alertes co-non-imprime" id="co_alertes" hidden></div>
+                    <div class="co-annee" id="co_annee"><div class="co-attente"><i class="fa fa-refresh fa-spin margin-r-5"></i> Chargement du calendrier...</div></div>
+
+                    <div class="co-legende">
+                        <span><i class="co-pastille co-ouvert"></i>Ouvert</span>
+                        <span title="Le seuil d'alerte est défini dans chaque unité de remplissage"><i class="co-pastille co-presque"></i>Dernières places (seuil d'alerte atteint)</span>
+                        <span><i class="co-pastille co-complet"></i>Complet (au moins un groupe)</span>
+                        <span title="Nombre de places illimité pour au moins un groupe alors qu'une capacité est définie à d'autres dates"><i class="co-pastille co-sans_capacite"></i>Capacité manquante</span>
+                        <span><i class="co-pastille co-vacance co-en-vacances"></i>Vacances</span>
+                        <span><i class="co-pastille co-weekend"></i>Week-end</span>
+                        <span><i class="co-pastille co-ferie"></i>Férié</span>
+                    </div>
                 </div>
 
-                {# Arborescence des ouvertures #}
-                <script>
-                    var contenu_table = JSON.parse('{{ liste_lignes|escapejs }}');
-                    var tree_state = "collapsed";
-                    var affiche_pagination = false;
-                </script>
-
-                <table
-                    id="table"
-                    data-tree-show-field='col0'
-                    data-pagination='false'
-                >
-                    <thead>
-                        <tr>
-                            {% for colonne in liste_colonnes %}
-                                <th
-                                    data-field="col{{ forloop.counter0 }}"
-                                    data-halign="center"
-                                    {% if forloop.counter0 > 0 %}
-                                        data-align="center"
-                                    {% else %}
-                                        data-align="left"
-                                    {% endif %}
-                                class="collapsed">{{ colonne }}</th>
-                            {% endfor %}
-                        </tr>
-                    </thead>
-                </table>
-
-                {% include 'core/widgets/bootstrap-table.html' %}
-
-                {# Calendrier annuel #}
-                <div class="mt-4">
-                    <div id="calendar" style="padding: 0px"></div>
+                {# Nombre de dates par unité #}
+                <div class="mt-4 co-non-imprime">
+                    <h3 style="font-size: 16px; font-weight: 700;">Nombre de dates ouvertes par mois</h3>
                     <script>
-                        let calendar = new Calendar('#calendar', {
-                            language: 'fr',
-                            style: 'custom',
-                            dataSource: [],
-                            customDataSourceRenderer: function(element, date, events) {
-                                for (var event of events) {
-                                    $(element).css('border-radius', '0px');
-                                    $(element).css('background-color', event.color);
-                                    if (event.consommations === 1) {
-                                        $(element).css('color', 'red');
-                                    };
-                                };
-                            },
-                            yearChanged: function(e) {
-                                e.preventRendering = true;
-                                $.ajax({
-                                    method: "POST",
-                                    url: "{% url 'ajax_get_calendrier_annuel_ouvertures' %}",
-                                    data: {
-                                        annee: e.currentYear,
-                                        idactivite: {{ idactivite }},
-                                        csrfmiddlewaretoken: '{{ csrf_token }}',
-                                    },
-                                    success: function(data) {
-                                        var events = [];
-                                        for (var i = 0; i < data.length; i++) {
-                                            events.push({
-                                                name: data[i].name,
-                                                startDate: new Date(data[i].debut[0], data[i].debut[1], data[i].debut[2]),
-                                                endDate: new Date(data[i].fin[0], data[i].fin[1], data[i].fin[2]),
-                                                color: data[i].color,
-                                                ouvert: data[i].ouvert,
-                                                consommations: data[i].consommations,
-                                            });
-                                        }
-                                        e.calendar.setDataSource(events);
-                                    }
-                                });
-                            },
-                        })
+                        var contenu_table = JSON.parse('{{ liste_lignes|escapejs }}');
+                        var tree_state = "collapsed";
+                        var affiche_pagination = false;
                     </script>
+                    <table id="table" data-tree-show-field='col0' data-pagination='false'>
+                        <thead>
+                            <tr>
+                                {% for colonne in liste_colonnes %}
+                                    <th data-field="col{{ forloop.counter0 }}" data-halign="center" data-align="{% if forloop.first %}left{% else %}center{% endif %}" class="collapsed">{{ colonne }}</th>
+                                {% endfor %}
+                            </tr>
+                        </thead>
+                    </table>
+                    {% include 'core/widgets/bootstrap-table.html' %}
                 </div>
 
-                {# Légende du calendrier annuel #}
-                <div class="mt-3">
-                    <span class="mr-3"><i class="fa fa-square margin-r-5" style="color: #eaeaea;"></i> Férié</span>
-                    <span class="mr-3"><i class="fa fa-square margin-r-5" style="color: #faffc9;"></i> Vacances</span>
-                    <span class="mr-3"><i class="fa fa-square margin-r-5" style="color: #a5c3d4;"></i> Ouvert</span>
-                    <span><i class="fa fa-square margin-r-5" style="color: red;"></i> Consommations existantes</span>
-                </div>
+                {{ donnees|json_script:"co_donnees" }}
+                <script src="{% static 'js/calendrier_activite.js' %}"></script>
 
             {% endblock %}
 

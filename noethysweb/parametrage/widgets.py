@@ -7,23 +7,6 @@ from django.template import loader
 from django.utils.safestring import mark_safe
 
 
-class CalendrierOuvertures(Widget):
-    template_name = 'parametrage/widgets/calendrier_ouvertures.html'
-
-    def get_context(self, name, value, attrs=None):
-        context = dict(self.attrs.items())
-        if attrs is not None:
-            context.update(attrs)
-        context['name'] = name
-        if value is not None:
-            context['value'] = value
-        return context
-
-    def render(self, name, value, attrs=None, renderer=None):
-        context = self.get_context(name, value, attrs)
-        return mark_safe(loader.render_to_string(self.template_name, context))
-
-
 class ParametresTarifs(Widget):
     template_name = 'parametrage/widgets/parametres_tarifs.html'
 
