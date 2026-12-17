@@ -1,0 +1,97 @@
+{% extends "parametrage/activite.html" %}
+{% load static %}
+{% load embed %}
+
+{% block styles %}
+    {{ block.super }}
+    {{ form.media.css }}
+    <link rel="stylesheet" type="text/css" href="{% static 'css/calendrier_ouvertures.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/periodes_reservation.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/tarifs_activite.css' %}">
+{% endblock styles %}
+
+{% block detail_activite %}
+    <div class="col-md-9">
+        {% embed 'core/box.html' %}
+            {% block box_theme %}card-outline card-lightblue{% endblock %}
+            {% block box_titre %}{{ box_titre }}{% endblock %}
+            {% block box_introduction %}{{ box_introduction|safe }}{% endblock %}
+
+            {% block box_contenu %}
+                {{ form.media.js }}
+                <form method="post" class="co-app" id="ta_evolution" autocomplete="off">
+                    {% csrf_token %}
+                    <input type="hidden" name="saisie" id="ta_saisie">
+
+                    <div class="ta-commandes">
+                        <button type="submit" class="btn btn-primary" id="ta_creer" disabled><i class="fa fa-check margin-r-5"></i> <span>Créer les nouveaux tarifs</span></button>
+                        <a class="btn btn-danger" href="{% url 'activites_tarifs_liste' idactivite=idactivite %}"><i class="fa fa-ban margin-r-5"></i> Annuler</a>
+                    </div>
+
+                    {% if tarif_indisponible %}
+                        <div class="co-alertes"><i class="fa fa-exclamation-triangle margin-r-5" aria-hidden="true"></i> Le tarif demandé ne peut pas évoluer automatiquement : il n'est plus en vigueur ou son type ne le permet pas.</div>
+                    {% endif %}
+                    {% if tarifs %}
+                        <div class="ta-parametres">
+                            <div class="ta-param-date"><label for="id_date">À partir du</label>{{ form.date }}</div>
+                            <div><label for="ta_mode">Évolution</label>
+                                <select class="custom-select" id="ta_mode"><option value="POURCENTAGE">En pourcentage</option><option value="MONTANT">En montant fixe</option></select>
+                            </div>
+                            <div><label for="ta_valeur">Valeur</label>
+                                <div class="input-group"><input type="text" inputmode="decimal" class="form-control" id="ta_valeur" value="0"><div class="input-group-append"><span class="input-group-text" id="ta_unite">%</span></div></div>
+                            </div>
+                            <div><label for="ta_arrondi">Arrondi</label>
+                                <select class="custom-select" id="ta_arrondi"><option value="0.01">Au centime</option><option value="0.05" selected>Aux 5 centimes</option><option value="0.1">Aux 10 centimes</option><option value="0.5">Aux 50 centimes</option></select>
+                            </div>
+                            <p>Une valeur négative applique une baisse. Les montants à 0 ne changent pas. Les montants saisis au millième (0,035 € par exemple) sont arrondis au millième.</p>
+                        </div>
+
+                        <table class="ta-evolution">
+                            <thead>
+                                <tr>
+                                    <th class="ta-case"><input type="checkbox" id="ta_tout" aria-label="Tout cocher ou décocher"></th>
+                                    <th>Tarif</th><th class="ta-nombre">Actuel</th><th class="ta-nombre">Nouveau</th><th class="ta-nombre">Écart</th>
+                                </tr>
+                            </thead>
+                            {% for tarif in tarifs %}
+                                <tbody data-tarif="{{ tarif.pk }}" data-debut="{{ tarif.date_debut|date:'Y-m-d' }}">
+                                    <tr class="ta-titre">
+                                        <td class="ta-case"><input type="checkbox" id="ta_tarif_{{ tarif.pk }}" {% if tarif.coche %}checked{% endif %}></td>
+                                        <td colspan="4">
+                                            <label for="ta_tarif_{{ tarif.pk }}">{{ tarif.nom_tarif.nom }}</label>
+                                            {% for categorie in tarif.categories %}<span class="ta-puce">{{ categorie.nom }}</span> {% endfor %}
+                                            <small>{{ tarif.dates }}{% if tarif.description %} - {{ tarif.description }}{% endif %}{% for icone, titre, texte in tarif.conditions %} - {{ texte }}{% endfor %}</small>
+                                            {% for avertissement in tarif.avertissements %}<span class="pr-etat pr-etat-consultation">{{ avertissement }}</span> {% endfor %}
+                                            <span class="pr-etat ta-indisponible" hidden>Commence à la date choisie ou après</span>
+                                        </td>
+                                    </tr>
+                                    {% for montant in tarif.montants_evolution %}
+                                        <tr data-cle="{{ montant.cle }}" data-valeur="{{ montant.valeur }}">
+                                            <td></td>
+                                            <td>{{ montant.label }}</td>
+                                            <td class="ta-nombre">{{ montant.texte }} €</td>
+                                            <td class="ta-nombre"><input type="text" inputmode="decimal" class="form-control form-control-sm" aria-label="Nouveau montant - {{ tarif.nom_tarif.nom }} - {{ montant.label }}"> €</td>
+                                            <td class="ta-nombre ta-ecart"></td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            {% endfor %}
+                        </table>
+                    {% else %}
+                        <div class="co-vide">Aucun tarif en vigueur ne peut évoluer automatiquement.</div>
+                    {% endif %}
+
+                    {% if exclus %}
+                        <div class="ta-exclus">
+                            <b>Tarifs non proposés</b>
+                            <ul>{% for motif, noms in exclus.items %}<li>{{ noms|join:", " }} ({{ motif }})</li>{% endfor %}</ul>
+                        </div>
+                    {% endif %}
+                </form>
+
+                {{ saisie|json_script:"ta_saisie_initiale" }}
+                <script src="{% static 'js/tarifs_evolution.js' %}"></script>
+            {% endblock %}
+        {% endembed %}
+    </div>
+{% endblock %}

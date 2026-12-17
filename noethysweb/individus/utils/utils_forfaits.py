@@ -40,7 +40,7 @@ class Forfaits():
             dict_activites[ouverture.activite_id].ouvertures.append(ouverture)
 
         # Recherche des tarifs
-        dict_tarifs = {tarif.pk: tarif for tarif in Tarif.objects.select_related("nom_tarif").prefetch_related("categories_tarifs", "groupes", "cotisations").filter(activite__in=self.selection_activites, type="FORFAIT", forfait_saisie_manuelle=self.saisie_manuelle, forfait_saisie_auto=self.saisie_auto)}
+        dict_tarifs = {tarif.pk: tarif for tarif in Tarif.objects.select_related("nom_tarif").prefetch_related("categories_tarifs", "groupes", "cotisations", "caisses").filter(activite__in=self.selection_activites, type="FORFAIT", forfait_saisie_manuelle=self.saisie_manuelle, forfait_saisie_auto=self.saisie_auto)}
 
         # Recherche les combinaisons d'unités
         for combi_tarif in CombiTarif.objects.prefetch_related('unites').filter(tarif__activite__in=self.selection_activites):
@@ -115,7 +115,7 @@ class Forfaits():
 
         # Importation des inscriptions
         dict_inscriptions = {}
-        for inscription in Inscription.objects.select_related("categorie_tarif", "groupe", "individu").filter(famille=self.selection_famille, activite__in=self.selection_activites, individu__in=self.selection_individus):
+        for inscription in Inscription.objects.select_related("categorie_tarif", "groupe", "individu", "famille").filter(famille=self.selection_famille, activite__in=self.selection_activites, individu__in=self.selection_individus):
             key = (inscription.individu_id, inscription.activite_id)
             if key not in dict_inscriptions: dict_inscriptions[key] = []
             dict_inscriptions[key].append(inscription)
@@ -143,6 +143,12 @@ class Forfaits():
                             date_reference_age = tarif.date_debut_forfait or activite.date_debut
                             if not tarif.Verifie_age(date_naiss=inscription.individu.date_naiss, date=date_reference_age):
                                 continue
+                        if False not in conditions and tarif.caisses.all() and inscription.famille.caisse_id not in [caisse.pk for caisse in tarif.caisses.all()]:
+                            # A l'inscription, seule une caisse non renseignée est signalée : un forfait prévu pour une autre caisse est un cas normal
+                            if not mode_inscription or not inscription.famille.caisse_id:
+                                messages.add_message(self.request, messages.WARNING, "Le forfait '%s' n'a pas été appliqué à %s car il est réservé aux familles dépendant de certaines caisses (%s)%s." % (
+                                    tarif.nom_tarif.nom, inscription.individu.prenom or inscription.individu.nom, ", ".join([caisse.nom for caisse in tarif.caisses.all()]), "" if inscription.famille.caisse_id else " et la caisse de la famille n'est pas renseignée"))
+                            continue
                         if False not in conditions and tarif.cotisations.all():
                             # Adhésion vérifiée à la date de début du forfait, ou à la date du jour si l'activité a déjà commencé
                             date_reference_cotisation = tarif.date_debut_forfait or max(activite.date_debut or datetime.date.today(), datetime.date.today())

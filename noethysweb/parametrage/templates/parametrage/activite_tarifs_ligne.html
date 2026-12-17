@@ -11,6 +11,7 @@
         <a class="btn btn-default btn-sm" href="{% url 'activites_tarifs_modifier' idactivite=idactivite categorie=nom.pk pk=tarif.pk %}"><i class="fa fa-pencil margin-r-5"></i> Modifier</a>
         <button type="button" class="btn btn-default btn-sm dropdown-toggle dropdown-toggle-split" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-label="Autres actions"></button>
         <div class="dropdown-menu dropdown-menu-right">
+            {% if tarif.etat != "ancien" %}{% if tarif.type == "JOURN" or tarif.type == "CREDIT" %}<a class="dropdown-item" href="{% url 'activites_tarifs_evolution' idactivite=idactivite %}?tarif={{ tarif.pk }}"><i class="fa fa-line-chart fa-fw margin-r-5"></i> Faire évoluer</a>{% endif %}{% endif %}
             <a class="dropdown-item" href="{% url 'activites_tarifs_dupliquer' idactivite=idactivite categorie=nom.pk pk=tarif.pk %}"><i class="fa fa-copy fa-fw margin-r-5"></i> Dupliquer</a>
             <a class="dropdown-item" href="{% url 'activites_tarifs_supprimer' idactivite=idactivite categorie=nom.pk pk=tarif.pk %}"><i class="fa fa-times fa-fw margin-r-5"></i> Supprimer</a>
         </div>

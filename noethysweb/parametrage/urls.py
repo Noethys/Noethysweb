@@ -28,7 +28,7 @@ from parametrage.views import organisateur, structures, \
     types_contrats_collaborateurs, valeurs_defaut_collaborateurs, types_qualifications_collaborateurs, types_pieces_collaborateurs, types_evenements_collaborateurs, types_postes_collaborateurs, affectations_collaborateurs, \
     modeles_plannings_collaborateurs, groupes_collaborateurs, profils_reglementaires_collaborateurs, types_conges_collaborateurs, modeles_aides, transports, compagnies, lignes, lieux, arrets, modeles_impressions, \
     modeles_word, releves_bancaires, sondages, achats_categories, achats_fournisseurs, modeles_commandes, modeles_commandes_colonnes, \
-    activites_evenements_categories, activites_import_export, api_particulier, activites_controle_ia, activites_tarifs_formule, activites_evenements_import, modeles_documents_import_export, \
+    activites_evenements_categories, activites_import_export, api_particulier, activites_controle_ia, activites_tarifs_formule, activites_tarifs_evolution, activites_evenements_import, modeles_documents_import_export, \
     double_authentification, page_connexion
 
 
@@ -136,6 +136,7 @@ urlpatterns = [
     path('parametrage/activites/noms_tarifs/modifier/<int:idactivite>/<int:pk>', activites_noms_tarifs.Modifier.as_view(), name='activites_noms_tarifs_modifier'),
     path('parametrage/activites/noms_tarifs/supprimer/<int:idactivite>/<int:pk>', activites_noms_tarifs.Supprimer.as_view(), name='activites_noms_tarifs_supprimer'),
 
+    path('parametrage/activites/tarifs/evolution/<int:idactivite>', activites_tarifs_evolution.View.as_view(), name='activites_tarifs_evolution'),
     path('parametrage/activites/tarifs/liste/<int:idactivite>', activites_tarifs.Vue_ensemble.as_view(), name='activites_tarifs_liste'),
     path('parametrage/activites/tarifs/liste/<int:idactivite>/<int:categorie>', activites_tarifs.Liste.as_view(), name='activites_tarifs_liste'),
     path('parametrage/activites/tarifs/ajouter/<int:idactivite>/<int:categorie>', activites_tarifs.Ajouter.as_view(), name='activites_tarifs_ajouter'),

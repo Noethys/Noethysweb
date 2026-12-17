@@ -15,10 +15,9 @@ from core.utils import utils_historique
 from core.models import Tarif, Activite, TarifLigne, CombiTarif, NomTarif, CategorieTarif, Prestation, LISTE_METHODES_TARIFS, DICT_COLONNES_TARIFS
 from parametrage.forms.activites_noms_tarifs import Formulaire as Formulaire_nom_tarif
 from parametrage.forms.activites_tarifs import Formulaire, FORMSET_UNITES_JOURN, FORMSET_UNITES_FORFAIT, FORMSET_UNITES_CREDIT
-from parametrage.utils import utils_vue_tarifs
+from parametrage.utils import utils_evolution_tarifs, utils_vue_tarifs
 from django.db import models
 from django.db.models import Count, Q
-from copy import deepcopy
 import decimal
 
 
@@ -88,7 +87,7 @@ class Vue_ensemble(Page, TemplateView):
     def get_context_data(self, **kwargs):
         context = super(Vue_ensemble, self).get_context_data(**kwargs)
         vue = utils_vue_tarifs.Vue(idactivite=self.Get_idactivite())
-        context["box_introduction"] = "Voici les tarifs de l'activité, regroupés par nom de tarif. <b>Important</b> : en cas de changement de prix, créez un nouveau tarif à partir de la date de changement (Dupliquer) au lieu de modifier le tarif existant. " \
+        context["box_introduction"] = "Voici les tarifs de l'activité, regroupés par nom de tarif. <b>Important</b> : en cas de changement de prix, utilisez <b>Faire évoluer les tarifs</b> au lieu de modifier les tarifs existants. " \
                                       "Si des prestations existent déjà sur la période, lancez ensuite un recalcul depuis le menu Facturation > Recalculer des prestations."
         context["noms_tarifs"] = vue.Get_noms()
         context["conflits"] = vue.Get_conflits()
@@ -194,6 +193,8 @@ class ClasseCommune(Page):
         # Prestations générées par ce tarif
         if self.object and self.object.pk:
             context_data["utilisation"] = Prestation.objects.filter(tarif=self.object).aggregate(nbre=Count("pk"), nbre_facturees=Count("facture"))
+            if self.object.type in ("JOURN", "CREDIT"):
+                context_data["url_evolution"] = "%s?tarif=%d" % (reverse("activites_tarifs_evolution", args=[self.Get_idactivite()]), self.object.pk)
             context_data["url_duplication"] = reverse(self.url_dupliquer, args=[self.Get_idactivite(), self.kwargs.get("evenement") or self.object.nom_tarif_id, self.object.pk])
 
         # Champs en erreur : permet de signaler les onglets concernés
@@ -317,30 +318,8 @@ class Dupliquer(Page, crud.Dupliquer):
         # Récupération du tarif à dupliquer
         tarif = self.model.objects.get(pk=kwargs.get("pk", None))
 
-        # Duplication du tarif
-        nouveau_tarif = deepcopy(tarif)
-        nouveau_tarif.pk = None
-        nouveau_tarif.description = "Copie du tarif ID%d" % tarif.pk
-        nouveau_tarif.save()
-        nouveau_tarif.categories_tarifs.set(tarif.categories_tarifs.all())
-        nouveau_tarif.groupes.set(tarif.groupes.all())
-        nouveau_tarif.cotisations.set(tarif.cotisations.all())
-        nouveau_tarif.caisses.set(tarif.caisses.all())
-
-        # Duplication des combinaisons de tarifs
-        for combi in CombiTarif.objects.filter(tarif=tarif):
-            nouvelle_combi = deepcopy(combi)
-            nouvelle_combi.pk = None
-            nouvelle_combi.tarif = nouveau_tarif
-            nouvelle_combi.save()
-            nouvelle_combi.unites.set(combi.unites.all())
-
-        # Duplication des lignes de tarifs
-        for ligne in TarifLigne.objects.filter(tarif=tarif):
-            nouvelle_ligne = deepcopy(ligne)
-            nouvelle_ligne.pk = None
-            nouvelle_ligne.tarif = nouveau_tarif
-            nouvelle_ligne.save()
+        # Duplication du tarif, des combinaisons d'unités et des lignes
+        nouveau_tarif = utils_evolution_tarifs.Dupliquer_tarif(tarif, valeurs={"description": "Copie du tarif ID%d" % tarif.pk})
 
         # Redirection vers l'objet dupliqué
         if "dupliquer_ouvrir" in request.POST:

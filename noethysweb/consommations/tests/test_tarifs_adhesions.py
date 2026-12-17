@@ -8,7 +8,7 @@ import datetime, io
 from django.contrib.messages.storage.fallback import FallbackStorage
 from django.core.management import call_command
 from django.test import RequestFactory
-from core.models import CombiTarif, Cotisation, Facture, Famille, Individu, Prestation, TypeCotisation, UniteCotisation
+from core.models import Caisse, CombiTarif, Cotisation, Facture, Famille, Individu, Prestation, Regime, TypeCotisation, UniteCotisation
 from consommations.tests.test_fonctions_avancees import Base, D1, D2
 from individus.utils.utils_forfaits import Forfaits
 
@@ -109,6 +109,24 @@ class Gestion(Scenarios, Base):
         self.Adherer("famille")
         self.Appliquer_forfait()
         self.assertEqual(self.montants(), [100.0])
+
+    def test_forfait_date_caisse(self):
+        """ La condition de caisse s'applique aussi aux forfaits datés """
+        caf, msa = [Caisse.objects.create(nom=nom, regime=Regime.objects.get_or_create(nom=nom)[0]) for nom in ("CAF", "MSA")]
+        for nom, montant, caisse in (("Séjour CAF", 100, caf), ("Séjour MSA", 120, msa), ("Assurance", 10, None)):
+            tarif = self.tarif(nom, [self.journee], montant, type_tarif="FORFAIT", forfait_saisie_auto=True)
+            CombiTarif.objects.filter(tarif=tarif).delete()
+            if caisse:
+                tarif.caisses.add(caisse)
+        messages = " ".join(self.Appliquer_forfait())
+        self.assertEqual(self.montants(), [10.0])
+        self.assertIn("la caisse de la famille n'est pas renseignée", messages)
+        Prestation.objects.all().delete()
+        self.famille.caisse = msa
+        self.famille.save()
+        messages = " ".join(self.Appliquer_forfait())
+        self.assertEqual(self.montants(), [10.0, 120.0])
+        self.assertNotIn("n'a pas été appliqué", messages)
 
     def test_commande_controle(self):
         def Controler():

@@ -7,8 +7,9 @@ from django.urls import reverse_lazy, reverse
 from core.views.mydatatableview import MyDatatable, columns, helpers, Deplacer_lignes
 from core.views import crud
 from parametrage.views.activites import Onglet
-from core.models import NomTarif, Activite
+from core.models import NomTarif, Activite, Tarif
 from parametrage.forms.activites_noms_tarifs import Formulaire
+from django.contrib import messages
 from django.db.models import Q
 
 
@@ -85,3 +86,15 @@ class Modifier(Page, crud.Modifier):
 
 class Supprimer(Page, crud.Supprimer):
     template_name = "parametrage/activite_delete.html"
+
+    def Check_protections(self, objet=None):
+        """ Les tarifs avancés des évènements sont rattachés à un nom de tarif : sa suppression entraînerait la leur """
+        nbre = Tarif.objects.filter(nom_tarif=objet, type="EVENEMENT").count()
+        return ["%d tarif%s avancé%s d'évènement utilise%s ce nom de tarif. Vous pouvez le renommer" % (nbre, *(("s", "s", "nt") if nbre > 1 else ("", "", "")))] if nbre else []
+
+    def Avant_suppression(self, objet=None):
+        protections = self.Check_protections(objet=objet)
+        if protections:
+            messages.add_message(self.request, messages.ERROR, "La suppression est impossible : %s" % protections[0])
+            return False
+        return True

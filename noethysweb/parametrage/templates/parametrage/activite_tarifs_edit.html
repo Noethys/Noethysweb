@@ -23,7 +23,7 @@
                     <div class="co-app">
                         <div class="co-alertes ta-utilisation">
                             <i class="fa fa-info-circle margin-r-5" aria-hidden="true"></i> Ce tarif est utilisé par <b>{{ utilisation.nbre }} prestation{{ utilisation.nbre|pluralize }}</b>{% if utilisation.nbre_facturees %}, dont {{ utilisation.nbre_facturees }} facturée{{ utilisation.nbre_facturees|pluralize }}{% endif %}.
-                            Pour un changement de prix, <a href="{{ url_duplication }}">dupliquez-le</a> avec une nouvelle date de début. Si vous modifiez ce tarif, pensez à <a href="{% url 'recalculer_prestations' %}">recalculer les prestations</a>.
+                            Pour un changement de prix, {% if url_evolution %}<a href="{{ url_evolution }}">faites-le évoluer</a> à partir d'une nouvelle date.{% else %}<a href="{{ url_duplication }}">dupliquez-le</a> avec une nouvelle date de début.{% endif %} Si vous modifiez ce tarif, pensez à <a href="{% url 'recalculer_prestations' %}">recalculer les prestations</a>.
                         </div>
                     </div>
                 {% endif %}

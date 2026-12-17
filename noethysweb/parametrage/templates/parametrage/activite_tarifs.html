@@ -31,6 +31,7 @@
                                 </div>
                             </div>
                         {% endif %}
+                        {% if noms_tarifs %}<a class="btn btn-default" href="{% url 'activites_tarifs_evolution' idactivite=idactivite %}"><i class="fa fa-line-chart margin-r-5"></i> Faire évoluer les tarifs</a>{% endif %}
                         <button type="button" class="btn {% if noms_tarifs %}btn-default{% else %}btn-success{% endif %}" data-nom-tarif=""><i class="fa fa-plus margin-r-5"></i> Nouveau nom de tarif</button>
                         {% if noms_tarifs %}
                             <a class="btn btn-default" href="{% url 'activites_tarifs_liste' idactivite=idactivite categorie=noms_tarifs.0.pk %}"><i class="fa fa-table margin-r-5"></i> Affichage en tableau</a>

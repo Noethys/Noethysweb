@@ -183,7 +183,7 @@ class Vue():
         fin = datetime.date(2999, 1, 1)
         if max(tarif1.date_debut, tarif2.date_debut) > min(tarif1.date_fin or fin, tarif2.date_fin or fin):
             return False
-        if not set(tarif1.etats or []) & set(tarif2.etats or []):
+        if tarif1.type == "JOURN" and not set(tarif1.etats or []) & set(tarif2.etats or []):
             return False
         # Un tarif réservé à des adhérents est prioritaire sur le tarif général de même date
         if {cotisation.pk for cotisation in tarif1.cotisations.all()} != {cotisation.pk for cotisation in tarif2.cotisations.all()}:
