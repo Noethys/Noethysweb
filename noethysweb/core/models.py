@@ -3357,7 +3357,24 @@ class PortailPeriode(models.Model):
 
     def Is_active_today(self):
         """ Vérifie si la période est active ce jour """
-        return self.affichage == "TOUJOURS" or (datetime.datetime.now() >= self.affichage_date_debut and datetime.datetime.now() <= self.affichage_date_fin)
+        if self.affichage == "TOUJOURS":
+            return True
+        if self.affichage != "PERIODE" or not self.affichage_date_debut or not self.affichage_date_fin:
+            return False
+        return self.affichage_date_debut <= datetime.datetime.now() <= self.affichage_date_fin
+
+    def Get_etat(self):
+        """ Etat actuel de la période sur le portail : MASQUEE, AVENIR, TERMINEE, PASSEE, CONSULTATION ou OUVERTE """
+        maintenant = datetime.datetime.now()
+        if not self.Is_active_today():
+            if self.affichage != "PERIODE" or not self.affichage_date_debut or not self.affichage_date_fin:
+                return "MASQUEE"
+            return "AVENIR" if maintenant < self.affichage_date_debut else "TERMINEE"
+        if self.date_fin < maintenant.date():
+            return "PASSEE"
+        if self.mode_consultation and (not self.mode_consultation_date or maintenant > self.mode_consultation_date):
+            return "CONSULTATION"
+        return "OUVERTE"
 
     def Is_famille_authorized(self, famille=None):
         """ Vérifie si une famille est autorisée à accéder à cette période """

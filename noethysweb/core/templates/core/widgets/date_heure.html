@@ -1,0 +1,10 @@
+<div class="dh-champs">
+    <div class="dh-date">{{ html_date }}</div>
+    <div class="dh-heure">
+        <div class="input-group">
+            <div class="input-group-prepend"><span class="input-group-text" aria-hidden="true"><i class="fa fa-clock-o" aria-hidden="true"></i></span></div>
+            <input type="text" class="{{ class }}" name="{{ name }}_heure" id="{{ id }}_heure" value="{{ heure }}" data-defaut="{{ heure_defaut }}" maxlength="8"
+                   placeholder="Heure" aria-label="Heure" autocomplete="off" {% if disabled %}disabled{% endif %}>
+        </div>
+    </div>
+</div>

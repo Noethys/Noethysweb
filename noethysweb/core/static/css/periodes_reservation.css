@@ -1,0 +1,119 @@
+/*  Copyright (c) 2019-2026 Ivan LUCAS.
+    Noethysweb, application de gestion multi-activités.
+    Distribué sous licence GNU GPL.
+    Périodes de réservation d'une activité (liste et formulaire).
+    Complète calendrier_ouvertures.css (variables --co-*, .co-segment, .co-fleches et .co-alertes) */
+
+:root {
+    --pr-ouverte: #2f9e5b; --pr-ouverte-fond: #dff3e6; --pr-ouverte-texte: #17683a;
+    --pr-avenir: #3c8dbc; --pr-avenir-fond: #e0eef7; --pr-avenir-texte: #1b5a84;
+    --pr-consultation: #c77d12; --pr-consultation-fond: #fdeccf; --pr-consultation-texte: #7d4a00;
+    --pr-inactive: #8b959e; --pr-inactive-fond: #eceef0; --pr-inactive-texte: #4f5860;
+    --pr-discret: #5a6268; --pr-bordure: #dee2e6; --pr-vacances: #fffbe0; --pr-separation: #edf0f3; --pr-fond-dates: rgba(255, 255, 255, .88);
+}
+.dark-mode {
+    --pr-ouverte: #3fae6c; --pr-ouverte-fond: #1f4a31; --pr-ouverte-texte: #b5ecc9;
+    --pr-avenir: #5ba8d4; --pr-avenir-fond: #21455b; --pr-avenir-texte: #bfe2f5;
+    --pr-consultation: #e0a040; --pr-consultation-fond: #573d15; --pr-consultation-texte: #ffdda3;
+    --pr-inactive: #87919a; --pr-inactive-fond: #4b545c; --pr-inactive-texte: #e3e6e9;
+    --pr-discret: #c2c7cc; --pr-bordure: #56606a; --pr-vacances: #4b4c31; --pr-separation: #454d55; --pr-fond-dates: rgba(52, 58, 64, .88);
+}
+
+/* ---------------- Liste ---------------- */
+.pr-nom {font-weight: 600;}
+.pr-nom, .pr-detail {display: block;}
+.pr-detail {font-size: 12.5px; color: var(--pr-discret);}
+.pr-dates {white-space: nowrap;}
+.pr-option {display: inline-flex; align-items: center; gap: 5px; max-width: 220px; margin: 3px 3px 0 0; padding: 0 7px; border: 1px solid var(--pr-bordure); border-radius: 4px; font-size: 12.5px; color: var(--pr-discret);}
+.pr-option > span {overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
+.pr-etat {display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 20px; font-size: 13px; font-weight: 600; white-space: nowrap; background: var(--pr-inactive-fond); color: var(--pr-inactive-texte);}
+.pr-etat-ouverte {background: var(--pr-ouverte-fond); color: var(--pr-ouverte-texte);}
+.pr-etat-avenir {background: var(--pr-avenir-fond); color: var(--pr-avenir-texte);}
+.pr-etat-consultation {background: var(--pr-consultation-fond); color: var(--pr-consultation-texte);}
+
+/* ---------------- Frise ---------------- */
+.pr-cadre {border: 1px solid var(--co-bordure); border-radius: 5px; padding: 10px 14px 8px 14px; margin: 16px 0;}
+.pr-commandes {display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 8px;}
+.pr-commandes .co-segment, .pr-commandes .co-fleches {height: 34px;}
+.pr-ligne {display: flex; align-items: center; height: 27px; border-top: 1px solid var(--pr-separation);}
+.pr-ligne > .pr-ligne-nom {flex: none; width: 225px; padding: 0 8px 0 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; color: var(--co-discret);}
+/* Prioritaire sur la couleur des liens du thème (.accent-lightblue a:not(...)) */
+a.pr-ligne-nom {color: var(--co-discret) !important;}
+a.pr-ligne-nom:hover, a.pr-ligne-nom:focus-visible {color: var(--co-texte) !important;}
+.pr-ligne > a.pr-ligne-nom:hover {text-decoration: underline;}
+.pr-pastille {display: inline-block; width: 9px; height: 9px; margin-right: 8px; border-radius: 50%;}
+.pr-piste {position: relative; flex: 1; height: 100%; overflow: hidden;}
+.pr-piste i {position: absolute; top: 0; bottom: 0;}
+.pr-piste .pr-vacances {background: var(--pr-vacances);}
+.pr-piste .pr-mois + .pr-mois {border-left: 1px solid var(--pr-separation);}
+.pr-piste .pr-aujourdhui {width: 2px; background: var(--co-complet);}
+.pr-piste .pr-visible {top: 4px; bottom: auto; height: 18px; border-radius: 5px;}
+.pr-piste .pr-barre {top: 8px; bottom: auto; height: 10px; min-width: 3px; border-radius: 3px;}
+.pr-barre-ouverte {background: var(--pr-ouverte);}
+.pr-barre-avenir {background: var(--pr-avenir);}
+.pr-barre-consultation {background: var(--pr-consultation);}
+.pr-barre-terminee, .pr-barre-passee {background: var(--pr-inactive);}
+.pr-barre-masquee {background: var(--co-fond); border: 1px dashed var(--co-separation);}
+.pr-visible-ouverte {background: var(--pr-ouverte-fond);}
+.pr-visible-avenir {background: var(--pr-avenir-fond);}
+.pr-visible-consultation {background: var(--pr-consultation-fond);}
+.pr-visible-terminee, .pr-visible-passee, .pr-visible-masquee {background: var(--pr-inactive-fond);}
+.pr-dates-frise {position: absolute; top: 4px; padding: 0 4px; border-radius: 3px; background: var(--pr-fond-dates); color: var(--co-texte); font-size: 12px; font-weight: 600; line-height: 18px; white-space: nowrap; pointer-events: none;}
+.pr-entete {height: 22px; border-top: 0;}
+.pr-entete b {position: absolute; overflow: hidden; text-align: center; font-size: 12px; font-weight: 600; color: var(--co-discret);}
+.pr-entete b.pr-mois-actuel {color: var(--co-texte-complet);}
+.pr-legende {display: flex; flex-wrap: wrap; gap: 5px 14px; margin-top: 8px; font-size: 12px;}
+.pr-commandes .pr-legende {margin: 0 0 0 auto;}
+.pr-legende i {display: inline-block; width: 20px; height: 11px; margin-right: 5px; border-radius: 3px; vertical-align: -1px;}
+.pr-legende i.pr-vacances {background: var(--co-vacance); box-shadow: inset 0 0 0 1px var(--co-vacance-trait);}
+.pr-lien {margin-top: 6px; padding: 0; border: 0; background: none; color: var(--co-discret); font-size: 12.5px;}
+.pr-lien:hover {color: var(--co-texte); text-decoration: underline;}
+.pr-lien:focus-visible {outline: 2px solid var(--pr-avenir); outline-offset: 2px;}
+.pr-vide {padding: 16px; text-align: center; color: var(--co-discret);}
+
+/* ---------------- Formulaire ---------------- */
+.pr-resume {margin: 0 0 24px 0; padding: 12px 16px; border: 1px solid var(--pr-avenir); border-radius: 5px;}
+.pr-resume p {margin: 0 0 4px 0;}
+.pr-resume h3 {margin: 0 0 6px 0; font-size: 15px; font-weight: 700;}
+.pr-resume h3 .pr-etat {margin-left: 8px;}
+.pr-resume .pr-frise {margin-top: 10px;}
+.pr-label-groupe {padding-top: 16px; font-weight: 500;}
+.pr-bloc {height: 100%; padding: 12px 14px; border: 1px solid var(--pr-bordure); border-radius: 6px;}
+.pr-bloc > label {display: flex; align-items: center; gap: 8px; margin-bottom: 9px; font-weight: 600;}
+.pr-bloc > label i {display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; font-size: 12px; background: var(--pr-inactive-fond); color: var(--pr-inactive-texte);}
+.pr-bloc > label i.fa-unlock {background: var(--pr-ouverte-fond); color: var(--pr-ouverte-texte);}
+.pr-delais {display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; font-size: 13px;}
+.pr-delais button {padding: 1px 8px; border: 1px solid var(--pr-bordure); border-radius: 20px; background: transparent; color: inherit;}
+.pr-delais button:hover:not(:disabled) {border-color: var(--pr-avenir);}
+.pr-delais button:focus-visible {outline: 2px solid var(--pr-avenir); outline-offset: 1px;}
+.pr-delais button:disabled {opacity: 0.5; cursor: not-allowed;}
+.pr-delais button.active {border-color: var(--pr-avenir); background: var(--pr-avenir-fond); color: var(--pr-avenir-texte); font-weight: 600;}
+.pr-position {margin-top: 6px; font-size: 12.5px; color: var(--pr-discret);}
+.pr-bloc .pr-position {min-height: 19px;}
+.pr-position.text-danger {font-weight: 600;}
+.form-horizontal .pr-label-groupe {text-align: right;}
+.pr-raccourcis {margin-top: 10px; font-size: 13px;}
+.pr-raccourcis button {margin: 0 2px 4px 2px; padding: 1px 11px; border: 1px solid #ecd92b; border-radius: 20px; background: #faffc9; color: #4a4400;}
+.pr-raccourcis button:hover {background: #f3f99a;}
+.pr-raccourcis button:focus-visible {outline: 2px solid var(--co-primaire, #3c8dbc); outline-offset: 1px;}
+.pr-choix {display: block;}
+.pr-choix .co-segment {flex-wrap: wrap; max-width: 100%;}
+
+/* Sans périodes prédéfinies, les deux mois se partagent la largeur du calendrier */
+@media (min-width: 768px) {
+    .daterangepicker.show-calendar .drp-calendar {width: 50%; max-width: none;}
+}
+
+@media (max-width: 767.98px) {
+    /* Nom au-dessus de la frise et initiales des mois */
+    .pr-ligne:not(.pr-entete) {flex-wrap: wrap; height: auto;}
+    .pr-ligne > .pr-ligne-nom {width: 100%; padding: 4px 0 1px 0;}
+    .pr-entete > .pr-ligne-nom {display: none;}
+    .pr-commandes .pr-legende {margin-left: 0;}
+    .pr-ligne:not(.pr-entete) .pr-piste {flex: 0 0 100%; height: 28px;}
+    .pr-entete b {font-size: 0;}
+    .pr-entete b::first-letter {font-size: 11px;}
+    .pr-label-groupe {padding-top: 0;}
+    .pr-champ + .pr-champ {margin-top: 10px;}
+    .form-horizontal .pr-label-groupe {text-align: left;}
+}

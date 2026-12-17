@@ -3,7 +3,7 @@
 #  Noethysweb, application de gestion multi-activités.
 #  Distribué sous licence GNU GPL.
 
-import datetime, json
+import datetime, json, re
 from django import forms
 from django.core.exceptions import ValidationError
 from django.forms.utils import flatatt
@@ -157,6 +157,56 @@ class DateTimePickerWidget(Widget):
         except ValueError:
             # Saisie invalide : le texte est renvoyé tel quel pour que le champ lève une erreur de validation (au lieu d'une erreur 500)
             return date
+
+
+class DateHeureWidget(Widget):
+    """ Date et heure dans deux champs : calendrier habituel (DatePickerWidget) + heure à choisir dans une grille ou à saisir (8h15, 8:15, 815...).
+        L'attribut heure_defaut définit l'heure proposée quand la date est vide. """
+    template_name = 'core/widgets/date_heure.html'
+
+    @property
+    def media(self):
+        return DatePickerWidget().media + forms.Media(css={"all": ("css/date_heure.css",)}, js=("js/date_heure.js",))
+
+    @staticmethod
+    def Convertir_heure(texte):
+        """ Renvoie un objet time ou None si la saisie est invalide """
+        resultat = re.match(r"^([0-9]{1,2}?)\s*[:hH]?\s*([0-9]{2})?(?::[0-9]{2})?$", (texte or "").strip())
+        try:
+            return datetime.time(int(resultat.group(1)), int(resultat.group(2) or 0)) if resultat else None
+        except ValueError:
+            return None
+
+    def get_context(self, name, value, attrs=None):
+        context = dict(self.attrs, **(attrs or {}))
+        date, heure = None, context.get("heure_defaut", "")
+        if isinstance(value, str):
+            # Saisie invalide renvoyée par value_from_datadict : la partie valide est conservée
+            texte_date, _, heure = value.strip().partition(" ")
+            try:
+                date = datetime.datetime.strptime(texte_date, "%d/%m/%Y").date()
+            except ValueError:
+                pass
+        elif value:
+            date, heure = value.date(), value.strftime("%H:%M")
+        attrs_date = {cle: context[cle] for cle in ("id", "class", "required", "disabled", "aria-describedby") if cle in context}
+        context.update({"name": name, "heure": heure, "html_date": DatePickerWidget().render(name, date, attrs_date)})
+        return context
+
+    def render(self, name, value, attrs=None, renderer=None):
+        return mark_safe(loader.render_to_string(self.template_name, self.get_context(name, value, attrs)))
+
+    def value_from_datadict(self, data, files, name):
+        texte_date = (data.get(name) or "").strip()
+        if not texte_date:
+            return None
+        texte_heure = (data.get("%s_heure" % name) or "").strip()
+        heure = self.Convertir_heure(texte_heure or self.attrs.get("heure_defaut", "00:00"))
+        try:
+            return datetime.datetime.combine(datetime.datetime.strptime(texte_date, "%d/%m/%Y").date(), heure)
+        except (ValueError, TypeError):
+            # Le texte est renvoyé tel quel pour que le champ lève une erreur de validation
+            return "%s %s" % (texte_date, texte_heure)
 
 
 class ColorPickerWidget(Widget):

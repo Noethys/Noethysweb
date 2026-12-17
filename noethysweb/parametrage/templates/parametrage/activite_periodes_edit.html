@@ -1,0 +1,14 @@
+{% extends "parametrage/activite_edit.html" %}
+{% load static %}
+
+{% block styles %}
+    {{ block.super }}
+    <link rel="stylesheet" type="text/css" href="{% static 'css/calendrier_ouvertures.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/periodes_reservation.css' %}">
+{% endblock styles %}
+
+{% block detail_activite %}
+    {{ block.super }}
+    {{ donnees_periodes|json_script:"pr_donnees" }}
+    <script src="{% static 'js/periodes_reservation.js' %}"></script>
+{% endblock %}

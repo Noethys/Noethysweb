@@ -1,0 +1,64 @@
+{% extends "parametrage/activite_liste.html" %}
+{% load static %}
+{% load embed %}
+
+{% block styles %}
+    {{ block.super }}
+    <link rel="stylesheet" type="text/css" href="{% static 'css/calendrier_ouvertures.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/periodes_reservation.css' %}">
+{% endblock styles %}
+
+{% block detail_activite %}
+    <div class="col-md-9">
+        {% embed 'core/box.html' %}
+            {% block box_theme %}card-outline card-lightblue{% endblock %}
+            {% block box_titre %}{{ box_titre }}{% endblock %}
+            {% block box_introduction %}{{ box_introduction|safe }}{% endblock %}
+
+            {% block box_contenu %}
+
+                {% for bouton in boutons_liste %}
+                    <a class="{{ bouton.classe }}" href="{{ bouton.href }}"><i class="{{ bouton.icone }} margin-r-5"></i> {{ bouton.label }}</a>
+                {% endfor %}
+
+                <div class="co-app">
+                    {% if alerte_periodes %}
+                        <div class="co-alertes">
+                            <i class="fa fa-exclamation-triangle margin-r-5" aria-hidden="true"></i> {{ alerte_periodes }}
+                            {% if alerte_periodes_url %}<a href="{{ alerte_periodes_url }}">Modifier</a>{% endif %}
+                        </div>
+                    {% endif %}
+
+                    {# Frise annuelle #}
+                    <div class="pr-cadre" id="pr_cadre_frise" hidden>
+                        <div class="pr-commandes">
+                            <div class="co-segment" id="pr_type_annee" role="group" aria-label="Type d'année">
+                                <button type="button" data-valeur="civile">Civile</button>
+                                <button type="button" data-valeur="scolaire">Scolaire</button>
+                            </div>
+                            <div class="co-fleches">
+                                <button type="button" data-sens="-1" title="Année précédente" aria-label="Année précédente"><i class="fa fa-chevron-left" aria-hidden="true"></i></button>
+                                <span id="pr_valeur_annee" aria-live="polite"></span>
+                                <button type="button" data-sens="1" title="Année suivante" aria-label="Année suivante"><i class="fa fa-chevron-right" aria-hidden="true"></i></button>
+                            </div>
+                            <div class="pr-legende" aria-hidden="true">
+                                <span><i class="pr-visible-avenir"></i>Ouvert aux réservations</span>
+                                <span><i class="pr-barre-avenir"></i>Dates réservables</span>
+                                <span><i class="pr-vacances"></i>Vacances</span>
+                            </div>
+                        </div>
+                        <div id="pr_frise"></div>
+                        <button type="button" class="pr-lien" id="pr_inactives" hidden></button>
+                    </div>
+                </div>
+
+                {% embed 'core/crud/liste.html' with boutons_liste=None %}{% endembed %}
+
+                {{ donnees_periodes|json_script:"pr_donnees" }}
+                <script src="{% static 'js/periodes_reservation.js' %}"></script>
+
+            {% endblock box_contenu %}
+
+        {% endembed %}
+    </div>
+{% endblock %}

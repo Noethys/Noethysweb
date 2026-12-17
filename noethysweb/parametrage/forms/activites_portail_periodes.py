@@ -6,41 +6,61 @@
 import datetime
 from django import forms
 from django.forms import ModelForm
+from django.utils.functional import cached_property
 from crispy_forms.helper import FormHelper
 from crispy_forms.layout import Layout, Hidden, HTML, Div, Fieldset
 from crispy_forms.bootstrap import Field
 from core.forms.base import FormulaireBase
+from core.utils import utils_dates
 from core.utils.utils_commandes import Commandes
 from core.models import PortailPeriode, ModeleEmail, CategorieCompteInternet, Unite
-from core.widgets import DatePickerWidget, DateTimePickerWidget
+from core.widgets import DateHeureWidget, DateRangePickerWidget
 from core.forms.select2 import Select2MultipleWidget
 
 
+class Widget_periode(DateRangePickerWidget):
+    """ Sélecteur de période sans les périodes prédéfinies (aujourd'hui, l'année dernière...), inutiles pour des dates à réserver """
+    def get_context(self, name, value, attrs=None):
+        return super(Widget_periode, self).get_context(name, value, dict(attrs or {}, afficher_periodes_predefinies=False))
+
+
+def Blocs_ouverture_fermeture(label, *champs, css_id=None):
+    """ Affiche l'ouverture et la fermeture dans deux blocs côte à côte, avec un label commun à gauche """
+    return Div(
+        HTML("""<div class="col-md-2 col-form-label pr-label-groupe" id="%s_label" aria-hidden="true">%s</div>""" % (css_id, label)),
+        Div(
+            Div(*[Field(champ, template="parametrage/widgets/champ_ouverture_fermeture.html") for champ in champs], css_class="form-row"),
+            css_class="col-md-10",
+        ),
+        css_class="form-group row", id=css_id,
+    )
+
+
 class Formulaire(FormulaireBase, ModelForm):
-    introduction = forms.CharField(label="Introduction", widget=forms.Textarea(attrs={'rows': 3}), required=False, help_text="Il est possible de saisir ici un texte qui sera placé en évidence juste au-dessus du planning des réservations de l'individu. Il peut s'agir par exemple d'une information importante au sujet de la période ou d'un rappel sur les règles de la structure. Exemples : Annulation possible jusqu'à 48h avant, Ne ratez pas notre grande fête de l'été, etc...")
-    date_debut = forms.DateField(label="Date de début", required=True, widget=DatePickerWidget(), help_text="Saisissez la date de début de la période que l'usager pourra réserver.")
-    date_fin = forms.DateField(label="Date de fin", required=True, widget=DatePickerWidget(), help_text="Saisissez la date de fin de la période que l'usager pourra réserver.")
-    affichage_date_debut = forms.DateTimeField(label="Date de début*", required=False, widget=DateTimePickerWidget(), help_text="Saisissez la date à partir de laquelle cette période apparaîtra sur le portail.")
-    affichage_date_fin = forms.DateTimeField(label="Date de fin*", required=False, widget=DateTimePickerWidget(), help_text="Saisissez la date jusqu'à laquelle cette période apparaîtra sur le portail.")
+    introduction = forms.CharField(label="Introduction", widget=forms.Textarea(attrs={'rows': 2}), required=False, help_text="Facultatif. Texte mis en évidence au-dessus du planning des réservations. Exemple : Annulation possible jusqu'à 48h avant.")
+    periode = forms.CharField(label="Dates", required=True, widget=Widget_periode())
+    affichage_date_debut = forms.DateTimeField(label="Ouverture", required=False, widget=DateHeureWidget(attrs={"heure_defaut": "08:00"}), error_messages={"invalid": "Saisissez une date et une heure valides"})
+    affichage_date_fin = forms.DateTimeField(label="Fermeture", required=False, widget=DateHeureWidget(attrs={"heure_defaut": "23:59"}), error_messages={"invalid": "Saisissez une date et une heure valides"})
     modele = forms.ModelChoiceField(label="Modèle d'Email", queryset=ModeleEmail.objects.filter(categorie="portail_demande_reservation"), required=False, help_text="Laissez vide si vous souhaitez que le modèle par défaut soit automatiquement sélectionné.")
-    mode_consultation_choix = forms.ChoiceField(label="Mode consultation", choices=[("NON", "Désactivé"), ("OUI", "Activé"), ("DATE", "Activé à partir d'une date donnée")], initial="NON", required=False, help_text="Activez ce mode pour que les familles puissent uniquement consulter les réservations de la période sans pouvoir les modifier.")
-    mode_consultation_date = forms.DateTimeField(label="Date d'activation", required=False, widget=DateTimePickerWidget(), help_text="Saisissez la date au format JJ/MM/AAAA HH:MM à partir de laquelle cette période doit passer en mode consultation uniquement.")
-    categories = forms.ModelMultipleChoiceField(label="Sélection de catégories", widget=Select2MultipleWidget(),
+    mode_consultation_choix = forms.ChoiceField(label="Consultation seule", choices=[("NON", "Désactivé"), ("OUI", "Activé"), ("DATE", "Activé à partir d'une date donnée")], initial="NON", required=False, help_text="Les familles voient leurs réservations sans pouvoir les modifier.")
+    mode_consultation_date = forms.DateTimeField(label="Date d'activation*", required=False, widget=DateHeureWidget(attrs={"heure_defaut": "00:00"}), error_messages={"invalid": "Saisissez une date et une heure valides"}, help_text="Date à partir de laquelle les réservations ne seront plus modifiables par les familles.")
+    categories = forms.ModelMultipleChoiceField(label="Catégories*", widget=Select2MultipleWidget(),
                                                 queryset=CategorieCompteInternet.objects.all().order_by("nom"), required=False,
                                                 help_text="Sélectionnez une ou plusieurs catégories de compte internet.")
-    unites = forms.ModelMultipleChoiceField(label="Filtre unités", widget=Select2MultipleWidget(), queryset=Unite.objects.none(), required=False, help_text="""
-                                            A utiliser si vous souhaitez afficher uniquement certaines unités de consommations. Sélectionnez les unités souhaitées dans la liste, sinon laissez le champ vide pour afficher toutes les unités.""")
+    unites = forms.ModelMultipleChoiceField(label="Unités affichées", widget=Select2MultipleWidget(), queryset=Unite.objects.none(), required=False, help_text="Laissez vide pour afficher toutes les unités de consommation.")
 
     class Meta:
         model = PortailPeriode
-        fields = "__all__"
+        exclude = ["date_debut", "date_fin"]
+        labels = {
+            "type_date": "Jours proposés",
+            "types_categories": "Comptes internet",
+            "types_villes": "Villes",
+            "villes": "Liste des villes*",
+        }
         help_texts = {
-            "nom": "Saisissez un nom significatif et clair qui permettra à l'usager de comprendre de quelle période il s'agit. Exemples : Décembre 2023, Vacances d'été 2024, 1er trimestre 2025, etc...",
-            "affichage": "Indiquez si cette période doit être affichée sur le portail en permanence, jamais ou uniquement sur une période donnée. Généralement, on sélectionnera la dernière option.",
-            "type_date": "Par défaut, toutes les dates ouvertes de la période sont affichées, mais vous pouvez ici choisir d'afficher uniquement les dates scolaires ou de vacances.",
-            "types_categories": "Vous pouvez attribuer cette période uniquement à une sélection de comptes internet.",
-            "types_villes": "Vous pouvez attribuer cette période uniquement aux familles résidant ou ne résidant pas sur une ou plusieurs villes données.",
-            "villes": "Saisissez en majuscules un ou plusieurs noms de villes séparés par des virgules."
+            "nom": "Nom affiché aux familles. Exemples : Décembre 2026, Vacances d'été 2027, 1er trimestre 2027.",
+            "villes": "Séparez les noms de villes par des virgules.",
         }
 
     def __init__(self, *args, **kwargs):
@@ -54,9 +74,9 @@ class Formulaire(FormulaireBase, ModelForm):
         self.helper.label_class = 'col-md-2'
         self.helper.field_class = 'col-md-10'
 
-        # Affichage
-        self.fields["affichage_date_debut"].widget.attrs.update({"autocomplete": "off"})
-        self.fields["affichage_date_fin"].widget.attrs.update({"autocomplete": "off"})
+        # Dates réservables
+        if self.instance.pk:
+            self.fields["periode"].initial = "%s;%s" % (self.instance.date_debut, self.instance.date_fin)
 
         # Unités
         self.fields["unites"].queryset = Unite.objects.filter(activite_id=idactivite)
@@ -69,47 +89,60 @@ class Formulaire(FormulaireBase, ModelForm):
         self.helper.layout = Layout(
             Commandes(annuler_url="{{ view.get_success_url }}"),
             Hidden('activite', value=idactivite),
+            HTML("""<div class="co-app pr-resume" id="pr_resume" hidden></div>"""),
             Fieldset("Généralités",
                 Field("nom"),
                 Field("introduction"),
             ),
-            Fieldset("Période",
-                Field("date_debut"),
-                Field("date_fin"),
+            Fieldset("Dates réservables",
+                Field("periode"),
                 Field("type_date"),
             ),
-            Fieldset("Affichage",
+            Fieldset("Visibilité sur le portail",
                 Field("affichage"),
-                Div(
-                    Field("affichage_date_debut"),
-                    Field("affichage_date_fin"),
-                    id="bloc_affichage",
-                ),
+                Blocs_ouverture_fermeture("Dates*", "affichage_date_debut", "affichage_date_fin", css_id="bloc_affichage"),
+                Field("mode_consultation_choix"),
+                Field("mode_consultation_date"),
             ),
             # Fieldset("Email de réponse",
             #     Field("modele"),
             # ),
-            Fieldset("Préfacturation",
-                Field("prefacturation"),
-            ),
-            Fieldset("Filtres",
+            Fieldset("Familles et unités concernées",
                 Field("types_categories"),
                 Field("categories"),
                 Field("types_villes"),
                 Field("villes"),
                 Field("unites"),
             ),
-            Fieldset("Mode consultation",
-                Field("mode_consultation_choix"),
-                Field("mode_consultation_date"),
+            Fieldset("Préfacturation",
+                Field("prefacturation"),
             ),
             HTML(EXTRA_SCRIPT),
         )
 
+    @cached_property
+    def changed_data(self):
+        """ Remplace la période par ses deux dates pour conserver leur détail dans l'historique """
+        champs = []
+        for champ in super(Formulaire, self).changed_data:
+            champs.extend(["date_debut", "date_fin"] if champ == "periode" else [champ])
+        return champs
+
+    def clean_periode(self):
+        """ Enregistre les deux dates de la période dans l'instance """
+        try:
+            date_debut, date_fin = utils_dates.ConvertDateRangePicker(self.cleaned_data["periode"])
+        except (ValueError, IndexError):
+            date_debut, date_fin = None, None
+        if not date_debut or not date_fin:
+            raise forms.ValidationError("Vous devez sélectionner une date de début et une date de fin valides")
+        if date_debut > date_fin:
+            raise forms.ValidationError("La date de fin doit être supérieure à la date de début")
+        self.instance.date_debut, self.instance.date_fin = date_debut, date_fin
+        return self.cleaned_data["periode"]
+
     def clean(self):
-        # Période
-        if self.cleaned_data["date_debut"] > self.cleaned_data["date_fin"]:
-            self.add_error('date_fin', "La date de fin doit être supérieure à la date de début")
+        if self.has_error("periode"):
             return
 
         # Affichage

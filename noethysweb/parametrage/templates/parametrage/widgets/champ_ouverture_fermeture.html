@@ -1,0 +1,12 @@
+{% load crispy_forms_field %}
+
+<div id="div_{{ field.auto_id }}" class="col-sm-6 pr-champ">
+    <div class="pr-bloc">
+        <label for="{{ field.id_for_label }}"><i class="fa {% if field.name == "affichage_date_debut" %}fa-unlock{% else %}fa-lock{% endif %}" aria-hidden="true"></i>{{ field.label }}</label>
+        {% if field.errors %}{% crispy_field field 'class' 'form-control is-invalid' %}{% else %}{% crispy_field field 'class' 'form-control' %}{% endif %}
+        {% for error in field.errors %}
+            <span class="invalid-feedback d-block"><strong>{{ error }}</strong></span>
+        {% endfor %}
+        <div class="pr-position" id="position_{{ field.name }}" aria-live="polite"></div>
+    </div>
+</div>
