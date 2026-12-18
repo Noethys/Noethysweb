@@ -1,0 +1,57 @@
+{% load static %}
+{% url 'planning_locations' as url_planning %}
+{% with jour=journee.date|date:"Y-m-d" %}
+
+{# ------------------------------ Frise : colonnes larges ------------------------------ #}
+<div class="wl-frise" data-heure-min="{{ journee.heure_min }}" data-heure-max="{{ journee.heure_max }}">
+    {% if journee.salles %}
+        <div class="wl-ligne wl-echelle" aria-hidden="true"><div class="wl-nom"></div><div class="wl-heures">{% for graduation in journee.graduations %}<span style="left:{{ graduation.position }}%">{{ graduation.label }}</span>{% endfor %}</div></div>
+        {% for salle in journee.salles %}
+            <div class="wl-ligne {% if journee.nbre_repliees and not salle.barres %}wl-repliee{% endif %}">
+                <div class="wl-nom" title="{{ salle.produit.nom }}">{{ salle.produit.nom }}</div>
+                <div class="wl-piste" data-produit="{{ salle.produit.pk }}" style="--c:{{ salle.couleur }};--n:{{ salle.nbre_couloirs }}" title="Cliquez sur une heure libre pour ajouter une location">
+                    {% for graduation in journee.graduations %}{% if not forloop.first %}<i style="left:{{ graduation.position }}%"></i>{% endif %}{% endfor %}
+                    {% if journee.maintenant %}<div class="wl-maintenant" style="left:{{ journee.maintenant }}%"></div>{% endif %}
+                    {% for barre in salle.barres %}
+                        {% if barre.location %}<a href="{{ url_planning }}#date={{ jour }}&amp;location={{ barre.location.pk }}" class="wl-barre {{ barre.statut }}" style="left:{{ barre.gauche }}%;width:{{ barre.largeur }}%;--i:{{ barre.couloir }}" title="{{ barre.texte }}&#10;{{ barre.horaires }}{% if barre.statut == 'option' %}&#10;Option à confirmer{% elif barre.statut == 'expiree' %}&#10;Option expirée{% endif %}">{{ barre.texte }}<span class="sr-only">, {{ salle.produit.nom }}, {{ barre.horaires }}</span></a>
+                        {% else %}<div class="wl-barre indisponible" style="left:{{ barre.gauche }}%;width:{{ barre.largeur }}%;--i:{{ barre.couloir }}" title="Indisponible : {{ barre.texte }}&#10;{{ barre.horaires }}">{{ barre.texte }}</div>{% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+        {% endfor %}
+        {% if journee.nbre_repliees %}
+            {% if journee.nbre_repliees == journee.salles|length %}<p class="wl-vide wl-si-replie">Aucune location ce jour.</p>{% endif %}
+            <button type="button" class="btn btn-link btn-sm wl-deplier" aria-expanded="false" data-ouvert="Masquer les produits libres" data-ferme="Afficher {% if journee.nbre_repliees > 1 %}les {{ journee.nbre_repliees }} produits libres{% else %}le produit libre{% endif %}">Afficher {% if journee.nbre_repliees > 1 %}les {{ journee.nbre_repliees }} produits libres{% else %}le produit libre{% endif %}</button>
+        {% endif %}
+    {% elif not journee.stocks %}
+        <p class="wl-vide">Aucune location ce jour.</p>
+    {% endif %}
+</div>
+
+{# ------------------------------ Liste : colonnes étroites et smartphones ------------------------------ #}
+<div class="wl-liste">
+    {% for ligne in journee.lignes %}{% if ligne.unique %}
+        <a class="wl-item {{ ligne.statut }}" href="{{ url_planning }}#date={{ jour }}&amp;location={{ ligne.location.pk }}">
+            <div class="wl-horaires"><strong>{{ ligne.horaires.debut }}</strong>{% if ligne.horaires.fin %} – {{ ligne.horaires.fin }}{% endif %}{% if ligne.horaires.dates %}<small>{{ ligne.horaires.dates }}</small>{% endif %}</div>
+            <div class="wl-trait" style="background:{{ ligne.couleur }}"></div>
+            <div class="wl-corps"><strong>{{ ligne.location.produit.nom }}</strong><small>{{ ligne.location.famille }}</small></div>
+            {% if ligne.statut == "encours" %}<span class="badge badge-success">En cours</span>{% elif ligne.statut == "option" %}<span class="badge badge-warning">Option</span>{% elif ligne.statut == "expiree" %}<span class="badge badge-danger">Option expirée</span>{% endif %}
+        </a>
+    {% endif %}{% empty %}{% if not journee.indisponibilites %}<p class="wl-vide">Aucune location ce jour.</p>{% endif %}{% endfor %}
+    {% for indisponibilite in journee.indisponibilites %}{% if not indisponibilite.quantite %}
+        <div class="wl-item"><i class="fa fa-wrench text-muted" aria-hidden="true"></i><div class="wl-corps"><strong>{{ indisponibilite.produit.nom }}</strong><small>Indisponible : {{ indisponibilite.motif }}, {{ indisponibilite.dates }}</small></div></div>
+    {% endif %}{% endfor %}
+</div>
+
+{% if journee.stocks %}
+    <div class="wl-rubrique">Matériel loué ce jour</div>
+    <div class="wl-stocks">
+        {% for stock in journee.stocks %}
+            <div><div class="d-flex justify-content-between small"><span class="text-truncate" title="{{ stock.produit.nom }}">{{ stock.produit.nom }}</span><span class="text-nowrap ml-2">{{ stock.quantite }} / {{ stock.produit.quantite }}</span></div><div class="progress" aria-hidden="true"><div class="progress-bar" style="width:{{ stock.taux }}%;background:{{ stock.couleur }}"></div></div></div>
+        {% endfor %}
+    </div>
+{% endif %}
+{% for indisponibilite in journee.indisponibilites %}{% if indisponibilite.quantite %}
+    <div class="wl-item small"><i class="fa fa-wrench text-muted" aria-hidden="true"></i><div class="wl-corps">{{ indisponibilite.produit.nom }} : {{ indisponibilite.quantite }} sur {{ indisponibilite.produit.quantite }} indisponible{{ indisponibilite.quantite|pluralize }} ({{ indisponibilite.motif }})</div></div>
+{% endif %}{% endfor %}
+{% endwith %}

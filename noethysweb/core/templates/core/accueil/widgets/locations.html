@@ -1,0 +1,44 @@
+{% load static %}
+{% load embed %}
+{% if accueil_locations_journee %}
+<link rel="stylesheet" type="text/css" href="{% static 'css/calendrier_ouvertures.css' %}">
+<link rel="stylesheet" type="text/css" href="{% static 'css/unites_conso.css' %}">
+<link rel="stylesheet" type="text/css" href="{% static 'css/location_saisie.css' %}">
+<link rel="stylesheet" type="text/css" href="{% static 'css/accueil_locations.css' %}">
+{% if collaborateurs_datepicker_media.code == "locations" %}{{ collaborateurs_datepicker_media.html|safe }}{% endif %}
+
+<div class="card card-outline card-primary" id="widget_locations" data-url="{% url 'ajax_accueil_locations_contenu' %}" data-url-form="{% url 'ajax_planning_locations_get_form_etat' %}"
+     data-url-valid="{% url 'ajax_planning_locations_valid_form_etat' %}" data-url-planning="{% url 'planning_locations' %}" data-csrf="{{ csrf_token }}" data-date="{{ accueil_locations_journee.date|date:'Y-m-d' }}">
+    <div class="card-header">
+        <h3 class="card-title"><i class="fa fa-shopping-cart margin-r-5" aria-hidden="true"></i>Locations</h3>
+        <div class="card-tools">
+            <div class="wl-selecteur">{{ accueil_locations_selecteur }}</div>
+            <a href="{% url 'planning_locations' %}#date={{ accueil_locations_journee.date|date:'Y-m-d' }}&amp;ajouter=1" class="btn btn-tool wl-lien-date" title="Ajouter une location" aria-label="Ajouter une location"><i class="fa fa-plus-circle" aria-hidden="true"></i></a>
+            <a href="{% url 'planning_locations' %}#date={{ accueil_locations_journee.date|date:'Y-m-d' }}" class="btn btn-tool wl-lien-date" title="Ouvrir le planning" aria-label="Ouvrir le planning"><i class="fa fa-external-link" aria-hidden="true"></i></a>
+            <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Réduire" aria-label="Réduire"><i class="fa fa-minus" aria-hidden="true"></i></button>
+        </div>
+    </div>
+    <div class="card-body p-0">
+        <ul class="nav nav-tabs" role="tablist">
+            <li class="nav-item" role="presentation"><a class="nav-link active" id="wl_onglet_journee" data-toggle="tab" href="#wl_journee" role="tab" aria-controls="wl_journee" aria-selected="true">Journée</a></li>
+            <li class="nav-item" role="presentation"><a class="nav-link" id="wl_onglet_a_traiter" data-toggle="tab" href="#wl_a_traiter" role="tab" aria-controls="wl_a_traiter" aria-selected="false">À traiter <span class="badge badge-danger" id="wl_total" {% if not accueil_locations_a_traiter.total %}hidden{% endif %}>{{ accueil_locations_a_traiter.total }}</span></a></li>
+        </ul>
+        <div class="tab-content wl-contenu" aria-live="polite">
+            <div class="tab-pane active" id="wl_journee" role="tabpanel" aria-labelledby="wl_onglet_journee">{% include "locations/accueil/journee.html" with journee=accueil_locations_journee %}</div>
+            <div class="tab-pane" id="wl_a_traiter" role="tabpanel" aria-labelledby="wl_onglet_a_traiter">{% include "locations/accueil/a_traiter.html" with a_traiter=accueil_locations_a_traiter %}</div>
+        </div>
+    </div>
+</div>
+
+{# Confirmer ou annuler une option #}
+{% embed 'core/modal.html' %}
+    {% block modal_id %}modal_accueil_locations{% endblock %}
+    {% block modal_titre %}<span id="wl_titre_modal"></span>{% endblock %}
+    {% block modal_classe %}modal-lg{% endblock %}
+    {% block modal_body %}
+        <div id="wl_form"></div>
+    {% endblock %}
+{% endembed %}
+
+<script src="{% static 'js/accueil_locations.js' %}" defer></script>
+{% endif %}

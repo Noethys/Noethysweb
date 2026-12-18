@@ -1,0 +1,33 @@
+{% url 'planning_locations' as url_planning %}
+{% if a_traiter.options %}
+    <div class="wl-rubrique">Options à confirmer</div>
+    {% for option in a_traiter.options %}{% with location=option.location %}
+        <div class="wl-item">
+            <div class="wl-trait" style="background:{{ option.couleur }}"></div>
+            <a class="wl-corps" href="{{ url_planning }}#date={{ location.date_debut|date:'Y-m-d' }}&amp;location={{ location.pk }}"><strong>{{ location.famille }}</strong><small>{{ location.produit.nom }}{% if location.produit.quantite > 1 %} × {{ location.quantite }}{% endif %} · {{ location.date_debut|date:"D d/m/Y à H\hi" }}{% if option.nbre > 1 %} · série de {{ option.nbre }}{% endif %}</small></a>
+            <span class="badge badge-{{ option.classe }}" title="{% if location.option_limite %}À confirmer avant le {{ location.option_limite|date:'d/m/Y' }}{% else %}Aucune date limite{% endif %}">{{ option.delai }}</span>
+            <button type="button" class="btn btn-sm btn-outline-success" data-action="confirmer" data-location="{{ location.pk }}" title="Confirmer" aria-label="Confirmer l'option de {{ location.famille }}"><i class="fa fa-check" aria-hidden="true"></i></button>
+            <button type="button" class="btn btn-sm btn-outline-danger" data-action="annuler" data-location="{{ location.pk }}" title="Annuler l'option" aria-label="Annuler l'option de {{ location.famille }}"><i class="fa fa-times" aria-hidden="true"></i></button>
+        </div>
+    {% endwith %}{% endfor %}
+    {% if a_traiter.nbre_options_masquees %}<div class="wl-autres">+ {{ a_traiter.nbre_options_masquees }} autre{{ a_traiter.nbre_options_masquees|pluralize }}</div>{% endif %}
+{% endif %}
+{% if a_traiter.sans_prestation %}
+    <div class="wl-rubrique">Locations sans prestation</div>
+    {% for element in a_traiter.sans_prestation %}{% with location=element.location %}
+        <a class="wl-item" href="{{ url_planning }}#date={{ location.date_debut|date:'Y-m-d' }}&amp;location={{ location.pk }}">
+            <div class="wl-trait" style="background:{{ element.couleur }}"></div>
+            <div class="wl-corps"><strong>{{ location.famille }}</strong><small>{{ location.produit.nom }}{% if location.produit.quantite > 1 %} × {{ location.quantite }}{% endif %} · {{ location.date_debut|date:"D d/m/Y à H\hi" }}{% if element.nbre > 1 %} · {{ element.nbre }} locations de la série{% endif %}</small></div>
+            <i class="fa fa-arrow-right small text-muted" aria-hidden="true"></i>
+        </a>
+    {% endwith %}{% endfor %}
+    {% if a_traiter.nbre_sans_prestation_masquees %}<div class="wl-autres">+ {{ a_traiter.nbre_sans_prestation_masquees }} autre{{ a_traiter.nbre_sans_prestation_masquees|pluralize }}</div>{% endif %}
+{% endif %}
+{% if not a_traiter.total %}
+    <div class="text-center py-4 px-3">
+        <i class="fa fa-check-circle text-success" style="font-size: 32px;" aria-hidden="true"></i>
+        <div class="mt-2"><strong>Rien à traiter</strong></div>
+        <div class="text-muted small">Aucune option à confirmer{% if a_traiter.signaler %} et aucune location à venir sans prestation{% endif %}.</div>
+    </div>
+{% endif %}
+<div class="wl-option custom-control custom-switch"><input type="checkbox" class="custom-control-input" id="wl_signaler" {% if a_traiter.signaler %}checked{% endif %} autocomplete="off"><label class="custom-control-label" for="wl_signaler">Signaler les locations sans prestation</label></div>

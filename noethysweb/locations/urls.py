@@ -6,7 +6,7 @@
 from django.urls import include, path
 from core.views import toc
 from core.decorators import secure_ajax
-from locations.views import liste_locations, locations_impression, locations_email, planning_locations, synthese_locations, statistiques_locations, saisie_location
+from locations.views import liste_locations, locations_impression, locations_email, planning_locations, synthese_locations, statistiques_locations, saisie_location, accueil_widget
 
 urlpatterns = [
 
@@ -52,6 +52,9 @@ urlpatterns = [
     path('locations/planning/valid_form_parametres', secure_ajax(planning_locations.Valid_form_parametres), name='ajax_planning_locations_valid_form_parametres'),
     path('locations/planning/imprimer', secure_ajax(planning_locations.Imprimer), name='ajax_planning_locations_imprimer'),
     path('locations/planning/exporter_excel', secure_ajax(planning_locations.Exporter_excel), name='ajax_planning_locations_exporter_excel'),
+
+    # AJAX widget de la page d'accueil
+    path('locations/accueil/contenu', secure_ajax(accueil_widget.Get_contenu), name='ajax_accueil_locations_contenu'),
 
     # AJAX statistiques des locations
     path('locations/statistiques_locations/exporter_excel', secure_ajax(statistiques_locations.Exporter_excel), name='ajax_statistiques_locations_exporter_excel'),

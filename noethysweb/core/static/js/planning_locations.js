@@ -40,7 +40,7 @@ D.produits.forEach(p => {
 const E = {
     vue: D.parametres.vue, mode: D.parametres.presentation, couleur: D.parametres.couleur, stock: D.parametres.stock, scolaire: D.parametres.scolaire,
     date: jour(maintenant()), calMois: jour(maintenant()), calAn: maintenant().getFullYear() - 2, caches: new Set(), plies: new Set(), panneau: "dates",
-    famille: 0, nomFamille: "", etats: new Set(["CONFIRMEE", "OPTION", "INDISPONIBLE"]), options: [], aOuvrir: 0, locations: [], parProduit: {}, reperes: {}
+    famille: 0, nomFamille: "", etats: new Set(["CONFIRMEE", "OPTION", "INDISPONIBLE"]), options: [], aOuvrir: 0, aCreer: null, locations: [], parProduit: {}, reperes: {}
 };
 let H0 = D.parametres.heure_min, H1 = D.parametres.heure_max;
 
@@ -111,6 +111,12 @@ function charge() {
         });
         E.locations.sort((x, y) => x.d - y.d);          // les indisponibilités sont placées parmi les locations
         dessine();
+        if (E.aCreer) {
+            // Créneau choisi dans le widget de la page d'accueil
+            const c = E.aCreer, piste = zone.querySelector(`.lo-ligne[data-p="${c.p}"] .lo-piste`), r = (piste || $id("lo_titre")).getBoundingClientRect();
+            E.aCreer = null;
+            creation(c.p, c.d, c.e, piste ? r.left + Math.max(0, minutes(E.date, c.d) / 60 - H0) / (H1 - H0) * r.width : r.left, r.bottom + 6);
+        }
         if (E.aOuvrir) {
             // Option choisie dans la liste des options à confirmer
             const id = String(E.aOuvrir), el = $$("[data-l]").find(x => x.dataset.l === id);
@@ -851,7 +857,21 @@ if (navigation === "reload" || navigation === "back_forward") {
 } else if (innerWidth < 760) {
     E.mode = "liste";
 }
+// Arrivée depuis le widget de la page d'accueil : #date=2026-12-18, avec &location=12, &produit=3&heure=14 ou &ajouter=1
+const lien = new URLSearchParams(location.hash.slice(1)), dateLien = /^(\d{4})-(\d{2})-(\d{2})$/.exec(lien.get("date") || "");
+let ajouteLien = false;
+if (dateLien) {
+    E.vue = "jour";
+    E.date = new Date(+dateLien[1], dateLien[2] - 1, +dateLien[3]);
+    const produit = P[lien.get("produit")], heure = parseInt(lien.get("heure"));
+    if (lien.get("location")) E.aOuvrir = +lien.get("location");
+    else if (produit && heure >= 0 && heure < 24) {const d = plusMinutes(E.date, heure * 60); E.aCreer = {p: produit.id, d: d, e: plusMinutes(d, 60)};}
+    else ajouteLien = lien.has("ajouter");
+    // La fenêtre ne doit pas se rouvrir si la page est actualisée
+    history.replaceState(null, "", location.pathname + location.search);
+}
 cale();
 cadreProduits();
 charge();
+if (ajouteLien) ajoute("CONFIRMEE");
 })();

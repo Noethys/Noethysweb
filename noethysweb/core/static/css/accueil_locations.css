@@ -1,0 +1,66 @@
+/*  Copyright (c) 2019-2026 Ivan LUCAS.
+    Noethysweb, application de gestion multi-activités.
+    Distribué sous licence GNU GPL.
+    Widget Locations de la page d'accueil */
+
+#widget_locations {--wl-carte: #fff; --wl-piste: #f4f6f9; --wl-trait: #dfe3e8; --wl-muet: #5f6b76; --wl-texte: #212529;}
+.dark-mode #widget_locations {--wl-carte: #343a40; --wl-piste: #3f474e; --wl-trait: #56606a; --wl-muet: #b8c0c8; --wl-texte: #f1f3f5;}
+#widget_locations [hidden] {display: none !important;}
+#widget_locations .card-header {display: flex; flex-wrap: wrap; align-items: center; gap: .5rem;}
+#widget_locations .card-header::after {content: none;}
+#widget_locations .card-tools {margin-left: auto; display: flex; align-items: center;}
+#widget_locations .wl-selecteur .input-group {width: 190px; flex-wrap: nowrap;}
+#widget_locations .nav-tabs {padding: .5rem 1rem 0;}
+#widget_locations .nav-tabs .nav-link {padding: .35rem .8rem;}
+#widget_locations .wl-contenu {container-type: inline-size;}
+
+/* Frise */
+#widget_locations .wl-frise {padding: .4rem 0 .6rem;}
+#widget_locations .wl-ligne {display: flex; align-items: center; padding: 3px 1rem;}
+#widget_locations .wl-nom {width: 150px; flex: none; padding-right: .6rem; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+#widget_locations .wl-heures {position: relative; flex: 1; height: 16px; font-size: 11px; color: var(--wl-muet);}
+#widget_locations .wl-heures span {position: absolute;}
+#widget_locations .wl-piste {position: relative; flex: 1; min-width: 0; height: calc(var(--n) * 26px + 4px); border-radius: 4px; background: var(--wl-piste); overflow: hidden; cursor: copy;}
+#widget_locations .wl-piste > i {position: absolute; top: 0; bottom: 0; width: 1px; background: var(--wl-trait);}
+#widget_locations .wl-maintenant {position: absolute; top: 0; bottom: 0; width: 2px; background: #dc3545;}
+#widget_locations .wl-barre {position: absolute; top: calc(var(--i) * 26px + 3px); height: 24px; padding: 0 7px; border-left: 4px solid var(--c); border-radius: 4px; font-size: 12px; line-height: 24px; color: var(--wl-texte); background: color-mix(in srgb, var(--c) 22%, var(--wl-carte)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer;}
+#widget_locations a.wl-barre:hover {background: color-mix(in srgb, var(--c) 36%, var(--wl-carte));}
+#widget_locations a.wl-barre:focus-visible, #widget_locations .wl-item:focus-visible {outline: 2px solid #3c8dbc; outline-offset: -2px;}
+#widget_locations .wl-barre.option, #widget_locations .wl-barre.expiree {border: 2px dashed var(--c); line-height: 20px; background: color-mix(in srgb, var(--c) 7%, var(--wl-carte));}
+#widget_locations .wl-barre.expiree {border-color: var(--wl-muet); background: var(--wl-carte);}
+#widget_locations .wl-barre.terminee {background: color-mix(in srgb, var(--c) 8%, var(--wl-carte)); color: var(--wl-muet);}
+#widget_locations .wl-barre.indisponible {border-left: 0; cursor: default; color: #4b5563; background: repeating-linear-gradient(135deg, #e3e7ec 0 7px, #f2f4f7 7px 14px); box-shadow: inset 0 0 0 1px #c5ccd5;}
+.dark-mode #widget_locations .wl-barre.indisponible {color: #e5e7eb; background: repeating-linear-gradient(135deg, #4b545c 0 7px, #3f474e 7px 14px); box-shadow: inset 0 0 0 1px #6b757e;}
+#widget_locations .wl-frise:not(.deplie) .wl-repliee, #widget_locations .wl-frise.deplie .wl-si-replie {display: none;}
+#widget_locations .wl-deplier {margin-left: .5rem;}
+
+/* Listes */
+#widget_locations .wl-rubrique {padding: .4rem 1rem; font-size: 13px; font-weight: 600; background: var(--wl-piste);}
+#widget_locations .wl-item {display: flex; align-items: center; gap: .6rem; padding: .5rem 1rem; border-top: 1px solid var(--wl-trait); color: inherit;}
+#widget_locations a.wl-item:hover, #widget_locations div.wl-item:hover {background: var(--wl-piste);}
+#widget_locations .wl-rubrique + .wl-item {border-top: 0;}
+#widget_locations .wl-item small {display: block; color: var(--wl-muet);}
+#widget_locations .wl-horaires {width: 96px; flex: none; font-size: 14px; line-height: 1.25; font-variant-numeric: tabular-nums;}
+#widget_locations .wl-trait {width: 4px; align-self: stretch; flex: none; border-radius: 2px;}
+#widget_locations .wl-corps {flex: 1; min-width: 0; color: inherit;}
+#widget_locations .wl-corps strong, #widget_locations .wl-corps small {display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
+#widget_locations .wl-item.terminee strong {color: var(--wl-muet);}
+#widget_locations .wl-autres, #widget_locations .wl-vide {margin: 0; padding: .5rem 1rem; font-size: 13px; color: var(--wl-muet);}
+#widget_locations .wl-vide {padding: 1rem; text-align: center;}
+#widget_locations .wl-option {margin: 0 1rem; padding-top: .6rem; padding-bottom: .6rem; font-size: 13px;}
+#widget_locations .wl-option label {font-weight: 400;}
+#widget_locations .wl-option::before {content: none;}
+#widget_locations .wl-stocks {display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: .5rem 1.2rem; padding: .6rem 1rem;}
+#widget_locations .wl-stocks .progress {height: 7px;}
+
+/* La frise laisse la place à la liste lorsque la colonne est trop étroite */
+#widget_locations .wl-liste {display: none;}
+@container (max-width: 460px) {
+    #widget_locations .wl-frise {display: none;}
+    #widget_locations .wl-liste {display: block;}
+}
+@media (max-width: 480px) {
+    #widget_locations .card-tools {margin-right: 0;}
+    #widget_locations .wl-selecteur .input-group {width: 170px;}
+    #widget_locations .wl-selecteur .form-control {padding: .25rem .4rem; font-size: 13px;}
+}
