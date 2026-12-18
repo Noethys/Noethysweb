@@ -7,7 +7,7 @@ from django.urls import reverse_lazy, reverse
 from core.views.mydatatableview import MyDatatable, columns, helpers
 from core.views import crud
 from parametrage.views.activites import Onglet, Deplacer_lignes_activite
-from core.models import Unite, Activite
+from core.models import Unite, Activite, Consommation, Tarif
 from parametrage.forms.activites_unites_conso import Formulaire
 from django.db.models import Q
 
@@ -19,7 +19,7 @@ class Page(Onglet):
     url_modifier = "activites_unites_conso_modifier"
     url_supprimer = "activites_unites_conso_supprimer"
     description_liste = "Les unités de consommation sont les éléments réservés ou pointés pour chaque individu dans la grille des consommations. Exemples : Journée, Matin, Après-midi, Repas, Séance, Atelier... Elles sont nécessaires si vous enregistrez des réservations ou des présences, et servent à déclencher les tarifs."
-    description_saisie = "Saisissez le nom et le nom abrégé de l'unité, choisissez son type (unitaire, horaire, multihoraires, quantité ou événementiel) et ses options, puis cliquez sur le bouton Enregistrer."
+    description_saisie = "Donnez un nom à l'unité et choisissez son type de saisie : les réglages utiles s'affichent selon le type choisi. Cliquez ensuite sur le bouton Enregistrer."
     objet_singulier = "une unité de consommation"
     objet_pluriel = "des unités de consommation"
 
@@ -86,11 +86,17 @@ class Liste(Page, crud.Liste):
 
 class Ajouter(Page, crud.Ajouter):
     form_class = Formulaire
-    template_name = "parametrage/activite_edit.html"
+    template_name = "parametrage/activite_unites_conso_edit.html"
 
 class Modifier(Page, crud.Modifier):
     form_class = Formulaire
-    template_name = "parametrage/activite_edit.html"
+    template_name = "parametrage/activite_unites_conso_edit.html"
+
+    def get_context_data(self, **kwargs):
+        context = super(Modifier, self).get_context_data(**kwargs)
+        context["utilisation"] = {"consommations": Consommation.objects.filter(unite=self.object).count(), "tarifs": Tarif.objects.filter(combitarif__unites=self.object).distinct().count()}
+        return context
+
 
 class Supprimer(Page, crud.Supprimer):
     template_name = "parametrage/activite_delete.html"

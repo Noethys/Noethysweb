@@ -1,0 +1,29 @@
+<div class="co-app">
+    <div class="uc-bloc">
+        <p class="uc-question">Cette unité occupe une place dans :</p>
+        {% if form.unites_remplissage.field.queryset %}
+            <div class="uc-choix">
+                {% for choix in form.unites_remplissage %}<label>{{ choix.tag }} {{ choix.choice_label }}</label>{% endfor %}
+            </div>
+            <p class="uc-aide" id="uc_sans_places" hidden><i class="fa fa-exclamation-circle"></i> Aucune unité de remplissage cochée : le nombre de places ne sera pas limité.</p>
+        {% else %}
+            <p class="uc-aide">Aucune unité de remplissage n'existe pour cette activité : le nombre de places n'est pas limité.</p>
+        {% endif %}
+    </div>
+    <div class="uc-bloc">
+        <p class="uc-question">Relations avec les autres unités :</p>
+        {% with relations=form.Get_relations %}{% if relations %}
+            <table class="uc-table uc-relations">
+                <thead>
+                    <tr><td></td><th scope="col">Incompatible</th><th scope="col">Nécessaire</th><th scope="col">Ajoutée avec</th></tr>
+                    <tr class="uc-legende"><td></td><td>Jamais en même temps que cette unité</td><td>Portail : au moins une des unités cochées doit être réservée</td><td>Portail : réservée automatiquement avec cette unité</td></tr>
+                </thead>
+                <tbody>{% for ligne in relations %}
+                    <tr data-unite="{{ ligne.unite.nom }}"><th scope="row">{{ ligne.unite.nom }} <small>{{ ligne.unite.abrege }}</small></th>{% for case in ligne.cases %}<td><input type="checkbox" name="{{ case.champ }}" value="{{ ligne.unite.pk }}"{% if case.coche %} checked{% endif %} aria-label="{{ ligne.unite.nom }}"></td>{% endfor %}</tr>
+                {% endfor %}</tbody>
+            </table>
+            <p class="uc-erreur" id="uc_contradiction" role="status" hidden></p>
+            <p class="uc-aide">La colonne <b>Incompatible</b> est très souvent utilisée, par exemple pour empêcher de saisir une matinée et une journée en même temps. Les colonnes <b>Nécessaire</b> et <b>Ajoutée avec</b> ne sont que rarement renseignées : laissez-les vides dans la plupart des cas.</p>
+        {% else %}<p class="uc-aide">C'est la première unité de cette activité.</p>{% endif %}{% endwith %}
+    </div>
+</div>

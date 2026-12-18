@@ -1,0 +1,77 @@
+/*  Copyright (c) 2019-2026 Ivan LUCAS.
+    Noethysweb, application de gestion multi-activités.
+    Distribué sous licence GNU GPL.
+    Formulaire des unités de consommation. Complète calendrier_ouvertures.css et tarifs_activite.css */
+
+/* Types */
+.uc-types {display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 20px;}
+.uc-types label {position: relative; margin: 0; padding: 11px 13px; border: 1px solid var(--co-bordure); border-radius: 6px; font-weight: 400; cursor: pointer;}
+.uc-types label:hover {border-color: var(--co-primaire);}
+.uc-types input {position: absolute; opacity: 0;}
+.uc-types label:has(input:checked) {border-color: var(--co-primaire); box-shadow: inset 0 0 0 1px var(--co-primaire); background: var(--pr-avenir-fond);}
+.uc-types label:has(input:focus-visible) {outline: 2px solid var(--co-texte); outline-offset: 2px;}
+.uc-types b {display: block;}
+.uc-types b i {width: 18px; color: var(--co-primaire);}
+.uc-types span {display: block; font-weight: 400; margin-top: 3px; font-size: 12.5px; color: var(--co-discret);}
+
+/* Tableaux */
+.uc-table {width: 100%;}
+.uc-table th, .uc-table td {padding: 7px 10px; border-bottom: 1px solid var(--co-bordure); vertical-align: middle;}
+.uc-table tbody tr:last-child > * {border-bottom: 0;}
+.uc-table th {font-weight: 500;}
+.uc-table thead th, .uc-table thead td {border-bottom: 0; padding-bottom: 2px;}
+.uc-table th[scope=row] {padding-left: 0;}
+.uc-table th small {margin-left: 4px; color: var(--co-discret);}
+.uc-horaires {max-width: 760px;}
+.uc-horaires th[scope=row] {width: 70px;}
+.uc-horaires input[type=time] {width: 130px;}
+.uc-horaires.uc-table td, .uc-horaires.uc-table th {padding-top: 5px; padding-bottom: 5px; border-bottom: 0;}
+.uc-horaires .uc-fixe {text-align: center;}
+.uc-sans-bornes .uc-bornes, .uc-sans-fixe .uc-fixe {display: none;}
+.uc-relations td:not(:first-child), .uc-relations thead th {width: 22%; text-align: center;}
+.uc-relations .uc-legende td {padding-top: 0; padding-bottom: 9px; border-bottom: 1px solid var(--co-bordure); font-size: 12.5px; vertical-align: top; color: var(--co-discret);}
+.uc-table input[type=checkbox], .uc-choix input {appearance: none; -webkit-appearance: none; position: relative; width: 18px; height: 18px; margin: 0; vertical-align: -4px; border: 1px solid var(--co-separation); border-radius: 4px; background: var(--co-fond); cursor: pointer;}
+.uc-table input[type=checkbox]:checked, .uc-choix input:checked {border-color: var(--co-primaire); background: var(--co-primaire);}
+.uc-table input[type=checkbox]:checked::after, .uc-choix input:checked::after {content: "\f00c"; position: absolute; inset: 0; font: 11px/16px FontAwesome; text-align: center; color: #ffffff;}
+.uc-table input[type=checkbox]:focus-visible, .uc-choix input:focus-visible {outline: 2px solid var(--co-texte); outline-offset: 2px;}
+.uc-relations tbody tr:hover {background: var(--co-fond-doux);}
+.uc-relations .uc-conflit {background: var(--co-oubli);}
+
+.uc-bloc + .uc-bloc {margin-top: 22px;}
+.uc-question {margin: 0 0 6px 0; font-weight: 600;}
+.uc-choix {display: flex; flex-wrap: wrap; gap: 6px 22px;}
+.uc-choix label {margin: 0; font-weight: 400; cursor: pointer;}
+.uc-aide {margin: 6px 0 14px 0; font-size: 13px; color: var(--co-discret);}
+.uc-erreur {margin: 8px 0 18px 0; color: var(--co-texte-complet);}
+.uc-utilisation {margin: 0 0 16px 0;}
+.uc-equivalences {display: flex; flex-wrap: wrap; align-items: center; gap: 8px;}
+.uc-equivalences label {margin: 0; font-weight: 400;}
+.uc-equivalences input {width: 120px;}
+
+/* Heures par défaut seules : une seule ligne */
+.uc-sans-bornes.uc-sans-fixe .uc-horaires, .uc-sans-bornes.uc-sans-fixe .uc-horaires tbody {display: flex; flex-wrap: wrap; align-items: center;}
+.uc-sans-bornes.uc-sans-fixe .uc-horaires thead {display: none;}
+.uc-sans-bornes.uc-sans-fixe .uc-horaires tr {display: flex; align-items: center; margin-right: 22px;}
+.uc-sans-bornes.uc-sans-fixe .uc-horaires th[scope=row] {width: auto;}
+
+/* Conditions */
+#div_id_validite_date_debut > label, #div_id_validite_date_fin > label {display: block; flex: 0 0 100%; max-width: 100%; padding: 0 8px 2px 8px; text-align: left; font-size: 13px;}
+#uc_aide_dates {margin-top: 8px;}
+#activites_unites_conso_form .ta-condition {min-height: 59px;}
+
+.uc-relations {margin-bottom: 10px;}
+#activites_unites_conso_form .ta-condition:last-child {margin-bottom: 18px; border-bottom: 0;}
+.uc-table [aria-invalid=true] {border-color: var(--co-complet);}
+
+@media (max-width: 767.98px) {
+    .uc-horaires thead {display: none;}
+    .uc-horaires, .uc-horaires tbody, .uc-horaires tr, .uc-horaires th {display: block;}
+    .uc-horaires tr + tr {margin-top: 10px;}
+    .uc-horaires td {display: flex; align-items: center; justify-content: space-between; padding-left: 0 !important; padding-right: 0 !important;}
+    .uc-horaires td::before {content: attr(data-label); color: var(--co-discret);}
+    .uc-sans-bornes.uc-sans-fixe .uc-horaires tr {width: 100%; margin: 0;}
+    .uc-sans-bornes.uc-sans-fixe .uc-horaires th[scope=row] {width: 60px;}
+    .uc-sans-bornes.uc-sans-fixe .uc-horaires td::before {content: none;}
+    .uc-relations .uc-legende {display: none;}
+    .uc-relations.uc-table th, .uc-relations.uc-table td {padding-left: 2px; padding-right: 2px; font-size: 12.5px; overflow-wrap: anywhere;}
+}

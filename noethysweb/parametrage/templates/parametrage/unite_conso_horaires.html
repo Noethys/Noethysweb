@@ -1,0 +1,10 @@
+<div class="co-app">
+    <table class="uc-table uc-horaires">
+        <thead><tr><td></td><th scope="col">Par défaut</th><th scope="col" class="uc-bornes">Au plus tôt</th><th scope="col" class="uc-bornes">Au plus tard</th><th scope="col" class="uc-fixe">Non modifiable</th></tr></thead>
+        <tbody>
+            <tr><th scope="row">Début</th><td data-label="Par défaut">{{ form.heure_debut }}</td><td class="uc-bornes" data-label="Au plus tôt">{{ form.heure_debut_min }}</td><td class="uc-bornes" data-label="Au plus tard">{{ form.heure_debut_max }}</td><td class="uc-fixe" data-label="Non modifiable">{{ form.heure_debut_fixe }}</td></tr>
+            <tr><th scope="row">Fin</th><td data-label="Par défaut">{{ form.heure_fin }}</td><td class="uc-bornes" data-label="Au plus tôt">{{ form.heure_fin_min }}</td><td class="uc-bornes" data-label="Au plus tard">{{ form.heure_fin_max }}</td><td class="uc-fixe" data-label="Non modifiable">{{ form.heure_fin_fixe }}</td></tr>
+        </tbody>
+    </table>
+    <p class="uc-aide">Les heures par défaut sont enregistrées avec chaque consommation.<span class="uc-bornes"> Les limites sont contrôlées lors de la saisie.</span> Laissez vide si inutile.</p>
+</div>

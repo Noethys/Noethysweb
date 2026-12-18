@@ -1,0 +1,9 @@
+<div class="co-app uc-types" role="radiogroup" aria-label="Type de saisie">
+    {% for type in form.Get_types %}
+        <label>
+            <input type="radio" name="type" value="{{ type.code }}"{% if type.actif %} checked{% endif %}>
+            <b><i class="fa {{ type.icone }}" aria-hidden="true"></i> {{ type.label }}</b>
+            <span>{{ type.detail }}</span>
+        </label>
+    {% endfor %}
+</div>
