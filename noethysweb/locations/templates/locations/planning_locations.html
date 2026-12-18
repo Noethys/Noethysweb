@@ -1,5 +1,4 @@
 {% extends "core/page.html" %}
-{% load crispy_forms_tags %}
 {% load static %}
 {% load embed %}
 
@@ -7,326 +6,199 @@
 
 {% block styles %}
     {{ block.super }}
+    <link rel="stylesheet" type="text/css" href="{% static 'lib/select2/css/select2.min.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'lib/datepicker/css/bootstrap-datepicker3.min.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/planning_equipe.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/planning_locations.css' %}">
 {% endblock styles %}
 
 {% block scripts %}
     {{ block.super }}
-    <script src="{% static 'lib/fullcalendar/dist/index.global.min.js' %}"></script>
     <script src="{% static 'lib/moment/moment.min.js' %}" type="text/javascript"></script>
+    <script src="{% static 'lib/datepicker/js/bootstrap-datepicker.min.js' %}"></script>
+    <script src="{% static 'lib/datepicker/locales/bootstrap-datepicker.fr.min.js' %}"></script>
     <script src="{% static 'lib/select2/js/select2.min.js' %}" type="text/javascript"></script>
     <script src="{% static 'lib/select2/js/i18n/fr.js' %}" type="text/javascript"></script>
 {% endblock scripts %}
 
 {% block contenu_page %}
-    <div style="height: 75vh;">
-        <div id="calendar"></div>
+<div id="lo_app" class="pl-app lo-app">
+    <div class="pl-layout">
+
+        {# ------------------------------ Panneau latéral ------------------------------ #}
+        <aside class="pl-side" aria-label="Paramètres du planning">
+            <div class="pl-side-contenu pl-card pl-accordeon" id="lo_side">
+
+                <section class="pl-acc-item">
+                    <h2 class="pl-acc-titre">
+                        <button type="button" class="pl-acc-tete" data-acc="dates" aria-expanded="true" aria-controls="lo_acc_dates">
+                            <span class="pl-acc-icone" aria-hidden="true"><i class="fa fa-calendar"></i></span>
+                            <span class="pl-acc-textes"><span class="pl-acc-nom">Dates</span><span class="pl-acc-resume" id="lo_resume_dates"></span></span>
+                            <i class="fa fa-chevron-right pl-acc-chevron" aria-hidden="true"></i>
+                        </button>
+                    </h2>
+                    <div class="pl-acc-corps" id="lo_acc_dates"></div>
+                </section>
+
+                <section class="pl-acc-item">
+                    <h2 class="pl-acc-titre">
+                        <button type="button" class="pl-acc-tete" data-acc="produits" aria-expanded="false" aria-controls="lo_acc_produits">
+                            <span class="pl-acc-icone" aria-hidden="true"><i class="fa fa-cubes"></i></span>
+                            <span class="pl-acc-textes"><span class="pl-acc-nom">Produits</span><span class="pl-acc-resume" id="lo_resume_produits"></span></span>
+                            <i class="fa fa-chevron-right pl-acc-chevron" aria-hidden="true"></i>
+                        </button>
+                    </h2>
+                    <div class="pl-acc-corps" id="lo_acc_produits" hidden></div>
+                </section>
+
+                <section class="pl-acc-item">
+                    <h2 class="pl-acc-titre">
+                        <button type="button" class="pl-acc-tete" data-acc="dispo" aria-expanded="false" aria-controls="lo_acc_dispo">
+                            <span class="pl-acc-icone" aria-hidden="true"><i class="fa fa-search"></i></span>
+                            <span class="pl-acc-textes"><span class="pl-acc-nom">Disponibilités</span><span class="pl-acc-resume">Trouver un produit libre</span></span>
+                            <i class="fa fa-chevron-right pl-acc-chevron" aria-hidden="true"></i>
+                        </button>
+                    </h2>
+                    <div class="pl-acc-corps" id="lo_acc_dispo" hidden>
+                        <span class="pl-label">Du</span>
+                        <div class="lo-duo">{{ form_dispo.dispo_date_debut }}{{ form_dispo.dispo_heure_debut }}</div>
+                        <span class="pl-label">Au</span>
+                        <div class="lo-duo">{{ form_dispo.dispo_date_fin }}{{ form_dispo.dispo_heure_fin }}</div>
+                        <div id="lo_dispo_resultats" aria-live="polite"></div>
+                    </div>
+                </section>
+
+                <section class="pl-acc-item">
+                    <h2 class="pl-acc-titre">
+                        <button type="button" class="pl-acc-tete" data-acc="filtres" aria-expanded="false" aria-controls="lo_acc_filtres">
+                            <span class="pl-acc-icone" aria-hidden="true"><i class="fa fa-filter"></i></span>
+                            <span class="pl-acc-textes"><span class="pl-acc-nom">Filtres</span><span class="pl-acc-resume" id="lo_resume_filtres">Aucun filtre</span></span>
+                            <i class="fa fa-chevron-right pl-acc-chevron" aria-hidden="true"></i>
+                        </button>
+                    </h2>
+                    <div class="pl-acc-corps" id="lo_acc_filtres" hidden>
+                        <label class="pl-label" for="lo_filtre_famille">Famille</label>
+                        <select id="lo_filtre_famille" style="width: 100%;"><option></option></select>
+                    </div>
+                </section>
+            </div>
+        </aside>
+
+        {# ------------------------------ Planning ------------------------------ #}
+        <main class="pl-main">
+            <div class="pl-card pl-card-planning">
+                <div class="pl-toolbar">
+                    <div class="pl-groupe">
+                        <button type="button" class="pl-btn pl-btn-icone" data-nav="-1" title="Période précédente" aria-label="Période précédente"><i class="fa fa-chevron-left" aria-hidden="true"></i></button>
+                        <button type="button" class="pl-btn" data-nav="0">Aujourd'hui</button>
+                        <button type="button" class="pl-btn pl-btn-icone" data-nav="1" title="Période suivante" aria-label="Période suivante"><i class="fa fa-chevron-right" aria-hidden="true"></i></button>
+                    </div>
+                    <h2 class="lo-titre" id="lo_titre" aria-live="polite"></h2>
+                    <i class="fa fa-refresh fa-spin pl-muted" id="lo_chargement" aria-label="Chargement en cours" hidden></i>
+                    <span class="pl-espace"></span>
+                    <div class="pl-seg" role="group" aria-label="Période affichée">
+                        <button type="button" class="pl-seg-btn" data-vue="jour">Jour</button>
+                        <button type="button" class="pl-seg-btn" data-vue="semaine">Semaine</button>
+                        <button type="button" class="pl-seg-btn" data-vue="mois">Mois</button>
+                        <button type="button" class="pl-seg-btn" data-vue="annee">Année</button>
+                    </div>
+                </div>
+                <div class="pl-toolbar lo-barre2">
+                    <div class="pl-seg" role="group" aria-label="Présentation">
+                        <button type="button" class="pl-seg-btn" data-mode="produits"><i class="fa fa-align-left" aria-hidden="true"></i> Par produit</button>
+                        <button type="button" class="pl-seg-btn" data-mode="calendrier"><i class="fa fa-calendar" aria-hidden="true"></i> Calendrier</button>
+                        <button type="button" class="pl-seg-btn" data-mode="liste"><i class="fa fa-list" aria-hidden="true"></i> Liste</button>
+                    </div>
+                    <label class="pl-inline" id="lo_bloc_couleur"><span class="lo-lbl">Couleur</span>
+                        <select class="pl-select" id="lo_couleur" title="Couleur des barres">
+                            <option value="produit">Produit</option>
+                            <option value="famille">Famille</option>
+                            <option value="categorie">Catégorie</option>
+                        </select>
+                    </label>
+                    <label class="pl-switch" id="lo_bloc_stock"><input type="checkbox" id="lo_stock"><span class="pl-switch-piste" aria-hidden="true"></span>Stock restant</label>
+                    <span class="pl-espace"></span>
+                    <div class="pl-groupe lo-actions">
+                        <button type="button" class="pl-btn pl-btn-primaire" id="lo_ajouter"><i class="fa fa-plus" aria-hidden="true"></i> Location</button>
+                        <div class="pl-split">
+                            <button type="button" class="pl-btn pl-btn-icone" id="lo_imprimer" title="Imprimer" aria-label="Imprimer" aria-haspopup="true" aria-expanded="false"><i class="fa fa-print" aria-hidden="true"></i></button>
+                            <div class="pl-pop pl-pop-droite pl-pop-menu" id="lo_menu_imprimer" hidden>
+                                <button type="button" data-imprimer="planning"><i class="fa fa-align-left" aria-hidden="true"></i>Planning par produit (PDF)</button>
+                                <button type="button" data-imprimer="liste"><i class="fa fa-list" aria-hidden="true"></i>Liste des locations (PDF)</button>
+                            </div>
+                        </div>
+                        <button type="button" class="pl-btn pl-btn-icone" id="lo_excel" title="Exporter la liste vers Excel" aria-label="Exporter la liste vers Excel"><i class="fa fa-file-excel-o" aria-hidden="true"></i></button>
+                        <button type="button" class="pl-btn pl-btn-icone" id="lo_plein_ecran" title="Plein écran" aria-label="Plein écran"><i class="fa fa-expand" aria-hidden="true"></i></button>
+                        <button type="button" class="pl-btn pl-btn-icone" id="lo_parametres" title="Paramètres" aria-label="Paramètres"><i class="fa fa-cog" aria-hidden="true"></i></button>
+                    </div>
+                </div>
+                <div class="lo-zone" id="lo_zone"></div>
+                <div class="pl-footer"><span id="lo_statut" aria-live="polite"></span><span id="lo_aide"></span></div>
+            </div>
+        </main>
     </div>
+</div>
 
-    <script>
-        var calendar;
+{# Modal Détail d'une location #}
+{% embed 'core/modal.html' %}
+    {% block modal_id %}modal_detail_location{% endblock %}
+    {% block modal_titre %}<span id="lo_titre_detail">Détail d'une location</span>{% endblock %}
+    {% block modal_classe %}modal-lg{% endblock %}
+    {% block modal_body %}
+        <div id="id_div_form_detail_location"></div>
+    {% endblock %}
+{% endembed %}
 
-        document.addEventListener('DOMContentLoaded', function() {
-            var calendarEl = document.getElementById('calendar');
-            calendar = new FullCalendar.Calendar(calendarEl, {
-                schedulerLicenseKey: 'GPL-My-Project-Is-Open-Source',
-                height: window.innerHeight - 165,
-                windowResize: function(arg) {
-                    calendar.setOption("height", window.innerHeight - 165);
-                },
-                themeSystem: 'bootstrap',
-                editable: true,
-                selectable: true,
-                nowIndicator: true,
-                customButtons: {
-                    bouton_parametres: {
-                        text: "Paramètres",
-                        click: function() {
-                            ouvre_modal_parametres();
-                        }
-                    }
-                },
-                headerToolbar: {
-                    left: 'today prev,next bouton_parametres',
-                    center: 'title',
-                    right: 'resourceTimelineDay,resourceTimelineWeek,dayGridMonth,multiMonthYear,timeGridWeek,listWeek'
-                },
-                buttonText: {
-                    today: "Aujourd'hui",
-                    month: "Mois",
-                    week: "Agenda",
-                    day: "Jour",
-                    multiMonthYear: "Année",
-                    resourceTimelineWeek: "Semaine",
-                    list: "Liste"
-                },
-                slotDuration: "{{ parametres.graduations_duree }}",
-                slotMinWidth: {{ parametres.graduations_largeur }},
-                slotMinTime: "{{ parametres.heure_min }}",
-                slotMaxTime: "{{ parametres.heure_max }}",
-                initialView: "{{ parametres.vue_favorite }}",
-                firstDay: 1,
-                allDaySlot: false,
-                displayEventTime: {% if parametres.barre_afficher_heure %}true{% else %}false{% endif %},
-                defaultRangeSeparator: "-",
-                resourceAreaHeaderContent: 'Produits',
-                resourceAreaWidth: '25%',
-                resourceGroupField: 'categorie',
-                resources: function (fetchInfo, successCallback, failureCallback) {
-                    $.ajax({
-                        url: "{% url 'ajax_planning_locations_get_produits' %}",
-                        type: "POST",
-                        data: {
-                            csrfmiddlewaretoken: "{{ csrf_token }}"
-                        }
-                    }).done(function(data) {
-                        successCallback(data.produits);
-                    });
-                },
-                events: function (fetchInfo, successCallback, failureCallback) {
-                    $.ajax({
-                        url: "{% url 'ajax_planning_locations_get_locations' %}",
-                        type: "POST",
-                        data: {
-                            date_debut: moment(fetchInfo.start).format('YYYY-MM-DD HH:mm'),
-                            date_fin: moment(fetchInfo.end).format('YYYY-MM-DD HH:mm'),
-                            csrfmiddlewaretoken: "{{ csrf_token }}"
-                        }
-                    }).done(function(data) {
-                        successCallback(data.locations);
-                    });
-                },
-                select: function(selectionInfo) {
-                    $(".popover").popover("dispose");
-                    if (selectionInfo.resource.id.indexOf("categorie") >= 0) {
-                        return false;
-                    }
-                    data_event = {
-                        "produit": selectionInfo.resource.id,
-                        "date_debut": moment(selectionInfo.start).format('YYYY-MM-DD HH:mm'),
-                        "date_fin": moment(selectionInfo.end).format('YYYY-MM-DD HH:mm')
-                    }
-                    ouvre_modal_detail(null, data_event);
-                },
-                eventClick: function(event) {
-                    $(".popover").popover("dispose");
-                    ouvre_modal_detail(event.event.id);
-                },
-                eventAllow: function(dropInfo, draggedEvent) {
-                    return dropInfo.resource.id.indexOf("categorie") < 0;
-                },
-                eventDrop: function(eventDropInfo) {
-                    $(".popover").popover("dispose");
-                    modifier_event({
-                        "idlocation": eventDropInfo.event.id,
-                        "produit": eventDropInfo.newResource ? eventDropInfo.newResource.id: 0,
-                        "date_debut": moment(eventDropInfo.event.start).format('YYYY-MM-DD HH:mm'),
-                        "date_fin": moment(eventDropInfo.event.end).format('YYYY-MM-DD HH:mm')
-                    })
-                },
-                eventResize: function (eventResizeInfo) {
-                    $(".popover").popover("dispose");
-                    modifier_event({
-                        "idlocation": eventResizeInfo.event.id,
-                        "date_debut": moment(eventResizeInfo.event.start).format('YYYY-MM-DD HH:mm'),
-                        "date_fin": moment(eventResizeInfo.event.end).format('YYYY-MM-DD HH:mm')
-                    })
-                },
-                eventDidMount: function(info) {
-                    if (!info.isMirror) {
-                        $(info.el).popover({
-                            title: info.event.extendedProps.tooltip_titre,
-                            placement: 'top',
-                            trigger: 'hover',
-                            content: info.event.extendedProps.tooltip_description,
-                            container: 'body',
-                            html: true
-                        });
-                    }
-                },
-            });
-            calendar.setOption('locale', 'fr');
-            calendar.render();
-        });
+{# Fonctions liées au form de saisie d'une location #}
+{% include 'locations/extra_form_location.html' %}
 
-        function modifier_event(data_event) {
-            //if (isOverlapping(data_event.idlocation, data_event.date_debut, data_event.date_fin)) {
-            //    alert("La location que vous essayez de modifier chevauche une autre location !");
-            //    return false
-            //};
-            $.ajax({
-                type: "POST",
-                url: "{% url 'ajax_planning_locations_modifier_location' %}",
-                data: {
-                    "data_event": JSON.stringify(data_event),
-                    "csrfmiddlewaretoken": "{{ csrf_token }}"
-                },
-                datatype: "json",
-                success: function(data){
-                    calendar.refetchEvents();
-                },
-                error: function(data) {
-                    toastr.error(data.responseJSON.erreur);
-                }
-            });
+{# Modal Paramètres #}
+{% embed 'core/modal.html' %}
+    {% block modal_id %}modal_parametres{% endblock %}
+    {% block modal_titre %}Paramètres{% endblock %}
+    {% block modal_classe %}modal-lg{% endblock %}
+    {% block modal_body %}
+        <div id="id_div_form_parametres"></div>
+    {% endblock %}
+{% endembed %}
+
+{# Modal Supprimer occurences #}
+{% embed 'core/modal.html' %}
+    {% block modal_id %}modal_supprimer_occurences{% endblock %}
+    {% block modal_titre %}Supprimer{% endblock %}
+    {% block modal_body %}
+        <p>Cette location fait partie d'une série de plusieurs occurences.</p>
+        <div id="id_div_form_supprimer_occurences"></div>
+    {% endblock %}
+{% endembed %}
+
+{% include 'core/modal_pdf.html' %}
+
+{{ donnees|json_script:"lo_donnees" }}
+<script>
+    var LOCATIONS_CONFIG = {
+        csrf: "{{ csrf_token }}",
+        urls: {
+            donnees: "{% url 'ajax_planning_locations_get_donnees' %}",
+            reperes: "{% url 'ajax_planning_locations_get_reperes' %}",
+            disponibilites: "{% url 'ajax_planning_locations_get_disponibilites' %}",
+            familles: "{% url 'ajax_planning_locations_get_familles' %}",
+            infos_creation: "{% url 'ajax_planning_locations_get_infos_creation' %}",
+            creer: "{% url 'ajax_planning_locations_creer_location' %}",
+            modifier: "{% url 'ajax_planning_locations_modifier_location' %}",
+            form_detail: "{% url 'ajax_planning_locations_get_form_detail_location' %}",
+            valid_detail: "{% url 'ajax_planning_locations_valid_form_detail_location' %}",
+            supprimer: "{% url 'ajax_planning_locations_supprimer_location' %}",
+            supprimer_occurences: "{% url 'ajax_planning_locations_supprimer_occurences' %}",
+            memoriser: "{% url 'ajax_planning_locations_memoriser' %}",
+            form_parametres: "{% url 'ajax_planning_locations_get_form_parametres' %}",
+            valid_parametres: "{% url 'ajax_planning_locations_valid_form_parametres' %}",
+            imprimer: "{% url 'ajax_planning_locations_imprimer' %}",
+            excel: "{% url 'ajax_planning_locations_exporter_excel' %}",
+            voir: "{% url 'famille_voir_location' idfamille=111111 idlocation=222222 %}",
+            famille: "{% url 'famille_resume' idfamille=111111 %}"
         }
-
-        function ouvre_modal_detail(idlocation, data_event) {
-            $("#modal_detail_location").off('submit');
-            $.ajax({
-                url: "{% url 'ajax_planning_locations_get_form_detail_location' %}",
-                type: "POST",
-                data: {
-                    idlocation: idlocation,
-                    data_event: JSON.stringify(data_event),
-                    csrfmiddlewaretoken: "{{ csrf_token }}"
-                },
-                success: function (data) {
-                    $("#id_div_form_detail_location").html(data['form_html']);
-                    $("#modal_detail_location").modal("show");
-                    $('#id_selection_periode').on('change', On_change_selection_periode);
-                    On_change_selection_periode.call($('#id_selection_periode').get(0));
-                    $("#modal_detail_location").on('submit', submit_form_detail);
-                }
-            });
-        }
-
-        function submit_form_detail(event) {
-            event.preventDefault();
-            $.ajax({
-                type: "POST",
-                url: "{% url 'ajax_planning_locations_valid_form_detail_location' %}",
-                data: $("#famille_locations_form").serialize(),
-                datatype: "json",
-                success: function(data){
-                    $("#modal_detail_location").modal("hide");
-                    calendar.refetchEvents();
-                },
-                error: function(data) {
-                    toastr.error(data.responseJSON.erreur);
-                }
-            });
-        }
-
-        function supprimer_location(idlocation) {
-            $.ajax({
-                type: "POST",
-                url: "{% url 'ajax_planning_locations_supprimer_location' %}",
-                data: {"idlocation": idlocation},
-                datatype: "json",
-                success: function(data){
-                    if (data.succes) {
-                        $("#modal_detail_location").modal("hide");
-                        calendar.refetchEvents();
-                    } else {
-                        $("#id_div_form_supprimer_occurences").html(data["form_html"]);
-                        $("#modal_supprimer_occurences").modal("show");
-                    }
-                },
-                error: function(data) {
-                    toastr.error(data.responseJSON.erreur);
-                }
-            });
-        }
-
-        function supprimer_occurences() {
-            $.ajax({
-                type: "POST",
-                url: "{% url 'ajax_planning_locations_supprimer_occurences' %}",
-                data: $("#form_parametres_supprimer_occurences").serialize(),
-                datatype: "json",
-                success: function(data){
-                    $("#modal_supprimer_occurences").modal("hide");
-                    $("#modal_detail_location").modal("hide");
-                    calendar.refetchEvents();
-                },
-                error: function(data) {
-                    toastr.error(data.responseJSON.erreur);
-                }
-            });
-        }
-
-        //function isOverlapping(id, start, end, resourceId){
-        //    var array = calendar.getEvents();
-        //    for (i in array) {
-        //        console.log("i=", array[i], array[i].start, array[i].end, array[i].id, array[i].getResources()[0].id)
-        //        if (array[i].id != id && array[i].resourceId == resourceId) {
-        //            if ((array[i].end > start) && (array[i].start < end)) {
-        //                return true;
-        //            }
-        //        }
-        //    }
-        //    return false;
-        //};
-
-        function ouvre_modal_parametres() {
-            $("#modal_parametres").off('submit');
-            $.ajax({
-                url: "{% url 'ajax_planning_locations_get_form_parametres' %}",
-                type: "POST",
-                data: {
-                    csrfmiddlewaretoken: "{{ csrf_token }}"
-                },
-                success: function (data) {
-                    $("#id_div_form_parametres").html(data['form_html']);
-                    $("#modal_parametres").modal("show");
-                    $("#modal_parametres").on('submit', submit_form_parametres);
-                }
-            });
-        }
-
-        function submit_form_parametres(event) {
-            event.preventDefault();
-            $.ajax({
-                type: "POST",
-                url: "{% url 'ajax_planning_locations_valid_form_parametres' %}",
-                data: $("#form_planning_locations_parametres").serialize(),
-                datatype: "json",
-                success: function(data){
-                    $("#modal_parametres").modal("hide");
-                    location.reload();
-                },
-                error: function(data) {
-                    toastr.error(data.responseJSON.erreur);
-                }
-            });
-        }
-
-    </script>
-
-    {# Modal Détail d'une location #}
-    {% embed 'core/modal.html' %}
-        {% block modal_id %}modal_detail_location{% endblock %}
-        {% block modal_titre %}Détail d'une location{% endblock %}
-        {% block modal_classe %}modal-lg{% endblock %}
-        {% block modal_body %}
-            <div id="id_div_form_detail_location">
-            </div>
-        {% endblock %}
-    {% endembed %}
-
-    {# Fonctions liées au form de saisie d'une location #}
-    {% include 'locations/extra_form_location.html' %}
-
-    {# Modal Paramètres #}
-    {% embed 'core/modal.html' %}
-        {% block modal_id %}modal_parametres{% endblock %}
-        {% block modal_titre %}Paramètres{% endblock %}
-        {% block modal_classe %}modal-lg{% endblock %}
-        {% block modal_body %}
-            <div id="id_div_form_parametres">
-            </div>
-        {% endblock %}
-    {% endembed %}
-
-    {# Modal Supprimer occurences #}
-    {% embed 'core/modal.html' %}
-        {% block modal_id %}modal_supprimer_occurences{% endblock %}
-        {% block modal_titre %}Supprimer{% endblock %}
-        {% block modal_body %}
-            <p>Cette location fait partie d'une série de plusieurs occurences.</p>
-            <div id="id_div_form_supprimer_occurences">
-            </div>
-        {% endblock %}
-    {% endembed %}
-
+    };
+</script>
+<script src="{% static 'js/planning_locations.js' %}" defer></script>
 {% endblock contenu_page %}

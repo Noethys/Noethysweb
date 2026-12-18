@@ -9,14 +9,16 @@ from django.forms import ModelForm
 from django.forms.models import inlineformset_factory, BaseInlineFormSet
 from django_select2.forms import ModelSelect2Widget, Select2Widget
 from django.db.models import Q
+from django.utils.safestring import mark_safe
 from crispy_forms.helper import FormHelper
-from crispy_forms.layout import Layout, Hidden, HTML, Fieldset, Div
-from crispy_forms.bootstrap import Field, InlineCheckboxes
+from crispy_forms.layout import Layout, Hidden, HTML, Fieldset
+from crispy_forms.bootstrap import Field
 from core.forms.base import FormulaireBase
+from core.utils import utils_preferences
 from core.utils.utils_commandes import Commandes
-from core.utils.utils_texte import Creation_tout_cocher
 from core.models import Location, QuestionnaireQuestion, QuestionnaireReponse, Produit, Prestation, JOURS_SEMAINE, Famille
-from core.widgets import DatePickerWidget, DateTimePickerWidget, Formset
+from core.widgets import DatePickerWidget
+from locations.utils import utils_locations
 from parametrage.forms import questionnaires
 
 
@@ -25,7 +27,9 @@ class PrestationForm(forms.ModelForm):
         model = Prestation
         exclude = []
         widgets = {
-            "date": DatePickerWidget(),
+            "label": forms.TextInput(attrs={"class": "form-control", "aria-label": "Libellé"}),
+            "montant": forms.NumberInput(attrs={"class": "form-control", "step": "0.01", "aria-label": "Montant"}),
+            "tva": forms.NumberInput(attrs={"class": "form-control", "step": "0.01", "aria-label": "Taux de TVA"}),
         }
 
     def __init__(self, *args, **kwargs):
@@ -53,8 +57,25 @@ class BasePrestationFormSet(BaseInlineFormSet):
 
 
 FORMSET_PRESTATIONS = inlineformset_factory(Location, Prestation, form=PrestationForm, fk_name="location", formset=BasePrestationFormSet,
-                                            fields=["date", "label", "montant", "tva"], extra=1, min_num=0,
+                                            fields=["label", "montant", "tva"], extra=0, min_num=0,
                                             can_delete=True, validate_max=True, can_order=False)
+
+
+class Widget_date_heure(forms.MultiWidget):
+    """ Sélecteur de date habituel et heure côte à côte """
+    def __init__(self, attrs=None, label=""):
+        self.label = label
+        super(Widget_date_heure, self).__init__(attrs=attrs, widgets=[
+            DatePickerWidget(attrs={"class": "form-control", "afficher_fleches": False, "aria_label": "Date de %s" % label}),
+            forms.TimeInput(format="%H:%M", attrs={"type": "time", "class": "form-control", "aria-label": "Heure de %s" % label})])
+
+    def decompress(self, value):
+        return [value.date(), value.time().replace(second=0, microsecond=0)] if value else [None, None]
+
+    def render(self, name, value, attrs=None, renderer=None):
+        valeurs = value if isinstance(value, list) else self.decompress(value)
+        options = {"disabled": True} if (attrs or {}).get("disabled") else {}
+        return mark_safe("".join([widget.render("%s_%d" % (name, index), valeurs[index], attrs=dict(options, id="id_%s_%d" % (name, index)), renderer=renderer) for index, widget in enumerate(self.widgets)]))
 
 
 class Widget_modele(ModelSelect2Widget):
@@ -72,33 +93,38 @@ class Formulaire(FormulaireBase, ModelForm):
     produit = forms.ModelChoiceField(label="Produit", widget=Widget_modele({"lang": "fr", "data-width": "100%", "data-minimum-input-length": 0}),
                                      queryset=Produit.objects.select_related("categorie").all(), required=True, help_text="Produit loué (salle, matériel...). Les produits se créent dans Paramétrage > Produits.")
 
+    # Quantité
+    quantite = forms.IntegerField(label="Quantité", initial=1, min_value=1, widget=forms.NumberInput(attrs={"class": "form-control", "min": 1}))
+
     # Période
-    choix_periode = [("UNIQUE", "Période unique"), ("RECURRENCE", "Récurrence")]
-    selection_periode = forms.TypedChoiceField(label="Type de période", choices=choix_periode, initial="UNIQUE", required=False, help_text="Choisissez une période unique ou une récurrence pour créer plusieurs locations à la fois.")
-    recurrence_date_debut = forms.DateField(label="Date de début", required=False, widget=DatePickerWidget(attrs={'afficher_fleches': False}), help_text="Première date de la récurrence.")
-    recurrence_date_fin = forms.DateField(label="Date de fin", required=False, widget=DatePickerWidget(attrs={'afficher_fleches': False}), help_text="Dernière date de la récurrence.")
-    recurrence_heure_debut = forms.TimeField(label="Heure de début", required=False, widget=forms.TimeInput(attrs={'type': 'time'}), help_text="Heure de début de chaque location.")
-    recurrence_heure_fin = forms.TimeField(label="Heure de fin", required=False, widget=forms.TimeInput(attrs={'type': 'time'}), help_text="Heure de fin de chaque location.")
-    recurrence_feries = forms.BooleanField(label="Inclure les fériés", required=False, help_text="Cochez pour créer aussi des locations les jours fériés.")
-    recurrence_jours_scolaires = forms.MultipleChoiceField(label="Jours scolaires", required=False, widget=forms.CheckboxSelectMultiple, choices=JOURS_SEMAINE, help_text=Creation_tout_cocher("recurrence_jours_scolaires"))
-    recurrence_jours_vacances = forms.MultipleChoiceField(label="Jours de vacances", required=False, widget=forms.CheckboxSelectMultiple, choices=JOURS_SEMAINE, help_text=Creation_tout_cocher("recurrence_jours_vacances"))
+    choix_periode = [("UNIQUE", "Une période"), ("RECURRENCE", "Récurrence"), ("ILLIMITEE", "Sans date de fin")]
+    selection_periode = forms.ChoiceField(label="Période", choices=choix_periode, initial="UNIQUE", required=False, widget=forms.HiddenInput())
+    date_debut = forms.SplitDateTimeField(label="Début", required=False, widget=Widget_date_heure(label="début"))
+    date_fin = forms.SplitDateTimeField(label="Fin", required=False, widget=Widget_date_heure(label="fin"))
+    recurrence_date_debut = forms.DateField(label="Première date", required=False, widget=DatePickerWidget(attrs={"class": "form-control", "afficher_fleches": False, "aria_label": "Première date de la récurrence"}))
+    recurrence_date_fin = forms.DateField(label="Dernière date", required=False, widget=DatePickerWidget(attrs={"class": "form-control", "afficher_fleches": False, "aria_label": "Dernière date de la récurrence"}))
+    recurrence_heure_debut = forms.TimeField(label="Heure de début", required=False, widget=forms.TimeInput(format="%H:%M", attrs={"type": "time", "class": "form-control"}))
+    recurrence_heure_fin = forms.TimeField(label="Heure de fin", required=False, widget=forms.TimeInput(format="%H:%M", attrs={"type": "time", "class": "form-control"}))
+    recurrence_jours_scolaires = forms.TypedMultipleChoiceField(label="Jours", required=False, coerce=int, widget=forms.CheckboxSelectMultiple, choices=JOURS_SEMAINE)
+    recurrence_vacances = forms.BooleanField(label="Aussi pendant les vacances scolaires", required=False)
+    recurrence_jours_vacances = forms.TypedMultipleChoiceField(label="Jours de vacances", required=False, coerce=int, widget=forms.CheckboxSelectMultiple, choices=JOURS_SEMAINE)
+    recurrence_feries = forms.BooleanField(label="Aussi les jours fériés", required=False)
     choix_frequence = [(1, "Toutes les semaines"), (2, "Une semaine sur deux"),
                         (3, "Une semaine sur trois"), (4, "Une semaine sur quatre"),
                         (5, "Les semaines paires"), (6, "Les semaines impaires")]
-    recurrence_frequence_type = forms.TypedChoiceField(label="Fréquence", choices=choix_frequence, initial=1, required=False, help_text="Toutes les semaines, une semaine sur deux, etc.")
+    recurrence_frequence_type = forms.TypedChoiceField(label="Fréquence", choices=choix_frequence, coerce=int, empty_value=1, initial=1, required=False, widget=forms.Select(attrs={"class": "form-control"}))
+    recurrence_ignorer = forms.BooleanField(label="Ignorer les dates indisponibles", required=False)
+
+    # Série : locations concernées par la modification
+    choix_portee = [("OCCURENCE", "Cette location"), ("SUIVANTES", "Cette location et les suivantes"), ("SERIE", "Toute la série")]
+    portee = forms.ChoiceField(label="Appliquer à", choices=choix_portee, initial="OCCURENCE", required=False, widget=forms.HiddenInput())
 
     class Meta:
         model = Location
-        fields = "__all__"
+        # La série est exclue : absente du formulaire, elle serait effacée à chaque modification
+        exclude = ["serie"]
         widgets = {
-            "observations": forms.Textarea(attrs={'rows': 3}),
-            "date_debut": DateTimePickerWidget(),
-            "date_fin": DateTimePickerWidget(),
-        }
-        help_texts = {
-            "quantite": "Nombre d'exemplaires du produit loués.",
-            "date_debut": "Date et heure de début de la location, au format JJ/MM/AAAA HH:MM.",
-            "date_fin": "Date et heure de fin de la location, au format JJ/MM/AAAA HH:MM. Laissez vide pour une location sans date de fin.",
+            "observations": forms.Textarea(attrs={'rows': 2}),
         }
 
     def __init__(self, *args, **kwargs):
@@ -118,48 +144,42 @@ class Formulaire(FormulaireBase, ModelForm):
             self.fields["famille"].widget.attrs["disabled"] = "disabled"
             self.fields["famille"].disabled = True
 
-        self.fields["date_debut"].initial = datetime.datetime.now()
-        self.fields["recurrence_jours_scolaires"].initial = [0, 1, 2, 3, 4]
-        self.fields["recurrence_jours_vacances"].initial = [0, 1, 2, 3, 4]
+        self.monnaie = utils_preferences.Get_symbole_monnaie()
+
+        # Période par défaut : la journée en cours
+        aujourdhui = datetime.datetime.combine(datetime.date.today(), datetime.time())
+        if not self.instance.pk:
+            self.fields["date_debut"].initial = aujourdhui.replace(hour=9)
+            self.fields["date_fin"].initial = aujourdhui.replace(hour=18)
+        else:
+            self.fields["selection_periode"].initial = "UNIQUE" if self.instance.date_fin else "ILLIMITEE"
+
+        # Une location facturée est verrouillée. Si elle a été facturée pendant la saisie, les champs reçus sont contrôlés à l'enregistrement.
+        self.facturee = bool(self.instance.pk) and utils_locations.Est_facturee(self.instance)
+        if self.facturee and not (self.is_bound and "produit" in self.data):
+            for nom in ("produit", "quantite", "selection_periode", "date_debut", "date_fin"):
+                self.fields[nom].disabled = True
+        if self.facturee:
+            self.numeros_factures = ", ".join([str(numero) for numero in Prestation.objects.filter(location=self.instance, facture__isnull=False).values_list("facture__numero", flat=True).distinct()])
+
+        # Série
+        self.nbre_serie = Location.objects.filter(serie=self.instance.serie).count() if self.instance.pk and self.instance.serie and not self.facturee else 0
+        if self.nbre_serie < 2:
+            del self.fields["portee"]
 
         # Affichage
         self.helper.layout = Layout(
             Commandes(annuler_url="{{ view.get_success_url }}"),
             Hidden('idlocation', value=self.instance.pk if self.instance else None),
-            Fieldset("Généralités",
+            HTML("{% include 'locations/location_verrou.html' %}"),
+            HTML("{% include 'locations/location_serie.html' %}"),
+            Fieldset("Location",
                 Field("famille"),
                 Field("produit"),
-                Field("observations"),
+                HTML("{% include 'locations/location_quantite.html' %}"),
             ),
-            Fieldset("Période de location",
-                Field("selection_periode"),
-                Div(
-                    Field("date_debut"),
-                    Field("date_fin"),
-                    id="div_periode_unique",
-                ),
-                Div(
-                    Field("recurrence_date_debut"),
-                    Field("recurrence_date_fin"),
-                    Field("recurrence_feries"),
-                    Field("recurrence_heure_debut"),
-                    Field("recurrence_heure_fin"),
-                    InlineCheckboxes("recurrence_jours_scolaires"),
-                    InlineCheckboxes("recurrence_jours_vacances"),
-                    Field("recurrence_frequence_type"),
-                    id="div_periode_recurrente",
-                ),
-            ),
-            Fieldset("Quantité",
-                Field("quantite"),
-            ),
-            Fieldset("Prestations",
-                Div(
-                    Formset("formset_prestations"),
-                    HTML("""<button type="button" class="btn btn-default btn-sm btn-block" onclick="appliquer_tarif()"><i class="fa fa-bolt margin-r-5"></i>Appliquer un tarif prédéfini</button>"""),
-                    style="margin-bottom:20px;"
-                ),
-            ),
+            Fieldset("Période de location", HTML("{% include 'locations/location_periode.html' %}")),
+            Fieldset("Prestation", HTML("{% include 'locations/location_prestations.html' %}")),
         )
 
         # Intégration des commandes pour le mode planning
@@ -169,26 +189,27 @@ class Formulaire(FormulaireBase, ModelForm):
                 HTML("""<a class="btn btn-danger" title="Annuler" onclick="$('#modal_detail_location').modal('hide');"><i class="fa fa-ban margin-r-5"></i>Annuler</a> """),
             ],)
             if self.instance.pk:
-                commandes.insert(1, HTML("""<button type="button" class="btn btn-warning" onclick="supprimer_location(%d)"><i class="fa fa-trash margin-r-5"></i>Supprimer</button> """ % self.instance.pk))
+                commandes.insert(1, HTML("""<button type="button" class="btn btn-warning" onclick="supprimer_location(%d)" %s><i class="fa fa-trash margin-r-5"></i>Supprimer</button> """ % (self.instance.pk, "disabled" if self.facturee and not self.instance.serie else "")))
             self.helper.layout[0] = commandes
 
         # Création des champs des questionnaires
         condition_structure = Q(structure__in=self.request.user.structures.all()) | Q(structure__isnull=True)
         questions = QuestionnaireQuestion.objects.filter(condition_structure, categorie="location", visible=True).order_by("ordre")
+        liste_fields = [Field("observations")]
         if questions:
-            liste_fields = []
             for question in questions:
                 nom_controle, ctrl = questionnaires.Get_controle(question)
                 if ctrl:
                     self.fields[nom_controle] = ctrl
                     liste_fields.append(Field(nom_controle))
-            self.helper.layout.append(Fieldset("Questionnaire", *liste_fields))
 
             # Importation des réponses
             for reponse in QuestionnaireReponse.objects.filter(donnee=self.instance.pk, question__categorie="location"):
                 key = "question_%d" % reponse.question_id
                 if key in self.fields:
                     self.fields[key].initial = reponse.Get_reponse_for_ctrl()
+        self.helper.layout.append(Fieldset("Informations complémentaires", *liste_fields))
+        self.helper.layout.append(HTML("<script>$(function () {Location_saisie.init()});</script>"))
 
     def clean(self):
         # Questionnaires
@@ -197,34 +218,64 @@ class Formulaire(FormulaireBase, ModelForm):
                 if isinstance(valeur, list):
                     self.cleaned_data[key] = ";".join(valeur)
 
-        # Période de location
-        if self.cleaned_data["selection_periode"] == "UNIQUE":
-            if self.has_error("date_debut") or self.has_error("date_fin"):
-                return
-            if self.cleaned_data["date_fin"] and self.cleaned_data["date_fin"] < self.cleaned_data["date_debut"]:
-                self.add_error("date_fin", "La date de fin doit être supérieure à la date de début")
-                return
-
-        if self.cleaned_data["selection_periode"] == "UNIQUE":
-            if not self.cleaned_data["date_debut"]:
-                self.add_error("date_debut", "Vous devez sélectionner une date de début")
-                return
-
-        if self.cleaned_data["selection_periode"] == "RECURRENCE":
-            for code, label in [("date_debut", "date de début"), ("date_fin", "date de fin"), ("heure_debut", "heure de début"), ("heure_fin", "heure de fin")]:
-                if not self.cleaned_data["recurrence_%s" % code]:
-                    self.add_error("recurrence_%s" % code, "Vous devez sélectionner une %s" % label)
-                    return
+        # Période de location : seuls les champs du type choisi sont pris en compte
+        mode = self.cleaned_data.get("selection_periode") or "UNIQUE"
+        if self.instance.pk and mode == "RECURRENCE":
+            mode = "UNIQUE"
+        self.cleaned_data["selection_periode"] = mode
+        if mode == "RECURRENCE":
+            self.Retire_erreurs("date_debut", "date_fin")
+            self.Clean_recurrence()
+        else:
+            self.Retire_erreurs(*[nom for nom in self.fields if nom.startswith("recurrence_")])
+            if mode == "ILLIMITEE":
+                self.Retire_erreurs("date_fin")
+                self.cleaned_data["date_fin"] = None
+            date_debut, date_fin = self.cleaned_data.get("date_debut"), self.cleaned_data.get("date_fin")
+            if not date_debut and not self.has_error("date_debut"):
+                self.add_error("date_debut", "Vous devez saisir la date et l'heure de début")
+            if mode == "UNIQUE" and not date_fin and not self.has_error("date_fin"):
+                self.add_error("date_fin", "Vous devez saisir la date et l'heure de fin, ou choisir 'Sans date de fin'")
+            if mode == "ILLIMITEE" and self.Get_portee() != "OCCURENCE":
+                self.add_error("date_fin", "Les locations d'une série doivent avoir une date de fin. Choisissez 'Cette location' pour retirer la date de fin de celle-ci uniquement.")
+            if date_debut and date_fin and date_fin <= date_debut:
+                self.add_error("date_fin", "La fin doit être postérieure au début")
 
         return self.cleaned_data
 
+    def Get_portee(self):
+        return self.cleaned_data.get("portee") or "OCCURENCE"
+
+    def Retire_erreurs(self, *noms):
+        for nom in noms:
+            if nom in self._errors:
+                del self._errors[nom]
+
+    def Clean_recurrence(self):
+        data = self.cleaned_data
+        for nom, label in [("date_debut", "la première date"), ("date_fin", "la dernière date"), ("heure_debut", "l'heure de début"), ("heure_fin", "l'heure de fin")]:
+            if not data.get("recurrence_%s" % nom) and not self.has_error("recurrence_%s" % nom):
+                self.add_error("recurrence_%s" % nom, "Vous devez saisir %s de la récurrence" % label)
+        if not data.get("recurrence_vacances"):
+            data["recurrence_jours_vacances"] = []
+        if data.get("recurrence_date_debut") and data.get("recurrence_date_fin"):
+            if data["recurrence_date_fin"] < data["recurrence_date_debut"]:
+                self.add_error("recurrence_date_fin", "La dernière date doit être postérieure à la première")
+            elif (data["recurrence_date_fin"] - data["recurrence_date_debut"]).days > 1100:
+                self.add_error("recurrence_date_fin", "Une récurrence ne peut pas dépasser trois ans")
+        if data.get("recurrence_heure_debut") and data.get("recurrence_heure_fin") and data["recurrence_heure_fin"] <= data["recurrence_heure_debut"]:
+            self.add_error("recurrence_heure_fin", "L'heure de fin doit être postérieure à l'heure de début")
+        if not data.get("recurrence_jours_scolaires") and not data.get("recurrence_jours_vacances"):
+            self.add_error("recurrence_jours_scolaires", "Vous devez sélectionner au moins un jour")
+
     def save(self):
         instance = super(Formulaire, self).save()
+        self.Enregistre_questionnaire(instance)
+        return instance
 
-        # Enregistrement des réponses du questionnaire
+    def Enregistre_questionnaire(self, location=None):
+        """ Enregistrement des réponses du questionnaire """
         for key, valeur in self.cleaned_data.items():
             if key.startswith("question_"):
                 idquestion = int(key.split("_")[1])
-                QuestionnaireReponse.objects.update_or_create(donnee=instance.pk, question_id=idquestion, defaults={'reponse': valeur})
-
-        return instance
+                QuestionnaireReponse.objects.update_or_create(donnee=location.pk, question_id=idquestion, defaults={'reponse': valeur})

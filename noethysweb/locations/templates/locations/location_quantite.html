@@ -1,0 +1,12 @@
+<div class="form-group row co-app" id="lf_bloc_quantite" {% if form.quantite.value|stringformat:"s" == "1" %}hidden{% endif %}>
+    <label for="id_quantite" class="col-md-2 col-form-label">Quantité<span class="asteriskField">*</span></label>
+    <div class="col-md-10">
+        <div class="lf-ligne">
+            <span class="lf-quantite">
+                <button type="button" data-lf-quantite="-1" aria-label="Diminuer la quantité" {% if form.facturee %}disabled{% endif %}>–</button>{{ form.quantite }}<button type="button" data-lf-quantite="1" aria-label="Augmenter la quantité" {% if form.facturee %}disabled{% endif %}>+</button>
+            </span>
+            <span class="lf-discret" id="lf_stock"></span>
+        </div>
+        {% if form.quantite.errors %}<p class="uc-erreur">{{ form.quantite.errors|striptags }}</p>{% endif %}
+    </div>
+</div>

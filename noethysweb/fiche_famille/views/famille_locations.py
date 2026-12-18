@@ -5,58 +5,32 @@
 
 import datetime, uuid
 from django.urls import reverse_lazy, reverse
-from django.http import JsonResponse, HttpResponseRedirect
+from django.http import HttpResponseRedirect
+from django.db import transaction
 from django.db.models import Q, ProtectedError
 from django.contrib import messages
 from core.views.mydatatableview import MyDatatable, columns, helpers
 from core.views import crud
 from core.models import Location, Vacance, Ferie, Produit, TarifProduit, Prestation
-from core.utils import utils_dates, utils_preferences
-from locations.utils import utils_locations
+from core.utils import utils_dates, utils_historique
+from locations.utils import utils_locations, utils_serie_locations
 from locations.forms.supprimer_occurences import Formulaire as Formulaire_supprimer_occurences
 from fiche_famille.forms.famille_locations import Formulaire, FORMSET_PRESTATIONS
 from fiche_famille.views.famille import Onglet
 
 
-def Get_tarif_location(request):
-    # Récupération des variables
-    idproduit = request.POST.get("idproduit")
-    if not idproduit:
-        return JsonResponse({"erreur": "Vous devez sélectionner un produit"}, status=401)
-    quantite = int(request.POST.get("quantite"))
-    try:
-        date_debut = datetime.datetime.strptime(request.POST.get("date_debut"), "%d/%m/%Y %H:%M").date()
-    except:
-        return JsonResponse({"erreur": "La date de début semble erronée"}, status=401)
-
-    # Importation du produit
-    produit = Produit.objects.get(pk=int(idproduit))
-    tarifs_trouves = []
-    tarifs_selections = []
+def Get_tarifs_produit(produit=None, date_debut=None, quantite=1):
+    """ Tarifs prédéfinis applicables à un produit pour une date donnée """
     if produit.montant:
         # Si tarif simple
-        tarifs_trouves.append({
-            "date": utils_dates.ConvertDateToFR(date_debut),
-            "label": produit.nom,
-            "montant": produit.montant,
-            "tva": 0.0,
-        })
-    else:
-        # Si tarifs avancés
-        tarifs = TarifProduit.objects.filter(produit=produit).order_by("date_debut")
-        index = 0
-        for tarif in tarifs:
-            if tarif.date_debut <= date_debut and (not tarif.date_fin or tarif.date_fin >= date_debut):
-                montant = tarif.montant if tarif.methode == "produit_montant_unique" else tarif.montant * quantite
-                tarifs_trouves.append({
-                    "date": utils_dates.ConvertDateToFR(date_debut),
-                    "label": produit.nom,
-                    "montant": montant,
-                    "tva": tarif.tva or 0.0,
-                })
-                tarifs_selections.append({"text" : "%s : %s %s" % (produit.nom, montant, utils_preferences.Get_symbole_monnaie()), "value": index})
-                index += 1
-    return JsonResponse({"tarifs": tarifs_trouves, "selections": tarifs_selections})
+        return [{"label": produit.nom, "montant": produit.montant, "tva": 0.0, "description": ""}]
+    # Si tarifs avancés
+    tarifs = []
+    for tarif in TarifProduit.objects.filter(produit=produit).order_by("date_debut"):
+        if tarif.date_debut <= date_debut and (not tarif.date_fin or tarif.date_fin >= date_debut):
+            montant = tarif.montant if tarif.methode == "produit_montant_unique" else (tarif.montant or 0) * quantite
+            tarifs.append({"label": produit.nom, "montant": montant or 0, "tva": tarif.tva or 0.0, "description": tarif.description or ""})
+    return tarifs
 
 
 class Page(Onglet):
@@ -166,7 +140,8 @@ class Ajouter(Page, crud.Ajouter):
 
     def form_valid(self, form):
         resultat = Form_valid_ajouter(form=form, request=self.request, object=self.object)
-        if resultat == True:
+        if resultat is True:
+            messages.add_message(self.request, messages.SUCCESS, form.message_resultat)
             return HttpResponseRedirect(self.get_success_url())
         else:
             return self.render_to_response(self.get_context_data(form=resultat))
@@ -189,6 +164,7 @@ class Modifier(Page, crud.Modifier):
         resultat = Form_valid_modifier(form=form, request=self.request, object=self.object)
         if isinstance(resultat, Location):
             self.object = resultat
+            messages.add_message(self.request, messages.SUCCESS, form.message_resultat)
             return HttpResponseRedirect(self.get_success_url())
         else:
             return self.render_to_response(self.get_context_data(form=resultat))
@@ -243,105 +219,170 @@ class Supprimer_plusieurs(Page, crud.Supprimer_plusieurs):
         return protections
 
 
+def Lire_prestations(formset=None):
+    """ Lignes de prestations à enregistrer, sans les lignes supprimées ni les lignes laissées vides """
+    return [ligne for ligne in formset.forms if ligne.cleaned_data and not ligne.cleaned_data.get("DELETE")]
+
+
+def Enregistre_prestation(ligne=None, location=None, nouvelle=False):
+    prestation = ligne.save(commit=False)
+    if nouvelle:
+        prestation.pk = None
+    prestation.location = location
+    prestation.date = location.date_debut.date()
+    prestation.famille = location.famille
+    prestation.montant_initial = prestation.montant
+    prestation.categorie = "location"
+    prestation.save()
+
+
+def Historise_location(request=None, titre="", location=None, detail=None):
+    utils_historique.Ajouter(titre=titre, detail=detail or utils_locations.Texte_location(location), utilisateur=request.user, famille=location.famille_id, objet="Location", idobjet=location.pk, classe="Location")
+
+
+@transaction.atomic
 def Form_valid_ajouter(form=None, request=None, object=None):
-    # Vérification du formulaire
+    """ Renvoie True ou le formulaire contenant les erreurs. Le message de confirmation est dans form.message_resultat. """
+    # Vérification du formulaire et des prestations
+    formset_prestations = FORMSET_PRESTATIONS(request.POST, instance=object)
     if not form.is_valid():
         return form
-
-    # Vérification du formset des prestations
-    formset_prestations = FORMSET_PRESTATIONS(request.POST, instance=object)
     if not formset_prestations.is_valid():
+        form.add_error(None, "Vérifiez les prestations : chaque ligne doit avoir un libellé et un montant")
         return form
+    prestations = Lire_prestations(formset_prestations)
 
-    # Sauvegarde de la location
-    liste_locations = []
-    if form.cleaned_data["selection_periode"] == "UNIQUE":
-        anomalies = utils_locations.Verifie_dispo_produit(produit=form.cleaned_data["produit"], date_debut=form.cleaned_data["date_debut"], date_fin=form.cleaned_data["date_fin"])
+    # Le produit est verrouillé pour éviter deux réservations simultanées
+    donnees = form.cleaned_data
+    produit = Produit.objects.select_for_update().get(pk=donnees["produit"].pk)
+
+    # Période unique ou sans fin
+    if donnees["selection_periode"] != "RECURRENCE":
+        anomalies = utils_locations.Verifie_dispo_produit(produit=produit, date_debut=donnees["date_debut"], date_fin=donnees["date_fin"], quantite=donnees["quantite"])
         if anomalies:
             for anomalie in anomalies:
                 form.add_error("date_debut", anomalie)
             return form
-        object = form.save()
-        liste_locations.append(object)
+        location = form.save()
+        for ligne in prestations:
+            Enregistre_prestation(ligne, location, nouvelle=True)
+        Historise_location(request, "Ajout d'une location", location)
+        form.message_resultat = "Location enregistrée"
+        return True
 
-    if form.cleaned_data["selection_periode"] == "RECURRENCE":
-        occurences = Calcule_occurences(form.cleaned_data)
-        liste_anomalies = []
-        for occurence in occurences:
-            anomalies = utils_locations.Verifie_dispo_produit(produit=form.cleaned_data["produit"], date_debut=occurence["date_debut"], date_fin=occurence["date_fin"])
-            if anomalies:
-                for anomalie in anomalies:
-                    liste_anomalies.append(anomalie)
-                    form.add_error("date_debut", anomalie)
-        if liste_anomalies:
-            return form
+    # Récurrence
+    occurences, ignorees = utils_locations.Verifie_occurences(produit, Calcule_occurences(donnees), donnees["quantite"])
+    if ignorees and not donnees["recurrence_ignorer"]:
+        dates = ", ".join([occurence["date_debut"].strftime("%d/%m/%Y") for occurence in ignorees[:10]]) + ("..." if len(ignorees) > 10 else "")
+        form.add_error("recurrence_date_debut", "Le produit est indisponible à %d date(s) : %s" % (len(ignorees), dates))
+        return form
+    if not occurences:
+        form.add_error("recurrence_date_debut", "Aucune location à créer : aucune date disponible ne correspond à cette récurrence")
+        return form
 
-        serie = str(uuid.uuid4())
-        for occurence in occurences:
-            location = Location.objects.create(
-                famille=form.cleaned_data["famille"],
-                produit=form.cleaned_data["produit"],
-                observations=form.cleaned_data["observations"],
-                date_debut=occurence["date_debut"],
-                date_fin=occurence["date_fin"],
-                quantite=form.cleaned_data["quantite"],
-                serie=serie,
-            )
-            liste_locations.append(location)
-
-    # Sauvegarde des prestations
-    if formset_prestations.is_valid():
-        for formline in formset_prestations.forms:
-            if formline.cleaned_data.get('DELETE') and form.instance.pk and formline.instance.pk:
-                formline.instance.delete()
-            if formline.cleaned_data and not formline.cleaned_data.get('DELETE'):
-                for location in liste_locations:
-                    prestation = formline.save(commit=False)
-                    prestation.pk = None
-                    prestation.location = location
-                    prestation.date = location.date_debut.date()
-                    prestation.famille = form.cleaned_data["famille"]
-                    prestation.montant_initial = prestation.montant
-                    prestation.categorie = "location"
-                    prestation.save()
-
+    serie = str(uuid.uuid4())
+    for occurence in occurences:
+        location = Location.objects.create(famille=donnees["famille"], produit=produit, observations=donnees["observations"], date_debut=occurence["date_debut"], date_fin=occurence["date_fin"], quantite=donnees["quantite"], serie=serie)
+        form.Enregistre_questionnaire(location)
+        for ligne in prestations:
+            Enregistre_prestation(ligne, location, nouvelle=True)
+    Historise_location(request, "Ajout d'une série de locations", location, "%d location(s) : %s du %s au %s" % (len(occurences), produit.nom, occurences[0]["date_debut"].strftime("%d/%m/%Y"), occurences[-1]["date_debut"].strftime("%d/%m/%Y")))
+    form.message_resultat = "%d location%s enregistrée%s" % (len(occurences), "s" if len(occurences) > 1 else "", "s" if len(occurences) > 1 else "")
+    if ignorees:
+        form.message_resultat += ", %d date%s ignorée%s" % (len(ignorees), "s" if len(ignorees) > 1 else "", "s" if len(ignorees) > 1 else "")
     return True
 
 
+@transaction.atomic
 def Form_valid_modifier(form=None, request=None, object=None):
+    """ Renvoie la location ou le formulaire contenant les erreurs. Le message de confirmation est dans form.message_resultat. """
     # Vérification du formulaire
     if not form.is_valid():
         return form
 
-    # Vérification du formset des prestations
-    formset_prestations = FORMSET_PRESTATIONS(request.POST, instance=object)
-    if not formset_prestations.is_valid():
+    # Une location facturée ne peut plus changer de produit, de dates ni de quantité. Ses prestations sont également verrouillées.
+    facturee = utils_locations.Est_facturee(object)
+    if facturee and {"produit", "date_debut", "date_fin", "quantite"} & set(form.changed_data):
+        form.add_error("date_debut", "Cette location est déjà facturée : le produit, les dates et la quantité ne peuvent plus être modifiés")
         return form
 
-    # Recherche dispo produit
-    anomalies = utils_locations.Verifie_dispo_produit(produit=form.cleaned_data["produit"], date_debut=form.cleaned_data["date_debut"], date_fin=form.cleaned_data["date_fin"], location_exclue=object)
-    if anomalies:
-        for anomalie in anomalies:
-            form.add_error("date_debut", anomalie)
-        return form
+    if not facturee:
+        # Vérification du formset des prestations
+        formset_prestations = FORMSET_PRESTATIONS(request.POST, instance=object)
+        if not formset_prestations.is_valid():
+            form.add_error(None, "Vérifiez les prestations : chaque ligne doit avoir un libellé et un montant")
+            return form
+
+        # Recherche dispo produit
+        donnees = form.cleaned_data
+        produit = Produit.objects.select_for_update().get(pk=donnees["produit"].pk)
+        if form.Get_portee() != "OCCURENCE":
+            return Modifie_serie(form, request, object, formset_prestations)
+        anomalies = utils_locations.Verifie_dispo_produit(produit=produit, date_debut=donnees["date_debut"], date_fin=donnees["date_fin"], location_exclue=object, quantite=donnees["quantite"])
+        if anomalies:
+            for anomalie in anomalies:
+                form.add_error("date_debut", anomalie)
+            return form
 
     # Sauvegarde de la location
     object = form.save()
 
     # Sauvegarde des prestations
-    if formset_prestations.is_valid():
-        for formline in formset_prestations.forms:
-            if formline.cleaned_data.get('DELETE') and form.instance.pk and formline.instance.pk:
-                formline.instance.delete()
-            if formline.cleaned_data and not formline.cleaned_data.get('DELETE'):
-                prestation = formline.save(commit=False)
-                prestation.location = object
-                prestation.date = object.date_debut.date()
-                prestation.famille = form.cleaned_data["famille"]
-                prestation.montant_initial = prestation.montant
-                prestation.categorie = "location"
-                prestation.save()
+    if not facturee:
+        for ligne in formset_prestations.forms:
+            if ligne.cleaned_data.get("DELETE") and ligne.instance.pk:
+                ligne.instance.delete()
+        for ligne in Lire_prestations(formset_prestations):
+            Enregistre_prestation(ligne, object)
 
+    Historise_location(request, "Modification d'une location", object)
+    form.message_resultat = "Location enregistrée"
+    return object
+
+
+def Modifie_serie(form=None, request=None, object=None, formset_prestations=None):
+    """ Applique les champs modifiés aux autres locations de la série """
+    plan = utils_serie_locations.Prepare_modification(form, formset_prestations.has_changed())
+    if plan["erreur"]:
+        form.add_error("date_debut", plan["erreur"])
+        return form
+    if plan["indisponibles"] and not form.cleaned_data["recurrence_ignorer"]:
+        dates = ", ".join([utils_serie_locations.Texte_date(element) for element in plan["indisponibles"][:10]]) + ("..." if len(plan["indisponibles"]) > 10 else "")
+        form.add_error("date_debut", "Modification impossible à %d date(s), car le produit y est indisponible : %s" % (len(plan["indisponibles"]), dates))
+        return form
+
+    # Location affichée
+    object = form.save()
+    for ligne in formset_prestations.forms:
+        if ligne.cleaned_data.get("DELETE") and ligne.instance.pk:
+            ligne.instance.delete()
+    for ligne in Lire_prestations(formset_prestations):
+        Enregistre_prestation(ligne, object)
+
+    # Autres locations de la série
+    modeles = list(Prestation.objects.filter(location=object).order_by("pk"))
+    for element in plan["modifiees"]:
+        location = element["location"]
+        if location.pk == object.pk:
+            continue
+        ancien_produit = location.produit
+        location.produit, location.date_debut, location.date_fin, location.quantite = element["produit"], element["date_debut"], element["date_fin"], element["quantite"]
+        if "observations" in plan["champs"]:
+            location.observations = form.cleaned_data["observations"]
+        location.save()
+        prestations = Prestation.objects.filter(location=location)
+        if "prestation" in plan["champs"]:
+            # Les prestations sont remplacées par celles de la location affichée
+            prestations.delete()
+            for modele in modeles:
+                Prestation.objects.create(date=location.date_debut.date(), categorie="location", label=modele.label, montant_initial=modele.montant, montant=modele.montant, tva=modele.tva, famille=location.famille, location=location)
+        else:
+            prestations.update(date=location.date_debut.date())
+            if location.produit_id != ancien_produit.pk:
+                prestations.filter(label=ancien_produit.nom).update(label=location.produit.nom)
+
+    form.message_resultat = utils_serie_locations.Texte_resultat(plan)
+    Historise_location(request, "Modification d'une série de locations", object, "%s (%s) : %s" % (form.message_resultat, ", ".join(plan["textes_champs"]) or "aucun champ", utils_locations.Texte_location(object)))
     return object
 
 
@@ -351,9 +392,6 @@ def Calcule_occurences(cleaned_data={}):
 
     liste_vacances = Vacance.objects.all()
     liste_feries = Ferie.objects.all()
-
-    cleaned_data["recurrence_jours_vacances"] = [int(x) for x in cleaned_data["recurrence_jours_vacances"]]
-    cleaned_data["recurrence_jours_scolaires"] = [int(x) for x in cleaned_data["recurrence_jours_scolaires"]]
 
     # Liste dates
     listeDates = [cleaned_data["recurrence_date_debut"],]
@@ -396,7 +434,7 @@ def Calcule_occurences(cleaned_data={}):
                 valide = False
 
         # Vérifie si férié
-        if cleaned_data["recurrence_feries"] and utils_dates.EstFerie(date, liste_feries):
+        if not cleaned_data["recurrence_feries"] and utils_dates.EstFerie(date, liste_feries):
             valide = False
 
         # Application

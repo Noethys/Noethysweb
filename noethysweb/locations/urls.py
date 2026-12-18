@@ -6,7 +6,7 @@
 from django.urls import include, path
 from core.views import toc
 from core.decorators import secure_ajax
-from locations.views import liste_locations, locations_impression, locations_email, planning_locations, synthese_locations, statistiques_locations
+from locations.views import liste_locations, locations_impression, locations_email, planning_locations, synthese_locations, statistiques_locations, saisie_location
 
 urlpatterns = [
 
@@ -29,15 +29,23 @@ urlpatterns = [
     # AJAX
     path('locations/locations_impression_pdf', secure_ajax(locations_impression.Impression_pdf), name='ajax_locations_impression_pdf'),
     path('locations/locations_email_pdf', secure_ajax(locations_email.Impression_pdf), name='ajax_locations_email_pdf'),
-    path('locations/planning/get_produits', secure_ajax(planning_locations.Get_produits), name='ajax_planning_locations_get_produits'),
-    path('locations/planning/get_locations', secure_ajax(planning_locations.Get_locations), name='ajax_planning_locations_get_locations'),
+    path('locations/saisie/apercu', secure_ajax(saisie_location.Apercu), name='ajax_location_apercu'),
+    path('locations/planning/get_donnees', secure_ajax(planning_locations.Get_donnees), name='ajax_planning_locations_get_donnees'),
+    path('locations/planning/get_reperes', secure_ajax(planning_locations.Get_reperes), name='ajax_planning_locations_get_reperes'),
+    path('locations/planning/get_disponibilites', secure_ajax(planning_locations.Get_disponibilites), name='ajax_planning_locations_get_disponibilites'),
+    path('locations/planning/get_familles', secure_ajax(planning_locations.Get_familles), name='ajax_planning_locations_get_familles'),
+    path('locations/planning/get_infos_creation', secure_ajax(planning_locations.Get_infos_creation), name='ajax_planning_locations_get_infos_creation'),
+    path('locations/planning/creer_location', secure_ajax(planning_locations.Creer_location), name='ajax_planning_locations_creer_location'),
+    path('locations/planning/modifier_location', secure_ajax(planning_locations.Modifier_location), name='ajax_planning_locations_modifier_location'),
     path('locations/planning/get_form_detail_location', secure_ajax(planning_locations.Get_form_detail_location), name='ajax_planning_locations_get_form_detail_location'),
     path('locations/planning/valid_form_detail_location', secure_ajax(planning_locations.Valid_form_detail_location), name='ajax_planning_locations_valid_form_detail_location'),
-    path('locations/planning/modifier_location', secure_ajax(planning_locations.Modifier_location), name='ajax_planning_locations_modifier_location'),
     path('locations/planning/supprimer_location', secure_ajax(planning_locations.Supprimer_location), name='ajax_planning_locations_supprimer_location'),
     path('locations/planning/supprimer_occurences', secure_ajax(planning_locations.Supprimer_occurences), name='ajax_planning_locations_supprimer_occurences'),
+    path('locations/planning/memoriser', secure_ajax(planning_locations.Memoriser), name='ajax_planning_locations_memoriser'),
     path('locations/planning/get_form_parametres', secure_ajax(planning_locations.Get_form_parametres), name='ajax_planning_locations_get_form_parametres'),
     path('locations/planning/valid_form_parametres', secure_ajax(planning_locations.Valid_form_parametres), name='ajax_planning_locations_valid_form_parametres'),
+    path('locations/planning/imprimer', secure_ajax(planning_locations.Imprimer), name='ajax_planning_locations_imprimer'),
+    path('locations/planning/exporter_excel', secure_ajax(planning_locations.Exporter_excel), name='ajax_planning_locations_exporter_excel'),
 
     # AJAX statistiques des locations
     path('locations/statistiques_locations/exporter_excel', secure_ajax(statistiques_locations.Exporter_excel), name='ajax_statistiques_locations_exporter_excel'),

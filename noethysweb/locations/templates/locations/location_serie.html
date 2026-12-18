@@ -1,0 +1,17 @@
+{% if form.portee %}
+    <div class="co-app" id="lf_serie">
+        {{ form.portee }}
+        <div class="form-group row">
+            <div class="col-md-2 col-form-label">Appliquer à</div>
+            <div class="col-md-10">
+                <div class="co-segment" role="group" aria-label="Locations concernées par la modification">
+                    {% for code, label in form.fields.portee.choices %}<button type="button" data-lf-portee="{{ code }}">{{ label }}</button>{% endfor %}
+                </div>
+                <small class="form-text text-muted">
+                    <span data-lf-aide="OCCURENCE">Cette location fait partie d'une série de {{ form.nbre_serie }} locations.</span>
+                    <span data-lf-aide="SUIVANTES SERIE" hidden>Seuls les champs que vous modifiez sont appliqués aux autres locations. Les locations facturées restent inchangées et le questionnaire ne concerne que cette location.</span>
+                </small>
+            </div>
+        </div>
+    </div>
+{% endif %}

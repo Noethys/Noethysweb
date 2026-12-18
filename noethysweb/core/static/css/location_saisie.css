@@ -1,0 +1,89 @@
+/*  Copyright (c) 2019-2026 Ivan LUCAS.
+    Noethysweb, application de gestion multi-activités.
+    Distribué sous licence GNU GPL.
+    Saisie d'une location (complète calendrier_ouvertures.css et unites_conso.css) */
+
+#famille_locations_form [hidden] {display: none !important;}
+#famille_locations_form .uc-erreur {margin: 5px 0 0 0;}
+.lf-discret {color: var(--co-discret);}
+.lf-ligne {display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;}
+.lf-ligne label {margin: 0; font-weight: 400;}
+.lf-ligne > select.form-control {width: auto; max-width: 100%;}
+.lf-ligne input[type=time] {width: 104px; padding-left: 9px; padding-right: 6px;}
+.lf-date-heure, .lf-fin {display: inline-flex; align-items: center; gap: 8px;}
+.lf-fin {gap: 12px;}
+.lf-date-heure .input-group, .lf-date .input-group {width: 162px; flex-wrap: nowrap;}
+.lf-date-heure .input-group input, .lf-date .input-group input {padding-right: 4px;}
+#famille_locations_form .co-segment {max-width: 100%;}
+#famille_locations_form .co-segment button {padding: 7px 14px;}
+#famille_locations_form .co-segment button:disabled {opacity: .65;}
+
+/* Quantité */
+.lf-quantite {display: inline-flex; height: 38px; border: 1px solid #ced4da; border-radius: 4px; overflow: hidden;}
+.lf-quantite button {width: 36px; border: 0; background: var(--co-fond-doux); color: var(--co-texte);}
+.lf-quantite button:focus-visible {outline: 2px solid var(--co-texte); outline-offset: -3px;}
+#famille_locations_form .lf-quantite input {width: 76px; height: 100%; border: 0; border-radius: 0; text-align: center; padding: 0 4px; -moz-appearance: textfield; appearance: textfield;}
+.lf-quantite input::-webkit-inner-spin-button {display: none;}
+.dark-mode .lf-quantite {border-color: #6c757d;}
+
+/* Période */
+.lf-raccourcis {display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px;}
+.lf-raccourcis button {border: 1px solid var(--co-bordure); border-radius: 15px; background: var(--co-fond); color: var(--co-texte); padding: 3px 12px; font-size: 13px;}
+.lf-raccourcis button:hover, .lf-raccourcis button:focus-visible {border-color: var(--co-primaire); color: var(--co-primaire); outline: 0;}
+.lf-jours {display: inline-flex; flex-wrap: wrap; gap: 6px; padding-top: 2px;}
+.lf-jours label {position: relative; margin: 0; cursor: pointer;}
+.lf-jours input {position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer;}
+.lf-jours span {display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 17px; border: 1px solid #ced4da; background: var(--co-fond); color: var(--co-texte); font-weight: 500;}
+.lf-jours input:checked + span {background: var(--co-primaire); border-color: var(--co-primaire); color: #fff;}
+.lf-jours input:focus-visible + span {outline: 2px solid var(--co-texte); outline-offset: 2px;}
+.lf-jours-vacances {display: flex; margin: 4px 0 4px 22px;}
+#famille_locations_form .lf-coche {display: flex; align-items: center; gap: 8px; margin: 8px 0 0; font-weight: 400;}
+.lf-coche input {margin: 0;}
+
+/* Disponibilité */
+.lf-etat {border: 1px solid var(--co-bordure); border-radius: 5px; padding: 10px 14px; background: var(--co-fond-doux); color: var(--co-discret);}
+.lf-etat.charge {opacity: .6;}
+.lf-etat.ok {background: #effaf3; border-color: #b5e0c5; color: #14532d;}
+.lf-etat.ko {background: #fdf0ef; border-color: #f0c2bd; color: #7f1d1d;}
+.dark-mode .lf-etat.ok {background: #1f3d2c; border-color: #2f6b47; color: #c9f0d8;}
+.dark-mode .lf-etat.ko {background: #4a2624; border-color: #7f3d38; color: #ffd5d0;}
+.lf-frise {position: relative; height: 24px; margin-top: 9px; border: 1px solid rgba(0, 0, 0, .14); border-radius: 4px; background: #fff; overflow: hidden;}
+.lf-frise i {position: absolute; top: 0; bottom: 0; padding: 0 6px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-style: normal; font-size: 12px; line-height: 22px; background: #d5dae0; color: #212529;}
+.lf-frise .lf-cette {background: #2f8f57; color: #fff;}
+.lf-frise .lf-conflit {background: repeating-linear-gradient(135deg, #c9473b 0 6px, #ad382d 6px 12px); color: #fff;}
+.lf-frise .lf-reste {padding: 0; text-align: center; background: #fff; border-left: 1px solid #d5dae0; color: #495057;}
+.lf-frise .lf-reste.ko {background: #f6c9c4; color: #7f1d1d; font-weight: 700;}
+.lf-frise + .lf-frise {margin-top: 3px;}
+.lf-axe {position: relative; height: 15px; font-size: 11px;}
+.lf-axe span {position: absolute; transform: translateX(-50%); white-space: nowrap;}
+.lf-puces {display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;}
+.lf-puces span {padding: 2px 10px; border: 1px solid #b5e0c5; border-radius: 4px; background: #fff; color: #212529; font-size: 13px;}
+.lf-puces .lf-indispo {border-color: #f0c2bd; color: #a93226; text-decoration: line-through;}
+.lf-puces .lf-autres {border-style: dashed;}
+
+/* Prestations */
+.lf-ligne > select.lf-tarif {min-width: min(300px, 100%);}
+.lf-table {width: 100%; table-layout: fixed;}
+.lf-table th {padding: 0 8px 4px 0; font-size: 13px; font-weight: 500; color: var(--co-discret);}
+.lf-table th:nth-child(1) {width: 104px;} .lf-table th:nth-child(3) {width: 118px;} .lf-table th:nth-child(4) {width: 88px;} .lf-table th:nth-child(5) {width: 34px;}
+.lf-table td {padding: 0 8px 8px 0; vertical-align: top;}
+.lf-table td:nth-child(1) {padding-top: 8px; color: var(--co-discret); font-size: 14px;}
+.lf-table td:last-child {padding-right: 0; text-align: right;}
+.lf-supprimer {width: 30px; height: 38px; border: 0; background: none; color: var(--co-primaire);}
+.lf-lien {border: 0; background: none; padding: 0; color: var(--co-primaire);}
+.lf-lien:hover {text-decoration: underline;}
+.lf-total {display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; border-top: 1px solid var(--co-bordure); padding-top: 8px;}
+.lf-total strong {font-size: 17px;}
+
+@media (max-width: 767.98px) {
+    .lf-fin {flex-wrap: wrap;}
+    .lf-date-heure .input-group, .lf-date .input-group {width: 146px;}
+    .lf-table, .lf-table tbody {display: block;}
+    .lf-table thead {display: none;}
+    .lf-table tr {display: grid; grid-template-columns: minmax(0, 1fr) 76px 34px; border-bottom: 1px solid var(--co-bordure); margin-bottom: 8px;}
+    .lf-table td:nth-child(1), .lf-table td:nth-child(2) {grid-column: 1 / -1;}
+}
+
+/* Série */
+#famille_locations_form #lf_serie {margin-bottom: 6px;}
+.lf-puces .lf-facturee {border-style: dashed; border-color: var(--co-bordure); color: #5a6268;}

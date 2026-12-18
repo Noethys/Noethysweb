@@ -201,7 +201,6 @@ urlpatterns = [
     path('individus/ajax_supprimer_conso_prestation', secure_ajax(famille_prestations.Supprimer_consommation), name='ajax_supprimer_conso_prestation'),
     path('individus/attestation_fiscale_impression_pdf', secure_ajax(famille_voir_attestation_fiscale.Impression_pdf), name='ajax_attestation_fiscale_impression_pdf'),
     path('individus/location_impression_pdf', secure_ajax(famille_voir_location.Impression_pdf), name='ajax_location_impression_pdf'),
-    path('individus/location_get_tarif_location', secure_ajax(famille_locations.Get_tarif_location), name='ajax_get_tarif_location'),
     path('individus/famille_edition_renseignements/generer_pdf', secure_ajax(famille_edition_renseignements.Generer_pdf), name='ajax_famille_edition_renseignements_generer_pdf'),
     path('individus/envoi_recu_auto', secure_ajax(reglement_recu_auto.Envoyer_recu_automatiquement), name='ajax_envoi_recu_auto'),
     path('individus/regler_facture', secure_ajax(famille_reglements.Regler_facture), name='ajax_regler_facture'),

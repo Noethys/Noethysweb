@@ -7,7 +7,7 @@ import logging, datetime
 logger = logging.getLogger(__name__)
 from django.db.models import Q
 from core.utils import utils_infos_individus, utils_questionnaires
-from core.models import Location
+from core.models import Location, Prestation
 from locations.utils import utils_impression_location
 
 
@@ -143,18 +143,50 @@ def Get_stock_disponible(produit=None, date_debut=None, date_fin=None, location_
 
     return dict_periodes
 
-def Verifie_dispo_produit(produit=None, date_debut=None, date_fin=None, location_exclue=None):
+def Calcule_reste(quantite=1, locations=[], date_debut=None, date_fin=None):
+    """ Quantité disponible pendant toute la période, à partir d'une liste de locations déjà importées """
+    concernees = [location for location in locations if location.date_debut < date_fin and (not location.date_fin or location.date_fin > date_debut)]
+    maximum = 0
+    for instant in [date_debut] + [location.date_debut for location in concernees if location.date_debut > date_debut]:
+        maximum = max(maximum, sum([location.quantite or 1 for location in concernees if location.date_debut <= instant and (not location.date_fin or location.date_fin > instant)]))
+    return quantite - maximum
+
+
+def Verifie_dispo_produit(produit=None, date_debut=None, date_fin=None, location_exclue=None, quantite=1):
     """ Vérifie que la quantité demandée d'un produit est disponible """
     liste_anomalies = []
     dictPeriodes = Get_stock_disponible(produit=produit, date_debut=date_debut, date_fin=date_fin, location_exclue=location_exclue)
     liste_periode_non_dispo = []
     for periode, valeurs in dictPeriodes.items():
-        if valeurs["disponible"] < produit.quantite:
+        if valeurs["disponible"] < (quantite or 1):
             debut = datetime.datetime.strftime(periode[0], "%d/%m/%Y-%Hh%M")
             fin = "Illimité" if periode[1].year == 2999 else datetime.datetime.strftime(periode[1], "%d/%m/%Y-%Hh%M")
-            liste_periode_non_dispo.append("Stock disponible du %s au %s : %d produits" % (debut, fin, valeurs["disponible"]))
+            liste_periode_non_dispo.append("Stock disponible du %s au %s : %d sur %d" % (debut, fin, max(0, valeurs["disponible"]), produit.quantite))
     if liste_periode_non_dispo:
-        periode_str = "%s - %s" % (date_debut.strftime("%d/%m/%Y %H:%M:%S"), date_fin.strftime("%d/%m/%Y %H:%M:%S") if (date_fin and date_fin.year != 2999) else "Illimitée")
+        periode_str = "%s - %s" % (date_debut.strftime("%d/%m/%Y %H:%M"), date_fin.strftime("%d/%m/%Y %H:%M") if (date_fin and date_fin.year != 2999) else "Illimitée")
         liste_anomalies.append("Location du %s : Produit indisponible. %s." % (periode_str, ", ".join(liste_periode_non_dispo)))
 
     return liste_anomalies
+
+
+def Est_facturee(location=None):
+    """ Une location est verrouillée dès qu'une de ses prestations figure sur une facture """
+    return Prestation.objects.filter(location=location, facture__isnull=False).exists()
+
+
+def Texte_location(location=None):
+    fin = location.date_fin.strftime("%d/%m/%Y %H:%M") if location.date_fin else "sans fin"
+    return "%s (quantité : %d) du %s au %s" % (location.produit.nom, location.quantite or 1, location.date_debut.strftime("%d/%m/%Y %H:%M"), fin)
+
+
+def Verifie_occurences(produit=None, occurences=[], quantite=1):
+    """ Sépare les occurences disponibles et indisponibles (une seule requête pour toute la série) """
+    if not occurences:
+        return [], []
+    debut, fin = min([occurence["date_debut"] for occurence in occurences]), max([occurence["date_fin"] for occurence in occurences])
+    locations = list(Location.objects.filter(Q(date_fin__isnull=True) | Q(date_fin__gt=debut), produit=produit, date_debut__lt=fin))
+    disponibles, indisponibles = [], []
+    for occurence in occurences:
+        reste = Calcule_reste(produit.quantite, locations, occurence["date_debut"], occurence["date_fin"])
+        (disponibles if reste >= quantite else indisponibles).append(occurence)
+    return disponibles, indisponibles

@@ -1,0 +1,44 @@
+<div class="co-app" id="lf_prestations" data-monnaie="{{ form.monnaie }}" data-prefixe="{{ formset_prestations.prefix }}" data-nouvelle="{% if form.instance.pk or form.is_bound %}0{% else %}1{% endif %}">
+    {{ formset_prestations.management_form }}
+    {% if not form.facturee %}
+        <div class="form-group row">
+            <label class="col-md-2 col-form-label" for="lf_tarif">Tarif</label>
+            <div class="col-md-10"><div class="lf-ligne"><select class="form-control lf-tarif" id="lf_tarif"></select></div></div>
+        </div>
+    {% endif %}
+    <div class="form-group row">
+        <div class="col-md-10 offset-md-2">
+            <table class="lf-table" id="lf_table" hidden>
+                <thead><tr><th>Date</th><th>Libellé</th><th>Montant</th><th>TVA (%)</th><th></th></tr></thead>
+                <tbody>
+                    {% for ligne in formset_prestations.forms %}
+                        <tr data-existante="{% if ligne.instance.pk %}1{% endif %}">
+                            <td class="lf-date-prestation">{{ ligne.instance.date|date:"d/m/Y" }}</td>
+                            {% if form.facturee %}
+                                <td>{{ ligne.instance.label }}</td><td class="lf-montant" data-montant="{{ ligne.instance.montant|stringformat:'.2f' }}">{{ ligne.instance.montant|floatformat:2 }}</td><td>{{ ligne.instance.tva|floatformat:2 }}</td>
+                                <td><i class="fa fa-lock lf-discret" title="Prestation verrouillée" aria-hidden="true"></i></td>
+                            {% else %}
+                                <td>{{ ligne.label }}{% if ligne.label.errors %}<p class="uc-erreur">{{ ligne.label.errors|striptags }}</p>{% endif %}</td>
+                                <td>{{ ligne.montant }}{% if ligne.montant.errors %}<p class="uc-erreur">{{ ligne.montant.errors|striptags }}</p>{% endif %}</td>
+                                <td>{{ ligne.tva }}</td>
+                                <td>{% for champ in ligne.hidden_fields %}{{ champ }}{% endfor %}<span hidden>{{ ligne.DELETE }}</span><button type="button" class="lf-supprimer" title="Supprimer cette ligne" aria-label="Supprimer cette ligne"><i class="fa fa-trash-o" aria-hidden="true"></i></button></td>
+                            {% endif %}
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <div class="lf-total">
+                <span>{% if not form.facturee %}<button type="button" class="lf-lien" id="lf_ajouter_ligne"><i class="fa fa-plus margin-r-5" aria-hidden="true"></i>Ajouter une ligne</button>{% endif %}</span>
+                <span id="lf_total" aria-live="polite"></span>
+            </div>
+        </div>
+    </div>
+    {% if not form.facturee %}
+        <template id="lf_modele_ligne">
+            <tr>
+                <td class="lf-date-prestation"></td><td>{{ formset_prestations.empty_form.label }}</td><td>{{ formset_prestations.empty_form.montant }}</td><td>{{ formset_prestations.empty_form.tva }}</td>
+                <td>{% for champ in formset_prestations.empty_form.hidden_fields %}{{ champ }}{% endfor %}<button type="button" class="lf-supprimer" title="Supprimer cette ligne" aria-label="Supprimer cette ligne"><i class="fa fa-trash-o" aria-hidden="true"></i></button></td>
+            </tr>
+        </template>
+    {% endif %}
+</div>

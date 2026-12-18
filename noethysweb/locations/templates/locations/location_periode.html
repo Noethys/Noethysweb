@@ -1,0 +1,80 @@
+<div class="co-app" id="lf_periode">
+    {{ form.selection_periode }}
+    <div class="form-group row">
+        <div class="col-md-2 col-form-label">Période<span class="asteriskField">*</span></div>
+        <div class="col-md-10">
+            <div class="co-segment" role="group" aria-label="Type de période">
+                {% for code, label in form.fields.selection_periode.choices %}
+                    {% if code != "RECURRENCE" or not form.instance.pk %}<button type="button" data-lf-mode="{{ code }}" {% if form.facturee %}disabled{% endif %}>{{ label }}</button>{% endif %}
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    {# ---------- Une période ou sans date de fin ---------- #}
+    <div data-lf-bloc="UNIQUE ILLIMITEE">
+        <div class="form-group row">
+            <div class="col-md-2 col-form-label"><span id="lf_label_debut">Du</span><span class="asteriskField">*</span></div>
+            <div class="col-md-10">
+                <div class="lf-ligne">
+                    <span class="lf-date-heure">{{ form.date_debut }}</span>
+                    <span class="lf-fin" data-lf-bloc="UNIQUE"><span>au</span><span class="lf-date-heure">{{ form.date_fin }}</span></span>
+                    <span class="lf-discret" id="lf_duree" aria-live="polite"></span>
+                </div>
+                {% if form.date_debut.errors or form.date_fin.errors %}<p class="uc-erreur">{{ form.date_debut.errors|striptags }} {{ form.date_fin.errors|striptags }}</p>{% endif %}
+                {% if not form.facturee %}
+                    <div class="lf-raccourcis" data-lf-bloc="UNIQUE">
+                        <button type="button" data-lf-raccourci="08:00 12:00" title="8h à 12h">Matin</button>
+                        <button type="button" data-lf-raccourci="14:00 18:00" title="14h à 18h">Après-midi</button>
+                        <button type="button" data-lf-raccourci="18:00 23:00" title="18h à 23h">Soirée</button>
+                        <button type="button" data-lf-raccourci="09:00 18:00" title="9h à 18h">Journée</button>
+                        <button type="button" data-lf-raccourci="weekend" title="Du samedi 9h au dimanche 18h">Week-end</button>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    {# ---------- Récurrence ---------- #}
+    {% if not form.instance.pk %}
+        <div data-lf-bloc="RECURRENCE">
+            <div class="form-group row">
+                <div class="col-md-2 col-form-label">Du<span class="asteriskField">*</span></div>
+                <div class="col-md-10">
+                    <div class="lf-ligne"><span class="lf-date">{{ form.recurrence_date_debut }}</span><span>au</span><span class="lf-date">{{ form.recurrence_date_fin }}</span></div>
+                    {% if form.recurrence_date_debut.errors or form.recurrence_date_fin.errors %}<p class="uc-erreur">{{ form.recurrence_date_debut.errors|striptags }} {{ form.recurrence_date_fin.errors|striptags }}</p>{% endif %}
+                </div>
+            </div>
+            <div class="form-group row">
+                <div class="col-md-2 col-form-label">Horaires<span class="asteriskField">*</span></div>
+                <div class="col-md-10">
+                    <div class="lf-ligne"><label for="id_recurrence_heure_debut">de</label>{{ form.recurrence_heure_debut }}<label for="id_recurrence_heure_fin">à</label>{{ form.recurrence_heure_fin }}</div>
+                    {% if form.recurrence_heure_debut.errors or form.recurrence_heure_fin.errors %}<p class="uc-erreur">{{ form.recurrence_heure_debut.errors|striptags }} {{ form.recurrence_heure_fin.errors|striptags }}</p>{% endif %}
+                </div>
+            </div>
+            <div class="form-group row">
+                <div class="col-md-2 col-form-label">Jours<span class="asteriskField">*</span></div>
+                <div class="col-md-10">
+                    <div class="lf-jours" role="group" aria-label="Jours de la semaine">{% for jour in form.recurrence_jours_scolaires %}<label title="{{ jour.choice_label }}">{{ jour.tag }}<span>{{ jour.choice_label|slice:":1" }}</span></label>{% endfor %}</div>
+                    {% if form.recurrence_jours_scolaires.errors %}<p class="uc-erreur">{{ form.recurrence_jours_scolaires.errors|striptags }}</p>{% endif %}
+                    <label class="lf-coche">{{ form.recurrence_vacances }} Aussi pendant les vacances scolaires</label>
+                    <div class="lf-jours lf-jours-vacances" id="lf_jours_vacances" role="group" aria-label="Jours de la semaine pendant les vacances">{% for jour in form.recurrence_jours_vacances %}<label title="{{ jour.choice_label }}">{{ jour.tag }}<span>{{ jour.choice_label|slice:":1" }}</span></label>{% endfor %}</div>
+                    <label class="lf-coche">{{ form.recurrence_feries }} Aussi les jours fériés</label>
+                </div>
+            </div>
+            <div class="form-group row">
+                <label class="col-md-2 col-form-label" for="id_recurrence_frequence_type">Fréquence</label>
+                <div class="col-md-10"><div class="lf-ligne">{{ form.recurrence_frequence_type }}</div></div>
+            </div>
+        </div>
+    {% endif %}
+
+    {% if not form.facturee %}
+        <div class="form-group row">
+            <div class="col-md-10 offset-md-2">
+                <div class="lf-etat" id="lf_etat" role="status" hidden></div>
+                {% if not form.instance.pk or form.portee %}<label class="lf-coche" id="lf_bloc_ignorer" hidden>{{ form.recurrence_ignorer }} {% if form.instance.pk %}Modifier les autres locations et laisser celles-ci inchangées{% else %}Créer les autres dates et ignorer les dates indisponibles{% endif %}</label>{% endif %}
+            </div>
+        </div>
+    {% endif %}
+</div>
