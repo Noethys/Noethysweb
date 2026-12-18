@@ -1517,6 +1517,10 @@ class UniteRemplissage(models.Model):
     def __str__(self):
         return self.nom
 
+    def Is_date_valide(self, date=None):
+        """ Est-ce que la date est comprise dans la durée de validité de l'unité ? """
+        return not (self.date_debut and date < self.date_debut) and not (self.date_fin and date > self.date_fin)
+
     def delete(self, *args, **kwargs):
         # Supprime l'objet
         super().delete(*args, **kwargs)

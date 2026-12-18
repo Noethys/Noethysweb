@@ -1,0 +1,15 @@
+<div class="co-app">
+    {% with unites=form.Get_unites %}{% if unites %}
+        <table class="uc-table ur-unites">
+            <tbody>{% for ligne in unites %}
+                <tr>
+                    <td><label><input type="checkbox" name="unites" value="{{ ligne.unite.pk }}"{% if ligne.coche %} checked{% endif %} data-nom="{{ ligne.unite.nom }}" data-type="{{ ligne.unite.type }}" data-incompatibles="{{ ligne.incompatibles }}"> {{ ligne.unite.nom }} <small>{{ ligne.unite.abrege }}</small></label></td>
+                    <td>{{ ligne.unite.get_type_display }}</td>
+                </tr>
+            {% endfor %}</tbody>
+        </table>
+        <div class="ur-bilan" id="ur_bilan" role="status"></div>
+    {% else %}
+        <p class="uc-aide"><i class="fa fa-exclamation-circle"></i> Cette activité n'a pas encore d'unité de consommation. <a href="{% url 'activites_unites_conso_ajouter' idactivite=form.idactivite %}">Ajouter une unité de consommation</a></p>
+    {% endif %}{% endwith %}
+</div>

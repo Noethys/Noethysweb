@@ -1,0 +1,33 @@
+/*  Copyright (c) 2019-2026 Ivan LUCAS.
+    Noethysweb, application de gestion multi-activités.
+    Distribué sous licence GNU GPL.
+    Formulaire des unités de remplissage. Complète unites_conso.css */
+
+/* Unités de consommation */
+.ur-unites td:first-child {padding: 0;}
+.ur-unites label {display: block; margin: 0; padding: 8px 10px 8px 2px; font-weight: 400; cursor: pointer;}
+.ur-unites label input {margin-right: 8px !important;}
+.ur-unites small {margin-left: 4px; color: var(--co-discret);}
+.ur-unites td:last-child {width: 130px; text-align: right; font-size: 13px; color: var(--co-discret);}
+.ur-unites tr:hover {background: var(--co-fond-doux);}
+.ur-bilan {margin: 12px 0 20px 0; padding: 9px 14px; border-radius: 5px; background: var(--pr-ouverte-fond); color: var(--pr-ouverte-texte);}
+.ur-bilan.ur-attention {border: 1px solid var(--co-alerte-bordure); background: var(--co-alerte-fond); color: var(--co-texte);}
+.ur-bilan p {margin: 0;}
+.ur-bilan p + p {margin-top: 5px;}
+
+/* Seuil : mêmes couleurs que les totaux de la grille des consommations */
+#activites_unites_remplissage_form #id_seuil_alerte {width: 110px;}
+.ur-seuil {display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;}
+.ur-seuil span {padding: 3px 12px; border-radius: 4px; font-size: 13px; font-weight: 600;}
+.ur-seuil .ur-disponible {background: #e3fedb; color: #2b6a12;}
+.ur-seuil .ur-dernieres {background: #fdf0c6; color: #7a5b00;}
+.ur-seuil .ur-complet {background: #fbd5d8; color: #9b1c25;}
+.dark-mode .ur-seuil .ur-disponible {background: rgba(99, 153, 34, .3); color: #c0dd97;}
+.dark-mode .ur-seuil .ur-dernieres {background: rgba(239, 159, 39, .3); color: #fac775;}
+.dark-mode .ur-seuil .ur-complet {background: rgba(226, 75, 74, .35); color: #f7c1c1;}
+
+/* Horaires et dates */
+#activites_unites_remplissage_form .ta-condition {min-height: 59px; border-bottom: 0;}
+#div_id_heure_min > label, #div_id_heure_max > label {display: block; flex: 0 0 100%; max-width: 100%; padding: 0 8px 2px 8px; text-align: left; font-size: 13px;}
+#activites_unites_remplissage_form .ta-detail > .form-group {align-content: flex-start;}
+#activites_unites_remplissage_form .ur-aide {margin: 0 0 14px 4px;}

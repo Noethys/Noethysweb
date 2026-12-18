@@ -19,7 +19,7 @@ class Page(Onglet):
     url_modifier = "activites_unites_remplissage_modifier"
     url_supprimer = "activites_unites_remplissage_supprimer"
     description_liste = "Les unités de remplissage servent à compter les individus prévus et à limiter les places. Exemples : Journée, Matinée, Après-midi, Atelier... Elles additionnent les consommations d'une ou plusieurs unités pour donner le total d'individus prévus à un moment de la journée, et permettent de définir une capacité d'accueil maximale (exemple : 10 places en matinée, 15 l'après-midi). Ces capacités se saisissent ensuite par date dans le calendrier. A renseigner uniquement si vous utilisez des unités de consommation."
-    description_saisie = "Saisissez le nom de l'unité de remplissage et sélectionnez les unités de consommation qu'elle additionne puis cliquez sur le bouton Enregistrer."
+    description_saisie = "Donnez un nom à l'unité et cochez les consommations qui occupent une place. Cliquez ensuite sur le bouton Enregistrer."
     objet_singulier = "une unité de remplissage"
     objet_pluriel = "des unités de remplissage"
 
@@ -92,11 +92,11 @@ class Liste(Page, crud.Liste):
 
 class Ajouter(Page, crud.Ajouter):
     form_class = Formulaire
-    template_name = "parametrage/activite_edit.html"
+    template_name = "parametrage/activite_unites_remplissage_edit.html"
 
 class Modifier(Page, crud.Modifier):
     form_class = Formulaire
-    template_name = "parametrage/activite_edit.html"
+    template_name = "parametrage/activite_unites_remplissage_edit.html"
 
 class Supprimer(Page, crud.Supprimer):
     template_name = "parametrage/activite_delete.html"

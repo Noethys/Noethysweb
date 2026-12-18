@@ -444,7 +444,8 @@ def Get_generic_data(data={}):
 
     # Importation des unités de remplissage
     liste_unites_remplissage = UniteRemplissage.objects.prefetch_related('unites').filter(activite=data['selection_activite']).order_by("ordre")
-    data['liste_unites_remplissage'] = liste_unites_remplissage
+    # Affichage dans les totaux uniquement : une unité masquée reste prise en compte dans le contrôle des places
+    data['liste_unites_remplissage'] = [unite for unite in liste_unites_remplissage if unite.afficher_grille_conso]
 
     # Prépare un dict unités de remplissage par unité de conso pour le dict des unités de conso
     dict_unites_remplissage_unites = {}

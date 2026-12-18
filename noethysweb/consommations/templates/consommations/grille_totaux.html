@@ -27,6 +27,7 @@
         .totaux-plier .fa {width: 10px; font-size: 10px; transition: transform .15s;}
         .totaux-plier[aria-expanded=false] .fa {transform: rotate(-90deg);}
         #table_totaux.replie-consommations .sec-consommations, #table_totaux.replie-remplissage .sec-remplissage {display: none;}
+        #table_totaux .totaux-hors-dates, #table_totaux.sans-remplissage .sec-remplissage, #table_totaux.sans-remplissage .totaux-section-remplissage {display: none;}
         .dark-mode .totaux-plier:hover {color: #f8f9fa;}
         #table_totaux .totaux-entetes td {color: #6c757d; font-size: 11.5px; border-top: 0; padding-top: 3px !important; padding-bottom: 2px !important;}
         #table_totaux .totaux-somme {font-weight: 600;}
@@ -114,7 +115,7 @@
 
                     {# Remplissage : places prises, case colorée selon la capacité de l'unité de remplissage #}
                     {% if data.liste_unites_remplissage %}
-                        <tr class="totaux-section"><td colspan="{{ data.liste_groupes|length|add:2 }}"><button type="button" class="totaux-plier" data-section="remplissage" aria-expanded="true"><i class="fa fa-chevron-down" aria-hidden="true"></i>Remplissage</button></td></tr>
+                        <tr class="totaux-section totaux-section-remplissage"><td colspan="{{ data.liste_groupes|length|add:2 }}"><button type="button" class="totaux-plier" data-section="remplissage" aria-expanded="true"><i class="fa fa-chevron-down" aria-hidden="true"></i>Remplissage</button></td></tr>
                         <tr class="sec-remplissage totaux-entetes">
                             <td></td>
                             {% for groupe in data.liste_groupes %}
@@ -123,7 +124,7 @@
                             <td title="Capacité commune à tous les groupes">Tous</td>
                         </tr>
                         {% for unite_remplissage in data.liste_unites_remplissage %}
-                            <tr class="sec-remplissage totaux-remplissage">
+                            <tr class="sec-remplissage totaux-remplissage" data-debut="{{ unite_remplissage.date_debut|date:'Y-m-d' }}" data-fin="{{ unite_remplissage.date_fin|date:'Y-m-d' }}">
                                 <td class="totaux-libelle" title="Unité de remplissage : {{ unite_remplissage.nom }}">{% firstof unite_remplissage.abrege unite_remplissage.nom %}</td>
                                 {% for groupe in data.liste_groupes %}
                                     <td id="total_remplissage_{{ unite_remplissage.pk }}_{{ groupe.pk }}" data-idunite="{{ unite_remplissage.pk }}" data-idgroupe="{{ groupe.pk }}" data-libelle="{{ unite_remplissage.nom }} / {{ groupe.nom }}"><span>0</span></td>

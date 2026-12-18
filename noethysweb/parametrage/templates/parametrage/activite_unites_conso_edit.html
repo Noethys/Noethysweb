@@ -26,6 +26,7 @@
                         <span id="uc_alerte_type" hidden><br><b>Vous changez le type d'une unité déjà utilisée.</b> Les consommations existantes ne seront pas converties.</span></div></div>
                 {% endif %}
                 {% crispy form %}
+                <script src="{% static 'js/unites_formulaire.js' %}"></script>
                 <script src="{% static 'js/unites_conso_formulaire.js' %}"></script>
             {% endblock %}
         {% endembed %}

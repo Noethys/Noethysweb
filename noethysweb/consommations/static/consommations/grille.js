@@ -1588,6 +1588,12 @@ function maj_remplissage(date) {
     });
 
     // Maj de la box totaux : remplissage (places prises, case colorée selon la capacité de l'unité de remplissage)
+    var lignes_remplissage = $("#table_totaux .totaux-remplissage").each(function() {
+        // Masque les unités de remplissage en dehors de leurs dates d'utilisation
+        var jour = periode_json.selections.jour;
+        $(this).toggleClass("totaux-hors-dates", (this.dataset.debut && jour < this.dataset.debut) || (this.dataset.fin && jour > this.dataset.fin) ? true : false);
+    });
+    $("#table_totaux").toggleClass("sans-remplissage", !lignes_remplissage.not(".totaux-hors-dates").length);
     var afficher_presents = (dict_places_temp === dict_places_presents);
     $("#table_totaux td[id^='total_remplissage_']").each(function() {
         var idunite_remplissage = $(this).data("idunite");

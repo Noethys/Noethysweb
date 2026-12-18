@@ -826,7 +826,7 @@ class Impression(utils_impression.Impression):
                                                                                 # heure_debut_TM = UTILS_Dates.HeureStrEnTime(heure_debut)
                                                                                 # heure_fin_TM = UTILS_Dates.HeureStrEnTime(heure_fin)
                                                                                 # if heure_debut_TM <= heure_max_TM and heure_fin_TM >= heure_min_TM:
-                                                                                if heure_debut <= heure_max and heure_fin >= heure_min:
+                                                                                if heure_debut < heure_max and (heure_fin > heure_min or heure_debut >= heure_min):
                                                                                     valide = True
                                                                                 else:
                                                                                     valide = False

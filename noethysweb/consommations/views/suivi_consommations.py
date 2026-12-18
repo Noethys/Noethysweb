@@ -69,6 +69,9 @@ def Get_data(parametres={}, request=None):
 
     # Apporté par la view liste d'attente
     liste_activites_temp = parametres.get("liste_activites", [])
+    # La liste d'attente et les demandes contrôlent les places : elles utilisent toutes les unités de remplissage,
+    # y compris celles qui sont masquées dans le suivi ou en dehors de leurs dates d'utilisation
+    mode_affichage = not liste_activites_temp
     conditions_periodes = parametres.get("condition_periodes", [])
     date_min = parametres.get("date_min", None)
     date_max = parametres.get("date_max", None)
@@ -103,7 +106,12 @@ def Get_data(parametres={}, request=None):
             date_min, date_max = min(listes_dates), max(listes_dates)
 
     # Importation des unités de remplissage
-    liste_unites_remplissage = UniteRemplissage.objects.prefetch_related('activite', 'unites').filter(activite__in=liste_activites, afficher_page_accueil=True).order_by("ordre")
+    liste_unites_remplissage = UniteRemplissage.objects.prefetch_related('activite', 'unites').filter(activite__in=liste_activites).order_by("ordre")
+    if mode_affichage:
+        liste_unites_remplissage = liste_unites_remplissage.filter(afficher_page_accueil=True)
+        if date_min and date_max:
+            liste_unites_remplissage = liste_unites_remplissage.exclude(date_debut__gt=date_max).exclude(date_fin__lt=date_min)
+    dict_unites_valides = {unite.pk: unite for unite in liste_unites_remplissage}
     dict_unites_remplissage = {}
     dict_unites_remplissage_unites = {}
     for unite_remplissage in liste_unites_remplissage:
@@ -120,6 +128,8 @@ def Get_data(parametres={}, request=None):
     groupes_ouverts = []
     for ouverture in Ouverture.objects.filter(conditions_periodes & Q(activite__in=liste_activites)):
         for id_unite_remplissage in dict_unites_remplissage_unites.get(ouverture.unite_id, []):
+            if mode_affichage and not dict_unites_valides[id_unite_remplissage].Is_date_valide(ouverture.date):
+                continue
             liste_ouvertures.append("%s_%s_%s" % (ouverture.date, id_unite_remplissage, ouverture.groupe_id))
             if ouverture.date not in liste_dates: liste_dates.append(ouverture.date)
             if id_unite_remplissage not in unites_ouvertes: unites_ouvertes.append(id_unite_remplissage)
@@ -203,7 +213,7 @@ def Get_data(parametres={}, request=None):
             evenement.restantes = capacite_max - evenement.prises
             seuil_alerte = dict_seuils[id_unite_remplissage]
             if evenement.restantes <= 0: evenement.classe = "complet"
-            elif 0 < evenement.restantes < seuil_alerte: evenement.classe = "dernieresplaces"
+            elif 0 < evenement.restantes <= seuil_alerte: evenement.classe = "dernieresplaces"
             else: evenement.classe = "disponible"
             if mode == "places_initiales": evenement.valeur = capacite_max
             if mode == "places_prises": evenement.valeur = evenement.prises
@@ -219,6 +229,8 @@ def Get_data(parametres={}, request=None):
     dict_cases = {}
     for date in liste_dates:
         for colonne in dict_colonnes["unites"]:
+            if mode_affichage and not colonne["unite"].Is_date_valide(date):
+                continue
             key_case = "%s_%s_%s" % (date, colonne["unite"].pk, colonne["groupe"].pk)
             case_valide = False
             evenements = dict_evenements.get(key_case, [])
@@ -267,7 +279,7 @@ def Get_data(parametres={}, request=None):
 
                 seuil_alerte = dict_seuils[colonne["unite"].pk]
                 if restantes <= 0: classe = "complet"
-                elif 0 < restantes < seuil_alerte: classe = "dernieresplaces"
+                elif 0 < restantes <= seuil_alerte: classe = "dernieresplaces"
                 else: classe = "disponible"
                 if not initiales: classe = ""
                 case_valide = True
