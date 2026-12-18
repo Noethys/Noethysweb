@@ -71,15 +71,7 @@
 .ta-condition .form-group > div {flex: 0 0 100%; max-width: 100%; padding: 0 8px;}
 
 /* Grille des montants */
-#activites_tarifs_form .jexcel {border: 0; border-collapse: separate; border-spacing: 0;}
-#activites_tarifs_form .jexcel > thead > tr > td {padding: 8px 12px; border: 0; border-bottom: 2px solid var(--pr-bordure); background: transparent; font-weight: 600; text-align: right !important;}
-#activites_tarifs_form .jexcel > tbody > tr > td {padding: 8px 12px; border: 0; border-bottom: 1px solid var(--pr-bordure); text-align: right !important; font-size: 15px;}
-#activites_tarifs_form .jexcel > tbody > tr > td:first-child, #activites_tarifs_form .jexcel > thead > tr > td:first-child {background: transparent; color: var(--pr-discret); font-size: 13px; text-align: center !important;}
-#activites_tarifs_form .jexcel > tbody > tr:hover > td {background: var(--pr-avenir-fond);}
-.dark-mode #activites_tarifs_form .jexcel, .dark-mode #activites_tarifs_form .jexcel > tbody > tr > td:not(:first-child) {background-color: transparent; color: #f8f9fa;}
-.dark-mode #activites_tarifs_form .jexcel > thead > tr > td {color: #f8f9fa;}
-.dark-mode #activites_tarifs_form .jexcel .editor {background: #454d55;}
-.dark-mode #activites_tarifs_form .jexcel .editor input {background: transparent; color: #f8f9fa;}
+.dark-mode #activites_tarifs_form .jexcel {color: #212529;}
 .ta-controle {margin: 0 0 10px 0; padding: 9px 14px; border-radius: 5px; background: var(--pr-ouverte-fond); color: var(--pr-ouverte-texte);}
 .ta-controle.ta-probleme {background: var(--pr-consultation-fond); color: var(--pr-consultation-texte);}
 
