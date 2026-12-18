@@ -194,3 +194,37 @@ button.lo-col:hover {background: var(--pl-survol);}
     .lo-liste td:nth-child(n+3) {grid-column: 2;}
     .lo-liste td:empty {display: none;}
 }
+/* Options, annulations et indisponibilités */
+.lo-app [hidden] {display: none !important;}
+.lo-b.option {border: 2px dashed var(--c); background: color-mix(in srgb, var(--c) 7%, var(--pl-carte));}
+.lo-b.option.av {border-left-style: dotted;}
+.lo-b.option.expiree {border-color: var(--pl-muted); background: var(--pl-carte); opacity: .7;}
+.lo-b.annulee {border-left-color: var(--pl-muted); background: var(--pl-fond-groupe); color: var(--pl-muted); opacity: .8;}
+.lo-b.annulee span, .lo-liste tr.annulee b {text-decoration: line-through;}
+.lo-b.indispo {border-left: 0; color: #4b5563; background: repeating-linear-gradient(135deg, #e3e7ec 0 7px, #f2f4f7 7px 14px); box-shadow: inset 0 0 0 1px #c5ccd5;}
+.lo-b.indispo em {background: #fff; color: #4b5563;}
+.dark-mode .lo-b.indispo {color: #e5e7eb; background: repeating-linear-gradient(135deg, #4b545c 0 7px, #3f474e 7px 14px); box-shadow: inset 0 0 0 1px #6b757e;}
+.lo-b.option .fa, .lo-b.indispo .fa, .lo-b.annulee .fa {font-size: 11px;}
+.lo-hachures {fill: #aeb6c0; opacity: .55;}
+.lo-bandeau {display: flex; flex-wrap: wrap; gap: 6px; padding: 9px 14px 10px; background: #fff7e6; color: #7a4a00; border-bottom: 1px solid #f3dfb5; font-size: 13px;}
+.lo-bandeau p {flex: 1 0 100%; margin: 0 0 2px;}
+.lo-bandeau.annulee, .lo-bandeau.expiree {background: var(--pl-fond-groupe); color: var(--pl-texte); border-color: var(--pl-bordure);}
+.lo-relance {height: 28px; padding: 0 11px; border-radius: 14px; border: 1px solid #f0cf8e; background: #fff7e6; color: #7a4a00; font-size: 12.5px; font-weight: 600; white-space: nowrap; cursor: pointer;}
+.lo-relance:hover, .lo-relance:focus-visible {background: #ffecc4; outline: 0; border-color: #d99a1c;}
+.dark-mode .lo-relance, .dark-mode .lo-bandeau:not(.annulee):not(.expiree) {background: #4a3a17; border-color: #7a5f22; color: #ffe2a3;}
+.lo-options {max-height: 330px; overflow: auto; padding: 4px 6px;}
+.lo-options button {display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; padding: 7px 8px; border: 0; border-bottom: 1px solid var(--pl-bordure-legere); background: none; color: var(--pl-texte); font-size: 13px; text-align: left; cursor: pointer;}
+.lo-options button:hover, .lo-options button:focus-visible {background: var(--pl-survol); outline: 0;}
+.lo-options em {flex: none; font-style: normal; font-size: 12px; font-weight: 600; color: var(--pl-muted);}
+.lo-options em.expiree {color: #b91c1c;}
+.dark-mode .lo-options em.expiree {color: #fca5a5;}
+.lo-etat {padding-left: 0 !important;}
+.lo-legende-etats {display: inline-flex; gap: 14px; align-items: center; white-space: nowrap;}
+.lo-legende-etats span {display: inline-flex; gap: 6px; align-items: center;}
+.lo-legende-etats i {width: 20px; height: 12px; border-radius: 3px; background: rgba(var(--pl-primaire-rgb), .2); border-left: 3px solid var(--pl-primaire);}
+.lo-legende-etats i.option {background: none; border: 2px dashed var(--pl-primaire);}
+.lo-legende-etats i.indispo {border: 0; background: repeating-linear-gradient(135deg, #cbd2da 0 4px, #f2f4f7 4px 8px); box-shadow: inset 0 0 0 1px #b4bcc6;}
+.toast .toast-message a.lien-annuler {color: #fff !important; font-weight: 700; text-decoration: underline; margin-left: 10px; white-space: nowrap;}
+#modal_action .select2-selection--multiple {min-height: 38px;}
+#lo_aide {flex: 1 1 0; min-width: 200px; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
+@media (max-width: 760px) {#lo_plein_ecran {display: none;}}

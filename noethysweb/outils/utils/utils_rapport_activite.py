@@ -1674,7 +1674,7 @@ class Rapport():
 
         def locations(n1=False):
             debut, fin = self.Periode(n1)
-            return Location.objects.filter(date_debut__date__lte=fin).filter(Q(date_fin__isnull=True) | Q(date_fin__date__gte=debut))
+            return Location.objects.filter(etat="CONFIRMEE", date_debut__date__lte=fin).filter(Q(date_fin__isnull=True) | Q(date_fin__date__gte=debut))
 
         valeurs = list(locations().values_list("idlocation", "produit__nom", "produit__categorie__nom", "date_debut", "date_fin", "famille_id", "quantite"))
         if not valeurs:

@@ -1,0 +1,23 @@
+{% extends "fiche_famille/famille.html" %}
+{% load crispy_forms_tags %}
+{% load static %}
+{% load embed %}
+
+{% block styles %}
+    {{ block.super }}
+    <link rel="stylesheet" type="text/css" href="{% static 'css/calendrier_ouvertures.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/unites_conso.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/location_saisie.css' %}">
+{% endblock styles %}
+
+{% block detail_famille %}
+    <div class="col-md-9">
+        {% embed 'core/box.html' %}
+            {% block box_theme %}box-danger{% endblock %}
+            {% block box_titre %}{{ box_titre }}{% endblock %}
+            {% block box_contenu %}
+                {% crispy form %}
+            {% endblock %}
+        {% endembed %}
+    </div>
+{% endblock %}

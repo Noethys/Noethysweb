@@ -6,31 +6,21 @@
 import datetime, uuid
 from django.urls import reverse_lazy, reverse
 from django.http import HttpResponseRedirect
+from django.shortcuts import get_object_or_404
 from django.db import transaction
 from django.db.models import Q, ProtectedError
 from django.contrib import messages
+from django.views.generic import FormView
 from core.views.mydatatableview import MyDatatable, columns, helpers
 from core.views import crud
-from core.models import Location, Vacance, Ferie, Produit, TarifProduit, Prestation
+from core.models import Location, Vacance, Ferie, Produit, Prestation
 from core.utils import utils_dates, utils_historique
-from locations.utils import utils_locations, utils_serie_locations
+from locations.utils import utils_locations, utils_serie_locations, utils_etats_locations
+from locations.utils.utils_locations import Get_tarifs_produit
+from locations.forms.etat_location import Formulaire as Formulaire_etat
 from locations.forms.supprimer_occurences import Formulaire as Formulaire_supprimer_occurences
 from fiche_famille.forms.famille_locations import Formulaire, FORMSET_PRESTATIONS
 from fiche_famille.views.famille import Onglet
-
-
-def Get_tarifs_produit(produit=None, date_debut=None, quantite=1):
-    """ Tarifs prédéfinis applicables à un produit pour une date donnée """
-    if produit.montant:
-        # Si tarif simple
-        return [{"label": produit.nom, "montant": produit.montant, "tva": 0.0, "description": ""}]
-    # Si tarifs avancés
-    tarifs = []
-    for tarif in TarifProduit.objects.filter(produit=produit).order_by("date_debut"):
-        if tarif.date_debut <= date_debut and (not tarif.date_fin or tarif.date_fin >= date_debut):
-            montant = tarif.montant if tarif.methode == "produit_montant_unique" else (tarif.montant or 0) * quantite
-            tarifs.append({"label": produit.nom, "montant": montant or 0, "tva": tarif.tva or 0.0, "description": tarif.description or ""})
-    return tarifs
 
 
 class Page(Onglet):
@@ -93,19 +83,23 @@ class Liste(Page, crud.Liste):
         return context
 
     class datatable_class(MyDatatable):
-        filtres = ["idlocation", "date_debut", "date_fin"]
+        filtres = ["idlocation", "date_debut", "date_fin", "etat"]
         check = columns.CheckBoxSelectColumn(label="")
         actions = columns.TextColumn("Actions", sources=None, processor='Get_actions_speciales')
         nom_produit = columns.TextColumn("Nom", sources=["produit__nom"], processor='Get_nom_produit')
+        etat = columns.TextColumn("Etat", sources=["etat"], processor="Get_etat")
 
         class Meta:
             structure_template = MyDatatable.structure_template
-            columns = ["check", "idlocation", "nom_produit", "date_debut", "date_fin", "actions"]
+            columns = ["check", "idlocation", "nom_produit", "date_debut", "date_fin", "etat", "actions"]
             processors = {
                 'date_debut': helpers.format_date('%d/%m/%Y %H:%M'),
                 'date_fin': helpers.format_date('%d/%m/%Y %H:%M'),
             }
             ordering = ['date_debut']
+
+        def Get_etat(self, instance, *args, **kwargs):
+            return utils_locations.Formate_etat(instance)
 
         def Get_nom_produit(self, instance, *args, **kwargs):
             return instance.produit.nom
@@ -117,8 +111,10 @@ class Liste(Page, crud.Liste):
             kwargs = view.kwargs
             kwargs["pk"] = instance.pk
             url_supprimer = view.url_supprimer if not instance.serie else "famille_locations_supprimer_occurence"
+            actions_etat = {"ANNULEE": [("retablir", "fa-undo", "Rétablir")], "OPTION": [("confirmer", "fa-check", "Confirmer l'option"), ("annuler", "fa-ban", "Annuler l'option")], "CONFIRMEE": [("annuler", "fa-ban", "Annuler la location")]}
             html = [
                 self.Create_bouton_modifier(url=reverse(view.url_modifier, kwargs=kwargs)),
+                *[self.Create_bouton(url=reverse("famille_locations_etat", kwargs=dict(kwargs, action=action)), title=titre, icone=icone) for action, icone, titre in actions_etat[instance.etat]],
                 self.Create_bouton_supprimer(url=reverse(url_supprimer, kwargs=kwargs)),
                 self.Create_bouton_imprimer(url=reverse("famille_voir_location", kwargs={"idfamille": kwargs["idfamille"], "idlocation": instance.pk}), title="Imprimer ou envoyer par email la location"),
             ]
@@ -168,6 +164,42 @@ class Modifier(Page, crud.Modifier):
             return HttpResponseRedirect(self.get_success_url())
         else:
             return self.render_to_response(self.get_context_data(form=resultat))
+
+
+class Changer_etat(Page, FormView):
+    """ Confirmer une option, annuler ou rétablir une location """
+    form_class = Formulaire_etat
+    template_name = "fiche_famille/famille_locations_etat.html"
+
+    def test_func_page(self):
+        return self.request.user.has_perm("core.famille_locations_modifier")
+
+    def dispatch(self, request, *args, **kwargs):
+        location = get_object_or_404(Location, pk=kwargs["pk"], famille_id=kwargs["idfamille"])
+        if location.etat not in utils_etats_locations.ETATS[kwargs["action"]]:
+            messages.add_message(request, messages.ERROR, "L'état de cette location a changé entre-temps")
+            return HttpResponseRedirect(self.get_success_url())
+        return super(Changer_etat, self).dispatch(request, *args, **kwargs)
+
+    def get_context_data(self, **kwargs):
+        context = super(Changer_etat, self).get_context_data(**kwargs)
+        context["box_titre"] = context["form"].titre
+        return context
+
+    def get_form_kwargs(self, **kwargs):
+        form_kwargs = super(Page, self).get_form_kwargs(**kwargs)
+        location = get_object_or_404(Location.objects.select_related("famille", "produit"), pk=self.kwargs["pk"], famille_id=self.Get_idfamille())
+        form_kwargs.update({"location": location, "action": self.kwargs["action"], "request": self.request, "annuler_url": self.get_success_url()})
+        return form_kwargs
+
+    def form_valid(self, form):
+        try:
+            message = utils_etats_locations.Change_etat(form, self.request.user)
+        except utils_etats_locations.Erreur_etat as err:
+            form.add_error(None, str(err))
+            return self.form_invalid(form)
+        messages.add_message(self.request, messages.SUCCESS, message)
+        return HttpResponseRedirect(self.get_success_url())
 
 
 class Supprimer(Page, crud.Supprimer):
@@ -247,10 +279,12 @@ def Form_valid_ajouter(form=None, request=None, object=None):
     formset_prestations = FORMSET_PRESTATIONS(request.POST, instance=object)
     if not form.is_valid():
         return form
-    if not formset_prestations.is_valid():
+    option = form.cleaned_data["etat"] == "OPTION"
+    if not option and not formset_prestations.is_valid():
         form.add_error(None, "Vérifiez les prestations : chaque ligne doit avoir un libellé et un montant")
         return form
-    prestations = Lire_prestations(formset_prestations)
+    # La prestation d'une option est créée lors de sa confirmation
+    prestations = Lire_prestations(formset_prestations) if not option else []
 
     # Le produit est verrouillé pour éviter deux réservations simultanées
     donnees = form.cleaned_data
@@ -266,8 +300,8 @@ def Form_valid_ajouter(form=None, request=None, object=None):
         location = form.save()
         for ligne in prestations:
             Enregistre_prestation(ligne, location, nouvelle=True)
-        Historise_location(request, "Ajout d'une location", location)
-        form.message_resultat = "Location enregistrée"
+        Historise_location(request, "Ajout d'une option de location" if option else "Ajout d'une location", location)
+        form.message_resultat = "Option enregistrée" if option else "Location enregistrée"
         return True
 
     # Récurrence
@@ -282,12 +316,12 @@ def Form_valid_ajouter(form=None, request=None, object=None):
 
     serie = str(uuid.uuid4())
     for occurence in occurences:
-        location = Location.objects.create(famille=donnees["famille"], produit=produit, observations=donnees["observations"], date_debut=occurence["date_debut"], date_fin=occurence["date_fin"], quantite=donnees["quantite"], serie=serie)
+        location = Location.objects.create(famille=donnees["famille"], produit=produit, observations=donnees["observations"], date_debut=occurence["date_debut"], date_fin=occurence["date_fin"], quantite=donnees["quantite"], serie=serie, etat=donnees["etat"], option_limite=donnees["option_limite"])
         form.Enregistre_questionnaire(location)
         for ligne in prestations:
             Enregistre_prestation(ligne, location, nouvelle=True)
-    Historise_location(request, "Ajout d'une série de locations", location, "%d location(s) : %s du %s au %s" % (len(occurences), produit.nom, occurences[0]["date_debut"].strftime("%d/%m/%Y"), occurences[-1]["date_debut"].strftime("%d/%m/%Y")))
-    form.message_resultat = "%d location%s enregistrée%s" % (len(occurences), "s" if len(occurences) > 1 else "", "s" if len(occurences) > 1 else "")
+    Historise_location(request, "Ajout d'une série de locations", location, "%d %s(s) : %s du %s au %s" % (len(occurences), "option" if option else "location", produit.nom, occurences[0]["date_debut"].strftime("%d/%m/%Y"), occurences[-1]["date_debut"].strftime("%d/%m/%Y")))
+    form.message_resultat = "%d %s%s enregistrée%s" % (len(occurences), "option" if option else "location", "s" if len(occurences) > 1 else "", "s" if len(occurences) > 1 else "")
     if ignorees:
         form.message_resultat += ", %d date%s ignorée%s" % (len(ignorees), "s" if len(ignorees) > 1 else "", "s" if len(ignorees) > 1 else "")
     return True
@@ -301,15 +335,20 @@ def Form_valid_modifier(form=None, request=None, object=None):
         return form
 
     # Une location facturée ne peut plus changer de produit, de dates ni de quantité. Ses prestations sont également verrouillées.
-    facturee = utils_locations.Est_facturee(object)
+    # Une location annulée est verrouillée de la même façon.
+    facturee = utils_locations.Est_facturee(object) or object.etat == "ANNULEE"
     if facturee and {"produit", "date_debut", "date_fin", "quantite"} & set(form.changed_data):
-        form.add_error("date_debut", "Cette location est déjà facturée : le produit, les dates et la quantité ne peuvent plus être modifiés")
+        form.add_error("date_debut", "Cette location est %s : le produit, les dates et la quantité ne peuvent plus être modifiés" % ("annulée" if object.etat == "ANNULEE" else "déjà facturée"))
         return form
+    if facturee and form.Get_champs_etat():
+        form.add_error("etat", "Cette location est déjà facturée : son état ne peut plus être modifié ici")
+        return form
+    option = object.etat == "OPTION"
 
     if not facturee:
         # Vérification du formset des prestations
         formset_prestations = FORMSET_PRESTATIONS(request.POST, instance=object)
-        if not formset_prestations.is_valid():
+        if not formset_prestations.is_valid() and not option:
             form.add_error(None, "Vérifiez les prestations : chaque ligne doit avoir un libellé et un montant")
             return form
 
@@ -318,7 +357,9 @@ def Form_valid_modifier(form=None, request=None, object=None):
         produit = Produit.objects.select_for_update().get(pk=donnees["produit"].pk)
         if form.Get_portee() != "OCCURENCE":
             return Modifie_serie(form, request, object, formset_prestations)
-        anomalies = utils_locations.Verifie_dispo_produit(produit=produit, date_debut=donnees["date_debut"], date_fin=donnees["date_fin"], location_exclue=object, quantite=donnees["quantite"])
+        anomalies = []
+        if form.Reservation_modifiee():
+            anomalies = utils_locations.Verifie_dispo_produit(produit=produit, date_debut=donnees["date_debut"], date_fin=donnees["date_fin"], location_exclue=object, quantite=donnees["quantite"])
         if anomalies:
             for anomalie in anomalies:
                 form.add_error("date_debut", anomalie)
@@ -328,7 +369,9 @@ def Form_valid_modifier(form=None, request=None, object=None):
     object = form.save()
 
     # Sauvegarde des prestations
-    if not facturee:
+    if not facturee and option:
+        Prestation.objects.filter(location=object).delete()
+    elif not facturee:
         for ligne in formset_prestations.forms:
             if ligne.cleaned_data.get("DELETE") and ligne.instance.pk:
                 ligne.instance.delete()
@@ -336,12 +379,13 @@ def Form_valid_modifier(form=None, request=None, object=None):
             Enregistre_prestation(ligne, object)
 
     Historise_location(request, "Modification d'une location", object)
-    form.message_resultat = "Location enregistrée"
+    form.message_resultat = "Option enregistrée" if option else "Location enregistrée"
     return object
 
 
 def Modifie_serie(form=None, request=None, object=None, formset_prestations=None):
     """ Applique les champs modifiés aux autres locations de la série """
+    option = form.cleaned_data["etat"] == "OPTION"
     plan = utils_serie_locations.Prepare_modification(form, formset_prestations.has_changed())
     if plan["erreur"]:
         form.add_error("date_debut", plan["erreur"])
@@ -353,11 +397,14 @@ def Modifie_serie(form=None, request=None, object=None, formset_prestations=None
 
     # Location affichée
     object = form.save()
-    for ligne in formset_prestations.forms:
-        if ligne.cleaned_data.get("DELETE") and ligne.instance.pk:
-            ligne.instance.delete()
-    for ligne in Lire_prestations(formset_prestations):
-        Enregistre_prestation(ligne, object)
+    if option:
+        Prestation.objects.filter(location=object).delete()
+    else:
+        for ligne in formset_prestations.forms:
+            if ligne.cleaned_data.get("DELETE") and ligne.instance.pk:
+                ligne.instance.delete()
+        for ligne in Lire_prestations(formset_prestations):
+            Enregistre_prestation(ligne, object)
 
     # Autres locations de la série
     modeles = list(Prestation.objects.filter(location=object).order_by("pk"))
@@ -367,11 +414,14 @@ def Modifie_serie(form=None, request=None, object=None, formset_prestations=None
             continue
         ancien_produit = location.produit
         location.produit, location.date_debut, location.date_fin, location.quantite = element["produit"], element["date_debut"], element["date_fin"], element["quantite"]
+        location.etat, location.option_limite = element["etat"], element["option_limite"]
         if "observations" in plan["champs"]:
             location.observations = form.cleaned_data["observations"]
         location.save()
         prestations = Prestation.objects.filter(location=location)
-        if "prestation" in plan["champs"]:
+        if location.etat == "OPTION":
+            prestations.delete()
+        elif "prestation" in plan["champs"]:
             # Les prestations sont remplacées par celles de la location affichée
             prestations.delete()
             for modele in modeles:

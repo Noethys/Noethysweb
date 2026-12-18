@@ -14,6 +14,7 @@ from core.models import Location, Produit, Prestation, Ventilation
 from core.utils import utils_dates
 from core.utils.utils_impression import Impression
 from locations.forms.statistiques_locations import Formulaire
+from locations.utils import utils_locations
 
 PERMISSION = "core.statistiques_locations"
 MOIS_ABREGES = ("janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc.")
@@ -78,10 +79,10 @@ def Regrouper(liste=[], nbre_max=6, label_autres="Autres"):
 
 
 def Get_locations(parametres={}, date_debut=None, date_fin=None):
-    """ Locations des catégories sélectionnées qui se déroulent au moins en partie sur la période """
+    """ Locations confirmées des catégories sélectionnées qui se déroulent au moins en partie sur la période """
     debut = datetime.datetime.combine(date_debut, datetime.time.min)
     fin = datetime.datetime.combine(date_fin, datetime.time.max)
-    return Location.objects.filter(Q(date_fin__gte=debut) | Q(date_fin__isnull=True), date_debut__isnull=False, date_debut__lte=fin,
+    return Location.objects.filter(Q(date_fin__gte=debut) | Q(date_fin__isnull=True), etat="CONFIRMEE", date_debut__isnull=False, date_debut__lte=fin,
                                    produit__categorie__in=parametres["categories_produits"])
 
 
@@ -179,11 +180,14 @@ def Get_data(parametres={}):
                 jour += datetime.timedelta(days=1)
 
     # ------------------- Taux d'occupation (jours occupés) -------------------
+    # Les jours d'indisponibilité (travaux, réparation...) sont retirés des jours disponibles
     total_occupe, total_disponible = 0, 0
-    for produit in produits.values():
+    indisponibles = utils_locations.Get_jours_indisponibles(date_debut, date_fin)
+    for idproduit, produit in produits.items():
         produit["jours_occupes"] = sum([min(quantite, produit["capacite"]) for quantite in produit["jours"].values()])  # Jours × unités louées
         produit["jours_loues"] = len(produit["jours"])  # Jours où au moins une unité du produit est louée
-        produit["jours_disponibles"] = produit["capacite"] * nbre_jours_periode
+        jours_indisponibles = sum([min(quantite, produit["capacite"] - min(produit["jours"].get(jour, 0), produit["capacite"])) for jour, quantite in indisponibles.get(idproduit, {}).items()])
+        produit["jours_disponibles"] = produit["capacite"] * nbre_jours_periode - jours_indisponibles
         produit["taux_occupation"] = Pourcentage(produit["jours_occupes"], produit["jours_disponibles"])
         total_occupe += produit["jours_occupes"]
         total_disponible += produit["jours_disponibles"]
@@ -216,7 +220,7 @@ def Get_data(parametres={}):
     data["taux_regle"] = Pourcentage(data["regle"], data["montant"]) if data["montant"] > 0 else None
 
     # ------------------- Suivi administratif -------------------
-    en_cours_aujourdhui = Location.objects.filter(Q(date_fin__gte=maintenant) | Q(date_fin__isnull=True), date_debut__lte=maintenant,
+    en_cours_aujourdhui = Location.objects.filter(Q(date_fin__gte=maintenant) | Q(date_fin__isnull=True), etat="CONFIRMEE", date_debut__lte=maintenant,
                                                   produit__categorie__in=parametres["categories_produits"]).count()
     data["suivi"] = {
         "en_cours": en_cours_aujourdhui,

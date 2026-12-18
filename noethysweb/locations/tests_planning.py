@@ -9,7 +9,7 @@ from django.contrib.contenttypes.models import ContentType
 from django.core.cache import cache
 from django.test import TestCase
 from django.urls import reverse
-from core.models import CategorieProduit, Facture, Famille, Ferie, Historique, Location, LotFactures, Organisateur, Parametre, Prestation, Produit, QuestionnaireQuestion, QuestionnaireReponse, TarifProduit, Utilisateur, Vacance
+from core.models import CategorieProduit, Facture, Famille, Ferie, Historique, IndisponibiliteProduit, Location, LotFactures, Organisateur, Parametre, Prestation, Produit, QuestionnaireQuestion, QuestionnaireReponse, TarifProduit, Utilisateur, Vacance
 from locations.utils import utils_locations, utils_planning_locations
 
 DT = datetime.datetime
@@ -48,7 +48,7 @@ class Planning_locations(TestCase):
         """ Toutes les requêtes AJAX exigent la permission de la page """
         from locations.urls import urlpatterns
         noms = [url.name.replace("ajax_planning_locations_", "") for url in urlpatterns if url.name.startswith("ajax_planning_locations_")]
-        self.assertEqual(len(noms), 16)
+        self.assertEqual(len(noms), 22)
         self.utilisateur.user_permissions.clear()
         self.assertEqual(self.client.get(reverse("planning_locations")).status_code, 403)
         for nom in noms:
@@ -93,7 +93,7 @@ class Planning_locations(TestCase):
         self.location.refresh_from_db()
         self.assertEqual(self.location.date_debut, DT(2026, 12, 18, 14))
         # Deux locations qui se suivent sont acceptées, et la prestation suit la date
-        self.assertEqual(self.Deplace(self.location, self.salle, "2026-12-19T12:00", "2026-12-19T16:00").json(), {"succes": True, "avertissement": ""})
+        self.assertEqual(self.Deplace(self.location, self.salle, "2026-12-19T12:00", "2026-12-19T16:00").json()["avertissement"], "")
         prestation.refresh_from_db()
         self.assertEqual(prestation.date, datetime.date(2026, 12, 19))
         # Changement de produit
@@ -411,3 +411,232 @@ class Planning_locations(TestCase):
                 self.assertEqual(reponse.status_code, 200, (vue, type_document))
             self.assertTrue(self.Post("exporter_excel", date_debut=debut + "T00:00", date_fin=fin + "T00:00").json()["url"].endswith(".xlsx"))
         self.assertEqual(self.Post("exporter_excel", date_debut="2020-01-01T00:00", date_fin="2020-02-01T00:00").status_code, 401)
+
+    # ---------- Options ----------
+    def Dans(self, jours):
+        return datetime.date.today() + datetime.timedelta(days=jours)
+
+    def Option(self, jours=5, **kwargs):
+        return self.Cree(self.autre, DT(2026, 12, 18, 14), DT(2026, 12, 18, 18), etat="OPTION", option_limite=self.Dans(jours) if jours is not None else None, **kwargs)
+
+    def Dispo(self, produit=None, quantite=1):
+        return not utils_locations.Verifie_dispo_produit(produit or self.autre, DT(2026, 12, 18, 10), DT(2026, 12, 18, 20), quantite=quantite)
+
+    def test_option_bloquante(self):
+        """ Une option réserve le produit jusqu'à sa date limite incluse """
+        for jours, libre in ((None, False), (5, False), (0, False), (-1, True)):
+            option = self.Option(jours)
+            self.assertEqual(self.Dispo(), libre, jours)
+            self.assertEqual(option.Est_bloquante(), not libre, jours)
+            self.assertEqual(self.Post("get_disponibilites", date_debut="2026-12-18T10:00", date_fin="2026-12-18T20:00").json()["restes"][str(self.autre.pk)], int(libre))
+            option.delete()
+        self.Option(-1, famille=self.autre_famille)
+        data = self.Post("get_donnees", date_debut="2026-12-18T00:00", date_fin="2026-12-19T00:00").json()
+        self.assertEqual([(l["et"], l["exp"], l["bl"]) for l in data["locations"] if l["p"] == self.autre.pk], [("OPTION", True, False)])
+
+    def test_option_formulaire(self):
+        ligne = {"prestation_set-TOTAL_FORMS": 1, "prestation_set-0-label": "Salle", "prestation_set-0-montant": "50", "prestation_set-0-tva": "0"}
+        self.assertEqual(self.Formulaire(produit=self.autre.pk, etat="OPTION", option_limite=self.Dans(-1).strftime("%d/%m/%Y")).status_code, 401)
+        reponse = self.Formulaire(produit=self.autre.pk, etat="OPTION", option_limite=self.Dans(3).strftime("%d/%m/%Y"), **ligne)
+        self.assertEqual(reponse.json()["message"], "Option enregistrée")
+        option = Location.objects.get(produit=self.autre)
+        self.assertEqual((option.etat, option.option_limite, option.prestation_set.count()), ("OPTION", self.Dans(3), 0))
+        # Une option expirée reste modifiable, mais la prolonger exige que le produit soit libre
+        Location.objects.filter(pk=option.pk).update(option_limite=self.Dans(-2))
+        self.Cree(self.autre, DT(2026, 12, 18, 15), DT(2026, 12, 18, 16))
+        donnees = dict(idlocation=option.pk, produit=self.autre.pk, etat="OPTION")
+        self.assertEqual(self.Formulaire(**donnees, option_limite=self.Dans(-2).strftime("%d/%m/%Y"), observations="Rappeler").status_code, 200)
+        self.assertEqual(self.Formulaire(**donnees, option_limite=self.Dans(2).strftime("%d/%m/%Y")).status_code, 401)
+        self.assertEqual(self.Formulaire(**{**donnees, "etat": "CONFIRMEE"}, **ligne).status_code, 401)
+        # Confirmation depuis le formulaire : la prestation est créée
+        Location.objects.filter(produit=self.autre, etat="CONFIRMEE").delete()
+        self.assertEqual(self.Formulaire(**{**donnees, "etat": "CONFIRMEE"}, **ligne).status_code, 200)
+        option.refresh_from_db()
+        self.assertEqual((option.etat, option.option_limite, option.prestation_set.get().montant), ("CONFIRMEE", None, 50))
+        # Retour en option : la prestation est retirée
+        self.assertEqual(self.Formulaire(**donnees).status_code, 200)
+        self.assertEqual(Prestation.objects.filter(location=option).count(), 0)
+
+    def Action(self, location, action, **donnees):
+        return self.Post("valid_form_etat", idlocation=location.pk, action=action, **donnees)
+
+    def test_confirmer(self):
+        option = self.Option()
+        html = self.Post("get_form_etat", idlocation=option.pk, action="confirmer").json()["form_html"]
+        self.assertIn('<option value="0" selected>', html)
+        self.assertEqual(self.Action(option, "confirmer", tarif="99").status_code, 401)
+        self.assertEqual(self.Action(option, "confirmer", tarif="0").json()["message"], "Location confirmée")
+        option.refresh_from_db()
+        prestation = option.prestation_set.get()
+        self.assertEqual((option.etat, option.option_limite, prestation.montant, prestation.date, prestation.categorie), ("CONFIRMEE", None, 50, datetime.date(2026, 12, 18), "location"))
+        self.assertEqual(self.Action(option, "confirmer", tarif="0").status_code, 401)
+        # Option expirée dont le produit a été reloué
+        expiree = self.Option(-1)
+        self.assertEqual(self.Action(expiree, "confirmer").status_code, 401)
+        option.delete()
+        self.assertEqual(self.Action(expiree, "confirmer").status_code, 200)
+        self.assertEqual(expiree.prestation_set.count(), 0)
+
+    def test_annuler(self):
+        prestation = Prestation.objects.create(date=datetime.date(2026, 12, 18), categorie="location", label="Salle", montant=100, famille=self.famille, location=self.location)
+        self.assertIn("100,00", self.Post("get_form_etat", idlocation=self.location.pk, action="annuler").json()["form_html"])
+        self.assertEqual(self.Action(self.location, "annuler", motif="Désistement", prestation="CONSERVER").json()["message"], "Location annulée")
+        self.location.refresh_from_db()
+        self.assertEqual((self.location.etat, self.location.motif_annulation, Prestation.objects.count()), ("ANNULEE", "Désistement", 1))
+        self.assertTrue(self.Dispo(self.salle))
+        self.assertEqual(self.Deplace(self.location, self.salle, "2026-12-20T14:00", "2026-12-20T18:00").status_code, 401)
+        self.assertEqual(self.Formulaire(idlocation=self.location.pk, date_debut_1="15:00").status_code, 401)
+        self.assertEqual(self.Formulaire(idlocation=self.location.pk, observations="Vu").status_code, 200)
+        self.location.refresh_from_db()
+        self.assertEqual((self.location.etat, self.location.motif_annulation, self.location.observations), ("ANNULEE", "Désistement", "Vu"))
+        # Rétablissement, refusé si le produit a été reloué
+        autre = self.Cree(self.salle, DT(2026, 12, 18, 15), DT(2026, 12, 18, 16))
+        self.assertEqual(self.Action(self.location, "retablir").status_code, 401)
+        autre.delete()
+        self.assertEqual(self.Action(self.location, "retablir").json()["message"], "Location rétablie")
+        self.assertEqual(Prestation.objects.get().pk, prestation.pk)
+        self.assertEqual(self.Action(self.location, "annuler", prestation="SUPPRIMER").status_code, 200)
+        self.assertFalse(Prestation.objects.exists())
+
+    def test_annuler_facturee(self):
+        prestation = self.Facture(self.location)
+        self.assertIn("conservée", self.Action(self.location, "annuler", prestation="SUPPRIMER").json()["message"])
+        self.assertTrue(Prestation.objects.filter(pk=prestation.pk, location=self.location).exists())
+        self.assertEqual(self.Formulaire(idlocation=self.location.pk, etat="OPTION").status_code, 200)
+        self.location.refresh_from_db()
+        self.assertEqual(self.location.etat, "ANNULEE")
+
+    def test_etat_serie(self):
+        self.Serie(recurrence_date_debut="01/01/2027", recurrence_date_fin="22/01/2027", etat="OPTION", option_limite=self.Dans(4).strftime("%d/%m/%Y"))
+        serie = list(Location.objects.filter(produit=self.autre).order_by("date_debut"))
+        self.assertEqual([(l.etat, l.option_limite) for l in serie], [("OPTION", self.Dans(4))] * 4)
+        self.assertEqual(self.Action(serie[1], "confirmer", portee="SUIVANTES", tarif="0").json()["message"], "3 locations confirmées")
+        self.assertEqual(Prestation.objects.filter(location__in=serie, montant=50).count(), 3)
+        self.assertEqual(self.Action(serie[2], "annuler", portee="SUIVANTES", prestation="SUPPRIMER", motif="Arrêt").json()["message"], "2 locations annulées")
+        self.assertEqual([l.etat for l in Location.objects.filter(produit=self.autre).order_by("date_debut")], ["OPTION", "CONFIRMEE", "ANNULEE", "ANNULEE"])
+        self.assertEqual(Prestation.objects.filter(location__in=serie).count(), 1)
+        # Une date reprise entre-temps reste annulée
+        self.Cree(self.autre, DT(2027, 1, 22, 9), DT(2027, 1, 22, 12))
+        self.assertEqual(self.Action(serie[2], "retablir", portee="SERIE", tarif="0").json()["message"], "Location rétablie, 1 inchangée (produit indisponible)")
+
+    def test_etat_serie_formulaire(self):
+        """ L'état peut aussi être appliqué à toute une série depuis le formulaire """
+        serie = self.Cree_serie()
+        Location.objects.filter(pk=serie[3].pk).update(etat="ANNULEE")
+        self.assertEqual(self.Modifie_serie(serie[0], etat="OPTION", option_limite=self.Dans(3).strftime("%d/%m/%Y")).json()["message"], "3 locations modifiées")
+        etats = [(l.etat, l.option_limite, l.prestation_set.count()) for l in Location.objects.filter(serie=serie[0].serie).order_by("date_debut")]
+        self.assertEqual(etats, [("OPTION", self.Dans(3), 0)] * 3 + [("ANNULEE", None, 1)])
+
+    # ---------- Indisponibilités ----------
+    def Indisponible(self, debut=DT(2026, 12, 18, 8), fin=DT(2026, 12, 20), quantite=None, produits=None, motif="Travaux"):
+        indisponibilite = IndisponibiliteProduit.objects.create(motif=motif, date_debut=debut, date_fin=fin, quantite=quantite)
+        indisponibilite.produits.set(produits or [self.autre])
+        return indisponibilite
+
+    def Form_indispo(self, nom="valid_form_indisponibilite", **donnees):
+        valeurs = {"idindisponibilite": "", "liste_produits": ["p%d" % self.autre.pk], "motif": "Travaux", "type_quantite": "TOUT", "type_periode": "UNIQUE", "indispo_debut_0": "18/12/2026", "indispo_debut_1": "08:00", "indispo_fin_0": "19/12/2026", "indispo_fin_1": "18:00", "observations": ""}
+        return self.Post(nom, **{**valeurs, **donnees})
+
+    def test_indisponibilite(self):
+        self.Indisponible()
+        self.assertFalse(self.Dispo())
+        self.assertIn("indisponible", self.Formulaire(produit=self.autre.pk).json()["erreur"])
+        apercu = self.Apercu(produit=self.autre.pk).json()
+        self.assertEqual((apercu["etat"], apercu["titre"]), ("ko", "Indisponible"))
+        self.assertIn("Travaux", apercu["message"])
+        self.assertEqual(self.Post("get_infos_creation", produit=self.autre.pk, date_debut="2026-12-18T10:00", date_fin="2026-12-18T12:00").json()["indisponible"], "Travaux")
+        self.Indisponible(quantite=150, produits=[self.chaise], fin=None)
+        self.assertEqual((self.Dispo(self.chaise, 50), self.Dispo(self.chaise, 51)), (True, False))
+        donnees = self.Post("get_donnees", date_debut="2026-12-18T00:00", date_fin="2026-12-19T00:00").json()["locations"]
+        self.assertEqual(sorted([(d["f"], d["q"]) for d in donnees if d["et"] == "INDISPONIBLE"]), [("Travaux", 1), ("Travaux", 150)])
+
+    def test_indisponibilite_location_conservee(self):
+        """ Une location prévue avant l'indisponibilité est conservée et reste modifiable """
+        self.Indisponible(produits=[self.salle])
+        self.assertEqual(self.Formulaire(idlocation=self.location.pk, observations="Prévenir").status_code, 200)
+        self.assertEqual(self.Apercu(idlocation=self.location.pk, date_debut_1="14:00", date_fin_1="18:00").json()["etat"], "attente")
+        self.assertEqual(self.Formulaire(idlocation=self.location.pk, date_debut_1="15:00").status_code, 401)
+
+    def test_formulaire_indisponibilite(self):
+        data = self.Form_indispo("apercu_indisponibilite", liste_produits=["c%d" % self.salle.categorie_id]).json()
+        self.assertEqual((data["etat"], data["titre"], len(data["liste"])), ("ko", "1 location existe déjà", 1))
+        data = self.Form_indispo("apercu_indisponibilite", liste_produits=["p%d" % self.chaise.pk], type_quantite="PARTIE", quantite=60).json()
+        self.assertEqual((data["etat"], data["titre"], data["stock"]), ("ok", "140 sur 200", 200))
+        for anomalie in ({"liste_produits": []}, {"motif": ""}, {"indispo_fin_0": "17/12/2026"}, {"indispo_fin_0": ""}, {"liste_produits": ["p%d" % self.chaise.pk], "type_quantite": "PARTIE", "quantite": 201}, {"liste_produits": ["p%d" % self.chaise.pk], "type_quantite": "PARTIE", "quantite": ""}):
+            self.assertEqual(self.Form_indispo(**anomalie).status_code, 401, anomalie)
+        self.assertEqual(self.Form_indispo(liste_produits=["c%d" % self.salle.categorie_id], type_periode="ILLIMITEE").status_code, 200)
+        indisponibilite = IndisponibiliteProduit.objects.get()
+        self.assertEqual((indisponibilite.produits.count(), indisponibilite.date_fin, indisponibilite.quantite), (3, None, None))
+        self.assertTrue(Location.objects.filter(pk=self.location.pk).exists())
+        self.assertIn("Modifier", self.Post("get_form_indisponibilite", idindisponibilite=indisponibilite.pk).json()["titre"])
+        self.assertEqual(self.Form_indispo(idindisponibilite=indisponibilite.pk, motif="Ménage").status_code, 200)
+        indisponibilite.refresh_from_db()
+        self.assertEqual((indisponibilite.motif, indisponibilite.produits.count(), indisponibilite.date_fin), ("Ménage", 1, DT(2026, 12, 19, 18)))
+        self.assertEqual(self.Post("supprimer_indisponibilite", idindisponibilite=indisponibilite.pk).status_code, 200)
+        self.assertEqual((IndisponibiliteProduit.objects.count(), Historique.objects.filter(classe="IndisponibiliteProduit").count()), (0, 3))
+
+    # ---------- Annuler un déplacement ----------
+    def test_annuler_deplacement(self):
+        prestation = Prestation.objects.create(date=datetime.date(2026, 12, 18), categorie="location", label=self.salle.nom, montant=100, famille=self.famille, location=self.location)
+        retour = self.Deplace(self.location, self.autre, "2026-12-20T10:00", "2026-12-20T16:00").json()["retour"]
+        self.assertEqual(self.Post("modifier_location", idlocation=self.location.pk, **retour).status_code, 200)
+        self.location.refresh_from_db()
+        prestation.refresh_from_db()
+        self.assertEqual((self.location.produit, self.location.date_debut, self.location.date_fin, prestation.label, prestation.date), (self.salle, DT(2026, 12, 18, 14), DT(2026, 12, 18, 18), self.salle.nom, datetime.date(2026, 12, 18)))
+        # Refusé si la location a encore bougé, ou si sa place a été prise
+        retour = self.Deplace(self.location, self.salle, "2026-12-20T10:00", "2026-12-20T16:00").json()["retour"]
+        self.Deplace(self.location, self.salle, "2026-12-21T10:00", "2026-12-21T16:00")
+        self.assertIn("entre-temps", self.Post("modifier_location", idlocation=self.location.pk, **retour).json()["erreur"])
+        retour = self.Deplace(self.location, self.salle, "2026-12-22T10:00", "2026-12-22T16:00").json()["retour"]
+        self.Cree(self.salle, DT(2026, 12, 21, 10), DT(2026, 12, 21, 12))
+        self.assertIn("indisponible", self.Post("modifier_location", idlocation=self.location.pk, **retour).json()["erreur"])
+
+    # ---------- Filtres, éditions et autres pages ----------
+    def test_etats_editions(self):
+        self.Option()
+        self.Cree(self.chaise, DT(2026, 12, 18, 9), DT(2026, 12, 18, 10), etat="ANNULEE", motif_annulation="Pluie")
+        self.Indisponible(quantite=10, produits=[self.chaise])
+        bornes = json.dumps(["2026-12-18T00:00", "2026-12-19T00:00"])
+        self.assertEqual([self.Post("get_reperes", bornes=bornes, etats=etats).json()["nombres"] for etats in ("CONFIRMEE,OPTION", "CONFIRMEE", "CONFIRMEE,OPTION,ANNULEE", "")], [[2], [1], [3], [0]])
+        for vue, fin in (("jour", "2026-12-19"), ("semaine", "2026-12-25"), ("mois", "2027-01-18"), ("annee", "2027-12-18")):
+            for type_document in ("planning", "liste"):
+                reponse = self.Post("imprimer", type=type_document, vue=vue, date_debut="2026-12-18T00:00", date_fin=fin + "T00:00", etats="CONFIRMEE,OPTION,ANNULEE")
+                self.assertEqual(reponse.status_code, 200, (vue, type_document))
+        self.assertEqual(self.Post("exporter_excel", date_debut="2026-12-18T00:00", date_fin="2026-12-19T00:00", etats="CONFIRMEE,OPTION,ANNULEE").status_code, 200)
+
+    def test_autres_pages(self):
+        admin = Utilisateur.objects.create_superuser(username="admin", password="Motdepasse-123!")
+        self.client.force_login(admin, backend="django.contrib.auth.backends.ModelBackend")
+        option = self.Option()
+        # Fiche famille : liste, confirmation et annulation
+        self.assertEqual(self.client.get(reverse("famille_locations_liste", args=[self.famille.pk])).status_code, 200)
+        lien = lambda location, action: reverse("famille_locations_etat", kwargs={"idfamille": self.famille.pk, "pk": location.pk, "action": action})
+        self.assertContains(self.client.get(lien(option, "confirmer")), "Confirmer la location")
+        self.assertEqual(self.client.post(lien(option, "confirmer"), {"tarif": "0"}).status_code, 302)
+        self.assertContains(self.client.get(lien(option, "annuler")), "50,00")
+        self.assertEqual(self.client.post(lien(option, "annuler"), {"motif": "Test", "prestation": "SUPPRIMER"}).status_code, 302)
+        option.refresh_from_db()
+        self.assertEqual((option.etat, option.prestation_set.count()), ("ANNULEE", 0))
+        self.assertEqual(self.client.get(lien(option, "confirmer")).status_code, 302)
+        self.assertEqual(self.client.get(reverse("famille_locations_modifier", args=[self.famille.pk, option.pk])).status_code, 200)
+        for nom in ("locations_liste", "locations_impression", "locations_email", "synthese_locations", "statistiques_locations"):
+            self.assertEqual(self.client.get(reverse(nom)).status_code, 200, nom)
+
+    def test_jours_indisponibles(self):
+        self.Indisponible(DT(2026, 12, 18, 8), DT(2026, 12, 20, 10))
+        jours = utils_locations.Get_jours_indisponibles(datetime.date(2026, 12, 1), datetime.date(2026, 12, 31))
+        self.assertEqual(sorted(jours[self.autre.pk]), [datetime.date(2026, 12, 18), datetime.date(2026, 12, 19)])
+
+    def test_statistiques(self):
+        """ Seules les locations confirmées comptent, et les jours d'indisponibilité sont retirés de la capacité """
+        from locations.views import statistiques_locations
+        from locations.views.synthese_locations import View as Synthese
+        self.Option()
+        self.Cree(self.chaise, DT(2026, 12, 18, 9), DT(2026, 12, 18, 10), etat="ANNULEE")
+        self.Indisponible(DT(2026, 12, 21), DT(2026, 12, 25), produits=[self.salle])
+        parametres = {"periode": "2026-12-01;2026-12-31", "categories_produits": CategorieProduit.objects.all(), "comparer": False}
+        data = statistiques_locations.Get_data(parametres)
+        self.assertEqual(len(statistiques_locations.Get_locations(parametres, datetime.date(2026, 12, 1), datetime.date(2026, 12, 31))), 1)
+        self.assertEqual([(l["jours_occupes"], l["jours_disponibles"]) for l in data["lignes"] if l["produit"] == self.salle.nom], [(1, 27)])
+        colonnes, lignes = Synthese().Get_resultats({"periode": "2026-12-01;2026-12-31", "categories_produits": CategorieProduit.objects.all(), "regroupement": "mois", "donnees": "quantite"})
+        self.assertEqual(len(colonnes), 2)

@@ -1,4 +1,7 @@
-<div class="co-app" id="lf_prestations" data-monnaie="{{ form.monnaie }}" data-prefixe="{{ formset_prestations.prefix }}" data-nouvelle="{% if form.instance.pk or form.is_bound %}0{% else %}1{% endif %}">
+<div class="co-app form-group row" id="lf_prestation_option" hidden>
+    <div class="col-md-10 offset-md-2"><div class="lf-etat">La prestation sera créée à la confirmation de la location.<span id="lf_prestation_retiree" hidden> La prestation actuelle sera supprimée.</span></div></div>
+</div>
+<div class="co-app" id="lf_prestations" data-monnaie="{{ form.monnaie }}" data-prefixe="{{ formset_prestations.prefix }}" data-nouvelle="{% if form.is_bound or form.instance.pk and form.etat_initial != "OPTION" %}0{% else %}1{% endif %}">
     {{ formset_prestations.management_form }}
     {% if not form.facturee %}
         <div class="form-group row">

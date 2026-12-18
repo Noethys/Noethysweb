@@ -2395,6 +2395,10 @@ class Location(models.Model):
     date_fin = models.DateTimeField(verbose_name="Fin", blank=True, null=True)
     quantite = models.IntegerField(verbose_name="Quantité", default=1)
     serie = models.CharField(verbose_name="Série", max_length=200, blank=True, null=True)
+    choix_etat = [("CONFIRMEE", "Confirmée"), ("OPTION", "Option"), ("ANNULEE", "Annulée")]
+    etat = models.CharField(verbose_name="Etat", max_length=50, choices=choix_etat, default="CONFIRMEE")
+    option_limite = models.DateField(verbose_name="Option à confirmer avant le", blank=True, null=True)
+    motif_annulation = models.CharField(verbose_name="Motif d'annulation", max_length=300, blank=True, null=True)
 
     class Meta:
         db_table = "locations"
@@ -2403,6 +2407,33 @@ class Location(models.Model):
 
     def __str__(self):
         return "Location ID%d" % self.idlocation if self.idlocation else "Nouvelle location"
+
+    def Est_expiree(self):
+        """ Option dont la date limite est dépassée """
+        return self.etat == "OPTION" and self.option_limite is not None and self.option_limite < datetime.date.today()
+
+    def Est_bloquante(self):
+        """ Une location confirmée ou une option en cours réserve le produit """
+        return self.etat == "CONFIRMEE" or (self.etat == "OPTION" and not self.Est_expiree())
+
+
+class IndisponibiliteProduit(models.Model):
+    """ Période pendant laquelle un ou plusieurs produits ne peuvent pas être loués (travaux, ménage, réparation...) """
+    idindisponibilite = models.AutoField(verbose_name="ID", db_column="IDindisponibilite", primary_key=True)
+    produits = models.ManyToManyField(Produit, verbose_name="Produits", related_name="indisponibilites")
+    motif = models.CharField(verbose_name="Motif", max_length=200)
+    quantite = models.IntegerField(verbose_name="Quantité", blank=True, null=True, help_text="Vide si tout le stock est indisponible.")
+    date_debut = models.DateTimeField(verbose_name="Début")
+    date_fin = models.DateTimeField(verbose_name="Fin", blank=True, null=True)
+    observations = models.TextField(verbose_name="Observations", blank=True, null=True)
+
+    class Meta:
+        db_table = "produits_indisponibilites"
+        verbose_name = "indisponibilité de produit"
+        verbose_name_plural = "indisponibilités de produit"
+
+    def __str__(self):
+        return "Indisponibilité ID%d" % self.idindisponibilite if self.idindisponibilite else "Nouvelle indisponibilité"
 
 
 class LotFactures(models.Model):

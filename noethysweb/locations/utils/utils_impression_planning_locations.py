@@ -85,6 +85,22 @@ class Ligne(Flowable):
             texte = texte[:-1]
         return texte + "..." if len(texte) > 1 else ""
 
+    def Hachures(self, x=0, y=0, largeur=0, hauteur=0):
+        c = self.canv
+        c.saveState()
+        chemin = c.beginPath()
+        chemin.rect(x, y, largeur, hauteur)
+        c.clipPath(chemin, stroke=0, fill=0)
+        c.setFillColor(FOND_CATEGORIE)
+        c.rect(x, y, largeur, hauteur, stroke=0, fill=1)
+        c.setStrokeColor(colors.HexColor("#cdd4dc"))
+        c.setLineWidth(1.6)
+        position = x - hauteur
+        while position < x + largeur:
+            c.line(position, y, position + hauteur, y + hauteur)
+            position += 5
+        c.restoreState()
+
     def draw(self):
         c, x0 = self.canv, self.largeur_libelle
         piste = self.largeur - self.largeur_libelle - self.largeur_total
@@ -122,6 +138,10 @@ class Ligne(Flowable):
         # Occupation de l'année : une barre par jour et un pourcentage par mois
         for repere in self.reperes:
             largeur_jour = largeur_colonne / len(repere["jours"])
+            for index, quantite in enumerate(repere["indisponibles"]):
+                if quantite:
+                    c.setFillColor(GRILLE)
+                    c.rect(x0 + repere["colonne"] * largeur_colonne + index * largeur_jour, 10, largeur_jour, quantite * (self.hauteur - 13), stroke=0, fill=1)
             c.setFillColor(self.couleur)
             for index, taux in enumerate(repere["jours"]):
                 if taux:
@@ -134,10 +154,22 @@ class Ligne(Flowable):
         for barre in self.barres:
             x, largeur = x0 + barre["x0"] * piste + 0.8, max(2, (barre["x1"] - barre["x0"]) * piste - 1.6)
             y = self.hauteur - 2 - (barre["couloir"] + 1) * HAUTEUR_BARRE
-            c.setFillColor(Eclaircir(self.couleur))
-            c.rect(x, y, largeur, HAUTEUR_BARRE - 2, stroke=0, fill=1)
-            c.setFillColor(self.couleur)
-            c.rect(x, y, 1.8, HAUTEUR_BARRE - 2, stroke=0, fill=1)
+            if barre["etat"] == "OPTION":
+                # Option : contour pointillé
+                c.setStrokeColor(self.couleur)
+                c.setLineWidth(0.9)
+                c.setDash(2.2, 1.6)
+                c.setFillColor(colors.white)
+                c.rect(x + 0.5, y + 0.5, largeur - 1, HAUTEUR_BARRE - 3, stroke=1, fill=1)
+                c.setDash()
+            elif barre["etat"] == "INDISPONIBLE":
+                self.Hachures(x, y, largeur, HAUTEUR_BARRE - 2)
+            else:
+                couleur = self.couleur if barre["etat"] == "CONFIRMEE" else MUET
+                c.setFillColor(Eclaircir(couleur))
+                c.rect(x, y, largeur, HAUTEUR_BARRE - 2, stroke=0, fill=1)
+                c.setFillColor(couleur)
+                c.rect(x, y, 1.8, HAUTEUR_BARRE - 2, stroke=0, fill=1)
             c.setFillColor(TEXTE)
             c.setFont(utils_polices.FONT_NORMAL, 6.5)
             texte = self.Tronquer(barre["texte"], utils_polices.FONT_NORMAL, 6.5, largeur - 5) if largeur > 40 else barre["court"]
@@ -162,7 +194,7 @@ class Impression(utils_impression.Impression):
         if not self.produits:
             self.erreurs.append("Aucun produit à imprimer")
             return
-        locations = list(utils_planning_locations.Get_locations(debut, fin, donnees["produits_masques"], donnees["idfamille"]))
+        locations = list(utils_planning_locations.Get_locations(debut, fin, donnees["produits_masques"], donnees["idfamille"], donnees["etats"]))
         self.feries, self.vacances = list(Ferie.objects.all()), list(Vacance.objects.filter(date_debut__lt=fin, date_fin__gte=debut))
 
         titre = "%s - %s" % ("Locations" if donnees["type"] == "liste" else "Planning des locations", Titre_periode(vue, debut, fin))
@@ -191,6 +223,9 @@ class Impression(utils_impression.Impression):
                 lignes.append([Paragraph("%s %d %s %d" % (JOURS[date.weekday()].capitalize(), date.day, MOIS[date.month - 1], date.year), gras), "", "", ""])
             produit = escape(location.produit.nom) + (" x %d" % location.quantite if location.produit.quantite > 1 else "")
             observations = escape((location.observations or "")[:600]) if self.dict_donnees["parametres"]["observations"] else ""
+            if location.etat != "CONFIRMEE":
+                motif = " (%s)" % escape(location.motif_annulation) if location.motif_annulation else ""
+                observations = "<b>%s</b>%s %s" % ("Annulée" if location.etat == "ANNULEE" else "Option expirée" if location.Est_expiree() else "Option", motif, observations)
             horaires = ("Depuis le %s, " % location.date_debut.strftime("%d/%m") if location.date_debut < debut else "") + Format_horaires(location)
             lignes.append([Paragraph(escape(horaires), style), Paragraph(produit, gras), Paragraph(escape(str(location.famille)), style), Paragraph(observations, style)])
         tableau = Table(lignes, [95, 140, 150, self.taille_page[0] - 75 - 385])
@@ -207,6 +242,9 @@ class Impression(utils_impression.Impression):
         par_produit = {}
         for location in locations:
             par_produit.setdefault(location.produit_id, []).append(location)
+        # Le stock restant tient compte de toutes les locations, des options en cours et des indisponibilités
+        occupations = utils_locations.Get_occupations(debut, fin, produits=self.produits)
+        indisponibles = utils_locations.Get_jours_indisponibles(debut.date(), fin.date() - datetime.timedelta(days=1))
 
         # Colonnes
         mois = []
@@ -249,7 +287,7 @@ class Impression(utils_impression.Impression):
             barres, reperes, occupes = [], [], {}
             for location in locations_produit:
                 premier, dernier = max(0, (location.date_debut.date() - debut.date()).days), min(jours - 1, (Dernier_jour(location, fin.date()) - debut.date()).days)
-                for index in range(premier, dernier + 1):
+                for index in range(premier, dernier + 1) if location.Est_bloquante() else []:
                     occupes[index] = occupes.get(index, 0) + (location.quantite or 1) / stock
                 if vue == "annee":
                     continue
@@ -262,7 +300,20 @@ class Impression(utils_impression.Impression):
                     continue
                 quantite = " x%d" % location.quantite if produit.quantite > 1 else ""
                 texte = "%s%s %s" % (Format_horaires(location) + " " if vue != "mois" else "", location.famille, quantite)
-                barres.append({"x0": x0, "x1": x1, "texte": texte.strip(), "court": str(location.quantite) if produit.quantite > 1 else str(location.date_debut.hour)})
+                barres.append({"x0": x0, "x1": x1, "texte": texte.strip(), "etat": location.etat, "court": str(location.quantite) if produit.quantite > 1 else str(location.date_debut.hour)})
+
+            # Indisponibilités
+            if self.dict_donnees["indisponibilites"] and vue != "annee":
+                for occupation in occupations.get(produit.pk, []):
+                    if occupation.indisponibilite:
+                        if vue == "jour":
+                            minutes = [(date - debut).total_seconds() / 60 if date else 1440 for date in (occupation.date_debut, occupation.date_fin)]
+                            x0, x1 = [max(0, min(1, (valeur - h_min * 60) / ((h_max - h_min) * 60))) for valeur in minutes]
+                        else:
+                            x0 = max(0, (occupation.date_debut.date() - debut.date()).days) / jours
+                            x1 = (min(jours - 1, (Dernier_jour(occupation, fin.date()) - debut.date()).days) + 1) / jours
+                        if x1 > x0:
+                            barres.append({"x0": x0, "x1": x1, "texte": occupation.indisponibilite.motif + (" x%d" % occupation.quantite if produit.quantite > 1 else ""), "court": "", "etat": "INDISPONIBLE"})
 
             # Les barres qui se chevauchent sont placées l'une sous l'autre
             fins = []
@@ -272,17 +323,25 @@ class Impression(utils_impression.Impression):
                     fins.append(0)
                 fins[barre["couloir"]] = barre["x1"]
 
+            # Les jours où tout le stock est indisponible ne comptent pas dans le taux d'occupation
+            jours_fermes = [min(1, indisponibles.get(produit.pk, {}).get(debut.date() + datetime.timedelta(days=index), 0) / stock) for index in range(jours)]
+
+            def nbre_ouverts(premier, dernier):
+                return len([index for index in range(premier, dernier) if index in occupes or jours_fermes[index] < 1])
+
             if vue == "jour":
-                reste = utils_locations.Calcule_reste(produit.quantite, locations_produit, debut, fin)
+                reste = utils_locations.Calcule_reste(produit.quantite, occupations.get(produit.pk, []), debut, fin)
                 total = "" if self.dict_donnees["idfamille"] else "%d / %d" % (reste, produit.quantite)
             else:
-                total = "%d %%" % round(100.0 * len(occupes) / jours)
+                total = "%d %%" % round(100.0 * len(occupes) / nbre_ouverts(0, jours)) if nbre_ouverts(0, jours) else "Indisp."
             if vue == "annee":
                 for index, date in enumerate(mois):
                     suivant = mois[index + 1] if index < 11 else fin.date()
                     valeurs = [occupes.get((date - debut.date()).days + jour, 0) for jour in range((suivant - date).days)]
                     nbre = len([valeur for valeur in valeurs if valeur])
-                    reperes.append({"colonne": index, "jours": valeurs, "texte": "%d %%" % round(100.0 * nbre / len(valeurs)) if nbre else "-"})
+                    premier = (date - debut.date()).days
+                    reperes.append({"colonne": index, "jours": valeurs, "indisponibles": jours_fermes[premier:premier + len(valeurs)] if self.dict_donnees["indisponibilites"] else [],
+                                    "texte": "%d %%" % round(100.0 * nbre / nbre_ouverts(premier, premier + len(valeurs))) if nbre else "-"})
             # Une ligne ne peut pas dépasser la hauteur d'une page
             for premier_couloir in range(0, max(1, len(fins)), 30):
                 partie = [dict(barre, couloir=barre["couloir"] - premier_couloir) for barre in barres if premier_couloir <= barre["couloir"] < premier_couloir + 30]

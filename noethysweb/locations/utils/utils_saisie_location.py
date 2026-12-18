@@ -6,10 +6,8 @@
 """ Informations affichées pendant la saisie d'une location : disponibilité, frise, dates d'une récurrence et tarifs """
 
 import datetime
-from django.db.models import Q
-from core.models import Location
 from core.utils import utils_preferences
-from locations.utils.utils_locations import Calcule_reste
+from locations.utils.utils_locations import Calcule_reste, Get_occupations
 
 JOURS = ["lun.", "mar.", "mer.", "jeu.", "ven.", "sam.", "dim."]
 MOIS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]
@@ -30,7 +28,7 @@ def Format_montant(montant=0):
 
 
 def Formate_tarifs(tarifs=[]):
-    return [{"label": tarif["label"], "montant": "%.2f" % tarif["montant"], "tva": "%.2f" % float(tarif["tva"]), "texte": "%s : %s" % (tarif["description"] or tarif["label"], Format_montant(tarif["montant"]))} for tarif in tarifs]
+    return [{"id": tarif["id"], "label": tarif["label"], "montant": "%.2f" % tarif["montant"], "tva": "%.2f" % float(tarif["tva"]), "texte": "%s : %s" % (tarif["description"] or tarif["label"], Format_montant(tarif["montant"]))} for tarif in tarifs]
 
 
 def Formate_occurences(occurences=[], ignorees=[]):
@@ -44,10 +42,10 @@ def Formate_occurences(occurences=[], ignorees=[]):
 def Texte_occupation(location=None, meme_jour=False):
     """ Exemple : Théâtre du Bourg de 14h à 23h """
     if not location.date_fin:
-        return "%s à partir du %s sans date de fin" % (location.famille, Format_jour(location.date_debut))
+        return "%s à partir du %s sans date de fin" % (location, Format_jour(location.date_debut))
     if location.date_debut.date() == location.date_fin.date():
-        return "%s %sde %s à %s" % (location.famille, "" if meme_jour else "le %s " % Format_jour(location.date_debut), Format_heure(location.date_debut), Format_heure(location.date_fin))
-    return "%s du %s %s au %s %s" % (location.famille, Format_jour(location.date_debut), Format_heure(location.date_debut), Format_jour(location.date_fin), Format_heure(location.date_fin))
+        return "%s %sde %s à %s" % (location, "" if meme_jour else "le %s " % Format_jour(location.date_debut), Format_heure(location.date_debut), Format_heure(location.date_fin))
+    return "%s du %s %s au %s %s" % (location, Format_jour(location.date_debut), Format_heure(location.date_debut), Format_jour(location.date_fin), Format_heure(location.date_fin))
 
 
 def Analyse_periode(produit=None, date_debut=None, date_fin=None, quantite=1, location_exclue=None):
@@ -69,10 +67,7 @@ def Analyse_periode(produit=None, date_debut=None, date_fin=None, quantite=1, lo
 
     # Autres locations du produit
     limite_debut, limite_fin = frise_debut or date_debut, frise_fin or fin
-    conditions = Q(produit=produit, date_debut__lt=limite_fin) & (Q(date_fin__isnull=True) | Q(date_fin__gt=limite_debut))
-    if location_exclue:
-        conditions &= ~Q(pk=location_exclue.pk)
-    locations = list(Location.objects.select_related("famille").filter(conditions).order_by("date_debut"))
+    locations = Get_occupations(limite_debut, limite_fin, produits=[produit], locations_exclues=[location_exclue.pk] if location_exclue else []).get(produit.pk, [])
     en_conflit = [location for location in locations if location.date_debut < fin and (not location.date_fin or location.date_fin > date_debut)]
     reste = Calcule_reste(produit.quantite, locations, date_debut, fin)
     disponible = reste >= quantite
@@ -85,12 +80,12 @@ def Analyse_periode(produit=None, date_debut=None, date_fin=None, quantite=1, lo
     elif disponible:
         titre = "Disponible"
     else:
-        titre = "Déjà réservé" if en_conflit else "Indisponible"
+        titre = "Déjà réservé" if any([occupation.location for occupation in en_conflit]) else "Indisponible"
         textes = [Texte_occupation(location, meme_jour=nbre_jours == 1) for location in en_conflit[:3]]
         if len(en_conflit) > 3:
             textes.append("%d autre%s" % (len(en_conflit) - 3, "s" if len(en_conflit) > 4 else ""))
         if textes:
-            precisions.append("par %s." % ", ".join(textes))
+            precisions.append("%s%s." % ("par " if titre == "Déjà réservé" else ": ", ", ".join(textes)))
         if nbre_jours == 1 and en_conflit:
             libres, curseur = [], frise_debut
             for location in locations:
@@ -124,7 +119,7 @@ def Analyse_periode(produit=None, date_debut=None, date_fin=None, quantite=1, lo
                 else:
                     frise["restes"].append(Segment(debut_tranche, fin_tranche, reste=reste_tranche, ko=insuffisant))
         else:
-            frise["autres"] = [Segment(location.date_debut, location.date_fin or frise_fin, texte=str(location.famille)) for location in locations]
+            frise["autres"] = [Segment(location.date_debut, location.date_fin or frise_fin, texte=str(location)) for location in locations]
             frise["conflits"] = [Segment(max(location.date_debut, date_debut), min(location.date_fin or INFINI, fin)) for location in en_conflit]
         resultat["frise"] = frise
     return resultat

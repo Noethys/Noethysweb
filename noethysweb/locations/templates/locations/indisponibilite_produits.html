@@ -1,0 +1,20 @@
+<div class="co-app">
+    <div class="form-group row">
+        <label class="col-md-2 col-form-label" for="id_liste_produits">Produits<span class="asteriskField">*</span></label>
+        <div class="col-md-10">{{ form.liste_produits }}</div>
+    </div>
+    <div class="form-group row" id="li_bloc_quantite" hidden>
+        <div class="col-md-2 col-form-label">Quantité<span class="asteriskField">*</span></div>
+        <div class="col-md-10">
+            {{ form.type_quantite }}
+            <div class="lf-ligne">
+                <div class="co-segment" role="group" aria-label="Quantité indisponible">{% for code, label in form.fields.type_quantite.choices %}<button type="button" data-li-quantite="{{ code }}">{{ label }}</button>{% endfor %}</div>
+                <span class="lf-ligne" id="li_partie" hidden><span class="lf-quantite"><button type="button" data-li-pas="-1" aria-label="Diminuer la quantité">–</button>{{ form.quantite }}<button type="button" data-li-pas="1" aria-label="Augmenter la quantité">+</button></span><span class="lf-discret" id="li_stock"></span></span>
+            </div>
+        </div>
+    </div>
+    <div class="form-group row">
+        <label class="col-md-2 col-form-label" for="id_motif">Motif<span class="asteriskField">*</span></label>
+        <div class="col-md-10">{{ form.motif }}<div class="lf-raccourcis">{% for motif in form.motifs %}<button type="button" data-li-motif="{{ motif }}">{{ motif }}</button>{% endfor %}</div></div>
+    </div>
+</div>

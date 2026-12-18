@@ -3,7 +3,7 @@
 #  Noethysweb, application de gestion multi-activités.
 #  Distribué sous licence GNU GPL.
 
-from django.urls import include, path
+from django.urls import include, path, re_path
 from core.decorators import secure_ajax
 from fiche_famille.views import familles_transfert, famille_fusion
 from fiche_famille.views import famille, famille_questionnaire, famille_notes, famille_ajouter, famille_pieces, famille_cotisations, famille_caisse, famille_aides, famille_quotients, famille_divers, \
@@ -50,6 +50,7 @@ urlpatterns = [
     path('individus/familles/locations/supprimer/<int:idfamille>/<int:pk>', famille_locations.Supprimer.as_view(), name='famille_locations_supprimer'),
     path('individus/familles/locations/supprimer_occurence/<int:idfamille>/<int:pk>', famille_locations.Supprimer_occurence.as_view(), name='famille_locations_supprimer_occurence'),
     path('individus/familles/locations/supprimer_plusieurs/<int:idfamille>/<str:listepk>', famille_locations.Supprimer_plusieurs.as_view(), name='famille_locations_supprimer_plusieurs'),
+    re_path(r'^individus/familles/locations/etat/(?P<idfamille>\d+)/(?P<pk>\d+)/(?P<action>confirmer|annuler|retablir)$', famille_locations.Changer_etat.as_view(), name='famille_locations_etat'),
     path('individus/familles/locations/voir/<int:idfamille>/<int:idlocation>', famille_voir_location.View.as_view(), name='famille_voir_location'),
 
     path('individus/familles/cotisations/liste/<int:idfamille>', famille_cotisations.Liste.as_view(), name='famille_cotisations_liste'),

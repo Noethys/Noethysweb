@@ -29,6 +29,19 @@ var Location_saisie = (function () {
         zone.textContent = "Durée : " + [j && `${j} j`, (h || m) && `${h} h${m ? " " + deux(m) : ""}`].filter(Boolean).join(" ");
     }
 
+    /* ------------------------------ Etat ------------------------------ */
+    const option = () => ($id("id_etat") || {}).value === "OPTION";
+    function afficheEtat() {
+        if ($id("id_etat")) {
+            form.querySelectorAll("[data-lf-etat]").forEach(x => {x.classList.toggle("active", x.dataset.lfEtat === $id("id_etat").value); x.setAttribute("aria-pressed", x.dataset.lfEtat === $id("id_etat").value);});
+            $id("lf_bloc_limite").hidden = !option();
+        }
+        // La prestation d'une option est créée lors de sa confirmation
+        $id("lf_prestations").hidden = option();
+        $id("lf_prestation_option").hidden = !option();
+        $id("lf_prestation_retiree").hidden = !$id("lf_table").querySelector("tr[data-existante='1']");
+    }
+
     /* ------------------------------ Type de période ------------------------------ */
     const portee = () => ($id("id_portee") || {}).value || "OCCURENCE";
     function affichePortee() {
@@ -124,7 +137,7 @@ var Location_saisie = (function () {
     function afficheBouton() {
         const bouton = form.querySelector("button[name=submit], button[name=enregistrer]");
         if (bouton && etat.titreBouton === undefined) etat.titreBouton = bouton.innerHTML;
-        if (bouton) bouton.innerHTML = etat.recurrence && etat.nbre && !etat.bloquant && (!etat.ignorees || $id("id_recurrence_ignorer").checked) ? `<i class="fa fa-check margin-r-5"></i>${etat.serie ? "Modifier" : "Créer"} ${etat.nbre} location${etat.nbre > 1 ? "s" : ""}` : etat.titreBouton;
+        if (bouton) bouton.innerHTML = etat.recurrence && etat.nbre && !etat.bloquant && (!etat.ignorees || $id("id_recurrence_ignorer").checked) ? `<i class="fa fa-check margin-r-5"></i>${etat.serie ? "Modifier" : "Créer"} ${etat.nbre} ${!etat.serie && option() ? "option" : "location"}${etat.nbre > 1 ? "s" : ""}` : etat.titreBouton;
     }
 
     /* ------------------------------ Prestations ------------------------------ */
@@ -194,8 +207,9 @@ var Location_saisie = (function () {
         form = $id("famille_locations_form");
         if (!form) return;
         const bloc = $id("lf_prestations"), facturee = !$id("lf_etat");
-        etat = {numero: 0, nbre: 1, tarifs: [], produit: null, nouvelle: !$(form).find("input[name=idlocation]").val().match(/^\d+$/), manuel: bloc.dataset.nouvelle === "0", facturee: facturee};
+        etat = {numero: 0, nbre: 1, tarifs: [], produit: null, nouvelle: !$(form).find("input[name=idlocation]").val().match(/^\d+$/) || $id("lf_bloc_etat") && $id("lf_bloc_etat").dataset.initial === "OPTION", manuel: bloc.dataset.nouvelle === "0", facturee: facturee};
         affichePortee();
+        afficheEtat();
         afficheMode();
         total();
         if (facturee) return;
@@ -204,6 +218,7 @@ var Location_saisie = (function () {
         $(form).on("click", "button", function () {
             const s = this.dataset;
             if (s.lfMode) choisitMode(s.lfMode);
+            else if (s.lfEtat) {$id("id_etat").value = s.lfEtat; afficheEtat(); apercu();}
             else if (s.lfPortee) {$id("id_portee").value = s.lfPortee; affichePortee(); apercu();}
             else if (s.lfQuantite) {const x = $id("id_quantite"); x.value = Math.max(1, (parseInt(x.value) || 1) + +s.lfQuantite); apercu();}
             else if (s.lfRaccourci) {
@@ -239,7 +254,7 @@ var Location_saisie = (function () {
             }
             if (nom === "recurrence_ignorer") {const zone = $id("lf_etat"); if (this.checked) zone.classList.replace("ko", "ok"); else zone.classList.replace("ok", "ko"); afficheBouton(); return;}
             if (nom === "observations" && portee() !== "OCCURENCE") apercu();
-            if (/^(produit|quantite|date_|recurrence_)/.test(nom)) {afficheDuree(); apercu();}
+            if (/^(produit|quantite|date_|recurrence_|option_)/.test(nom)) {afficheDuree(); apercu();}
         });
         apercu();
     }

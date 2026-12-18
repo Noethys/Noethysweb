@@ -1,0 +1,12 @@
+<div class="co-app">
+    {{ form.type_periode }}
+    <div class="form-group row">
+        <div class="col-md-2 col-form-label">Période<span class="asteriskField">*</span></div>
+        <div class="col-md-10"><div class="co-segment" role="group" aria-label="Type de période">{% for code, label in form.fields.type_periode.choices %}<button type="button" data-li-periode="{{ code }}">{{ label }}</button>{% endfor %}</div></div>
+    </div>
+    <div class="form-group row">
+        <div class="col-md-2 col-form-label"><span id="li_label_debut">Du</span><span class="asteriskField">*</span></div>
+        <div class="col-md-10"><div class="lf-ligne"><span class="lf-date-heure">{{ form.indispo_debut }}</span><span class="lf-fin" id="li_fin"><span>au</span><span class="lf-date-heure">{{ form.indispo_fin }}</span></span></div></div>
+    </div>
+    <div class="form-group row"><div class="col-md-10 offset-md-2"><div class="lf-etat" id="li_etat" role="status" hidden></div></div></div>
+</div>

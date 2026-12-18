@@ -48,7 +48,7 @@ class Liste(Page, crud.Liste):
     model = Location
 
     def get_queryset(self):
-        return Location.objects.select_related("famille", "produit").filter(self.Get_filtres("Q"))
+        return Location.objects.select_related("famille", "produit").filter(self.Get_filtres("Q")).exclude(etat="ANNULEE")
 
     def get_context_data(self, **kwargs):
         context = super(Liste, self).get_context_data(**kwargs)

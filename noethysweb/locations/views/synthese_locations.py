@@ -41,7 +41,7 @@ class View(CustomView, TemplateView):
         date_fin = utils_dates.ConvertDateENGtoDate(parametres["periode"].split(";")[1])
 
         # Locations
-        locations = list(Location.objects.select_related("famille", "produit", "produit__categorie").filter(date_fin__gte=date_debut, date_debut__lte=date_fin, produit__categorie__in=parametres["categories_produits"]))
+        locations = list(Location.objects.select_related("famille", "produit", "produit__categorie").filter(etat="CONFIRMEE", date_fin__gte=date_debut, date_debut__lte=date_fin, produit__categorie__in=parametres["categories_produits"]))
 
         # Récupération des informations familiales (uniquement pour les familles concernées)
         infosIndividus = utils_infos_individus.Informations(date_reference=date_debut, qf=False, inscriptions=False, messages=False, infosMedicales=False,

@@ -1,3 +1,5 @@
-{% if form.facturee %}
+{% if form.annulee %}
+    <div class="co-app co-alertes"><i class="fa fa-ban margin-r-5" aria-hidden="true"></i><strong>Location annulée</strong>{% if form.instance.motif_annulation %} ({{ form.instance.motif_annulation }}){% endif %}. Rétablissez-la depuis le planning ou la liste des locations de la famille pour la modifier.</div>
+{% elif form.facturee %}
     <div class="co-app co-alertes"><i class="fa fa-lock margin-r-5" aria-hidden="true"></i><strong>Location facturée</strong> (facture n° {{ form.numeros_factures }}). Le produit, la période et la prestation ne sont plus modifiables. Les informations complémentaires le restent.</div>
 {% endif %}

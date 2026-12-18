@@ -29,7 +29,7 @@ def Apercu(request):
 
     recurrence = donnees.get("selection_periode") == "RECURRENCE"
     noms = [nom for nom in form.fields if nom.startswith("recurrence_")] if recurrence else ["date_debut", "date_fin"]
-    erreurs = [erreur for nom in noms for erreur in form.errors.get(nom, [])]
+    erreurs = [erreur for nom in noms + ["option_limite"] for erreur in form.errors.get(nom, [])]
     date_debut = donnees.get("recurrence_date_debut") if recurrence else (donnees["date_debut"].date() if donnees.get("date_debut") else None)
     resultat = {"nom": produit.nom, "stock": produit.quantite, "tarifs": utils_saisie_location.Formate_tarifs(Get_tarifs_produit(produit, date_debut, quantite) if date_debut else [])}
     if erreurs:
@@ -42,4 +42,9 @@ def Apercu(request):
         resultat.update(utils_saisie_location.Formate_occurences(occurences, ignorees))
     else:
         resultat.update(utils_saisie_location.Analyse_periode(produit, donnees["date_debut"], donnees["date_fin"], quantite, location))
+        if location and form.instance.Est_expiree():
+            resultat.update({"etat": "attente", "message": "Cette option a expiré : elle ne réserve plus le produit. Modifiez la date limite ou confirmez-la pour le réserver de nouveau."})
+        elif location and resultat["etat"] == "ko" and not form.Reservation_modifiee():
+            # Location conservée malgré une indisponibilité saisie ensuite
+            resultat.update({"etat": "attente", "message": "Le produit est aussi réservé ou indisponible par ailleurs sur cette période. Cette location est conservée tant que vous ne changez ni le produit, ni les dates, ni la quantité."})
     return JsonResponse(resultat)

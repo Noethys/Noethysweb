@@ -5,8 +5,9 @@
 
 import datetime, json, os, uuid
 from django.conf import settings
-from django.db.models import Q, Sum, Count
-from core.models import Location, Produit, Vacance, Ferie, Parametre
+from django.db.models import F, Q, Sum, Count
+from core.models import Location, Produit, Vacance, Ferie, Parametre, IndisponibiliteProduit
+from locations.utils import utils_locations
 from core.utils import utils_parametres, utils_fichiers
 
 PERMISSION = "core.planning_locations"
@@ -58,10 +59,29 @@ def Condition_periode(debut=None, fin=None):
     return Q(date_debut__lt=fin) & (Q(date_fin__isnull=True) | Q(date_fin__gt=debut) | Q(date_debut__gte=debut))
 
 
-def Get_locations(debut=None, fin=None, produits_masques=[], idfamille=None):
+def Formate_indisponibilites(debut=None, fin=None):
+    """ Une ligne par produit indisponible """
+    lignes = []
+    for indisponibilite in IndisponibiliteProduit.objects.prefetch_related("produits").filter(Condition_periode(debut, fin)).order_by("date_debut"):
+        for produit in indisponibilite.produits.all():
+            lignes.append({"id": "i%d-%d" % (indisponibilite.pk, produit.pk), "ind": indisponibilite.pk, "p": produit.pk, "idf": 0, "f": indisponibilite.motif, "d": indisponibilite.date_debut.strftime("%Y-%m-%dT%H:%M"),
+                           "e": indisponibilite.date_fin.strftime("%Y-%m-%dT%H:%M") if indisponibilite.date_fin else None, "q": utils_locations.Quantite_indisponible(indisponibilite, produit), "o": indisponibilite.observations or "",
+                           "s": False, "fact": False, "m": None, "et": "INDISPONIBLE", "bl": True})
+    return lignes
+
+
+def Formate_options():
+    """ Options à confirmer, en cours ou expirées. Elles y restent jusqu'à leur confirmation ou leur annulation. Les plus urgentes sont en premier. """
+    options = Location.objects.select_related("famille", "produit").filter(etat="OPTION").order_by(F("option_limite").asc(nulls_last=True), "date_debut")
+    return [{"id": option.pk, "p": option.produit_id, "f": str(option.famille), "nom": option.produit.nom, "d": option.date_debut.strftime("%Y-%m-%dT%H:%M"), "lim": str(option.option_limite) if option.option_limite else None, "exp": option.Est_expiree()} for option in options]
+
+
+def Get_locations(debut=None, fin=None, produits_masques=[], idfamille=None, etats=None):
     conditions = Condition_periode(debut, fin)
     if idfamille:
         conditions &= Q(famille_id=idfamille)
+    if etats is not None:
+        conditions &= Q(etat__in=etats)
     return Location.objects.select_related("famille", "produit", "produit__categorie").filter(conditions).exclude(produit_id__in=produits_masques) \
         .annotate(montant_prestations=Sum("prestation__montant"), nbre_facturees=Count("prestation", filter=Q(prestation__facture__isnull=False))).order_by("date_debut", "pk")
 
@@ -71,6 +91,7 @@ def Formate_location(location=None):
         "id": location.pk, "p": location.produit_id, "idf": location.famille_id, "f": str(location.famille),
         "d": location.date_debut.strftime("%Y-%m-%dT%H:%M"), "e": location.date_fin.strftime("%Y-%m-%dT%H:%M") if location.date_fin else None,
         "q": location.quantite or 1, "o": location.observations or "", "s": bool(location.serie),
+        "et": location.etat, "lim": str(location.option_limite) if location.option_limite else None, "exp": location.Est_expiree(), "bl": location.Est_bloquante(), "motif": location.motif_annulation or "",
         "fact": bool(location.nbre_facturees), "m": float(location.montant_prestations) if location.montant_prestations is not None else None,
     }
 
@@ -100,7 +121,7 @@ def Exporter_excel(debut=None, fin=None, titre="", locations=[]):
     format_montant = classeur.add_format({"num_format": "#,##0.00"})
     feuille = classeur.add_worksheet("Locations")
     feuille.write(0, 0, "Planning des locations : %s" % titre, format_titre)
-    colonnes = [("Début", 17), ("Fin", 17), ("Catégorie", 24), ("Produit", 28), ("Quantité", 9), ("Famille", 34), ("Observations", 40), ("Montant", 11), ("Facturée", 9)]
+    colonnes = [("Début", 17), ("Fin", 17), ("Catégorie", 24), ("Produit", 28), ("Quantité", 9), ("Famille", 34), ("Observations", 40), ("Montant", 11), ("Facturée", 9), ("État", 18), ("Motif d'annulation", 30)]
     for index, (label, largeur) in enumerate(colonnes):
         feuille.write(2, index, label, format_entete)
         feuille.set_column(index, index, largeur)
@@ -119,6 +140,8 @@ def Exporter_excel(debut=None, fin=None, titre="", locations=[]):
         if location.montant_prestations is not None:
             feuille.write(ligne, 7, float(location.montant_prestations), format_montant)
         feuille.write(ligne, 8, "Oui" if location.nbre_facturees else "Non")
+        feuille.write(ligne, 9, "Option expirée" if location.Est_expiree() else location.get_etat_display())
+        feuille.write(ligne, 10, location.motif_annulation or "")
         ligne += 1
     feuille.autofilter(2, 0, max(ligne - 1, 3), len(colonnes) - 1)
     feuille.freeze_panes(3, 0)

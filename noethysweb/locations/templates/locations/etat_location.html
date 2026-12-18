@@ -1,0 +1,69 @@
+<div class="co-app" id="lf_etat_location">
+    <p class="lf-resume"><strong>{{ form.location.produit.nom }}{% if form.location.produit.quantite > 1 %} × {{ form.location.quantite }}{% endif %}</strong><br>{{ form.texte }}</p>
+    {% if form.non_field_errors %}<div class="lf-etat ko mb-3" role="alert">{{ form.non_field_errors|striptags }}</div>{% endif %}
+
+    {% if form.portee %}
+        {{ form.portee }}
+        <div class="form-group row">
+            <div class="col-md-2 col-form-label">Appliquer à</div>
+            <div class="col-md-10">
+                <div class="co-segment" role="group" aria-label="Locations concernées" data-lf-segment="id_portee">
+                    {% for portee in form.portees %}<button type="button" data-valeur="{{ portee.code }}" data-nbre="{{ portee.nbre }}" data-montant="{{ portee.montant }}" data-prestations="{{ portee.prestations|yesno:'1,' }}" data-facturees="{{ portee.facturees|yesno:'1,' }}">{{ portee.label }} ({{ portee.nbre }})</button>{% endfor %}
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    {% if form.action == "annuler" %}
+        <div class="form-group row">
+            <label class="col-md-2 col-form-label" for="{{ form.motif.id_for_label }}">Motif</label>
+            <div class="col-md-10">{{ form.motif }}{% if form.motif.errors %}<p class="uc-erreur">{{ form.motif.errors|striptags }}</p>{% endif %}</div>
+        </div>
+        {{ form.prestation }}
+        {% if form.choix_prestation %}
+            <div class="form-group row" id="lf_choix_prestation" {% if not form.portees.0.prestations %}hidden{% endif %}>
+                <div class="col-md-2 col-form-label">Prestation</div>
+                <div class="col-md-10">
+                    <div class="co-segment" role="group" aria-label="Prestation" data-lf-segment="id_prestation">
+                        <button type="button" data-valeur="SUPPRIMER">Supprimer (<span id="lf_montant_prestation">{{ form.portees.0.montant }}</span>)</button><button type="button" data-valeur="CONSERVER">Conserver</button>
+                    </div>
+                    <small class="form-text text-muted">Conservez la prestation pour facturer la location malgré son annulation.</small>
+                </div>
+            </div>
+        {% endif %}
+        <div class="form-group row" id="lf_prestation_facturee" {% if not form.portees.0.facturees %}hidden{% endif %}>
+            <div class="col-md-10 offset-md-2"><div class="lf-etat"><i class="fa fa-lock margin-r-5" aria-hidden="true"></i>Les prestations déjà facturées sont conservées.</div></div>
+        </div>
+    {% elif form.tarif %}
+        <div class="form-group row">
+            <label class="col-md-2 col-form-label" for="{{ form.tarif.id_for_label }}">Prestation</label>
+            <div class="col-md-10">
+                <div class="lf-ligne">{{ form.tarif }}</div>
+                <small class="form-text text-muted">{% if form.nbre_tarifs %}La prestation est créée à la confirmation. Son montant reste modifiable ensuite dans la location.{% else %}Aucun tarif n'est prédéfini pour ce produit à cette date. Vous pourrez ajouter une prestation dans la location.{% endif %}</small>
+            </div>
+        </div>
+    {% else %}
+        <div class="form-group row"><div class="col-md-10 offset-md-2"><div class="lf-etat">La prestation conservée lors de l'annulation reste en place.</div></div></div>
+    {% endif %}
+</div>
+<script>
+    $(function () {
+        var zone = $("#lf_etat_location");
+        zone.find("[data-lf-segment]").each(function () {
+            var segment = $(this), champ = $("#" + segment.data("lf-segment"));
+            function affiche() {
+                segment.find("button").each(function () {$(this).toggleClass("active", $(this).data("valeur") === champ.val()).attr("aria-pressed", $(this).data("valeur") === champ.val());});
+                var actif = segment.find(".active");
+                if (champ.attr("id") === "id_portee" && actif.length) {
+                    var nbre = parseInt(actif.data("nbre")), verbe = {confirmer: "Confirmer", annuler: "Annuler", retablir: "Rétablir"}["{{ form.action }}"];
+                    $("#lf_bouton_etat").text(nbre > 1 ? verbe + " " + nbre + " locations" : "{{ form.bouton|escapejs }}");
+                    $("#lf_montant_prestation").text(actif.data("montant"));
+                    $("#lf_choix_prestation").prop("hidden", !actif.data("prestations"));
+                    $("#lf_prestation_facturee").prop("hidden", !actif.data("facturees"));
+                }
+            }
+            segment.on("click", "button", function () {champ.val($(this).data("valeur")); affiche();});
+            affiche();
+        });
+    });
+</script>

@@ -10,6 +10,7 @@ from core.views.mydatatableview import MyDatatable, columns, helpers
 from core.views import crud
 from core.models import Location
 from core.utils import utils_parametres
+from locations.utils.utils_locations import Formate_etat
 
 
 class Page(crud.Page):
@@ -30,7 +31,7 @@ class Liste(Page, crud.Liste):
         self.afficher_locations_actuelles = utils_parametres.Get(nom="afficher_locations_actuelles", categorie="liste_locations", utilisateur=self.request.user, valeur=True)
         conditions = Q()
         if self.afficher_locations_actuelles:
-            conditions &= Q(date_debut__lte=datetime.datetime.now()) & (Q(date_fin__isnull=True) | Q(date_fin__gte=datetime.datetime.now()))
+            conditions &= ~Q(etat="ANNULEE") & Q(date_debut__lte=datetime.datetime.now()) & (Q(date_fin__isnull=True) | Q(date_fin__gte=datetime.datetime.now()))
         return Location.objects.select_related("famille", "produit").filter(self.Get_filtres("Q"), conditions)
 
     def get_context_data(self, **kwargs):
@@ -42,15 +43,16 @@ class Liste(Page, crud.Liste):
         return context
 
     class datatable_class(MyDatatable):
-        filtres = ["fgenerique:famille", "idlocation", "nom_produit", "date_debut", "date_fin"]
+        filtres = ["fgenerique:famille", "idlocation", "nom_produit", "date_debut", "date_fin", "etat"]
         check = columns.CheckBoxSelectColumn(label="")
         nom_produit = columns.TextColumn("Nom", sources=["produit__nom"], processor='Get_nom_produit')
         actions = columns.TextColumn("Actions", sources=None, processor='Get_actions_speciales')
         famille = columns.TextColumn("Famille", sources=['famille__nom'])
+        etat = columns.TextColumn("Etat", sources=["etat"], processor="Get_etat")
 
         class Meta:
             structure_template = MyDatatable.structure_template
-            columns = ["check", "idlocation", "nom_produit", "date_debut", "date_fin", "famille"]
+            columns = ["check", "idlocation", "nom_produit", "date_debut", "date_fin", "famille", "etat"]
             processors = {
                 'date_debut': helpers.format_date('%d/%m/%Y %H:%M'),
                 'date_fin': helpers.format_date('%d/%m/%Y %H:%M'),
@@ -60,6 +62,9 @@ class Liste(Page, crud.Liste):
                 "date_fin": "Fin",
             }
             ordering = ["date_debut"]
+
+        def Get_etat(self, instance, *args, **kwargs):
+            return Formate_etat(instance)
 
         def Get_nom_produit(self, instance, *args, **kwargs):
             return instance.produit.nom

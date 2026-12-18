@@ -79,6 +79,11 @@
                     <div class="pl-acc-corps" id="lo_acc_filtres" hidden>
                         <label class="pl-label" for="lo_filtre_famille">Famille</label>
                         <select id="lo_filtre_famille" style="width: 100%;"><option></option></select>
+                        <span class="pl-label">État</span>
+                        <label class="lo-prod lo-etat"><input type="checkbox" data-etat="CONFIRMEE" checked autocomplete="off">Confirmées</label>
+                        <label class="lo-prod lo-etat"><input type="checkbox" data-etat="OPTION" checked autocomplete="off">Options</label>
+                        <label class="lo-prod lo-etat"><input type="checkbox" data-etat="ANNULEE" autocomplete="off">Annulées</label>
+                        <label class="lo-prod lo-etat"><input type="checkbox" data-etat="INDISPONIBLE" checked autocomplete="off">Indisponibilités</label>
                     </div>
                 </section>
             </div>
@@ -95,6 +100,7 @@
                     </div>
                     <h2 class="lo-titre" id="lo_titre" aria-live="polite"></h2>
                     <i class="fa fa-refresh fa-spin pl-muted" id="lo_chargement" aria-label="Chargement en cours" hidden></i>
+                    <button type="button" class="lo-relance" id="lo_relance" title="Voir les options à confirmer" hidden><i class="fa fa-clock-o" aria-hidden="true"></i> <span id="lo_relance_texte"></span></button>
                     <span class="pl-espace"></span>
                     <div class="pl-seg" role="group" aria-label="Période affichée">
                         <button type="button" class="pl-seg-btn" data-vue="jour">Jour</button>
@@ -119,7 +125,15 @@
                     <label class="pl-switch" id="lo_bloc_stock"><input type="checkbox" id="lo_stock"><span class="pl-switch-piste" aria-hidden="true"></span>Stock restant</label>
                     <span class="pl-espace"></span>
                     <div class="pl-groupe lo-actions">
-                        <button type="button" class="pl-btn pl-btn-primaire" id="lo_ajouter"><i class="fa fa-plus" aria-hidden="true"></i> Location</button>
+                        <div class="pl-split">
+                            <button type="button" class="pl-btn pl-btn-primaire pl-split-principal" id="lo_ajouter" data-ajouter="CONFIRMEE"><i class="fa fa-plus" aria-hidden="true"></i> Location</button>
+                            <button type="button" class="pl-btn pl-btn-primaire pl-split-fleche" id="lo_ajouter_plus" title="Autres saisies" aria-label="Autres saisies" aria-haspopup="true" aria-expanded="false"><i class="fa fa-caret-down" aria-hidden="true"></i></button>
+                            <div class="pl-pop pl-pop-droite pl-pop-menu" id="lo_menu_ajouter" hidden>
+                                <button type="button" data-ajouter="CONFIRMEE"><i class="fa fa-calendar-plus-o" aria-hidden="true"></i>Nouvelle location</button>
+                                <button type="button" data-ajouter="OPTION"><i class="fa fa-clock-o" aria-hidden="true"></i>Nouvelle option</button>
+                                <button type="button" data-ajouter="indisponibilite"><i class="fa fa-wrench" aria-hidden="true"></i>Nouvelle indisponibilité</button>
+                            </div>
+                        </div>
                         <div class="pl-split">
                             <button type="button" class="pl-btn pl-btn-icone" id="lo_imprimer" title="Imprimer" aria-label="Imprimer" aria-haspopup="true" aria-expanded="false"><i class="fa fa-print" aria-hidden="true"></i></button>
                             <div class="pl-pop pl-pop-droite pl-pop-menu" id="lo_menu_imprimer" hidden>
@@ -133,7 +147,7 @@
                     </div>
                 </div>
                 <div class="lo-zone" id="lo_zone"></div>
-                <div class="pl-footer"><span id="lo_statut" aria-live="polite"></span><span id="lo_aide"></span></div>
+                <div class="pl-footer"><span id="lo_statut" aria-live="polite"></span><span id="lo_aide"></span><span class="lo-legende-etats" id="lo_legende_etats"><span><i></i>Confirmée</span><span><i class="option"></i>Option</span><span><i class="indispo"></i>Indisponible</span></span></div>
             </div>
         </main>
     </div>
@@ -159,6 +173,16 @@
     {% block modal_classe %}modal-lg{% endblock %}
     {% block modal_body %}
         <div id="id_div_form_parametres"></div>
+    {% endblock %}
+{% endembed %}
+
+{# Modal Confirmer, annuler, rétablir une location et saisir une indisponibilité #}
+{% embed 'core/modal.html' %}
+    {% block modal_id %}modal_action{% endblock %}
+    {% block modal_titre %}<span id="lo_titre_action"></span>{% endblock %}
+    {% block modal_classe %}modal-lg{% endblock %}
+    {% block modal_body %}
+        <div id="id_div_form_action"></div>
     {% endblock %}
 {% endembed %}
 
@@ -190,6 +214,12 @@
             valid_detail: "{% url 'ajax_planning_locations_valid_form_detail_location' %}",
             supprimer: "{% url 'ajax_planning_locations_supprimer_location' %}",
             supprimer_occurences: "{% url 'ajax_planning_locations_supprimer_occurences' %}",
+            form_etat: "{% url 'ajax_planning_locations_get_form_etat' %}",
+            valid_etat: "{% url 'ajax_planning_locations_valid_form_etat' %}",
+            form_indisponibilite: "{% url 'ajax_planning_locations_get_form_indisponibilite' %}",
+            apercu_indisponibilite: "{% url 'ajax_planning_locations_apercu_indisponibilite' %}",
+            valid_indisponibilite: "{% url 'ajax_planning_locations_valid_form_indisponibilite' %}",
+            supprimer_indisponibilite: "{% url 'ajax_planning_locations_supprimer_indisponibilite' %}",
             memoriser: "{% url 'ajax_planning_locations_memoriser' %}",
             form_parametres: "{% url 'ajax_planning_locations_get_form_parametres' %}",
             valid_parametres: "{% url 'ajax_planning_locations_valid_form_parametres' %}",

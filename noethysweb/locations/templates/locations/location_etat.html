@@ -1,0 +1,21 @@
+{% if form.etat %}
+    <div class="co-app" id="lf_bloc_etat" data-initial="{% if form.instance.pk %}{{ form.etat_initial }}{% endif %}">
+        {{ form.etat }}
+        <div class="form-group row">
+            <div class="col-md-2 col-form-label">État</div>
+            <div class="col-md-10">
+                <div class="co-segment" role="group" aria-label="État de la location">
+                    {% for code, label in form.fields.etat.choices %}<button type="button" data-lf-etat="{{ code }}" {% if form.facturee %}disabled{% endif %}>{{ label }}</button>{% endfor %}
+                </div>
+                {% if form.etat.errors %}<p class="uc-erreur">{{ form.etat.errors|striptags }}</p>{% endif %}
+            </div>
+        </div>
+        <div class="form-group row" id="lf_bloc_limite" {% if form.etat.value != "OPTION" %}hidden{% endif %}>
+            <label class="col-md-2 col-form-label" for="id_option_limite">À confirmer avant le</label>
+            <div class="col-md-10">
+                <div class="lf-ligne"><span class="lf-date">{{ form.option_limite }}</span><span class="lf-discret">Facultatif. Après cette date, le produit est libéré.</span></div>
+                {% if form.option_limite.errors %}<p class="uc-erreur">{{ form.option_limite.errors|striptags }}</p>{% endif %}
+            </div>
+        </div>
+    </div>
+{% endif %}

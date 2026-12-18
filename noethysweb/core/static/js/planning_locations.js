@@ -40,20 +40,21 @@ D.produits.forEach(p => {
 const E = {
     vue: D.parametres.vue, mode: D.parametres.presentation, couleur: D.parametres.couleur, stock: D.parametres.stock, scolaire: D.parametres.scolaire,
     date: jour(maintenant()), calMois: jour(maintenant()), calAn: maintenant().getFullYear() - 2, caches: new Set(), plies: new Set(), panneau: "dates",
-    famille: 0, nomFamille: "", locations: [], parProduit: {}, reperes: {}
+    famille: 0, nomFamille: "", etats: new Set(["CONFIRMEE", "OPTION", "INDISPONIBLE"]), options: [], aOuvrir: 0, locations: [], parProduit: {}, reperes: {}
 };
 let H0 = D.parametres.heure_min, H1 = D.parametres.heure_max;
 
 const ferie = d => D.feries.find(f => f[1] === d.getDate() && f[2] === d.getMonth() + 1 && (!f[3] || f[3] === d.getFullYear()));
 const vacance = d => {const s = iso(d); return D.vacances.find(v => v[1] <= s && s <= v[2]);};
 const classes = d => [(d.getDay() % 6 === 0) && "we", vacance(d) && "vac", ferie(d) && "fer", iso(d) === iso(maintenant()) && "auj"].filter(Boolean).join(" ");
-const couleur = l => E.couleur === "produit" ? P[l.p].c : E.couleur === "famille" ? TEINTES[l.idf % TEINTES.length] : TEINTES[categories.findIndex(c => c.id === P[l.p].idcat) % TEINTES.length];
+const couleur = l => l.ind ? "#7b8794" : E.couleur === "produit" ? P[l.p].c : E.couleur === "famille" ? TEINTES[l.idf % TEINTES.length] : TEINTES[categories.findIndex(c => c.id === P[l.p].idcat) % TEINTES.length];
 const visibles = () => D.produits.filter(p => !E.caches.has(p.id));
-const evts = (a, b, idproduit) => (idproduit ? E.parProduit[idproduit] || [] : E.locations).filter(l => l.d < b && (l.e > a || l.d >= a) && (idproduit || !E.caches.has(l.p)) && (!E.famille || l.idf === E.famille));
+const evts = (a, b, idproduit) => (idproduit ? E.parProduit[idproduit] || [] : E.locations).filter(l => l.d < b && (l.e > a || l.d >= a) && (idproduit || !E.caches.has(l.p)) && E.etats.has(l.et) && (!E.famille || l.idf === E.famille));
+const occupe = l => l.bl && !l.ind;             // seules les locations et les options en cours comptent dans le taux d'occupation
 const dernierJour = l => l.e <= l.d ? l.d : plusMinutes(l.e, -1);       // une location terminée à minuit n'occupe pas le jour suivant
 
 function reste(idproduit, a, b, sauf) {          // quantité encore disponible sur toute la période
-    const L = (E.parProduit[idproduit] || []).filter(l => l !== sauf && l.d < b && l.e > a);
+    const L = (E.parProduit[idproduit] || []).filter(l => l.bl && l !== sauf && l.d < b && l.e > a);
     let maximum = 0;
     [a, ...L.map(l => l.d).filter(d => d > a)].forEach(t => {maximum = Math.max(maximum, L.reduce((s, l) => s + (l.d <= t && l.e > t ? l.q : 0), 0));});
     return P[idproduit].q - maximum;
@@ -86,7 +87,7 @@ function erreur(reponse) {
     if (reponse.statusText === "abort") return;
     toastr.error(H((reponse.responseJSON && reponse.responseJSON.erreur) || "Une erreur est survenue. Vérifiez votre connexion puis réessayez."));
 }
-const filtres = () => ({produits_masques: JSON.stringify([...E.caches]), idfamille: E.famille || ""});
+const filtres = () => ({produits_masques: JSON.stringify([...E.caches]), idfamille: E.famille || "", etats: [...E.etats].filter(x => x !== "INDISPONIBLE").join(), indisponibilites: E.etats.has("INDISPONIBLE") && !E.famille});
 
 let requete = null;
 function charge() {
@@ -100,6 +101,7 @@ function charge() {
     const actuelle = requete = post(CFG.urls.donnees, {date_debut: isoHeure(debut), date_fin: isoHeure(fin)});
     actuelle.done(data => {
         E.locations = data.locations.filter(l => P[l.p]);
+        E.options = data.options;
         E.parProduit = {};
         E.locations.forEach(l => {
             l.d = new Date(l.d);
@@ -107,7 +109,15 @@ function charge() {
             l.e = l.e ? new Date(l.e) : INFINI;
             (E.parProduit[l.p] = E.parProduit[l.p] || []).push(l);
         });
+        E.locations.sort((x, y) => x.d - y.d);          // les indisponibilités sont placées parmi les locations
         dessine();
+        if (E.aOuvrir) {
+            // Option choisie dans la liste des options à confirmer
+            const id = String(E.aOuvrir), el = $$("[data-l]").find(x => x.dataset.l === id);
+            E.aOuvrir = 0;
+            if (el) el.scrollIntoView({block: "nearest"});
+            if (E.locations.some(l => String(l.id) === id)) detail(id, (el || $id("lo_relance")).getBoundingClientRect());
+        }
     }).fail(erreur).always(() => {
         if (requete !== actuelle) return;       // une période plus récente a été demandée entre-temps
         requete = null;
@@ -135,9 +145,13 @@ function horaires(l) {
 }
 const observations = l => D.parametres.observations && l.o ? l.o : "";
 const qte = l => P[l.p].q > 1 ? `<em>${l.q}</em>` : "";
-const verrou = l => l.fact ? '<i class="fa fa-lock" aria-hidden="true"></i>' : "";
-const bulle = l => `${l.f}\n${P[l.p].nom}${P[l.p].q > 1 ? " × " + l.q : ""}\n${horaires(l)}${l.o ? "\n" + l.o : ""}${l.fact ? "\nLocation facturée" : ""}`;
-const barre = (l, style, dedans, cls) => `<button type="button" class="lo-b ${cls || ""} ${l.fact ? "verrou" : ""}" data-l="${l.id}" style="--c:${couleur(l)};${style}" title="${H(bulle(l))}">${dedans}</button>`;
+const ICONES = {INDISPONIBLE: ["fa-wrench", "Indisponible"], OPTION: ["fa-clock-o", "Option"], ANNULEE: ["fa-ban", "Annulée"]};
+const verrou = l => ICONES[l.et] ? `<i class="fa ${ICONES[l.et][0]}" aria-label="${ICONES[l.et][1]}"></i>` : l.fact ? '<i class="fa fa-lock" aria-hidden="true"></i>' : "";
+const dateLimite = l => F(new Date(l.lim + "T00:00"), {day: "numeric", month: "long"});
+const texteOption = l => l.exp ? `Option expirée, à confirmer avant le ${dateLimite(l)}` : `Option à confirmer${l.lim ? " avant le " + dateLimite(l) : ""}`;
+const bulle = l => `${l.f}\n${P[l.p].nom}${P[l.p].q > 1 ? " × " + l.q : ""}\n${horaires(l)}${l.o ? "\n" + l.o : ""}${l.fact ? "\nLocation facturée" : ""}${l.et === "OPTION" ? "\n" + texteOption(l) : l.et === "ANNULEE" ? "\nLocation annulée" : ""}`;
+const classeEtat = l => l.ind ? "indispo" : l.et === "ANNULEE" ? "annulee" : l.et === "OPTION" ? "option" + (l.exp ? " expiree" : "") : "";
+const barre = (l, style, dedans, cls) => `<button type="button" class="lo-b ${cls || ""} ${classeEtat(l)} ${l.fact || l.ind || l.et === "ANNULEE" ? "verrou" : ""}" data-l="${l.id}" style="--c:${couleur(l)};${style}" title="${H(bulle(l))}">${dedans}</button>`;
 // Position d'une location en jours entiers dans la période affichée
 const enJours = (l, a, n) => ({l, x0: Math.max(0, ecart(a, l.d)), x1: Math.min(n, ecart(a, dernierJour(l)) + 1)});
 
@@ -172,12 +186,12 @@ function vueProduits(a, b) {
             const i = enJours(l, a, n);
             return {l, x0: i.x0 / n, x1: i.x1 / n};
         }).filter(i => i.x1 > i.x0);
-        const nc = Math.max(1, couloirs(items)), stock = E.stock && p.q > 1 && (E.parProduit[p.id] || []).some(l => l.d < b && l.e > a);
+        const nc = Math.max(1, couloirs(items)), stock = E.stock && p.q > 1 && (E.parProduit[p.id] || []).some(l => l.bl && l.d < b && l.e > a);
         const deuxLignes = E.vue === "semaine" && items.some(i => (i.x1 - i.x0) * n < 1.5), pas = deuxLignes ? 43 : 28;
         const bars = items.map(i => {
             const l = i.l, jours = Math.round((i.x1 - i.x0) * n), mini = E.vue === "mois" && jours < 3;
             const avant = l.d < a, heures = avant && !J1 && !l.infini ? "→ " + (l.e < b ? F(l.e, {weekday: "short"}).replace(".", "") : F(l.e, {day: "numeric", month: "numeric"})) + " " + hm(l.e) : horaires(l);
-            const texte = mini ? `<span>${p.q > 1 ? l.q : l.d.getHours()}</span>` : `${E.vue === "mois" ? "" : `<b>${heures}</b>`}<span>${verrou(l)} ${H(l.f)}${observations(l) && E.vue !== "mois" ? " · " + H(observations(l)) : ""}</span>${qte(l)}`;
+            const texte = mini ? `<span>${l.ind ? verrou(l) : p.q > 1 ? l.q : l.d.getHours()}</span>` : `${E.vue === "mois" || (l.ind && !J1 && hm(l.d) === "0h") ? "" : `<b>${heures}</b>`}<span>${verrou(l)} ${H(l.f)}${observations(l) && E.vue !== "mois" ? " · " + H(observations(l)) : ""}</span>${qte(l)}`;
             return barre(l, `left:calc(${i.x0 * 100}% + 2px);width:calc(${(i.x1 - i.x0) * 100}% - 3px);top:${4 + i.c * pas}px`, texte, [deuxLignes && "deux", mini && "mini", avant && "av", l.e > b && "ap"].filter(Boolean).join(" "));
         }).join("");
         const m = maintenant(), trait = J1 && iso(a) === iso(m) && position(m) > 0 && position(m) < 1 ? `<div class="lo-now" style="left:${position(m) * 100}%"></div>` : "";
@@ -186,15 +200,30 @@ function vueProduits(a, b) {
             return `<span class="${r <= 0 ? "zero" : r <= p.q / 2 ? "moyen" : ""}" ${r < 0 ? 'title="Surréservation"' : ""}>${r < p.q ? r : ""}</span>`;}).join("")}</div>`;
         let total;
         if (J1) {
-            const r = reste(p.id, a, b);
-            total = p.q > 1 ? `${r}<small>sur ${p.q}</small>` : (E.parProduit[p.id] || []).length ? `<small>${items.length ? pluriel(items.length, "location") : "Réservé"}</small>` : `<span class="lo-ok">Libre</span>`;
+            const r = reste(p.id, a, b), L = (E.parProduit[p.id] || []).filter(l => l.bl && l.d < b && l.e > a), nb = items.filter(i => occupe(i.l)).length;
+            total = p.q > 1 ? `${r}<small>sur ${p.q}</small>` : L.length ? `<small>${nb ? pluriel(nb, "location") : L.some(occupe) ? "Réservé" : "Indisponible"}</small>` : `<span class="lo-ok">Libre</span>`;
         } else {
             const s = new Set();
-            items.forEach(i => {for (let k = Math.round(i.x0 * n); k < Math.round(i.x1 * n); k++) s.add(k);});
-            total = `${Math.round(s.size / n * 100)} %<small>${s.size} j</small>`;
+            items.filter(i => occupe(i.l)).forEach(i => {for (let k = Math.round(i.x0 * n); k < Math.round(i.x1 * n); k++) s.add(k);});
+            total = tauxOccupation([...Array(n)].map((_, k) => s.has(k)), joursIndisponibles(p, a, n));
         }
         return `<div class="lo-ligne" data-p="${p.id}" style="height:${nc * pas + 8 + (stock ? 18 : 0)}px">${libelle(p)}<div class="lo-piste">${bars}${restes}${trait}</div><div class="lo-total">${total}</div></div>`;
     }) + "</div>";
+}
+function joursIndisponibles(p, a, n) {       // quantité indisponible chaque jour (un jour compte s'il est indisponible au moins 12 heures)
+    const J = new Array(n).fill(0);
+    (E.parProduit[p.id] || []).filter(l => l.ind).forEach(l => {
+        const i = enJours(l, a, n);
+        for (let k = i.x0; k < i.x1; k++) {const d = plus(a, k), debut = Math.max(0, minutes(d, l.d)), fin = Math.min(1440, minutes(d, l.e)); if (fin - debut >= 720) J[k] += l.q;}
+        J.forEach((q, k) => {J[k] = Math.min(q, p.stock);});
+    });
+    J.stock = p.stock;
+    return J;
+}
+// Les jours où tout le stock est indisponible ne comptent pas dans le taux d'occupation
+function tauxOccupation(occupes, indisponibles) {
+    const jours = occupes.filter(Boolean).length, ouverts = occupes.filter((x, k) => x || indisponibles[k] < indisponibles.stock).length;
+    return ouverts ? `${Math.round(jours / ouverts * 100)} %<small>${jours} j</small>` : "<small>Indisponible</small>";
 }
 function vueAnnee(a, b) {
     const nj = ecart(a, b), M = [...Array(12)].map((_, i) => new Date(a.getFullYear(), a.getMonth() + i, 1));
@@ -202,25 +231,27 @@ function vueAnnee(a, b) {
     const cols = M.map(d => `<button type="button" class="lo-col" data-mois="${cleMois(d)}">${F(d, {month: "short"})}${E.scolaire ? `<small>${d.getFullYear()}</small>` : ""}</button>`).join("");
     return `<div class="lo-corps">` + ligneEntete(cols, "Occupé") + parCategorie(p => {
         const charge = new Array(nj).fill(0);
-        evts(a, b, p.id).forEach(l => {const i = enJours(l, a, nj); for (let k = i.x0; k < i.x1; k++) charge[k] += l.q / p.stock;});
+        evts(a, b, p.id).filter(occupe).forEach(l => {const i = enJours(l, a, nj); for (let k = i.x0; k < i.x1; k++) charge[k] += l.q / p.stock;});
+        const indispo = joursIndisponibles(p, a, nj), montre = E.etats.has("INDISPONIBLE") && !E.famille;
         const mois = M.map(d1 => {
             const o = ecart(a, d1), nb = new Date(d1.getFullYear(), d1.getMonth() + 1, 0).getDate();
-            let occupes = 0, rects = "", vac = "";
+            let occupes = 0, ouverts = 0, rects = "", vac = "";
             for (let k = 0; k < nb; k++) {
                 const t = Math.min(1, charge[o + k]);
                 if (infosJours[o + k]) vac += `<rect x="${k}" y="0" width="1.02" height="10" fill="var(--pl-vacances)" opacity=".28"/>`;
+                if (t > 0 || indispo[o + k] < p.stock) ouverts++;
+                if (montre && indispo[o + k]) {const h = Math.max(1.6, indispo[o + k] / p.stock * 10); rects += `<rect x="${k}" y="0" width="1.02" height="${h}" class="lo-hachures"/>`;}
                 if (t > 0) {const h = Math.max(1.6, t * 10); occupes++; rects += `<rect x="${k + .08}" y="${10 - h}" width=".84" height="${h}" fill="${p.c}"/>`;}
             }
-            return `<button type="button" class="lo-mois" data-mois="${cleMois(d1)}" title="${H(`${p.nom}, ${F(d1, {month: "long", year: "numeric"})} : ${occupes} jour${occupes > 1 ? "s" : ""} occupé${occupes > 1 ? "s" : ""} sur ${nb}`)}"><svg viewBox="0 0 ${nb} 10" preserveAspectRatio="none" aria-hidden="true">${vac}${rects}</svg><span>${occupes ? Math.round(occupes / nb * 100) + " %" : "–"}</span></button>`;
+            return `<button type="button" class="lo-mois" data-mois="${cleMois(d1)}" title="${H(`${p.nom}, ${F(d1, {month: "long", year: "numeric"})} : ${occupes} jour${occupes > 1 ? "s" : ""} occupé${occupes > 1 ? "s" : ""} sur ${ouverts}${ouverts < nb ? `, ${pluriel(nb - ouverts, "jour")} d'indisponibilité` : ""}`)}"><svg viewBox="0 0 ${nb} 10" preserveAspectRatio="none" aria-hidden="true">${vac}${rects}</svg><span>${occupes ? Math.round(occupes / ouverts * 100) + " %" : ouverts ? "–" : "indisp."}</span></button>`;
         }).join("");
-        const s = charge.filter(x => x > 0).length;
-        return `<div class="lo-ligne">${libelle(p)}<div class="lo-an">${mois}</div><div class="lo-total">${Math.round(s / nj * 100)} %<small>${s} j</small></div></div>`;
+        return `<div class="lo-ligne">${libelle(p)}<div class="lo-an">${mois}</div><div class="lo-total">${tauxOccupation(charge.map(x => x > 0), indispo)}</div></div>`;
     }) + "</div>";
 }
 
 /* ------------------------------ Présentation calendrier ------------------------------ */
 // Une barre commencée avant la ligne affichée indique sa fin plutôt que son heure de début
-const texteCalendrier = (l, debut) => `<b>${l.d >= debut ? hm(l.d) : l.infini ? "→" : "→ " + hm(l.e)}</b><span>${verrou(l)} ${H(P[l.p].nom)} · ${H(l.f)}</span>${qte(l)}`;
+const texteCalendrier = (l, debut) => l.ind ? `<span>${verrou(l)} ${H(P[l.p].nom)} · ${H(l.f)}</span>${qte(l)}` : `<b>${l.d >= debut ? hm(l.d) : l.infini ? "→" : "→ " + hm(l.e)}</b><span>${verrou(l)} ${H(P[l.p].nom)} · ${H(l.f)}</span>${qte(l)}`;
 function calMois(a, b) {
     let h = `<div class="lo-corps"><div class="lo-cal-t">${["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"].map(x => `<div>${x}</div>`).join("")}</div>`;
     for (let s = lundi(a); s < b; s = plus(s, 7)) {
@@ -258,7 +289,7 @@ function agenda(a, b) {
     }).join("") + "</div>";
 }
 function calAnnee(a, b) {
-    const nj = ecart(a, b), L = evts(a, b), nombre = new Array(nj).fill(0);
+    const nj = ecart(a, b), L = evts(a, b).filter(l => !l.ind), nombre = new Array(nj).fill(0);
     L.forEach(l => {const i = enJours(l, a, nj); for (let k = i.x0; k < i.x1; k++) nombre[k]++;});
     return `<div class="lo-12">` + [...Array(12)].map((_, i) => {
         const d1 = new Date(a.getFullYear(), a.getMonth() + i, 1), d2 = new Date(a.getFullYear(), a.getMonth() + i + 1, 1), o = ecart(a, d1), n = L.filter(l => l.d < d2 && (l.e > d1 || l.d >= d1)).length;
@@ -275,7 +306,7 @@ function liste(a, b) {
     L.slice(0, MAX_LISTE).forEach(l => {
         const d = l.d < a ? a : l.d, k = iso(d);
         if (k !== cle) {cle = k; h += `<tr><th colspan="4">${F(d, {weekday: "long", day: "numeric", month: "long", year: "numeric"})}</th></tr>`;}
-        h += `<tr data-l="${l.id}" tabindex="0"><td>${l.d < a ? "depuis le " + F(l.d, {day: "numeric", month: "numeric"}) + ", " : ""}${horaires(l)}</td><td><span class="pl-pastille" style="background:${P[l.p].c}"></span> ${H(P[l.p].nom)}${P[l.p].q > 1 ? ` <b>× ${l.q}</b>` : ""}</td><td><b>${verrou(l)} ${H(l.f)}</b></td><td class="pl-muted">${H(observations(l))}</td></tr>`;
+        h += `<tr data-l="${l.id}" tabindex="0" class="${classeEtat(l)}"><td>${l.d < a ? "depuis le " + F(l.d, {day: "numeric", month: "numeric"}) + ", " : ""}${horaires(l)}</td><td><span class="pl-pastille" style="background:${P[l.p].c}"></span> ${H(P[l.p].nom)}${P[l.p].q > 1 ? ` <b>× ${l.q}</b>` : ""}</td><td><b>${verrou(l)} ${H(l.f)}</b></td><td class="pl-muted">${l.et === "OPTION" ? `<b>${texteOption(l)}</b> ` : l.et === "ANNULEE" ? `<b>Annulée</b>${l.motif ? " (" + H(l.motif) + ")" : ""} ` : l.ind ? "<b>Indisponible</b> " : ""}${H(observations(l))}</td></tr>`;
     });
     if (!L.length) return `<p class="pl-vide">Aucune location sur cette période.</p>`;
     return `<table class="lo-liste">${h}</table>` + (L.length > MAX_LISTE ? `<p class="pl-vide">Les ${MAX_LISTE} premières locations sont affichées sur ${L.length}. Réduisez la période ou exportez la liste vers Excel.</p>` : "");
@@ -338,14 +369,15 @@ function entete() {
     $id("lo_couleur").value = E.couleur;
     $id("lo_stock").checked = E.stock;
     $id("lo_resume_produits").textContent = nv === D.produits.length ? "Tous les produits" : `${nv} sur ${D.produits.length}`;
-    $id("lo_resume_filtres").textContent = E.nomFamille || "Aucun filtre";
+    $id("lo_resume_filtres").textContent = [E.nomFamille, etatsModifies() && "États"].filter(Boolean).join(", ") || "Aucun filtre";
     cadreDates();
 }
+const etatsModifies = () => E.etats.has("ANNULEE") || E.etats.size !== 3;
 function plageHoraire(a, b) {            // élargit la plage horaire pour ne masquer aucune location
     H0 = D.parametres.heure_min;
     H1 = D.parametres.heure_max;
     if (E.vue !== "jour" && E.vue !== "semaine") return;
-    evts(a, b).forEach(l => {
+    evts(a, b).filter(l => !l.ind).forEach(l => {
         if (E.vue === "semaine" && iso(l.d) !== iso(dernierJour(l))) return;
         if (l.d >= a) {H0 = Math.min(H0, l.d.getHours()); H1 = Math.max(H1, l.d.getHours() + 1);}
         if (l.e <= b) {const m = minutes(jour(dernierJour(l)), l.e); H0 = Math.min(H0, Math.max(0, Math.ceil(m / 60) - 1)); H1 = Math.max(H1, Math.min(24, Math.ceil(m / 60)));}
@@ -358,20 +390,25 @@ function dessine() {
     plageHoraire(a, b);
     zone.innerHTML = E.mode === "liste" ? liste(a, b) : E.mode === "produits" ? vueProduits(a, b) : E.vue === "mois" ? calMois(a, b) : E.vue === "annee" ? calAnnee(a, b) : agenda(a, b);
     zone.scrollTop = haut;
-    $id("lo_statut").textContent = `${pluriel(L.length, "location")} sur la période${E.famille || E.caches.size ? " (filtres actifs)" : ""}`;
+    $id("lo_statut").textContent = `${pluriel(L.filter(l => !l.ind).length, "location")} sur la période${E.famille || E.caches.size || etatsModifies() ? " (filtres actifs)" : ""}`;
+    const options = E.options.filter(o => P[o.p]).length;
+    $id("lo_relance").hidden = !options;
+    $id("lo_relance_texte").textContent = `${pluriel(options, "option")} à confirmer`;
+    $id("lo_legende_etats").hidden = E.vue === "annee";
     $id("lo_aide").textContent = E.mode === "liste" ? "Clic sur une location : détail"
         : E.vue === "annee" ? (E.mode === "produits" ? "Clic sur un mois : ouvrir le mois" : "Clic sur un mois ou un jour : ouvrir")
         : E.mode === "produits" ? (E.vue === "mois" ? "Chiffre : heure de début ou quantité · " : "") + "Clic ou glisser sur une ligne : créer · Glisser une barre : déplacer · Glisser un bord : changer la durée"
         : E.vue === "mois" ? "Clic sur une location : détail · Clic sur un jour : ouvrir la journée" : "Clic sur une location : détail · Clic sur une heure libre : créer";
+    $id("lo_aide").title = $id("lo_aide").textContent;
 }
 
 /* ------------------------------ Fiche au clic et saisie rapide ------------------------------ */
 let fiche = null;
+const MENUS = [["lo_imprimer", "lo_menu_imprimer"], ["lo_ajouter_plus", "lo_menu_ajouter"]];
 function ferme() {
     if (fiche) {$(fiche).find("select.select2-hidden-accessible").select2("destroy"); fiche.remove(); fiche = null;}
     $$(".lo-fant").forEach(x => x.remove());
-    $id("lo_menu_imprimer").hidden = true;
-    $id("lo_imprimer").setAttribute("aria-expanded", "false");
+    for (const [bouton, menu] of MENUS) {$id(menu).hidden = true; $id(bouton).setAttribute("aria-expanded", "false");}
 }
 function place(x, y) {
     const r = fiche.getBoundingClientRect();
@@ -392,13 +429,18 @@ function pose(html, x, y, c, nom) {
 const FORMAT_FICHE = {weekday: "short", day: "numeric", month: "long", year: "numeric"};
 const enteteFiche = (t, s) => `<header><div><h3>${t}</h3><p>${s}</p></div><button type="button" data-ferme aria-label="Fermer"><i class="fa fa-times" aria-hidden="true"></i></button></header>`;
 function detail(id, r) {
-    const l = E.locations.find(x => x.id === +id), p = P[l.p];
-    const montant = l.m === null ? "Aucune" : `${l.m.toLocaleString("fr-FR", {minimumFractionDigits: 2, maximumFractionDigits: 2})} ${H(D.monnaie)} · ${l.fact ? '<i class="fa fa-lock" aria-hidden="true"></i> facturée' : "non facturée"}`;
+    const l = E.locations.find(x => String(x.id) === String(id)), p = P[l.p];
+    if (l.ind) {ouvreAction(CFG.urls.form_indisponibilite, {idindisponibilite: l.ind}); return;}
+    const montant = l.m === null ? (l.et === "OPTION" ? "Créée à la confirmation" : "Aucune") : `${l.m.toLocaleString("fr-FR", {minimumFractionDigits: 2, maximumFractionDigits: 2})} ${H(D.monnaie)} · ${l.fact ? '<i class="fa fa-lock" aria-hidden="true"></i> facturée' : "non facturée"}`;
+    const action = (nom, icone, t, cls) => `<button type="button" class="pl-btn pl-btn-sm ${cls}" data-action="${nom}" data-id="${l.id}"><i class="fa ${icone}" aria-hidden="true"></i> ${t}</button>`;
+    const bandeau = l.et === "OPTION" ? `<div class="lo-bandeau ${l.exp ? "expiree" : ""}"><p><i class="fa fa-clock-o" aria-hidden="true"></i> ${l.exp ? `<b>${texteOption(l)}</b> : le produit est de nouveau libre.` : `<b>Option</b>${l.lim ? " à confirmer avant le " + dateLimite(l) : " sans date limite"}`}</p>${action("confirmer", "fa-check", "Confirmer", "pl-btn-primaire")}${action("annuler", "fa-ban", "Annuler l'option", "pl-btn-danger")}</div>`
+        : l.et === "ANNULEE" ? `<div class="lo-bandeau annulee"><p><i class="fa fa-ban" aria-hidden="true"></i> <b>Location annulée</b>${l.motif ? " : " + H(l.motif) : ""}</p>${action("retablir", "fa-undo", "Rétablir", "")}</div>` : "";
     const lien = (url, icone, t) => `<a class="pl-btn pl-btn-sm pl-btn-icone" href="${H(url.replace("111111", l.idf).replace("222222", l.id))}" title="${t}" aria-label="${t}"><i class="fa ${icone}" aria-hidden="true"></i></a>`;
-    pose(enteteFiche(H(l.f), H(p.nom) + (p.q > 1 ? " × " + l.q : "")) + `<dl><dt>Début</dt><dd>${F(l.d, FORMAT_FICHE)} à ${hm(l.d)}</dd><dt>Fin</dt><dd>${l.infini ? "Sans fin" : `${F(l.e, FORMAT_FICHE)} à ${hm(l.e)}`}</dd><dt>Prestation</dt><dd>${montant}</dd>${l.o ? `<dt>Observations</dt><dd>${H(l.o)}</dd>` : ""}${l.s ? "<dt>Série</dt><dd>Location récurrente</dd>" : ""}</dl>
+    pose(enteteFiche(H(l.f), H(p.nom) + (p.q > 1 ? " × " + l.q : "")) + bandeau + `<dl><dt>Début</dt><dd>${F(l.d, FORMAT_FICHE)} à ${hm(l.d)}</dd><dt>Fin</dt><dd>${l.infini ? "Sans fin" : `${F(l.e, FORMAT_FICHE)} à ${hm(l.e)}`}</dd><dt>Prestation</dt><dd>${montant}</dd>${l.o ? `<dt>Observations</dt><dd>${H(l.o)}</dd>` : ""}${l.s ? "<dt>Série</dt><dd>Location récurrente</dd>" : ""}</dl>
         <footer><button type="button" class="pl-btn pl-btn-primaire pl-btn-sm" data-modifier="${l.id}"><i class="fa fa-pencil" aria-hidden="true"></i> Modifier</button>
         <button type="button" class="pl-btn pl-btn-sm pl-btn-icone" title="Dupliquer" aria-label="Dupliquer" data-dupliquer="${l.id}"><i class="fa fa-copy" aria-hidden="true"></i></button>
         ${lien(CFG.urls.voir, "fa-print", "Imprimer ou envoyer par email")}${lien(CFG.urls.famille, "fa-user", "Fiche famille")}<span class="pl-espace"></span>
+        ${l.et === "CONFIRMEE" ? `<button type="button" class="pl-btn pl-btn-sm pl-btn-icone" title="Annuler la location" aria-label="Annuler la location" data-action="annuler" data-id="${l.id}"><i class="fa fa-ban" aria-hidden="true"></i></button>` : ""}
         <button type="button" class="pl-btn pl-btn-sm pl-btn-icone pl-btn-danger" title="${l.fact ? "Suppression impossible : location facturée" : "Supprimer"}" aria-label="Supprimer" data-supprimer="${l.id}" ${l.fact && !l.s ? "disabled" : ""}><i class="fa fa-trash" aria-hidden="true"></i></button></footer>`, r.left, r.bottom + 6, couleur(l), "Détail de la location");
 }
 function creation(idproduit, d, e, x, y) {
@@ -407,7 +449,7 @@ function creation(idproduit, d, e, x, y) {
         <div><label for="lo_c_famille">Famille</label><select id="lo_c_famille"><option></option></select></div>
         ${p.q > 1 ? `<div><label for="lo_c_quantite">Quantité</label><input class="form-control" id="lo_c_quantite" type="number" min="1" max="${p.q}" value="1"></div>` : ""}
         <div><label for="lo_c_tarif">Prestation</label><select class="form-control" id="lo_c_tarif"><option value="">Sans prestation</option></select></div></div>
-        <footer><button type="button" class="pl-btn pl-btn-primaire pl-btn-sm" id="lo_c_valider" disabled><i class="fa fa-check" aria-hidden="true"></i> Enregistrer</button><button type="button" class="pl-btn pl-btn-sm" id="lo_c_options" title="Récurrence, observations, questionnaire...">Plus d'options</button></footer>`, x, y, p.c, "Nouvelle location");
+        <footer><button type="button" class="pl-btn pl-btn-primaire pl-btn-sm" id="lo_c_valider" disabled><i class="fa fa-check" aria-hidden="true"></i> Enregistrer</button><button type="button" class="pl-btn pl-btn-sm" id="lo_c_options" title="Option, récurrence, observations, questionnaire...">Formulaire complet</button></footer>`, x, y, p.c, "Nouvelle location");
     const actuelle = fiche, valeurs = () => ({produit: idproduit, date_debut: isoHeure(d), date_fin: isoHeure(e), quantite: $("#lo_c_quantite").val() || 1});
     selectFamille($("#lo_c_famille"), $(fiche), false);
     let premiere = true, minuterie = null;
@@ -417,7 +459,7 @@ function creation(idproduit, d, e, x, y) {
             if (fiche !== actuelle || +demande.quantite !== +valeurs().quantite) return;
             const ok = data.reste >= demande.quantite && demande.quantite >= 1, tarif = $("#lo_c_tarif").val();
             $id("lo_c_dispo").className = ok ? "lo-ok" : "lo-ko";
-            $id("lo_c_dispo").innerHTML = `<i class="fa ${ok ? "fa-check" : "fa-ban"}" aria-hidden="true"></i> ${p.q > 1 ? `${Math.max(0, data.reste)} disponible${data.reste > 1 ? "s" : ""} sur ${p.q}` : ok ? "Disponible" : "Déjà réservé sur cette période"}`;
+            $id("lo_c_dispo").innerHTML = `<i class="fa ${ok ? "fa-check" : "fa-ban"}" aria-hidden="true"></i> ${p.q > 1 ? `${Math.max(0, data.reste)} disponible${data.reste > 1 ? "s" : ""} sur ${p.q}` : ok ? "Disponible" : data.indisponible ? "Indisponible : " + H(data.indisponible) : "Déjà réservé sur cette période"}`;
             $id("lo_c_tarif").innerHTML = '<option value="">Sans prestation</option>' + data.tarifs.map((t, i) => `<option value="${i}">${H(t)}</option>`).join("");
             // Le tarif est présélectionné lorsqu'il n'y en a qu'un
             $("#lo_c_tarif").val(premiere ? (data.tarifs.length === 1 ? "0" : "") : tarif);
@@ -457,6 +499,80 @@ $("#modal_detail_location").on("submit", event => {
     $.ajax({type: "POST", url: CFG.urls.valid_detail, data: $("#famille_locations_form").serialize(), dataType: "json"})
         .done(data => {$("#modal_detail_location").modal("hide"); toastr.success(H(data.message)); actualise();}).fail(erreur).always(() => bouton.prop("disabled", false));
 });
+// Fenêtre commune : confirmer, annuler ou rétablir une location, et saisie des indisponibilités
+let valideAction = null;
+function ouvreAction(url, donnees) {
+    ferme();
+    post(url, donnees).done(data => {
+        valideAction = url === CFG.urls.form_etat ? CFG.urls.valid_etat : CFG.urls.valid_indisponibilite;
+        $id("lo_titre_action").textContent = data.titre;
+        $("#id_div_form_action").html(data.form_html);
+        $("#modal_action").modal("show");
+        if (url === CFG.urls.form_indisponibilite) initIndisponibilite();
+    }).fail(erreur);
+}
+$("#modal_action").on("submit", event => {
+    event.preventDefault();
+    const bouton = $("#lo_form_action button[type=submit]").prop("disabled", true);
+    $.ajax({type: "POST", url: valideAction, data: $("#lo_form_action").serialize(), dataType: "json"})
+        .done(data => {$("#modal_action").modal("hide"); toastr.success(H(data.message || "Indisponibilité enregistrée")); actualise();}).fail(erreur).always(() => bouton.prop("disabled", false));
+}).on("hidden.bs.modal", () => {$("#id_div_form_action").empty();});
+function initIndisponibilite() {
+    const form = $("#lo_form_action"), produits = $("#id_liste_produits"), actif = (attribut, valeur) => form.find(`[${attribut}]`).each(function () {const ok = this.getAttribute(attribut) === valeur; $(this).toggleClass("active", ok).attr("aria-pressed", ok);});
+    let minuterie = null, numero = 0, stock = 1;
+    const affiche = () => {
+        const partie = $id("id_type_quantite").value === "PARTIE", sansFin = $id("id_type_periode").value === "ILLIMITEE";
+        actif("data-li-quantite", partie ? "PARTIE" : "TOUT");
+        actif("data-li-periode", sansFin ? "ILLIMITEE" : "UNIQUE");
+        $id("li_bloc_quantite").hidden = stock < 2;
+        $id("li_partie").hidden = !partie;
+        $id("li_stock").textContent = `sur ${stock} en stock`;
+        $id("li_fin").hidden = sansFin;
+        $id("li_label_debut").textContent = sansFin ? "À partir du" : "Du";
+    };
+    const apercu = () => {
+        affiche();
+        clearTimeout(minuterie);
+        minuterie = setTimeout(() => {
+            const demande = ++numero;
+            $.ajax({type: "POST", url: CFG.urls.apercu_indisponibilite, data: form.serialize(), dataType: "json"}).done(data => {
+                if (demande !== numero || !document.contains(form[0])) return;
+                stock = data.stock;
+                affiche();
+                const zoneEtat = $id("li_etat");
+                zoneEtat.hidden = false;
+                zoneEtat.className = "lf-etat " + (data.etat === "attente" ? "" : data.etat);
+                zoneEtat.innerHTML = (data.etat === "attente" ? "" : `<i class="fa ${data.etat === "ok" ? "fa-check" : "fa-exclamation-triangle"} margin-r-5" aria-hidden="true"></i><strong>${H(data.titre)}</strong> `) + H(data.message) + (data.liste ? `<ul>${data.liste.map(x => `<li>${H(x)}</li>`).join("")}</ul>` : "");
+            });
+        }, 300);
+    };
+    produits.select2({language: "fr", width: "100%", placeholder: produits.data("placeholder"), dropdownParent: $("#modal_action .modal-content")});
+    form.on("click", "button", function () {
+        const a = nom => this.getAttribute(nom);
+        if (a("data-li-motif")) $("#id_motif").val(a("data-li-motif"));
+        else if (a("data-li-quantite")) {$id("id_type_quantite").value = a("data-li-quantite"); const x = $id("id_indispo_quantite"); if (!x.value) x.value = 1; apercu();}
+        else if (a("data-li-periode")) {$id("id_type_periode").value = a("data-li-periode"); apercu();}
+        else if (a("data-li-pas")) {const x = $id("id_indispo_quantite"); x.value = Math.max(1, Math.min(stock, (parseInt(x.value) || 1) + +a("data-li-pas"))); apercu();}
+        else if (this.id === "lf_supprimer_indispo") supprimeIndisponibilite(this.dataset.id);
+    });
+    const lire = id => {const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec($id(id).value); return m ? new Date(+m[3], m[2] - 1, +m[1]) : null;};
+    form.on("change changeDate input", "input, select", function () {
+        // La date de fin ne peut pas précéder la date de début
+        if (this.name === "indispo_debut_0") {const d = lire("id_indispo_debut_0"), f = lire("id_indispo_fin_0"); if (d && f && f < d) $("#id_indispo_fin_0").datepicker("setDate", d);}
+        if (this.name !== "motif") apercu();
+    });
+    apercu();
+}
+function supprimeIndisponibilite(id) {
+    bootbox.confirm({
+        title: "Supprimer", message: "Souhaitez-vous vraiment supprimer cette indisponibilité ? Les produits concernés seront de nouveau disponibles.",
+        buttons: {confirm: {label: "<i class='fa fa-trash margin-r-5'></i>Supprimer", className: "btn-warning"}, cancel: {label: "<i class='fa fa-ban margin-r-5'></i>Annuler", className: "btn-danger"}},
+        container: document.fullscreenElement ? app : undefined, callback: ok => {if (ok) post(CFG.urls.supprimer_indisponibilite, {idindisponibilite: id}).done(() => {$("#modal_action").modal("hide"); toastr.success("Indisponibilité supprimée"); actualise();}).fail(erreur);}
+    });
+}
+function listeOptions(r) {          // options à confirmer, toutes périodes confondues
+    pose(enteteFiche("Options à confirmer", "Cliquez sur une option pour l'ouvrir") + `<div class="lo-options">${E.options.filter(o => P[o.p]).map(o => `<button type="button" data-option="${o.id}" data-date="${o.d.slice(0, 10)}"><span><b>${H(o.f)}</b><br>${H(o.nom)}, ${F(new Date(o.d), {weekday: "short", day: "numeric", month: "short", year: "numeric"})}</span><em class="${o.exp ? "expiree" : ""}">${o.exp ? "Expirée" : o.lim ? "avant le " + F(new Date(o.lim + "T00:00"), {day: "numeric", month: "short"}) : "Sans limite"}</em></button>`).join("")}</div>`, r.left, r.bottom + 6, "#d99a1c", "Options à confirmer");
+}
 // Ces deux fonctions sont appelées par les boutons des formulaires générés par le serveur
 window.supprimer_location = function (idlocation) {
     const l = E.locations.find(x => x.id === idlocation), supprime = () => post(CFG.urls.supprimer, {idlocation: idlocation}).done(data => {
@@ -536,7 +652,7 @@ function change() {cadreProduits(); dessine();}           // filtres : aucune do
 let glisse = null, bloque = false;
 document.addEventListener("click", ev => {
     if (bloque) {bloque = false; return;}
-    if (ev.target.closest(".modal, .select2-container, .datepicker, #toast-container")) return;
+    if (ev.target.closest(".modal, .select2-container, .select2-selection__choice__remove, .datepicker, #toast-container") || !document.contains(ev.target)) return;
     const t = ev.target.closest("button, tr[data-l]"), s = t ? t.dataset : {};
     if (!t || !app.contains(t)) {
         const ouverte = !!fiche;
@@ -567,14 +683,22 @@ document.addEventListener("click", ev => {
     else if (s.modifier) ouvreFormulaire({idlocation: s.modifier});
     else if (s.dupliquer) ouvreFormulaire({dupliquer: s.dupliquer});
     else if (s.supprimer) window.supprimer_location(+s.supprimer);
+    else if (s.action) ouvreAction(CFG.urls.form_etat, {action: s.action, idlocation: s.id});
+    else if (s.option) {E.aOuvrir = +s.option; E.etats.add("OPTION"); $$("[data-etat=OPTION]").forEach(x => {x.checked = true;}); va(new Date(s.date + "T00:00"), E.vue === "annee" ? "mois" : "");}
+    else if (s.ajouter) ajoute(s.ajouter);
+    else if (t.id === "lo_relance") listeOptions(t.getBoundingClientRect());
     else if (s.imprimer) {ferme(); const [a, b] = periode(); post(CFG.urls.imprimer, Object.assign({type: s.imprimer, vue: E.vue, date_debut: isoHeure(a), date_fin: isoHeure(b)}, filtres())).done(data => charge_pdf(data)).fail(erreur);}
     else if (s.l) detail(s.l, t.getBoundingClientRect());
-    else if (t.id === "lo_imprimer") {const menu = $id("lo_menu_imprimer"), ouvre = menu.hidden; ferme(); menu.hidden = !ouvre; t.setAttribute("aria-expanded", ouvre);}
-    else if (t.id === "lo_ajouter") {const d = plusMinutes(E.date, 9 * 60); ouvreFormulaire({date_debut: isoHeure(d), date_fin: isoHeure(plusMinutes(d, 120))});}
+    else if (MENUS.some(x => x[0] === t.id)) {const menu = $id(MENUS.find(x => x[0] === t.id)[1]), ouvre = menu.hidden; ferme(); menu.hidden = !ouvre; t.setAttribute("aria-expanded", ouvre);}
     else if (t.id === "lo_excel") {const [a, b] = periode(); post(CFG.urls.excel, Object.assign({date_debut: isoHeure(a), date_fin: isoHeure(b)}, filtres())).done(data => {window.location = data.url;}).fail(erreur);}
     else if (t.id === "lo_plein_ecran") {if (document.fullscreenElement) document.exitFullscreen(); else if (app.requestFullscreen) app.requestFullscreen();}
     else if (t.id === "lo_parametres") ouvreParametres();
 });
+function ajoute(type) {
+    const d = plusMinutes(E.date, 9 * 60);
+    if (type === "indisponibilite") ouvreAction(CFG.urls.form_indisponibilite, {date_debut: isoHeure(plusMinutes(E.date, 8 * 60)), date_fin: isoHeure(plusMinutes(E.date, 18 * 60))});
+    else ouvreFormulaire({date_debut: isoHeure(d), date_fin: isoHeure(plusMinutes(d, 120)), etat: type});
+}
 function accordeon(nom) {
     E.panneau = E.panneau === nom ? "" : nom;
     $$("[data-acc]").forEach(x => {const ouvert = x.dataset.acc === E.panneau; x.setAttribute("aria-expanded", ouvert); $id("lo_acc_" + x.dataset.acc).hidden = !ouvert;});
@@ -596,6 +720,7 @@ app.addEventListener("change", ev => {
     const t = ev.target, s = t.dataset;
     if (s.pp) {const id = +s.pp; if (t.checked) E.caches.delete(id); else E.caches.add(id); change();}
     else if (s.pc) {D.produits.filter(p => p.idcat === +s.pc).forEach(p => t.checked ? E.caches.delete(p.id) : E.caches.add(p.id)); change();}
+    else if (s.etat) {if (t.checked) E.etats.add(s.etat); else E.etats.delete(s.etat); dessine();}
     else if (t.id === "lo_couleur") {E.couleur = t.value; memorise("couleur", E.couleur); dessine();}
     else if (t.id === "lo_stock") {E.stock = t.checked; memorise("stock", E.stock); dessine();}
 });
@@ -623,7 +748,7 @@ zone.addEventListener("pointerdown", ev => {
     const piste = ev.target.closest(".lo-piste");
     if (!piste || ev.button || ev.pointerType === "touch" || requete) return;
     const r = piste.getBoundingClientRect(), [a, b] = periode(), J1 = E.vue === "jour", n = J1 ? (H1 - H0) * 60 / PAS_MINUTES : ecart(a, b), el = ev.target.closest(".lo-b");
-    glisse = {piste, r, a, J1, n, x: ev.clientX, y: ev.clientY, el, l: el && E.locations.find(l => l.id === +el.dataset.l), p: +piste.parentNode.dataset.p, i0: Math.floor((ev.clientX - r.left) / r.width * n)};
+    glisse = {piste, r, a, J1, n, x: ev.clientX, y: ev.clientY, el, l: el && E.locations.find(l => String(l.id) === el.dataset.l), p: +piste.parentNode.dataset.p, i0: Math.floor((ev.clientX - r.left) / r.width * n)};
     if (glisse.l) glisse.bord = bord(ev, el);
 });
 const instant = (g, i) => g.J1 ? plusMinutes(g.a, H0 * 60 + i * PAS_MINUTES) : plus(g.a, i);
@@ -638,6 +763,7 @@ document.addEventListener("pointermove", ev => {
     const g = glisse;
     if (!g || (!g.actif && Math.hypot(ev.clientX - g.x, ev.clientY - g.y) < 5)) return;
     if (!g.actif) {
+        if (g.l && (g.l.ind || g.l.et === "ANNULEE")) {glisse = null; bloque = true; return;}
         if (g.l && g.l.fact) {glisse = null; bloque = true; toastr.warning("Cette location est déjà facturée : elle ne peut plus être déplacée"); return;}
         ferme();
         g.actif = true;
@@ -662,7 +788,7 @@ document.addEventListener("pointermove", ev => {
             else {g.piste.append(g.copie);}
             g.copie.style.transform = `translateX(${px}px)`;
         }
-        g.ok = g.e > g.d && reste(g.cp, g.d, g.e, l) >= l.q;
+        g.ok = g.e > g.d && (!l.bl || reste(g.cp, g.d, g.e, l) >= l.q);
         g.copie.classList.toggle("non", !g.ok);
         const b = g.copie.querySelector("b");
         if (b) b.textContent = horaires({d: g.d, e: g.e, infini: l.infini});
@@ -687,7 +813,11 @@ document.addEventListener("pointerup", ev => {
     if (g.e <= g.d) {dessine(); toastr.error("La date de fin doit être supérieure à la date de début"); return;}
     if (!g.ok) {dessine(); toastr.error(`Déplacement impossible : ${H(P[g.cp].nom)} n'est pas disponible sur cette période`); return;}
     post(CFG.urls.modifier, {idlocation: g.l.id, produit: g.cp, date_debut: isoHeure(g.d), date_fin: g.l.infini ? "" : isoHeure(g.e)}).done(data => {
-        toastr.success(`Location modifiée : ${H(P[g.cp].nom)}, ${F(g.d, FORMAT_FICHE)}, ${horaires({d: g.d, e: g.e, infini: g.l.infini})}`);
+        const toast = toastr.success(`Location modifiée : ${H(P[g.cp].nom)}, ${F(g.d, FORMAT_FICHE)}, ${horaires({d: g.d, e: g.e, infini: g.l.infini})} <a href="#" class="lien-annuler">Annuler</a>`, "", {timeOut: 12000, extendedTimeOut: 5000});
+        toast.find(".lien-annuler").on("click", ev => {
+            ev.preventDefault();
+            post(CFG.urls.modifier, Object.assign({idlocation: g.l.id}, data.retour)).done(() => {toastr.clear(); toastr.success("Déplacement annulé"); actualise();}).fail(r => {erreur(r); actualise();});
+        });
         if (data.avertissement) toastr.warning(H(data.avertissement));
         actualise();
     }).fail(r => {erreur(r); actualise();});
@@ -703,7 +833,7 @@ document.addEventListener("fullscreenchange", () => {
     toastr.options.target = plein ? "#lo_app" : "body";
     $.fn.datepicker.defaults.container = plein ? "#lo_app" : "body";
 });
-$("#modal_detail_location, #modal_parametres, #modal_supprimer_occurences, #modal_pdf").appendTo(app);
+$("#modal_detail_location, #modal_parametres, #modal_supprimer_occurences, #modal_action, #modal_pdf").appendTo(app);
 selectFamille($("#lo_filtre_famille"), $(app), true);
 $("#lo_filtre_famille").on("change", function () {
     const choix = $(this).select2("data")[0];

@@ -119,10 +119,14 @@ class Formulaire(FormulaireBase, ModelForm):
     choix_portee = [("OCCURENCE", "Cette location"), ("SUIVANTES", "Cette location et les suivantes"), ("SERIE", "Toute la série")]
     portee = forms.ChoiceField(label="Appliquer à", choices=choix_portee, initial="OCCURENCE", required=False, widget=forms.HiddenInput())
 
+    # Etat
+    etat = forms.ChoiceField(label="Etat", choices=[("CONFIRMEE", "Confirmée"), ("OPTION", "Option")], initial="CONFIRMEE", required=False, widget=forms.HiddenInput())
+    option_limite = forms.DateField(label="À confirmer avant le", required=False, widget=DatePickerWidget(attrs={"class": "form-control", "afficher_fleches": False, "aria_label": "Date limite de l'option"}))
+
     class Meta:
         model = Location
-        # La série est exclue : absente du formulaire, elle serait effacée à chaque modification
-        exclude = ["serie"]
+        # Absents du formulaire, la série et le motif d'annulation seraient effacés à chaque modification
+        exclude = ["serie", "motif_annulation"]
         widgets = {
             "observations": forms.Textarea(attrs={'rows': 2}),
         }
@@ -155,15 +159,22 @@ class Formulaire(FormulaireBase, ModelForm):
             self.fields["selection_periode"].initial = "UNIQUE" if self.instance.date_fin else "ILLIMITEE"
 
         # Une location facturée est verrouillée. Si elle a été facturée pendant la saisie, les champs reçus sont contrôlés à l'enregistrement.
-        self.facturee = bool(self.instance.pk) and utils_locations.Est_facturee(self.instance)
+        # Une location annulée est verrouillée de la même façon.
+        self.annulee = bool(self.instance.pk) and self.instance.etat == "ANNULEE"
+        self.facturee = self.annulee or (bool(self.instance.pk) and utils_locations.Est_facturee(self.instance))
+        self.etat_initial, self.option_limite_initiale, self.bloquante_initiale = self.instance.etat, self.instance.option_limite, bool(self.instance.pk) and self.instance.Est_bloquante()
+        self.date_fin_initiale = self.instance.date_fin
+        if self.annulee:
+            del self.fields["etat"], self.fields["option_limite"]
         if self.facturee and not (self.is_bound and "produit" in self.data):
-            for nom in ("produit", "quantite", "selection_periode", "date_debut", "date_fin"):
-                self.fields[nom].disabled = True
+            for nom in ("produit", "quantite", "selection_periode", "date_debut", "date_fin", "etat", "option_limite"):
+                if nom in self.fields:
+                    self.fields[nom].disabled = True
         if self.facturee:
             self.numeros_factures = ", ".join([str(numero) for numero in Prestation.objects.filter(location=self.instance, facture__isnull=False).values_list("facture__numero", flat=True).distinct()])
 
         # Série
-        self.nbre_serie = Location.objects.filter(serie=self.instance.serie).count() if self.instance.pk and self.instance.serie and not self.facturee else 0
+        self.nbre_serie = Location.objects.filter(serie=self.instance.serie).exclude(etat="ANNULEE").count() if self.instance.pk and self.instance.serie and not self.facturee else 0
         if self.nbre_serie < 2:
             del self.fields["portee"]
 
@@ -173,6 +184,7 @@ class Formulaire(FormulaireBase, ModelForm):
             Hidden('idlocation', value=self.instance.pk if self.instance else None),
             HTML("{% include 'locations/location_verrou.html' %}"),
             HTML("{% include 'locations/location_serie.html' %}"),
+            HTML("{% include 'locations/location_etat.html' %}"),
             Fieldset("Location",
                 Field("famille"),
                 Field("produit"),
@@ -218,6 +230,16 @@ class Formulaire(FormulaireBase, ModelForm):
                 if isinstance(valeur, list):
                     self.cleaned_data[key] = ";".join(valeur)
 
+        # Etat : la date limite ne concerne que les options
+        if not self.annulee:
+            self.cleaned_data["etat"] = self.cleaned_data.get("etat") or self.etat_initial
+            if self.cleaned_data["etat"] != "OPTION":
+                self.Retire_erreurs("option_limite")
+                self.cleaned_data["option_limite"] = None
+            limite = self.cleaned_data.get("option_limite")
+            if limite and limite < datetime.date.today() and self.Get_champs_etat():
+                self.add_error("option_limite", "La date limite de l'option est déjà passée")
+
         # Période de location : seuls les champs du type choisi sont pris en compte
         mode = self.cleaned_data.get("selection_periode") or "UNIQUE"
         if self.instance.pk and mode == "RECURRENCE":
@@ -242,6 +264,18 @@ class Formulaire(FormulaireBase, ModelForm):
                 self.add_error("date_fin", "La fin doit être postérieure au début")
 
         return self.cleaned_data
+
+    def Get_champs_etat(self):
+        """ Champs de l'état réellement modifiés """
+        if self.annulee:
+            return set()
+        return set([nom for nom, valeur in (("etat", self.etat_initial), ("option_limite", self.option_limite_initiale)) if self.cleaned_data.get(nom) != valeur])
+
+    def Reservation_modifiee(self):
+        """ La disponibilité n'est contrôlée que si la réservation change : une location conservée malgré une indisponibilité reste modifiable """
+        if not self.instance.Est_bloquante():
+            return False
+        return not self.bloquante_initiale or bool({"produit", "quantite", "date_debut", "date_fin"} & set(self.changed_data)) or self.cleaned_data.get("date_fin") != self.date_fin_initiale
 
     def Get_portee(self):
         return self.cleaned_data.get("portee") or "OCCURENCE"

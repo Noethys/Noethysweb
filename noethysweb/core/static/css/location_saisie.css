@@ -3,8 +3,8 @@
     Distribué sous licence GNU GPL.
     Saisie d'une location (complète calendrier_ouvertures.css et unites_conso.css) */
 
-#famille_locations_form [hidden] {display: none !important;}
-#famille_locations_form .uc-erreur {margin: 5px 0 0 0;}
+:is(#famille_locations_form, .lf-form) [hidden] {display: none !important;}
+:is(#famille_locations_form, .lf-form) .uc-erreur {margin: 5px 0 0 0;}
 .lf-discret {color: var(--co-discret);}
 .lf-ligne {display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;}
 .lf-ligne label {margin: 0; font-weight: 400;}
@@ -14,15 +14,15 @@
 .lf-fin {gap: 12px;}
 .lf-date-heure .input-group, .lf-date .input-group {width: 162px; flex-wrap: nowrap;}
 .lf-date-heure .input-group input, .lf-date .input-group input {padding-right: 4px;}
-#famille_locations_form .co-segment {max-width: 100%;}
-#famille_locations_form .co-segment button {padding: 7px 14px;}
-#famille_locations_form .co-segment button:disabled {opacity: .65;}
+:is(#famille_locations_form, .lf-form) .co-segment {max-width: 100%;}
+:is(#famille_locations_form, .lf-form) .co-segment button {padding: 7px 14px;}
+:is(#famille_locations_form, .lf-form) .co-segment button:disabled {opacity: .65;}
 
 /* Quantité */
 .lf-quantite {display: inline-flex; height: 38px; border: 1px solid #ced4da; border-radius: 4px; overflow: hidden;}
 .lf-quantite button {width: 36px; border: 0; background: var(--co-fond-doux); color: var(--co-texte);}
 .lf-quantite button:focus-visible {outline: 2px solid var(--co-texte); outline-offset: -3px;}
-#famille_locations_form .lf-quantite input {width: 76px; height: 100%; border: 0; border-radius: 0; text-align: center; padding: 0 4px; -moz-appearance: textfield; appearance: textfield;}
+:is(#famille_locations_form, .lf-form) .lf-quantite input {width: 76px; height: 100%; border: 0; border-radius: 0; text-align: center; padding: 0 4px; -moz-appearance: textfield; appearance: textfield;}
 .lf-quantite input::-webkit-inner-spin-button {display: none;}
 .dark-mode .lf-quantite {border-color: #6c757d;}
 
@@ -37,7 +37,7 @@
 .lf-jours input:checked + span {background: var(--co-primaire); border-color: var(--co-primaire); color: #fff;}
 .lf-jours input:focus-visible + span {outline: 2px solid var(--co-texte); outline-offset: 2px;}
 .lf-jours-vacances {display: flex; margin: 4px 0 4px 22px;}
-#famille_locations_form .lf-coche {display: flex; align-items: center; gap: 8px; margin: 8px 0 0; font-weight: 400;}
+:is(#famille_locations_form, .lf-form) .lf-coche {display: flex; align-items: center; gap: 8px; margin: 8px 0 0; font-weight: 400;}
 .lf-coche input {margin: 0;}
 
 /* Disponibilité */
@@ -85,5 +85,11 @@
 }
 
 /* Série */
-#famille_locations_form #lf_serie {margin-bottom: 6px;}
+:is(#famille_locations_form, .lf-form) #lf_serie {margin-bottom: 6px;}
 .lf-puces .lf-facturee {border-style: dashed; border-color: var(--co-bordure); color: #5a6268;}
+
+/* Etat et indisponibilités */
+.lf-form [hidden] {display: none !important;}
+.lf-form .uc-erreur {margin: 5px 0 0 0;}
+.lf-etat ul {margin: 6px 0 0; padding-left: 20px;}
+.lf-resume {margin: 14px 0 18px;}
