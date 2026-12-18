@@ -1,0 +1,25 @@
+<div class="form-group row co-app">
+    <div class="col-md-2 col-form-label" id="label_type_nbre_places">Places</div>
+    <div class="col-md-10">
+        <div class="ev-ligne">
+            <div class="ev-choix">{{ form.type_nbre_places }}</div>
+            <div class="ev-detail" data-champ="type_nbre_places" data-valeur="OUI">{{ form.capacite_max }} <label for="id_capacite_max">places</label></div>
+        </div>
+        {% if form.capacite_max.errors %}<p class="uc-erreur">{{ form.capacite_max.errors|striptags }}</p>{% endif %}
+    </div>
+</div>
+<div class="form-group row co-app">
+    <div class="col-md-2 col-form-label" id="label_type_tarification">Tarif</div>
+    <div class="col-md-10">
+        <div class="ev-ligne">
+            <div class="ev-choix">{{ form.type_tarification }}</div>
+            <div class="ev-detail" data-champ="type_tarification" data-valeur="SIMPLE">{{ form.montant }} <label for="id_montant">€</label></div>
+        </div>
+        <div class="ev-detail ev-copie" data-champ="type_tarification" data-valeur="EXISTANT">{{ form.copie_evenement }}</div>
+        <small class="form-text text-muted ev-detail ev-texte" data-champ="type_tarification" data-valeur="AVANCE">
+            {% if form.nbre_tarifs %}{{ form.nbre_tarifs }} tarif{{ form.nbre_tarifs|pluralize }} avancé{{ form.nbre_tarifs|pluralize }} {{ form.nbre_tarifs|pluralize:"enregistré,enregistrés" }}. {% endif %}Par exemple selon le quotient familial ou la catégorie de tarif. Cliquez en haut sur « Enregistrer et saisir les tarifs ».
+        </small>
+        {% if form.nbre_tarifs %}<p class="uc-erreur ev-remplacement" hidden>{{ form.nbre_tarifs|pluralize:"Le tarif avancé actuel sera supprimé,Les tarifs avancés actuels seront supprimés" }} à l'enregistrement.</p>{% endif %}
+        {% if form.type_tarification.errors or form.montant.errors or form.copie_evenement.errors %}<p class="uc-erreur">{{ form.type_tarification.errors|striptags }} {{ form.montant.errors|striptags }} {{ form.copie_evenement.errors|striptags }}</p>{% endif %}
+    </div>
+</div>

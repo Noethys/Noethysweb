@@ -1,0 +1,41 @@
+{% extends "parametrage/activite.html" %}
+{% load static %}
+{% load embed %}
+
+{% block styles %}
+    {{ block.super }}
+    <link rel="stylesheet" type="text/css" href="{% static 'css/calendrier_ouvertures.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/evenements.css' %}">
+{% endblock styles %}
+
+{% block detail_activite %}
+    <div class="col-md-9">
+        {% embed 'core/box.html' %}
+            {% block box_theme %}card-outline card-lightblue{% endblock %}
+            {% block box_titre %}{{ box_titre }}{% endblock %}
+            {% block box_introduction %}{{ box_introduction|safe }}{% endblock %}
+
+            {% block box_contenu %}
+                <div>
+                    {% for bouton in boutons_evenements %}
+                        <a class="{{ bouton.classe }}" href="{{ bouton.href }}"><i class="{{ bouton.icone }} margin-r-5"></i> {{ bouton.label }}</a>
+                    {% endfor %}
+                </div>
+                <form method="get" class="co-app ev-filtres" id="ev_filtres">
+                    <div class="co-segment" role="group" aria-label="Période">
+                        {% for periode in periodes %}
+                            <button type="submit" name="periode" value="{{ periode.code }}"{% if periode.code == periode_active %} class="active" aria-pressed="true"{% else %} aria-pressed="false"{% endif %}>{{ periode.label }} ({{ periode.nbre }})</button>
+                        {% endfor %}
+                    </div>
+                    {% for filtre in filtres_evenements %}
+                        <select name="{{ filtre.code }}" class="form-control" aria-label="{{ filtre.aide }}" onchange="$('#ev_filtres .active').click()">
+                            <option value="">{{ filtre.tous }}</option>
+                            {% for objet in filtre.objets %}<option value="{{ objet.pk }}"{% if objet.pk == filtre.valeur %} selected{% endif %}>{{ objet.nom }}</option>{% endfor %}
+                        </select>
+                    {% endfor %}
+                </form>
+                {% embed 'core/crud/liste.html' %}{% endembed %}
+            {% endblock box_contenu %}
+        {% endembed %}
+    </div>
+{% endblock %}

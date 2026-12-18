@@ -1,0 +1,30 @@
+<div class="co-app ev-lot">
+    {% for ligne in form.Get_lignes %}
+        <div class="ev-lot-ligne">
+            <label class="uc-choix">{{ ligne.case }} {{ ligne.case.label }}</label>
+            <div class="ev-lot-champ">
+                {% if ligne.code == "places" %}
+                    <div class="ev-ligne">
+                        <div class="ev-choix">{{ form.type_nbre_places }}</div>
+                        <div class="ev-detail" data-champ="type_nbre_places" data-valeur="OUI">{{ form.capacite_max }} <label for="id_capacite_max">places</label></div>
+                    </div>
+                    {% if form.capacite_max.errors %}<p class="uc-erreur">{{ form.capacite_max.errors|striptags }}</p>{% endif %}
+                {% elif ligne.code == "tarif" %}
+                    <div class="ev-ligne">
+                        <div class="ev-choix">{{ form.type_tarification }}</div>
+                        <div class="ev-detail" data-champ="type_tarification" data-valeur="SIMPLE">{{ form.montant }} <label for="id_montant">€</label></div>
+                    </div>
+                    <div class="ev-detail ev-copie" data-champ="type_tarification" data-valeur="EXISTANT">{{ form.copie_evenement }}</div>
+                    <small class="form-text text-muted">Les tarifs avancés des événements sélectionnés sont remplacés.</small>
+                    {% if form.type_tarification.errors or form.montant.errors or form.copie_evenement.errors %}<p class="uc-erreur">{{ form.type_tarification.errors|striptags }} {{ form.montant.errors|striptags }} {{ form.copie_evenement.errors|striptags }}</p>{% endif %}
+                {% elif ligne.code == "visible_portail" %}
+                    <div class="ev-choix">{{ ligne.champ }}</div>
+                {% else %}
+                    {{ ligne.champ }}
+                    {% if ligne.champ.errors %}<p class="uc-erreur">{{ ligne.champ.errors|striptags }}</p>{% endif %}
+                {% endif %}
+            </div>
+            <span class="ev-discret ev-inchange">Inchangé</span>
+        </div>
+    {% endfor %}
+</div>

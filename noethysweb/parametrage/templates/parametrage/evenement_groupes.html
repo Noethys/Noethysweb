@@ -1,0 +1,10 @@
+<div class="form-group row co-app" id="div_id_groupes">
+    <div class="col-md-2 col-form-label" id="label_groupes">Groupes*</div>
+    <div class="col-md-10">
+        <div class="uc-choix ev-groupes" role="group" aria-labelledby="label_groupes">
+            {% for case in form.groupes %}<label>{{ case.tag }} {{ case.choice_label }}</label>{% endfor %}
+        </div>
+        {% if form.groupes.errors %}<p class="uc-erreur">{{ form.groupes.errors|striptags }}</p>{% endif %}
+        <small class="form-text text-muted">Un événement est créé pour chaque groupe coché.</small>
+    </div>
+</div>

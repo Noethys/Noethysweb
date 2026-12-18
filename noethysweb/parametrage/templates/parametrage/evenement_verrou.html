@@ -1,0 +1,3 @@
+{% if form.nbre_conso %}
+    <p class="co-app co-alertes ev-verrou"><i class="fa fa-lock margin-r-5" aria-hidden="true"></i>{{ form.nbre_conso }} consommation{{ form.nbre_conso|pluralize }} {{ form.nbre_conso|pluralize:"est,sont" }} rattachée{{ form.nbre_conso|pluralize }} à cet événement : la date, l'unité et le groupe ne sont plus modifiables.</p>
+{% endif %}

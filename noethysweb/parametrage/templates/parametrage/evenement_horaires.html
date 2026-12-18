@@ -1,0 +1,13 @@
+<div class="form-group row co-app">
+    <div class="col-md-2 col-form-label">Horaires</div>
+    <div class="col-md-10">
+        <div class="ev-ligne">
+            <label for="id_heure_debut">de</label> {{ form.heure_debut }}
+            <label for="id_heure_fin">à</label> {{ form.heure_fin }}
+            <span class="ev-discret" id="ev_duree" aria-live="polite"></span>
+        </div>
+        {% if form.heure_debut.errors or form.heure_fin.errors %}<p class="uc-erreur">{{ form.heure_debut.errors|striptags }} {{ form.heure_fin.errors|striptags }}</p>{% endif %}
+        <small class="form-text text-muted">Facultatifs. Ils sont repris dans les consommations et les statistiques.</small>
+    </div>
+</div>
+{% if not form.instance.pk %}<div class="co-app ev-apercu" id="ev_apercu" role="status" hidden></div>{% endif %}

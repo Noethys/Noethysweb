@@ -109,6 +109,7 @@ urlpatterns = [
     path('parametrage/activites/evenements/supprimer/<int:idactivite>/<int:pk>', activites_evenements.Supprimer.as_view(), name='activites_evenements_supprimer'),
     path('parametrage/activites/evenements/supprimer_plusieurs/<int:idactivite>/<str:listepk>', activites_evenements.Supprimer_plusieurs.as_view(), name='activites_evenements_supprimer_plusieurs'),
     path('parametrage/activites/evenements/modifier_plusieurs/<int:idactivite>/<str:listepk>', activites_evenements.Modifier_plusieurs.as_view(), name='activites_evenements_modifier_plusieurs'),
+    path('parametrage/activites/evenements/apercu/<int:idactivite>', secure_ajax(activites_evenements.Apercu), name='activites_evenements_apercu'),
     path('parametrage/activites/evenements/importer/<int:idactivite>', activites_evenements_import.View.as_view(), name='activites_evenements_importer'),
     path('parametrage/activites/evenements/importer/exemple/<int:idactivite>', activites_evenements_import.Exemple.as_view(), name='activites_evenements_importer_exemple'),
     path('parametrage/activites/evenements/importer/lire_fichier', secure_ajax(activites_evenements_import.Lire_fichier), name='ajax_activites_evenements_importer_lire'),

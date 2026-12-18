@@ -10,11 +10,11 @@ from django_select2.forms import ModelSelect2Widget
 from core.forms.base import FormulaireBase
 from crispy_forms.helper import FormHelper
 from crispy_forms.layout import Layout, Hidden, HTML, Fieldset, Div
-from crispy_forms.bootstrap import Field, InlineCheckboxes
+from crispy_forms.bootstrap import Field, InlineCheckboxes, StrictButton
 from core.utils.utils_commandes import Commandes
 from core.utils.utils_texte import Creation_tout_cocher
 from core.utils import utils_dates, utils_images
-from core.models import Unite, Groupe, Activite, Evenement, Tarif, JOURS_SEMAINE
+from core.models import Unite, Groupe, Activite, CategorieEvenement, Consommation, Evenement, Prestation, Tarif, JOURS_SEMAINE
 from core.widgets import DatePickerWidget, Crop_image
 
 
@@ -26,11 +26,30 @@ class Widget_copie_tarif_evenement(ModelSelect2Widget):
         return label
 
 
+CHOIX_TARIFICATION = [("GRATUIT", "Gratuit"), ("SIMPLE", "Montant unique"), ("AVANCE", "Tarifs avancés"), ("EXISTANT", "Copier un événement")]
+
+
+def Clean_places_tarification(form, places=True, tarif=True):
+    """ Contrôles communs à la saisie d'un événement et à la modification par lot """
+    data = form.cleaned_data
+    if places:
+        if data.get("type_nbre_places") != "OUI":
+            data["capacite_max"] = None
+        elif not data.get("capacite_max") and "capacite_max" not in form.errors:
+            form.add_error("capacite_max", "Vous devez saisir le nombre de places")
+    if tarif:
+        if data.get("type_tarification") != "SIMPLE":
+            data["montant"] = None
+        elif not data.get("montant") and "montant" not in form.errors:
+            form.add_error("montant", "Vous devez saisir un montant")
+        if data.get("type_tarification") == "EXISTANT" and not data.get("copie_evenement"):
+            form.add_error("copie_evenement", "Vous devez sélectionner l'événement dont les tarifs sont à copier")
+
+
 class Formulaire(FormulaireBase, ModelForm):
     # Date
-    mode_saisie = forms.TypedChoiceField(label="Mode de saisie", choices=[("UNIQUE", "Date unique"), ("MULTIDATES_SAISIE", "Dates multiples saisies dans le champ suivant"), ("MULTIDATES_CALENDRIER", "Dates multiples sélectionnées dans le calendrier suivant"),
-                                                                          ("MULTIDATES_PLANNING", "Dates multiples selon le planning suivant")], initial="UNIQUE", required=False, help_text="Sélectionnez le mode Dates multiples si vous souhaitez dupliquer cet évènement sur plusieurs dates.")
-    date = forms.DateField(label="Date", required=False, widget=DatePickerWidget(), help_text="Sélectionnez la date de l'évènement. Notez que l'application créera automatiquement une ouverture dans le calendrier des ouvertures lors de la création de cet événement.")
+    mode_saisie = forms.TypedChoiceField(label="Mode de saisie", choices=[("UNIQUE", "Une date"), ("MULTIDATES_CALENDRIER", "Plusieurs dates"), ("MULTIDATES_PLANNING", "Selon un planning"), ("MULTIDATES_SAISIE", "Saisie libre")], initial="UNIQUE", required=False)
+    date = forms.DateField(label="Date", required=False, widget=DatePickerWidget())
     multidates_saisie = forms.CharField(label="Dates", required=False, help_text="Saisissez les dates souhaitées séparées par des virgules ou des points-virgules. Exemple : 15/12/2023;16/12/2023;17/12/2023")
     multidates_calendrier = forms.CharField(label="Dates", required=False, widget=DatePickerWidget(attrs={"multidate": True, "affichage_inline": True}), help_text="Cochez les dates souhaitées dans le calendrier.")
     multidates_planning = forms.CharField(label="Dates", required=False)
@@ -46,31 +65,24 @@ class Formulaire(FormulaireBase, ModelForm):
 
     # Généralités
     unite = forms.ModelChoiceField(label="Unité", queryset=Unite.objects.none(), required=True, help_text="Sélectionnez obligatoirement l'unité de consommation de type 'Evénementiel' associée à cet événement.")
-    groupe = forms.ModelChoiceField(label="Groupe", queryset=Groupe.objects.none(), required=True, help_text="Sélectionnez obligatoirement le groupe associé à cet événement. Exemples : 10-14 ans, Les séniors, Groupe unique...")
-    description = forms.CharField(label="Description", widget=forms.Textarea(attrs={'rows': 2}), required=False, help_text="""<i class='fa fa-exclamation-triangle'></i> 
-                                    Cette description sera visible pour les familles sur le portail. C'est ici que vous pouvez par exemple indiquer les horaires de l'évènement
-                                    ou le matériel à apporter. Exemples : RDV à 10h au port, n'oubliez pas vos casquettes...""")
+    groupe = forms.ModelChoiceField(label="Groupe", queryset=Groupe.objects.none(), required=False)
+    groupes = forms.ModelMultipleChoiceField(label="Groupes", queryset=Groupe.objects.none(), required=False, widget=forms.CheckboxSelectMultiple())
+    description = forms.CharField(label="Description", max_length=400, widget=forms.Textarea(attrs={'rows': 3}), required=False,
+                                  help_text="Visible par les familles sur le portail. Exemple : RDV à 10h au port, n'oubliez pas vos casquettes...")
 
     # Heures
-    heure_debut = forms.TimeField(label="Heure de début", required=False, widget=forms.TimeInput(attrs={'type': 'time'}), help_text="Il est possible de renseigner ici une heure de début par défaut. Utile pour des statistiques par exemple.")
-    heure_fin = forms.TimeField(label="Heure de fin", required=False, widget=forms.TimeInput(attrs={'type': 'time'}), help_text="Il est possible de renseigner ici une heure de fin par défaut. Utile pour des statistiques par exemple.")
+    heure_debut = forms.TimeField(label="Heure de début", required=False, widget=forms.TimeInput(attrs={'type': 'time', 'class': 'form-control'}))
+    heure_fin = forms.TimeField(label="Heure de fin", required=False, widget=forms.TimeInput(attrs={'type': 'time', 'class': 'form-control'}))
 
     # Nombre max d'inscrits
-    choix_nbre_places = [("NON", "Sans limitation du nombre de places"), ("OUI", "Avec limitation du nombre de places")]
-    type_nbre_places = forms.TypedChoiceField(label="Places", choices=choix_nbre_places, initial="NON", required=False, help_text="""Il est possible de définir ici une
-                                                capacité d'accueil maximale uniquement pour cet événement.""")
-    capacite_max = forms.IntegerField(label="Nombre de places*", initial=0, min_value=0, required=False, help_text="Saisissez le nombre maximal de places disponibles pour cet événement.")
+    choix_nbre_places = [("NON", "Illimitées"), ("OUI", "Limitées")]
+    type_nbre_places = forms.TypedChoiceField(label="Places", choices=choix_nbre_places, initial="NON", required=False)
+    capacite_max = forms.IntegerField(label="Nombre de places", min_value=1, required=False, widget=forms.NumberInput(attrs={"class": "form-control", "min": 1}))
 
     # Tarification
-    choix_tarification = [
-        ("GRATUIT", "Gratuit"),
-        ("SIMPLE", "Tarif simple"),
-        ("AVANCE", "Tarification avancée"),
-        ("EXISTANT", "Copie des tarifs d'un événement existant")
-    ]
-    texte_aide = "Pour créer, modifier ou supprimer des tarifs avancés, sélectionnez 'Tarification avancée', cliquez sur Enregistrer puis cliquez sur le bouton <i class='fa fa-gear'></i> sur la ligne de l'événement dans la liste des événements."
-    type_tarification = forms.TypedChoiceField(label="Tarification", choices=choix_tarification, initial="GRATUIT", required=False, help_text=texte_aide)
-    copie_evenement = forms.ModelChoiceField(label="Evénement", widget=Widget_copie_tarif_evenement({"lang": "fr", "data-width": "100%", "data-minimum-input-length": 0}), queryset=Evenement.objects.none(), required=False, help_text="Sélectionnez l'événement existant dont les tarifs doivent être copiés sur ce nouvel événement.")
+    type_tarification = forms.TypedChoiceField(label="Tarif", choices=CHOIX_TARIFICATION, initial="GRATUIT", required=False)
+    montant = forms.DecimalField(label="Montant", max_digits=10, decimal_places=2, min_value=0, required=False, widget=forms.NumberInput(attrs={"class": "form-control", "step": "0.01", "min": 0}))
+    copie_evenement = forms.ModelChoiceField(label="Événement à copier", widget=Widget_copie_tarif_evenement({"lang": "fr", "data-width": "100%", "data-minimum-input-length": 0}), queryset=Evenement.objects.none(), required=False)
 
     # Image
     cropper_data = forms.CharField(widget=forms.HiddenInput(), required=False)
@@ -83,12 +95,11 @@ class Formulaire(FormulaireBase, ModelForm):
             "image": Crop_image(attrs={"largeur_min": 400, "hauteur_min": 100, "ratio": "400/100"}),
         }
         help_texts = {
-            "nom": "Saisissez un nom pour cet événement. Exemple : Patinoire, sortie familiale au zoo, Soirée karaoké, Atelier découverte de l'informatique...",
-            "equiv_heures": "Saisissez l'équivalence en heures (utile uniquement pour l'état global et l'état nominatif). Format : HH:MM.",
-            "image": "Vous pouvez sélectionner une image à appliquer sur l'arrière-plan de la case de l'évènement dans la grille des consommations. L'image sera convertie en niveaux de gris à l'affichage.",
-            "categorie": "Vous pouvez associer ici une catégorie d'événements afin que cet événement hérite de ses caractéristiques.",
-            "visible_portail": "Décochez cette case si vous souhaitez que les usagers ne puissent pas voir cet événement sur le planning des réservations du portail.",
-            "montant": "Saisissez le montant de la prestation qui sera facturée pour cet événement.",
+            "nom": "Exemples : Patinoire, Sortie familiale au zoo, Soirée karaoké...",
+            "categorie": "L'événement utilise l'image, les questions et les limites de réservation de sa catégorie.",
+            "equiv_heures": "Utilisée uniquement dans l'état global et l'état nominatif.",
+            "image": "Affichée en niveaux de gris sur la case de l'événement dans la grille des consommations.",
+            "visible_portail": "Décochez cette case pour masquer l'événement sur le planning des familles.",
         }
 
     def __init__(self, *args, **kwargs):
@@ -109,171 +120,168 @@ class Formulaire(FormulaireBase, ModelForm):
         else:
             activite = self.instance.activite
 
-        # Si modification
-        if self.instance.pk:
-            self.fields["date"].disabled = True
-            self.fields["unite"].disabled = True
-            self.fields["groupe"].disabled = True
+        self.idactivite = activite.pk
+        self.nbre_tarifs = Tarif.objects.filter(evenement=self.instance).count() if self.instance.pk else 0
+        self.evenements = []
+
+        # Date, unité et groupe : modifiables tant qu'il n'y a pas de consommation
+        self.nbre_conso = Consommation.objects.filter(evenement=self.instance).count() if self.instance.pk else 0
+        if self.nbre_conso:
+            for champ in ("date", "unite", "groupe"):
+                self.fields[champ].disabled = True
 
         # Unité de consommation
         self.fields['unite'].queryset = Unite.objects.filter(activite=activite, type="Evenement").order_by("ordre")
-        if not self.instance.pk and len(self.fields['unite'].queryset) == 1:
-            # S'il n'y a qu'une seule unité de conso événementielle, on la sélectionne par défaut
-            self.fields['unite'].initial = self.fields['unite'].queryset.first()
+        unites = list(self.fields['unite'].queryset)
+        if not self.instance.pk and len(unites) == 1:
+            self.fields['unite'].initial = unites[0]
 
-        # Groupe
-        self.fields['groupe'].queryset = Groupe.objects.filter(activite=activite).order_by("ordre")
-        if not self.instance.pk and len(self.fields['groupe'].queryset) == 1:
-            # S'il n'y a qu'un groupe, on le sélectionne par défaut
-            self.fields['groupe'].initial = self.fields['groupe'].queryset.first()
+        # Groupes
+        groupes = Groupe.objects.filter(activite=activite).order_by("ordre")
+        self.fields['groupe'].queryset = groupes
+        self.fields['groupes'].queryset = groupes
+        if self.instance.pk:
+            self.fields['groupe'].required = True
+        elif len(groupes) == 1:
+            self.fields['groupes'].initial = [groupes[0].pk]
+
+        # Catégories de l'activité
+        self.fields["categorie"].queryset = CategorieEvenement.objects.filter(activite=activite).order_by("nom")
+        self.fields["categorie"].empty_label = "Aucune"
 
         # Jours
         self.fields["multidates_planning_jours_scolaires"].initial = [0, 1, 2, 3, 4]
         self.fields["multidates_planning_jours_vacances"].initial = [0, 1, 2, 3, 4]
 
-        # Places max
+        # Places et tarification
         if self.instance.pk and self.instance.capacite_max:
             self.fields['type_nbre_places'].initial = "OUI"
-
-        # Tarification
-        if self.instance.pk:
-            if self.instance.montant:
-                self.fields['type_tarification'].initial = "SIMPLE"
-            else:
-                liste_tarifs = Tarif.objects.filter(evenement=self.instance)
-                if len(liste_tarifs):
-                    self.fields['type_tarification'].initial = "AVANCE"
-                    self.fields['type_tarification'].disabled = True
-
-        # Sélectionne les tarifs existants
+        if self.nbre_tarifs:
+            self.fields['type_tarification'].initial = "AVANCE"
+        elif self.instance.pk and self.instance.montant:
+            self.fields['type_tarification'].initial = "SIMPLE"
+        if not self.instance.montant:
+            self.initial["montant"] = None
         self.fields["copie_evenement"].queryset = Evenement.objects.filter(activite=activite).exclude(pk=self.instance.pk).order_by("-date")
 
         # Affichage
+        planning = Div(
+            Field("multidates_planning", type="hidden"),
+            Field("multidates_planning_date_debut"),
+            Field("multidates_planning_date_fin"),
+            InlineCheckboxes("multidates_planning_jours_scolaires"),
+            InlineCheckboxes("multidates_planning_jours_vacances"),
+            Field("multidates_planning_frequence_type"),
+            Field("multidates_planning_inclure_feries"),
+            id="div_id_multidates_planning",
+        )
+        dates = [Field("date")]
+        if not self.instance.pk:
+            dates = [HTML("{% include 'parametrage/evenement_mode_dates.html' %}"), Field("date"), Field("multidates_calendrier"), planning, Field("multidates_saisie")]
         self.helper.layout = Layout(
-            Commandes(annuler_url="{{ view.get_success_url }}"),
+            Commandes(annuler_url="{{ view.get_success_url }}", commandes_principales=[
+                StrictButton("<i class='fa fa-euro margin-r-5'></i>Enregistrer et saisir les tarifs", name="SaveAndTarifs", type="submit", css_class="btn-primary", css_id="bouton_tarifs", hidden=True)]),
             Hidden('activite', value=activite.idactivite),
             Field("cropper_data"),
-            Fieldset("Généralités",
+            Fieldset("Événement",
+                HTML("{% include 'parametrage/evenement_verrou.html' %}"),
                 Field("nom"),
-                Field("unite"),
-                Field("groupe"),
+                Field("categorie"),
+                Field("unite", type="hidden") if not self.instance.pk and len(unites) == 1 else Field("unite"),
+                Field("groupe") if self.instance.pk else HTML("{% include 'parametrage/evenement_groupes.html' %}"),
             ),
-            Fieldset("Date",
-                Field("mode_saisie", type="hidden" if kwargs.get("instance", None) else None),
-                Field("date"),
-                Field("multidates_saisie", type="hidden" if kwargs.get("instance", None) else None),
-                Field("multidates_calendrier", type="hidden" if kwargs.get("instance", None) else None),
-                Div(
-                    Field("multidates_planning", type="hidden"),
-                    Field("multidates_planning_date_debut"),
-                    Field("multidates_planning_date_fin"),
-                    Field("multidates_planning_inclure_feries"),
-                    InlineCheckboxes("multidates_planning_jours_scolaires"),
-                    InlineCheckboxes("multidates_planning_jours_vacances"),
-                    Field("multidates_planning_frequence_type"),
-                    id="div_id_multidates_planning",
-                )
+            Fieldset("Dates et horaires", Div(*dates, css_class="" if self.instance.pk else "ev-sans-label"), HTML("{% include 'parametrage/evenement_horaires.html' %}")),
+            Fieldset("Places et tarif", HTML("{% include 'parametrage/evenement_places_tarif.html' %}")),
+            Fieldset("Portail famille",
+                Field("visible_portail"),
+                Field("description"),
             ),
             Fieldset("Options",
-                Field("description"),
-                Field("categorie"),
-                Field("heure_debut"),
-                Field("heure_fin"),
                 Field("equiv_heures"),
-                Field("visible_portail"),
-            ),
-            Fieldset("Limitation du nombre de places",
-                Field("type_nbre_places"),
-                Field("capacite_max"),
-            ),
-            Fieldset("Tarification",
-                Field("type_tarification"),
-                Field("montant"),
-                Field("copie_evenement"),
-            ),
-            Fieldset("Image d'arrière-plan",
                 Field("image"),
             ),
-            HTML(EXTRA_SCRIPT),
         )
 
+    def Get_dates(self):
+        """ Dates demandées selon le mode de saisie. Les erreurs sont ajoutées aux champs concernés """
+        data, mode = self.cleaned_data, self.cleaned_data.get("mode_saisie") or "UNIQUE"
+
+        if self.instance.pk or mode == "UNIQUE":
+            if not data.get("date") and "date" not in self.errors:
+                self.add_error("date", "Vous devez sélectionner une date")
+            return [data["date"]] if data.get("date") else []
+
+        if mode in ("MULTIDATES_SAISIE", "MULTIDATES_CALENDRIER"):
+            champ = mode.lower()
+            convertir = utils_dates.ConvertDateFRtoDate if mode == "MULTIDATES_SAISIE" else utils_dates.ConvertDateENGtoDate
+            textes = [texte.strip() for texte in re.split("[;,]", data.get(champ) or "") if texte.strip()]
+            dates = [convertir(texte) for texte in textes]
+            erreurs = ["La date '%s' semble erronée" % texte for texte, date in zip(textes, dates) if not date]
+            if not textes:
+                erreurs = ["Vous devez indiquer au moins une date"]
+            if erreurs:
+                self.add_error(champ, erreurs)
+            return sorted({date for date in dates if date})
+
+        # Planning
+        prefixe = "multidates_planning_"
+        debut, fin = data.get(prefixe + "date_debut"), data.get(prefixe + "date_fin")
+        if not debut:
+            self.add_error(prefixe + "date_debut", "Vous devez sélectionner une date de début")
+        if not fin:
+            self.add_error(prefixe + "date_fin", "Vous devez sélectionner une date de fin")
+        if not debut or not fin:
+            return []
+        if debut > fin:
+            self.add_error(prefixe + "date_fin", "La date de fin doit être supérieure à la date de début")
+            return []
+        if not data.get(prefixe + "jours_scolaires") and not data.get(prefixe + "jours_vacances"):
+            self.add_error(prefixe + "jours_scolaires", "Vous devez cocher au moins un jour scolaire ou un jour de vacances")
+            return []
+        dates = utils_dates.Calcule_dates_planning(date_debut=debut, date_fin=fin, inclure_feries=data.get(prefixe + "inclure_feries"),
+                                                   jours_scolaires=data.get(prefixe + "jours_scolaires"), jours_vacances=data.get(prefixe + "jours_vacances"),
+                                                   frequence_type=data.get(prefixe + "frequence_type") or 1)
+        if not dates:
+            self.add_error(prefixe + "date_debut", "Aucune date n'a été trouvée dans ce planning")
+        return dates
+
+    def Get_evenements(self, dates):
+        """ Evénements à créer : [(date, groupe, doublon)]. Un doublon a les mêmes date, groupe, unité et nom """
+        groupes = list(self.cleaned_data.get("groupes") or [])
+        nom = (self.cleaned_data.get("nom") or "").strip().lower()
+        existants = {(date, groupe) for date, groupe, texte in Evenement.objects.filter(activite=self.idactivite, unite=self.cleaned_data.get("unite"), date__in=dates)
+                     .values_list("date", "groupe_id", "nom") if nom and texte.strip().lower() == nom}
+        return [(date, groupe, (date, groupe.pk) in existants) for date in dates for groupe in groupes]
+
     def clean(self):
-        # Nbre de places
-        if self.cleaned_data["type_nbre_places"] == "OUI" and self.cleaned_data["capacite_max"] == 0:
-            self.add_error('capacite_max', "Vous devez saisir une capacité maximale")
-            return
+        data = self.cleaned_data
 
-        # Tarification
-        if self.cleaned_data["type_tarification"] == "SIMPLE" and self.cleaned_data["montant"] in (None, 0.0):
-                self.add_error('montant', "Vous devez saisir un montant")
-                return
+        # Dates et groupes
+        dates = self.Get_dates()
+        if dates:
+            data["date"] = dates[0]
+        if not self.instance.pk:
+            if not data.get("groupes") and "groupes" not in self.errors:
+                self.add_error("groupes", "Vous devez cocher au moins un groupe")
+            self.evenements = self.Get_evenements(dates)
+            a_creer = [(date, groupe) for date, groupe, doublon in self.evenements if not doublon]
+            if a_creer:
+                data["date"], data["groupe"] = a_creer[0]
+            elif self.evenements:
+                self.add_error("nom", "Cet événement existe déjà pour toutes les dates et tous les groupes sélectionnés")
 
-        if self.cleaned_data["type_tarification"] in ("GRATUIT", "AVANCE"):
-            self.cleaned_data["montant"] = None
+        # Horaires
+        if data.get("heure_debut") and data.get("heure_fin") and data["heure_debut"] >= data["heure_fin"]:
+            self.add_error("heure_fin", "L'heure de fin doit être supérieure à l'heure de début")
 
-        if self.cleaned_data["type_tarification"] == "EXISTANT" and not self.cleaned_data["copie_evenement"]:
-                self.add_error('copie_evenement', "Vous devez sélectionner un événement existant dont les tarifs sont à dupliquer")
-                return
-
-        # Mode de saisie
-        if self.cleaned_data["mode_saisie"] == "UNIQUE" and not self.cleaned_data["date"]:
-            self.add_error("date", "Vous devez saisir une date pour cet évènement")
-            return
-
-        if self.cleaned_data["mode_saisie"] == "MULTIDATES_SAISIE":
-            if not self.cleaned_data["multidates_saisie"]:
-                self.add_error("multidates_saisie", "Vous devez saisir au mois une date pour cet évènement")
-            liste_dates = []
-            for datefr in re.split(';|,', self.cleaned_data["multidates_saisie"]):
-                date = utils_dates.ConvertDateFRtoDate(datefr.strip())
-                if date:
-                    liste_dates.append(date)
-                else:
-                    self.add_error("multidates_saisie", "La date '%s' semble erronée" % datefr)
-            self.cleaned_data["date"] = liste_dates[0]
-
-        if self.cleaned_data["mode_saisie"] == "MULTIDATES_CALENDRIER":
-            if not self.cleaned_data["multidates_calendrier"]:
-                self.add_error("multidates_calendrier", "Vous devez saisir au mois une date pour cet évènement")
-            liste_dates = []
-            for dateeng in re.split(';|,', self.cleaned_data["multidates_calendrier"]):
-                date = utils_dates.ConvertDateENGtoDate(dateeng)
-                if date:
-                    liste_dates.append(date)
-                else:
-                    self.add_error("multidates_calendrier", "La date '%s' semble erronée" % dateeng)
-            self.cleaned_data["date"] = liste_dates[0]
-
-        if self.cleaned_data["mode_saisie"] == "MULTIDATES_PLANNING":
-            if not self.cleaned_data["multidates_planning_date_debut"]:
-                self.add_error("multidates_planning_date_debut", "Vous devez sélectionner une date de début")
-                return
-            if not self.cleaned_data["multidates_planning_date_fin"]:
-                self.add_error("multidates_planning_date_fin", "Vous devez sélectionner une date de fin")
-                return
-            if self.cleaned_data["multidates_planning_date_debut"] > self.cleaned_data["multidates_planning_date_fin"]:
-                self.add_error("multidates_planning_date_fin", "La date de fin doit être supérieure à la date de début")
-                return
-            if not self.cleaned_data["multidates_planning_jours_scolaires"] and not self.cleaned_data["multidates_planning_jours_vacances"]:
-                self.add_error("multidates_planning_jours_scolaires", "Vous devez cocher au moins un jour scolaire ou un jour de vacances")
-                return
-
-            liste_dates = utils_dates.Calcule_dates_planning(date_debut=self.cleaned_data["multidates_planning_date_debut"],
-                                               date_fin=self.cleaned_data["multidates_planning_date_fin"],
-                                               inclure_feries=self.cleaned_data["multidates_planning_inclure_feries"],
-                                               jours_scolaires=self.cleaned_data["multidates_planning_jours_scolaires"],
-                                               jours_vacances=self.cleaned_data["multidates_planning_jours_vacances"],
-                                               frequence_type=self.cleaned_data["multidates_planning_frequence_type"])
-            if not liste_dates:
-                self.add_error("multidates_planning_date_debut","Aucune date n'a été trouvée dans ce planning")
-                return
-
-            self.cleaned_data["date"] = liste_dates[0]
-            self.cleaned_data["multidates_planning"] = liste_dates
-
-        return self.cleaned_data
+        Clean_places_tarification(self)
+        if self.nbre_tarifs and data.get("type_tarification") != "AVANCE" and Prestation.objects.filter(tarif__evenement=self.instance).exists():
+            self.add_error("type_tarification", "Les tarifs avancés de cet événement ont déjà servi à créer des prestations : ils ne peuvent pas être remplacés")
+        return data
 
     def save(self):
+        # Django ignore un montant vide absent de la requête, car ce champ a une valeur par défaut
+        self.instance.montant = self.cleaned_data["montant"]
         form = super(Formulaire, self).save()
         cropper_data = self.cleaned_data.get("cropper_data")
         if cropper_data:
@@ -281,259 +289,66 @@ class Formulaire(FormulaireBase, ModelForm):
         return form
 
 
-EXTRA_SCRIPT = """
-<style>
-    #div_id_multidates_planning_jours_scolaires label {
-        text-align: right;
-    }
-    #div_id_multidates_planning_jours_vacances label {
-        text-align: right;
-    }
-</style>
-
-<script>
-
-// type_nbre_places
-function On_change_type_nbre_places() {
-    $('#div_id_capacite_max').hide();
-    if($(this).val() == 'OUI') {
-        $('#div_id_capacite_max').show();
-    }
-}
-$(document).ready(function() {
-    $('#id_type_nbre_places').change(On_change_type_nbre_places);
-    On_change_type_nbre_places.call($('#id_type_nbre_places').get(0));
-});
-
-// type_tarification
-function On_change_type_tarification() {
-    $('#div_id_montant').hide();
-    $('#div_id_copie_evenement').hide();
-    if($(this).val() == 'SIMPLE') {
-        $('#div_id_montant').show();
-    }
-    if($(this).val() == 'EXISTANT') {
-        $('#div_id_copie_evenement').show();
-    }
-}
-$(document).ready(function() {
-    $('#id_type_tarification').change(On_change_type_tarification);
-    On_change_type_tarification.call($('#id_type_tarification').get(0));
-});
-
-// Mode de saisie date
-function On_change_mode_saisie() {
-    $('#div_id_date').hide();
-    $('#div_id_multidates_saisie').hide();
-    $('#div_id_multidates_calendrier').hide();
-    $('#div_id_multidates_planning').hide();
-    if ($(this).val() == "UNIQUE") {
-        $('#div_id_date').show();
-    }
-    if ($(this).val() == "MULTIDATES_SAISIE") {
-        $('#div_id_multidates_saisie').show();
-    }
-    if ($(this).val() == "MULTIDATES_CALENDRIER") {
-        $('#div_id_multidates_calendrier').show();
-    }
-    if ($(this).val() == "MULTIDATES_PLANNING") {
-        $('#div_id_multidates_planning').show();
-    }
-}
-$(document).ready(function() {
-    $('#id_mode_saisie').change(On_change_mode_saisie);
-    On_change_mode_saisie.call($('#id_mode_saisie').get(0));
-});
-
-</script>
-"""
 
 
 class Formulaire_modifier_plusieurs(FormulaireBase, forms.Form):
-    modifier_description = forms.BooleanField(label="Modifier la description", required=False)
-    description = forms.CharField(label="Description", widget=forms.Textarea(attrs={'rows': 2}), required=False, help_text="""<i class='fa fa-exclamation-triangle'></i> 
-                                    Cette description sera visible pour les familles sur le portail. C'est ici que vous pouvez par exemple indiquer les horaires de l'évènement
-                                    ou le matériel à apporter. Exemples : RDV à 10h au port, n'oubliez pas vos casquettes...""")
+    """ Chaque champ n'est appliqué que si la case 'modifier_xxx' associée est cochée """
+    description = forms.CharField(label="Description", max_length=400, widget=forms.Textarea(attrs={'rows': 2, "class": "form-control"}), required=False)
+    categorie = forms.ModelChoiceField(label="Catégorie", queryset=CategorieEvenement.objects.none(), required=False, empty_label="Aucune", widget=forms.Select(attrs={"class": "form-control"}))
+    heure_debut = forms.TimeField(label="Heure de début", required=False, widget=forms.TimeInput(attrs={'type': 'time', "class": "form-control"}))
+    heure_fin = forms.TimeField(label="Heure de fin", required=False, widget=forms.TimeInput(attrs={'type': 'time', "class": "form-control"}))
+    visible_portail = forms.TypedChoiceField(label="Portail famille", choices=[("OUI", "Visible"), ("NON", "Masqué")], initial="OUI", required=False)
+    type_nbre_places = forms.TypedChoiceField(label="Places", choices=[("NON", "Illimitées"), ("OUI", "Limitées")], initial="NON", required=False)
+    capacite_max = forms.IntegerField(label="Nombre de places", min_value=1, required=False, widget=forms.NumberInput(attrs={"class": "form-control", "min": 1}))
+    type_tarification = forms.TypedChoiceField(label="Tarif", choices=[choix for choix in CHOIX_TARIFICATION if choix[0] != "AVANCE"], initial="GRATUIT", required=False)
+    montant = forms.DecimalField(label="Montant", max_digits=10, decimal_places=2, min_value=0, required=False, widget=forms.NumberInput(attrs={"class": "form-control", "step": "0.01", "min": 0}))
+    copie_evenement = forms.ModelChoiceField(label="Événement à copier", widget=Widget_copie_tarif_evenement({"lang": "fr", "data-width": "100%", "data-minimum-input-length": 0}), queryset=Evenement.objects.none(), required=False)
+    image = forms.ImageField(label="Image", required=False, widget=Crop_image(attrs={"largeur_min": 400, "hauteur_min": 100, "ratio": "400/100"}))
+    cropper_data = forms.CharField(widget=forms.HiddenInput(), required=False)
 
-    modifier_heure_debut = forms.BooleanField(label="Modifier l'heure de début", required=False)
-    heure_debut = forms.TimeField(label="Heure de début", required=False, widget=forms.TimeInput(attrs={'type': 'time'}), help_text="Il est possible de renseigner ici une heure de début par défaut. Utile pour des statistiques par exemple.")
-    modifier_heure_fin = forms.BooleanField(label="Modifier l'heure de fin", required=False)
-    heure_fin = forms.TimeField(label="Heure de fin", required=False, widget=forms.TimeInput(attrs={'type': 'time'}), help_text="Il est possible de renseigner ici une heure de fin par défaut. Utile pour des statistiques par exemple.")
-
-    modifier_nbre_places = forms.BooleanField(label="Modifier le nombre de places", required=False)
-    choix_nbre_places = [("NON", "Sans limitation du nombre de places"), ("OUI", "Avec limitation du nombre de places")]
-    type_nbre_places = forms.TypedChoiceField(label="Places", choices=choix_nbre_places, initial="NON", required=False, help_text="""Il est possible de définir ici une
-                                                capacité d'accueil maximale uniquement pour cet événement.""")
-    capacite_max = forms.IntegerField(label="Nombre de places*", initial=0, min_value=0, required=False)
-
-    # Tarification
-    modifier_tarification = forms.BooleanField(label="Modifier la tarification", required=False)
-    choix_tarification = [
-        ("GRATUIT", "Gratuit"),
-        ("SIMPLE", "Tarif simple"),
-        ("AVANCE", "Tarification avancée"),
-        ("EXISTANT", "Copie des tarifs d'un événement existant")
-    ]
-    texte_aide = "Pour créer, modifier ou supprimer des tarifs avancés, sélectionnez 'Tarification avancée', cliquez sur Enregistrer puis cliquez sur le bouton <i class='fa fa-gear'></i> sur la ligne de l'événement dans la liste des événements."
-    type_tarification = forms.TypedChoiceField(label="Tarification", choices=choix_tarification, initial="GRATUIT", required=False, help_text=texte_aide)
-    copie_evenement = forms.ModelChoiceField(label="Evénement", widget=Widget_copie_tarif_evenement({"lang": "fr", "data-width": "100%", "data-minimum-input-length": 0}), queryset=Evenement.objects.none(), required=False)
-    montant = forms.DecimalField(label="Montant", max_digits=6, decimal_places=2, initial=0.0, required=False)
+    LIGNES = [("categorie", "Catégorie"), ("heure_debut", "Heure de début"), ("heure_fin", "Heure de fin"), ("places", "Places"), ("tarif", "Tarif"), ("visible_portail", "Portail famille"), ("description", "Description"), ("image", "Image")]
 
     def __init__(self, *args, **kwargs):
         idactivite = kwargs.pop("idactivite")
         super(Formulaire_modifier_plusieurs, self).__init__(*args, **kwargs)
+        for code, label in self.LIGNES:
+            self.fields["modifier_%s" % code] = forms.BooleanField(label=label, required=False)
+        self.fields["categorie"].queryset = CategorieEvenement.objects.filter(activite=idactivite).order_by("nom")
+        self.fields["copie_evenement"].queryset = Evenement.objects.filter(activite=idactivite).order_by("-date")
         self.helper = FormHelper()
         self.helper.form_id = 'activites_evenements_form_modifier_plusieurs'
         self.helper.form_method = 'post'
-        self.helper.use_custom_control = False
-
-        self.helper.form_class = 'form-horizontal'
-        self.helper.label_class = 'col-md-2'
-        self.helper.field_class = 'col-md-10'
-
-        # Définit l'activité associée
-        activite = Activite.objects.get(pk=idactivite)
-
-        # Sélectionne les tarifs existants
-        self.fields["copie_evenement"].queryset = Evenement.objects.filter(activite=activite).order_by("-date")
-
-        # Affichage
         self.helper.layout = Layout(
             Commandes(annuler_url="{{ view.get_success_url }}", ajouter=False),
-            Field("modifier_description"),
-            Field("description"),
-            Field("modifier_heure_debut"),
-            Field("heure_debut"),
-            Field("modifier_heure_fin"),
-            Field("heure_fin"),
-            Field("modifier_nbre_places"),
-            Field("type_nbre_places"),
-            Field("capacite_max"),
-            Field("modifier_tarification"),
-            Field("type_tarification"),
-            Field("montant"),
-            Field("copie_evenement"),
-            HTML(EXTRA_SCRIPT_MODIFIER_PLUSIEURS),
+            Field("cropper_data"),
+            HTML("{% include 'parametrage/evenement_lot.html' %}"),
         )
 
+    def Get_lignes(self):
+        return [{"code": code, "case": self["modifier_%s" % code], "champ": self[code] if code in self.fields else None} for code, label in self.LIGNES]
+
     def clean(self):
-        # Nbre de places
-        if self.cleaned_data["modifier_nbre_places"]:
-            if self.cleaned_data["type_nbre_places"] == "OUI" and self.cleaned_data["capacite_max"] == 0:
-                self.add_error('capacite_max', "Vous devez saisir une capacité maximale")
-                return
-
-        # Tarification
-        if self.cleaned_data["modifier_tarification"]:
-            if self.cleaned_data["type_tarification"] == "SIMPLE" and self.cleaned_data["montant"] in (None, 0.0):
-                    self.add_error('montant', "Vous devez saisir un montant")
-                    return
-
-            if self.cleaned_data["type_tarification"] in ("GRATUIT", "AVANCE"):
-                self.cleaned_data["montant"] = None
-
-            if self.cleaned_data["type_tarification"] == "EXISTANT" and not self.cleaned_data["copie_evenement"]:
-                    self.add_error('copie_evenement', "Vous devez sélectionner un événement existant dont les tarifs sont à dupliquer")
-                    return
-
-        return self.cleaned_data
+        data = self.cleaned_data
+        if not any(data.get("modifier_%s" % code) for code, label in self.LIGNES):
+            raise forms.ValidationError("Cochez au moins un élément à modifier")
+        if data.get("modifier_image") and not data.get("image") and "image" not in self.errors:
+            self.add_error("image", "Vous devez sélectionner une image")
+        if data.get("modifier_heure_debut") and data.get("modifier_heure_fin") and data.get("heure_debut") and data.get("heure_fin") and data["heure_debut"] >= data["heure_fin"]:
+            self.add_error("heure_fin", "L'heure de fin doit être supérieure à l'heure de début")
+        Clean_places_tarification(self, places=data.get("modifier_places"), tarif=data.get("modifier_tarif"))
+        return data
 
 
-EXTRA_SCRIPT_MODIFIER_PLUSIEURS = """
-<script>
+class Formulaire_suppression(forms.Form):
+    supprimer_ouvertures = forms.BooleanField(required=False, initial=True, help_text="Aucun autre événement ni aucune consommation ne les utilise.")
 
-// Description
-function On_change_description() {
-    $('#div_id_description').hide();
-    if ($(this).prop("checked")) {
-        $('#div_id_description').show();
-    }
-}
-$(document).ready(function() {
-    $('#id_modifier_description').change(On_change_description);
-    On_change_description.call($('#id_modifier_description').get(0));
-});
-
-// Heure de début
-function On_change_heure_debut() {
-    $('#div_id_heure_debut').hide();
-    if ($(this).prop("checked")) {
-        $('#div_id_heure_debut').show();
-    }
-}
-$(document).ready(function() {
-    $('#id_modifier_heure_debut').change(On_change_heure_debut);
-    On_change_heure_debut.call($('#id_modifier_heure_debut').get(0));
-});
-
-// Heure de fin
-function On_change_heure_fin() {
-    $('#div_id_heure_fin').hide();
-    if ($(this).prop("checked")) {
-        $('#div_id_heure_fin').show();
-    }
-}
-$(document).ready(function() {
-    $('#id_modifier_heure_fin').change(On_change_heure_fin);
-    On_change_heure_fin.call($('#id_modifier_heure_fin').get(0));
-});
-
-// Nombre de places
-function On_change_nbre_places() {
-    $('#div_id_type_nbre_places').hide();
-    $('#div_id_capacite_max').hide();
-    if ($(this).prop("checked")) {
-        $('#div_id_type_nbre_places').show();
-        On_change_type_nbre_places.call($('#id_type_nbre_places').get(0));
-    }
-}
-$(document).ready(function() {
-    $('#id_modifier_nbre_places').change(On_change_nbre_places);
-    On_change_nbre_places.call($('#id_modifier_nbre_places').get(0));
-});
-
-// type_nbre_places
-function On_change_type_nbre_places() {
-    $('#div_id_capacite_max').hide();
-    if($(this).val() == 'OUI') {
-        $('#div_id_capacite_max').show();
-    }
-}
-$(document).ready(function() {
-    $('#id_type_nbre_places').change(On_change_type_nbre_places);
-    On_change_type_nbre_places.call($('#id_type_nbre_places').get(0));
-});
-
-// Tarification
-function On_change_tarification() {
-    $('#div_id_type_tarification').hide();
-    $('#div_id_montant').hide();
-    $('#div_id_copie_evenement').hide();
-    if ($(this).prop("checked")) {
-        $('#div_id_type_tarification').show();
-        On_change_type_tarification.call($('#id_type_tarification').get(0));
-    }
-}
-$(document).ready(function() {
-    $('#id_modifier_tarification').change(On_change_tarification);
-    On_change_tarification.call($('#id_modifier_tarification').get(0));
-});
-
-// type_tarification
-function On_change_type_tarification() {
-    $('#div_id_montant').hide();
-    $('#div_id_copie_evenement').hide();
-    if($(this).val() == 'SIMPLE') {
-        $('#div_id_montant').show();
-    }
-    if($(this).val() == 'EXISTANT') {
-        $('#div_id_copie_evenement').show();
-    }
-}
-$(document).ready(function() {
-    $('#id_type_tarification').change(On_change_type_tarification);
-    On_change_type_tarification.call($('#id_type_tarification').get(0));
-});
-
-</script>
-"""
+    def __init__(self, *args, **kwargs):
+        nbre = kwargs.pop("nbre", 1)
+        super(Formulaire_suppression, self).__init__(*args, **kwargs)
+        self.fields["supprimer_ouvertures"].label = "Supprimer aussi les %d ouvertures correspondantes dans le calendrier" % nbre if nbre > 1 else "Supprimer aussi l'ouverture correspondante dans le calendrier"
+        if nbre == 1:
+            self.fields["supprimer_ouvertures"].help_text = "Aucun autre événement ni aucune consommation ne l'utilise."
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        self.helper.disable_csrf = True
+        self.helper.layout = Layout(Field("supprimer_ouvertures"))
