@@ -3,17 +3,37 @@
 #  Noethysweb, application de gestion multi-activités.
 #  Distribué sous licence GNU GPL.
 
+import json
 from copy import deepcopy
 from django.urls import reverse_lazy, reverse
+from django.http import JsonResponse
 from django.contrib import messages
 from django.db.models import Q, Count
 from django.views.generic.detail import DetailView
-from core.views.mydatatableview import MyDatatable, columns, helpers
+from core.views.mydatatableview import MyDatatable, columns, helpers, Deplacer_lignes
 from core.views import crud
-from core.models import Activite, Inscription, ResponsableActivite, Agrement, Groupe, Evenement, CategorieTarif, NomTarif, \
+from core.models import Activite, ResponsableActivite, Agrement, Groupe, Evenement, CategorieTarif, NomTarif, \
                         Unite, UniteRemplissage, Tarif, TarifLigne, CombiTarif, Ouverture, Remplissage, PortailPeriode
 from core.views.base import CustomView
 from parametrage.forms.activites import Formulaire
+from parametrage.utils import utils_resume_activite
+
+
+def Is_activite_autorisee(request, idactivite=None):
+    """ Vérifie que l'activité appartient à l'une des structures de l'utilisateur """
+    return Activite.objects.filter(pk=idactivite, structure__in=request.user.structures.all()).exists()
+
+
+class Deplacer_lignes_activite(Deplacer_lignes):
+    """ Déplacement de lignes limité aux activités des structures de l'utilisateur """
+    def post(self, request, *args, **kwargs):
+        try:
+            listepk = [int(pk) for pk in json.loads(request.POST.get("deplacements") or "{}")]
+        except ValueError:
+            return JsonResponse({"erreur": "Demande non valide"}, status=400)
+        if not request.user.has_perm("core.activites_liste") or self.model.objects.filter(pk__in=listepk).exclude(activite__structure__in=request.user.structures.all()).exists():
+            return JsonResponse({"erreur": "Vous n'avez pas l'autorisation de modifier cette activité"}, status=403)
+        return super().post(request, *args, **kwargs)
 
 
 class Page(crud.Page):
@@ -98,6 +118,9 @@ class Ajouter(Page, crud.Ajouter):
 class Supprimer(Page, crud.Supprimer):
     manytomany_associes = [("article(s)", "article_activites")]
 
+    def test_func_page(self):
+        return Is_activite_autorisee(self.request, self.kwargs["idactivite"])
+
     def get_object(self):
         return Activite.objects.get(pk=self.kwargs['idactivite'])
 
@@ -144,6 +167,29 @@ class Onglet(CustomView):
         {"code": "portail_periodes", "label": "Périodes de réservation", "icone": "fa-calendar", "url": "activites_portail_periodes_liste"},
     ]
 
+    def test_func_page(self):
+        """ L'activité doit appartenir aux structures de l'utilisateur, et les objets demandés à cette activité """
+        idactivite = self.Get_idactivite()
+        if not Is_activite_autorisee(self.request, idactivite):
+            return False
+
+        # Activité transmise par le champ caché des formulaires
+        if self.request.POST.get("activite", str(idactivite)) != str(idactivite):
+            return False
+
+        # Objets transmis dans l'URL. Un objet inexistant est géré par la page elle-même (erreur 404 ou liste vide)
+        objets = [(getattr(self, "model", None), [self.kwargs.get("pk")]), (NomTarif, [self.kwargs.get("categorie")]), (Evenement, [self.kwargs.get("evenement")])]
+        if self.kwargs.get("listepk"):
+            try:
+                objets.append((self.model, [int(pk) for pk in self.kwargs["listepk"].split(";")]))
+            except ValueError:
+                return False
+        for classe, listepk in objets:
+            listepk = [pk for pk in listepk if pk]
+            if listepk and classe.objects.filter(pk__in=listepk).exclude(activite_id=idactivite).exists():
+                return False
+        return True
+
     def get_context_data(self, **kwargs):
         context = super(Onglet, self).get_context_data(**kwargs)
         context['page_titre'] = "Gestion des activités"
@@ -160,13 +206,8 @@ class Resume(Onglet, DetailView):
 
     def get_context_data(self, **kwargs):
         context = super(Resume, self).get_context_data(**kwargs)
-        context['box_titre'] = self.object.nom
-        context['box_introduction'] = "Voici le résumé du paramétrage de cette activité. Cliquez sur une rubrique dans le menu de gauche pour consulter ou modifier le paramétrage correspondant."
         context['onglet_actif'] = "resume"
-        context['stats_inscrits'] = Inscription.objects.filter(activite_id=self.kwargs['idactivite']).count()
-        context['stats_inscriptions'] = Inscription.objects.filter(activite_id=self.kwargs['idactivite']).values_list('date_debut__year', 'date_debut__month').annotate(nbre=Count('pk')).order_by('date_debut__year', 'date_debut__month')
-        # context['stats_groupes'] = Inscription.objects.values('groupe__nom').filter(activite_id=self.kwargs['idactivite']).annotate(nbre=Count('pk'))
-        # context['stats_categories'] = Inscription.objects.values('categorie_tarif__nom').filter(activite_id=self.kwargs['idactivite']).annotate(nbre=Count('pk'))
+        context['resume'] = utils_resume_activite.Resume(self.object).Get_context()
         return context
 
     def get_object(self):
@@ -174,6 +215,9 @@ class Resume(Onglet, DetailView):
 
 
 class Dupliquer(Page, crud.Dupliquer):
+    def test_func_page(self):
+        return Is_activite_autorisee(self.request, self.kwargs["pk"])
+
     def get_context_data(self, **kwargs):
         context = super(Dupliquer, self).get_context_data(**kwargs)
         context["options_duplication_template"] = "parametrage/activite_dupliquer_options.html"

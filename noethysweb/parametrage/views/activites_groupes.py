@@ -4,9 +4,9 @@
 #  Distribué sous licence GNU GPL.
 
 from django.urls import reverse_lazy, reverse
-from core.views.mydatatableview import MyDatatable, columns, helpers, Deplacer_lignes
+from core.views.mydatatableview import MyDatatable, columns, helpers
 from core.views import crud
-from parametrage.views.activites import Onglet
+from parametrage.views.activites import Onglet, Deplacer_lignes_activite
 from core.models import Groupe, Activite
 from parametrage.forms.activites_groupes import Formulaire
 from django.db.models import Q
@@ -48,7 +48,7 @@ class Page(Onglet):
 
 
 
-class Deplacer(Deplacer_lignes):
+class Deplacer(Deplacer_lignes_activite):
     model = Groupe
 
 

@@ -1,261 +1,129 @@
 {% extends "parametrage/activite.html" %}
-{% load crispy_forms_tags %}
 {% load static %}
 {% load embed %}
 
 {% block styles %}
     {{ block.super }}
     <link rel="stylesheet" type="text/css" href="{% static 'lib/chartjs/ancienne_version/Chart.min.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/calendrier_ouvertures.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/periodes_reservation.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/resume_activite.css' %}">
 {% endblock styles %}
 
 {% block scripts %}
     {{ block.super }}
     <script type="text/javascript" src="{% static 'lib/chartjs/ancienne_version/Chart.bundle.min.js' %}"></script>
-    <script type="text/javascript" src="{% static 'lib/moment/moment.min.js' %}"></script>
 {% endblock scripts %}
 
-
 {% block detail_activite %}
-    <div class="col-md-9">
+    <div class="col-md-9 co-app ra-app">
 
-        {# Caractéristiques #}
-        <style>
-        /* Papier et étiquettes (même présentation que les pages Résumé) */
-        .caracteristiques_papier {
-            padding: 26px 20px 20px;
-            background-color: #fdfdfa;
-            background-image: linear-gradient(rgba(70,130,190,0.18) 1px, transparent 1px), linear-gradient(90deg, rgba(70,130,190,0.18) 1px, transparent 1px);
-            background-size: 20px 20px;
-            box-shadow: inset 0 0 0 1px #e3e3dc;
-            border-radius: .25rem;
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-            gap: 26px 20px;
-        }
-        .dark-mode .caracteristiques_papier {
-            background-color: #2b2f33;
-            background-image: linear-gradient(rgba(120,170,220,0.16) 1px, transparent 1px), linear-gradient(90deg, rgba(120,170,220,0.16) 1px, transparent 1px);
-            box-shadow: inset 0 0 0 1px #3d4247;
-        }
-        .etiquette-carac {
-            position: relative; background: #fffdf8; border-radius: 6px; padding: 12px 14px 10px;
-            display: flex; flex-direction: column; gap: 2px; min-width: 0; margin: 0;
-            box-shadow: 0 5px 10px rgba(50,25,5,0.34);
-            transform: rotate(var(--inclinaison, 0deg));
-        }
-        .etiquette-carac.large { grid-column: span 2; }
-        .etiquette-carac .libelle { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #4f7fae; }
-        .etiquette-carac .valeur { font-size: 15px; overflow-wrap: anywhere; }
-        .dark-mode .etiquette-carac { background: #3a3f44; color: #f1f1f1; }
-        .dark-mode .etiquette-carac .libelle { color: #9cc3e8; }
-        .etiquette-carac .scotch {
-            position: absolute; top: -6px; left: 50%; z-index: 2; pointer-events: none;
-            transform: translateX(-50%) rotate(var(--angle-scotch, 0deg));
-            filter: drop-shadow(0 1px 1px rgba(0,0,0,0.15));
-        }
-        .etiquette-carac .scotch::before {
-            content: ""; display: block; width: 36px; height: 12px;
-            background: linear-gradient(180deg, rgba(240,236,220,0.40), rgba(226,219,196,0.30));
-            clip-path: polygon(3% 0,97% 0,100% 14%,96% 30%,100% 48%,97% 66%,100% 84%,97% 100%,3% 100%,0 84%,4% 66%,0 48%,3% 30%,0 14%);
-        }
-        .dark-mode .etiquette-carac .scotch::before { background: linear-gradient(180deg, rgba(255,255,250,0.30), rgba(240,234,212,0.22)); }
-        .etiquette-carac:nth-child(7n+1) { --inclinaison: -0.7deg; --angle-scotch:  3deg; }
-        .etiquette-carac:nth-child(7n+2) { --inclinaison:  0.5deg; --angle-scotch: -4deg; }
-        .etiquette-carac:nth-child(7n+3) { --inclinaison:  0.8deg; --angle-scotch: -2deg; }
-        .etiquette-carac:nth-child(7n+4) { --inclinaison: -0.4deg; --angle-scotch:  5deg; }
-        .etiquette-carac:nth-child(7n+5) { --inclinaison:  0.6deg; --angle-scotch: -3deg; }
-        .etiquette-carac:nth-child(7n+6) { --inclinaison: -0.8deg; --angle-scotch:  2deg; }
-        .etiquette-carac:nth-child(7n+7) { --inclinaison:  0.3deg; --angle-scotch: -5deg; }
-        .etiquette-carac .pictos { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
-        .etiquette-carac .picto { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 16px; font-size: 13px; font-weight: 600; background: #e8f0fb; color: #1f4f8a; }
-        .dark-mode .etiquette-carac .picto { background: #2f4a66; color: #dbe9f7; }
-        @media (max-width: 575px) { .etiquette-carac.large { grid-column: auto; } }
-        </style>
-        <div class="card card-outline card-lightblue">
-            <div class="card-body p-0" style="min-height: 0">
-                <div class="caracteristiques caracteristiques_papier">
-                    <dl class="etiquette-carac large"><span class="scotch" aria-hidden="true"></span><dt class="libelle">Nom de l'activité</dt><dd class="valeur mb-0">{{ activite.nom }}</dd></dl>
-                    <dl class="etiquette-carac"><span class="scotch" aria-hidden="true"></span><dt class="libelle">Inscriptions</dt><dd class="valeur mb-0">{{ stats_inscrits }} inscrit{{ stats_inscrits|pluralize }}</dd></dl>
-                    <dl class="etiquette-carac large"><span class="scotch" aria-hidden="true"></span><dt class="libelle">Période de validité</dt><dd class="valeur mb-0">{% if activite.date_fin|date:"Y" == "2999" %}Illimitée{% elif activite.date_debut and activite.date_fin %}Du {{ activite.date_debut }} au {{ activite.date_fin }}{% else %}Non renseignée{% endif %}</dd></dl>
-                    <dl class="etiquette-carac"><span class="scotch" aria-hidden="true"></span><dt class="libelle">Date de création</dt><dd class="valeur mb-0">{{ activite.date_creation|date:"j F Y" }}</dd></dl>
-                    {% with groupes=activite.groupes_activites.all %}
-                        <div class="etiquette-carac large"><span class="scotch" aria-hidden="true"></span>
-                            <span class="libelle">Groupes d'activités</span>
-                            {% if groupes %}
-                                <div class="pictos">{% for groupe in groupes %}<span class="picto">{{ groupe }}</span>{% endfor %}</div>
-                            {% else %}
-                                <span class="valeur">Aucun groupe d'activités</span>
-                            {% endif %}
-                        </div>
-                    {% endwith %}
-                    <dl class="etiquette-carac"><span class="scotch" aria-hidden="true"></span><dt class="libelle">ID activité</dt><dd class="valeur mb-0">{{ activite.pk }}</dd></dl>
-                </div>
-            </div>
-        </div>
+        {# Chiffres clés #}
+        <div class="card card-outline card-lightblue"><div class="card-body" style="min-height: 0">
+            <div class="ra-chiffres{% if resume.terminee %} ra-bilan{% endif %}">
+            <div><span>État</span><span class="pr-etat pr-etat-{{ resume.etat.code }}"><span>{{ resume.etat.label }}</span></span><span>{{ resume.etat.detail }}</span></div>
+            {% if resume.terminee %}
+                <div><span>Inscrits sur la période</span><b>{{ resume.inscrits.total.nbre }}</b><span>{% if resume.inscrits.total.attente %}{{ resume.inscrits.total.attente }} resté{{ resume.inscrits.total.attente|pluralize }} en attente{% else %}Aucun resté en attente{% endif %}</span></div>
+                <div><span>Dates d'ouverture</span><b>{{ resume.nbre_dates }}</b><span>{% if resume.dates_extremes %}Du {{ resume.dates_extremes.0 }} au {{ resume.dates_extremes.1 }}{% endif %}</span></div>
+            {% else %}
+                <div><span>Inscrits</span><b>{{ resume.inscrits.total.nbre }}{% if resume.inscrits.total.max %} <small>/ {{ resume.inscrits.total.max }} places</small>{% endif %}</b><span>{% if resume.inscrits.total.attente %}{{ resume.inscrits.total.attente }} en attente{% else %}Aucune attente{% endif %}</span></div>
+            <div><span>Dates d'ouverture à venir</span><b>{{ resume.nbre_dates_avenir }}</b><span>{% if resume.derniere_date %}Jusqu'au {{ resume.derniere_date }}{% else %}Aucune{% endif %}</span></div>
+            <div><span>Portail famille</span><b>{% if resume.portail.reservable or resume.portail.inscriptions %}Ouvert{% else %}Fermé{% endif %}</b><span>{% if resume.portail.reservable and resume.portail.inscriptions %}Inscriptions et réservations{% elif resume.portail.reservable %}Réservations uniquement{% elif resume.portail.inscriptions %}Inscriptions uniquement{% else %}Ni inscriptions ni réservations{% endif %}</span></div>
+            {% endif %}
+        </div></div></div>
 
-        {# Rubriques #}
-{% comment %}
-        {% embed 'core/box.html' %}
+        {# Points à vérifier #}
+        {% if resume.points %}
+            <section class="ra-points">
+                <h3>{{ resume.points|length }} point{{ resume.points|pluralize }} à vérifier</h3>
+                <ul>{% for point in resume.points %}<li{% if point.bloquant %} class="ra-bloquant"{% endif %}><a href="{{ point.url }}"><i class="ra-gravite fa {% if point.bloquant %}fa-times-circle{% else %}fa-exclamation-circle{% endif %}" title="{% if point.bloquant %}Bloquant{% else %}À vérifier{% endif %}"></i><span>{{ point.texte }}</span><em>{{ point.rubrique }}<i class="fa fa-angle-right"></i></em></a></li>{% endfor %}</ul>
+            </section>
+        {% endif %}
+
+        {# Etapes du paramétrage d'une nouvelle activité #}
+        {% if resume.a_terminer %}
+        {% embed 'core/box.html' with box_titre=True %}
             {% block box_theme %}card-outline card-lightblue{% endblock %}
-            {% block box_titre %}Rubriques{% endblock %}
+            {% block box_titre %}Paramétrage à terminer{% endblock %}
             {% block box_contenu %}
-                {% for onglet in liste_onglets|slice:"1:" %}
-                    <a class="btn btn-app" href="{% url onglet.url idactivite=activite.idactivite %}" style="font-size: 12px !important;">
-                        <i class="fa {{ onglet.icone }}"></i> {{ onglet.label }}
-                    </a>
-                {% endfor %}
+                <p class="mb-0">{{ resume.nbre_etapes_faites }} étape{{ resume.nbre_etapes_faites|pluralize }} sur {{ resume.etapes|length }} terminée{{ resume.nbre_etapes_faites|pluralize }}. Complétez les rubriques suivantes pour pouvoir utiliser l'activité.</p>
+                <ol class="ra-etapes">
+                    {% for etape in resume.etapes %}
+                        <li class="{% if not etape.ok %}ra-afaire{% endif %}"><a href="{{ etape.url }}"><i class="fa {% if etape.ok %}fa-check-circle{% else %}fa-circle-o{% endif %}"></i><span>{{ etape.label }}<small>{% if etape.ok %}Renseigné{% else %}À compléter{% endif %}</small></span></a></li>
+                    {% endfor %}
+                </ol>
             {% endblock %}
         {% endembed %}
-{% endcomment %}
+        {% endif %}
 
-        {# Statistiques #}
-        {% embed 'core/box.html' %}
+        {# Inscriptions #}
+        {% if resume.inscrits.nbre %}<div class="row"><div class="{% if resume.evolution %}col-lg-6{% else %}col-12{% endif %} d-flex">
+        {% embed 'core/box.html' with box_titre=True %}
             {% block box_theme %}card-outline card-lightblue{% endblock %}
-            {% block box_titre %}Inscriptions{% endblock %}
+            {% block box_titre %}Inscrits par groupe{% endblock %}
             {% block box_contenu %}
-
-                {% if not stats_inscriptions %}
-                    Aucune inscription
-                {% else %}
-                    {# Chart Inscriptions #}
-                    <canvas id="chart_inscriptions" width="400" height="100"></canvas>
-                    <script>
-                        let data_inscriptions = {}
-                        data_inscriptions.labels = []
-                        data_inscriptions.valeurs = []
-                        {% for item in stats_inscriptions %}
-                            data_inscriptions.labels.push(moment().year({{ item.0 }}).month({{ item.1 }}).date(1).startOf('day'))
-                            data_inscriptions.valeurs.push({{ item.2 }})
-                        {% endfor %}
-
-                        var ctx_inscriptions = document.getElementById('chart_inscriptions').getContext('2d');
-                        var chart_inscriptions = new Chart(ctx_inscriptions, {
-                            type: 'line',
-                            data: {
-                                labels: data_inscriptions.labels,
-                                datasets: [{
-                                    label: data_inscriptions.labels,
-                                    data: data_inscriptions.valeurs,
-                                    backgroundColor: Couleur_principale(0.5),
-                                    pointRadius: 2,
-                                }]
-                            },
+                {% for groupe in resume.inscrits.groupes %}
+                    <div class="ra-groupe">
+                        <div><span>{{ groupe.nom }}</span>{% if groupe.attente %}<small>{{ groupe.attente }} en attente</small>{% endif %}<span><b>{{ groupe.nbre }}</b>{% if groupe.max and not resume.terminee %} / {{ groupe.max }}{% endif %}</span></div>
+                        {% if groupe.max and not resume.terminee %}<div class="ra-jauge"><i class="ra-{{ groupe.etat|default:'disponible' }}" style="width: {{ groupe.largeur }}%;"></i></div>
+                        <small>{% if groupe.etat == "complet" %}Complet{% else %}{{ groupe.restantes }} place{{ groupe.restantes|pluralize }} disponible{{ groupe.restantes|pluralize }}{% endif %}</small>{% endif %}
+                    </div>
+                {% empty %}Aucun groupe{% endfor %}
+                {% if resume.inscrits.partis %}<p class="ra-note">{{ resume.inscrits.partis }} individu{{ resume.inscrits.partis|pluralize }} parti{{ resume.inscrits.partis|pluralize }} en cours d'activité, non compté{{ resume.inscrits.partis|pluralize }} ici.</p>{% endif %}
+            {% endblock %}
+        {% endembed %}
+</div>{% if resume.evolution %}<div class="col-lg-6 d-flex">
+        {% embed 'core/box.html' with box_titre=True %}
+            {% block box_theme %}card-outline card-lightblue{% endblock %}
+            {% block box_titre %}Évolution du nombre d'inscrits{% endblock %}
+            {% block box_contenu %}
+                <div class="ra-canvas"><canvas id="chart_inscriptions" role="img" aria-label="Évolution du nombre d'inscrits"></canvas></div>
+                {{ resume.evolution|json_script:"donnees_evolution" }}
+                <script>
+                    window.addEventListener("load", function () {
+                        var donnees = JSON.parse(document.getElementById("donnees_evolution").textContent);
+                        var texte = getComputedStyle(document.querySelector(".co-app")).getPropertyValue("--co-discret");
+                        new Chart(document.getElementById("chart_inscriptions"), {
+                            type: "bar",
+                            data: {labels: donnees.map(d => d.label), datasets: [{data: donnees.map(d => d.nbre), backgroundColor: Couleur_principale(0.75), maxBarThickness: 46}]},
                             options: {
-                                responsive: true,
-                                title: {
-                                    display: false
-                                },
-                                legend: {
-                                    display: false
-                                },
-                                tooltips: {
-                                    callbacks: {
-                                        label: function (tooltipItem, data) {
-                                            return parseInt(tooltipItem.value)
-                                        }
-                                    }
-                                },
+                                maintainAspectRatio: false, legend: {display: false},
+                                tooltips: {displayColors: false, callbacks: {label: item => item.value + (item.value > 1 ? " inscrits" : " inscrit")}},
                                 scales: {
-                                    xAxes: [{
-                                        type: 'time',
-                                        gridLines: {
-                                            display: true
-                                        },
-                                        time: {
-                                            minUnit: 'month',
-                                            displayFormats: {
-                                                month: 'MM/YYYY'
-                                            }
-                                        }
-                                    }]
+                                    yAxes: [{ticks: {beginAtZero: true, precision: 0, maxTicksLimit: 6, fontColor: texte}, gridLines: {color: "rgba(128,128,128,.2)", drawBorder: false}}],
+                                    xAxes: [{ticks: {fontColor: texte}, gridLines: {display: false}}]
                                 }
                             }
                         });
-                    </script>
-                {% endif %}
-
-{% comment %}
-                <div class="row">
-
-                    {# Chart des groupes #}
-                    <div class="col-md-6">
-                        <canvas id="chart_groupes"></canvas>
-                        <script>
-                            let data_groupes = {}
-                            data_groupes.labels = []
-                            data_groupes.valeurs = []
-                            {% for item in stats_groupes %}
-                                data_groupes.labels.push("{{ item.groupe__nom }}")
-                                data_groupes.valeurs.push({{ item.nbre }})
-                            {% endfor %}
-
-                            var ctx_groupes = document.getElementById('chart_groupes').getContext('2d');
-                            var chart_groupes = new Chart(ctx_groupes, {
-                                type: 'pie',
-                                data: {
-                                    datasets: [{
-                                        data: data_groupes.valeurs,
-                                        backgroundColor: [
-                                            'rgba(255, 99, 132, 0.5)',
-                                            'rgba(54, 162, 235, 0.5)',
-                                            'rgba(255, 206, 86, 0.5)',
-                                            'rgba(75, 192, 192, 0.5)',
-                                            'rgba(153, 102, 255, 0.5)',
-                                            'rgba(255, 159, 64, 0.5)'
-                                        ],
-                                    }],
-                                    labels: data_groupes.labels
-                                },
-                                options: {
-                                    responsive: true
-                                }
-                            });
-                        </script>
-                    </div>
-
-                    {# Chart des catégories #}
-                    <div class="col-md-6">
-                        <canvas id="chart_categories"></canvas>
-                        <script>
-                            let data_categories = {}
-                            data_categories.labels = []
-                            data_categories.valeurs = []
-                            {% for item in stats_categories %}
-                                data_categories.labels.push("{{ item.categorie_tarif__nom }}")
-                                data_categories.valeurs.push({{ item.nbre }})
-                            {% endfor %}
-
-                            var ctx_categories = document.getElementById('chart_categories').getContext('2d');
-                            var chart_categories = new Chart(ctx_categories, {
-                                type: 'pie',
-                                data: {
-                                    datasets: [{
-                                        data: data_categories.valeurs,
-                                        backgroundColor: [
-                                            'rgba(255, 99, 132, 0.5)',
-                                            'rgba(54, 162, 235, 0.5)',
-                                            'rgba(255, 206, 86, 0.5)',
-                                            'rgba(75, 192, 192, 0.5)',
-                                            'rgba(153, 102, 255, 0.5)',
-                                            'rgba(255, 159, 64, 0.5)'
-                                        ],
-                                    }],
-                                    labels: data_categories.labels
-                                },
-                                options: {
-                                    responsive: true
-                                }
-                            });
-                        </script>
-                    </div>
-
-                </div>
-{% endcomment %}
-
+                    });
+                </script>
             {% endblock %}
         {% endembed %}
-
+</div>{% endif %}</div>{% endif %}
+        {# Prochaines ouvertures #}
+        {% if resume.ouvertures.lignes %}
+        {% embed 'core/box.html' with box_titre=True %}
+            {% block box_theme %}card-outline card-lightblue{% endblock %}
+            {% block box_titre %}Prochaines ouvertures{% endblock %}
+            {% block box_contenu %}
+                    <table class="ra-ouvertures">
+                        <thead><tr><th scope="col">Places réservées</th>{% for ur in resume.ouvertures.colonnes %}<th scope="col">{{ ur.nom }}</th>{% endfor %}</tr></thead>
+                        <tbody>{% for ligne in resume.ouvertures.lignes %}<tr><td>{{ ligne.date }}</td>{% for case in ligne.cases %}<td>{% if case %}{% if case.groupes %}<small class="ra-complets">{{ case.groupes|join:", " }} complet</small>{% endif %}{{ case.prises }}{% if case.places %} / {{ case.places }}{% endif %}{% else %}-{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody>
+                    </table>
+            {% endblock %}
+        {% endembed %}
+        {% endif %}
+        {% embed 'core/box.html' with box_titre=True %}
+            {% block box_theme %}card-outline card-lightblue{% endblock %}
+            {% block box_titre %}Paramétrage{% endblock %}
+            {% block box_contenu %}
+                <div class="ra-lignes">
+                    {% for rubrique in resume.rubriques %}
+                        <h4><i class="fa {{ rubrique.icone }}"></i> {{ rubrique.titre }}</h4>
+                        <div>{% for ligne in rubrique.lignes %}<a href="{{ ligne.url }}"><span>{{ ligne.label }}</span><span{% if ligne.vide %} class="ra-vide"{% endif %}>{{ ligne.valeur }}</span><i class="fa fa-angle-right"></i></a>{% endfor %}</div>
+                    {% endfor %}
+                </div>
+            {% endblock %}
+        {% endembed %}
     </div>
 {% endblock %}
-
-

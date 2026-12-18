@@ -1,0 +1,99 @@
+/*  Copyright (c) 2019-2026 Ivan LUCAS.
+    Noethysweb, application de gestion multi-activités.
+    Distribué sous licence GNU GPL.
+    Résumé d'une activité. Complète calendrier_ouvertures.css et periodes_reservation.css */
+
+.ra-app .card-title {font-weight: 600;}
+
+/* Chiffres clés */
+.ra-chiffres {display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));}
+.ra-chiffres > div {padding: 4px 18px;}
+.ra-chiffres > div + div {border-left: 1px solid var(--co-bordure);}
+.ra-chiffres span {display: block; font-size: 13px; color: var(--co-discret);}
+.ra-chiffres b {display: block; margin: 2px 0; font-size: 22px; line-height: 1.3; font-weight: 600;}
+.ra-chiffres b small {font-size: 15px; color: var(--co-discret);}
+.ra-chiffres .pr-etat {display: inline-flex; margin: 5px 0 4px 0; font-size: 15px;}
+.ra-chiffres > div .pr-etat span {display: inline; font-size: inherit; color: inherit !important;}
+
+/* Points à vérifier */
+.ra-points {border: 1px solid var(--co-alerte-bordure); background: var(--co-alerte-fond); border-radius: 5px; margin-bottom: 1rem; box-shadow: 0 0 1px rgba(0,0,0,.125), 0 1px 3px rgba(0,0,0,.2);}
+.ra-points h3 {margin: 0; padding: 12px 18px 8px 18px; font-size: 16px; font-weight: 600;}
+.ra-points ul {list-style: none; margin: 0; padding: 0 0 6px 0;}
+.ra-points a {display: flex; align-items: baseline; gap: 10px; padding: 7px 18px; color: var(--co-texte) !important;}
+.ra-points a:hover, .ra-points a:focus-visible {background: rgba(199, 125, 18, .1);}
+.ra-points a span {flex: 1;}
+.ra-points a em {font-style: normal; white-space: nowrap; font-size: 13px; color: var(--co-discret);}
+.ra-points a em i {margin-left: 6px;}
+
+/* Paramétrage à terminer */
+.ra-etapes {display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 14px 0 0 0; padding: 0; list-style: none;}
+.ra-etapes a {display: flex; align-items: center; gap: 10px; height: 100%; padding: 11px 14px; border: 1px solid var(--co-bordure); border-radius: 6px; color: var(--co-texte) !important;}
+.ra-etapes a:hover {border-color: var(--co-primaire);}
+.ra-etapes i {font-size: 20px; color: var(--pr-ouverte);}
+.ra-etapes .ra-afaire i {color: var(--pr-inactive);}
+.ra-etapes small {display: block; color: var(--co-discret);}
+
+/* Inscriptions par groupe */
+.ra-groupe + .ra-groupe {margin-top: 15px;}
+.ra-groupe > div:first-child {display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px;}
+.ra-groupe > div:first-child span:last-child {margin-left: auto;}
+.ra-jauge {height: 8px; margin-top: 5px; border-radius: 4px; background: var(--co-ferme); overflow: hidden;}
+.ra-jauge i {display: block; height: 100%; border-radius: 4px; background: var(--co-primaire);}
+.ra-jauge .ra-presque {background: var(--co-presque);}
+.ra-jauge .ra-complet {background: var(--co-complet);}
+.ra-groupe small {font-size: 13px; color: var(--co-discret);}
+.ra-note {margin: 16px 0 0 0; font-size: 13px; color: var(--co-discret);}
+
+/* Prochaines ouvertures */
+.ra-ouvertures {width: 100%;}
+.ra-ouvertures th {padding: 0 6px 7px 6px; font-size: 13px; font-weight: 400; color: var(--co-discret); text-align: right; border-bottom: 1px solid var(--co-bordure);}
+.ra-ouvertures td {padding: 9px 6px; vertical-align: top; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--co-bordure);}
+.ra-ouvertures tr:last-child td {border-bottom: 0;}
+.ra-ouvertures th:first-child, .ra-ouvertures td:first-child {padding-left: 0; text-align: left; white-space: normal;}
+
+/* Paramétrage */
+.ra-lignes {display: grid; grid-template-columns: 150px minmax(0, 1fr);}
+.ra-lignes h4 {grid-column: 1; margin: 0; padding: 6px 0 6px 0; font-size: 15px; font-weight: 600; border-top: 1px solid var(--co-bordure);}
+.ra-lignes h4 i {width: 22px; color: var(--co-primaire);}
+.ra-lignes > div {grid-column: 2; border-top: 1px solid var(--co-bordure);}
+.ra-lignes > h4:first-child, .ra-lignes > h4:first-child + div {border-top: 0;}
+.ra-lignes a {display: grid; grid-template-columns: 170px minmax(0, 1fr) 20px; padding: 6px 8px; color: var(--co-texte) !important; border-radius: 4px;}
+.ra-lignes a:hover, .ra-lignes a:focus-visible {background: var(--co-fond-doux);}
+.ra-lignes a span:first-child {color: var(--co-discret);}
+.ra-lignes a i {align-self: center; text-align: right; color: var(--co-separation);}
+.ra-vide {color: var(--co-discret);}
+
+.ra-canvas {position: relative; height: 210px;}
+
+.ra-complets {display: inline-block; margin-right: 12px; color: var(--co-texte-complet);}
+.ra-app .d-flex > .card {width: 100%;}
+
+.ra-chiffres > div:first-child {padding-left: 0;}
+.ra-bilan {grid-template-columns: repeat(3, minmax(0, 1fr));}
+.ra-points a > i {width: 16px; font-size: 16px; color: var(--pr-consultation);}
+.ra-points .ra-bloquant a > i {color: var(--co-complet);}
+.ra-points .ra-bloquant a span {font-weight: 600;}
+.dark-mode .ra-points .ra-bloquant a > i {color: var(--co-texte-complet);}
+.ra-chiffres > div > .pr-etat-ouverte {color: var(--pr-ouverte-texte);}
+.ra-chiffres > div > .pr-etat-avenir {color: var(--pr-avenir-texte);}
+
+@media (max-width: 991.98px) {
+    .ra-chiffres {grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 0;}
+    .ra-chiffres > div:nth-child(3) {border-left: 0;}
+}
+
+@media (max-width: 767.98px) {
+    .ra-chiffres > div {padding: 0 12px;}
+    .ra-chiffres b {font-size: 18px;}
+    .ra-lignes {display: block;}
+    .ra-lignes > div {border-top: 0;}
+    .ra-lignes a {grid-template-columns: 115px minmax(0, 1fr) 20px; padding-left: 0; padding-right: 0;}
+    .ra-etapes {grid-template-columns: minmax(0, 1fr);}
+    .ra-ouvertures {font-size: 13px;}
+    .ra-ouvertures th {font-size: 12px;}
+    .ra-ouvertures th, .ra-ouvertures td {padding-left: 3px; padding-right: 3px;}
+    .ra-complets {display: block; margin: 0; white-space: normal;}
+    .ra-points a {display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 0 10px;}
+    .ra-points a em {grid-column: 2;}
+    .ra-chiffres > div:nth-child(3) {padding-left: 0;}
+}
