@@ -13,6 +13,8 @@ from django.db.models import Q, Count
 
 class Page(crud.Page):
     model = UniteConsentement
+    chemin_structure = "type_consentement__structure"
+    modele_categorie = TypeConsentement
     url_liste = "unites_consentements_liste"
     url_ajouter = "unites_consentements_ajouter"
     url_modifier = "unites_consentements_modifier"
@@ -42,7 +44,7 @@ class Page(crud.Page):
         type_consentement = self.kwargs.get('categorie', None)
         if type_consentement:
             return type_consentement
-        type_consentement = TypeConsentement.objects.all().order_by("nom")
+        type_consentement = TypeConsentement.objects.filter(Q(structure__in=self.request.user.structures.all()) | Q(structure__isnull=True)).order_by("nom")
         return type_consentement[0].pk if type_consentement else 0
 
     def get_form_kwargs(self, **kwargs):

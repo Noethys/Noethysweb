@@ -1456,7 +1456,8 @@ def Generer_pdf(request):
 
 class Impression_statistiques(Impression):
     def Draw(self):
-        from reportlab.platypus import Table, TableStyle, Spacer, Paragraph, KeepTogether
+        from reportlab.platypus import Table, TableStyle, Spacer, KeepTogether
+        from core.utils.utils_pdf import Paragraph
         from reportlab.lib.styles import ParagraphStyle
         from reportlab.lib.enums import TA_CENTER
         from reportlab.lib import colors
@@ -1522,7 +1523,7 @@ class Impression_statistiques(Impression):
                 self.story.append(KeepTogether(contenu))
 
     def Get_camembert(self, element, largeur, style_texte):
-        from reportlab.platypus import Paragraph
+        from core.utils.utils_pdf import Paragraph
         from reportlab.graphics.shapes import Drawing
         from reportlab.graphics.charts.piecharts import Pie
         from reportlab.graphics.charts.legends import Legend
@@ -1570,7 +1571,7 @@ class Impression_statistiques(Impression):
         return dessin
 
     def Get_histogramme(self, element, largeur, style_texte):
-        from reportlab.platypus import Paragraph
+        from core.utils.utils_pdf import Paragraph
         from reportlab.graphics.shapes import Drawing
         from reportlab.graphics.charts.barcharts import VerticalBarChart
         from reportlab.graphics.charts.linecharts import HorizontalLineChart

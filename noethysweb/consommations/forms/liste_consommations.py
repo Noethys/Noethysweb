@@ -8,6 +8,7 @@ from django.forms import ModelForm
 from crispy_forms.helper import FormHelper
 from crispy_forms.layout import Layout, Div, HTML, Fieldset
 from crispy_forms.bootstrap import Field
+from core.utils import utils_texte
 from core.forms.base import FormulaireBase
 from core.utils.utils_commandes import Commandes
 from core.models import Consommation, Groupe, Unite, CategorieTarif, Prestation, Evenement
@@ -75,7 +76,7 @@ class Formulaire(FormulaireBase, ModelForm):
                 <span>Individu : %s</span>
                 <span class="ml-5">Activité : %s</span>
                 <span class="ml-5">Famille : %s</span>
-                """ % (self.instance.individu, self.instance.activite, self.instance.inscription.famille)),
+                """ % tuple(utils_texte.Echapper_crispy(valeur) for valeur in (self.instance.individu, self.instance.activite, self.instance.inscription.famille))),
                 css_class="alert alert-light text-center"
             ),
         )

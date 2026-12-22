@@ -87,16 +87,16 @@ class Liste(Page, crud.Liste):
             ordering = ["nom", "prenom"]
 
         def Get_mail(self, instance, *args, **kwargs):
-            return instance.mail
+            return self.Echapper(instance.mail)
 
         def Get_rue_resid(self, instance, *args, **kwargs):
-            return instance.rue_resid
+            return self.Echapper(instance.rue_resid)
 
         def Get_cp_resid(self, instance, *args, **kwargs):
-            return instance.cp_resid
+            return self.Echapper(instance.cp_resid)
 
         def Get_ville_resid(self, instance, *args, **kwargs):
-            return instance.ville_resid
+            return self.Echapper(instance.ville_resid)
 
         def Get_actions_speciales(self, instance, *args, **kwargs):
             """ Inclut la catégorie dans les boutons d'actions """

@@ -8,7 +8,8 @@ logger = logging.getLogger(__name__)
 logging.getLogger("PIL").setLevel(logging.WARNING)
 from django.db.models import Q, Sum, Count
 from xml.sax.saxutils import escape
-from reportlab.platypus import Spacer, Paragraph, Table, TableStyle, PageBreak, KeepTogether
+from reportlab.platypus import Spacer, Table, TableStyle, PageBreak, KeepTogether
+from core.utils.utils_pdf import Paragraph
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib import colors
 from core.models import PrelevementsLot, Prelevements, Prestation, Organisateur

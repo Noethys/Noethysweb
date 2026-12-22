@@ -8,7 +8,8 @@ logger = logging.getLogger(__name__)
 from core.utils import utils_dates, utils_impression, utils_preferences, utils_polices
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib import colors
-from reportlab.platypus import Paragraph, Spacer, Table, TableStyle, PageBreak
+from reportlab.platypus import Spacer, Table, TableStyle, PageBreak
+from core.utils.utils_pdf import Paragraph
 from reportlab.platypus.flowables import DocAssign, Flowable
 
 

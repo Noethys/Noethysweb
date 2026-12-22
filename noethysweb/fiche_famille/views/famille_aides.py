@@ -89,7 +89,7 @@ class Liste(Page, crud.Liste):
             ordering = ['date_debut']
 
         def Get_beneficiaires(self, instance, *args, **kwargs):
-            return ", ".join([individu.Get_nom() for individu in instance.individus.all()])
+            return self.Echapper(", ".join([individu.Get_nom() for individu in instance.individus.all()]))
 
         def Get_actions_speciales(self, instance, *args, **kwargs):
             """ Inclut l'idindividu dans les boutons d'actions """

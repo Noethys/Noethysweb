@@ -13,6 +13,8 @@ from parametrage.forms.modeles_commandes_colonnes import Formulaire, LISTE_CHOIX
 
 class Page(crud.Page):
     model = CommandeModeleColonne
+    chemin_structure = "modele__structure"
+    modele_categorie = CommandeModele
     url_liste = "modeles_commandes_colonnes_liste"
     url_ajouter = "modeles_commandes_colonnes_ajouter"
     url_modifier = "modeles_commandes_colonnes_modifier"
@@ -42,7 +44,7 @@ class Page(crud.Page):
         modele = self.kwargs.get('categorie', None)
         if modele:
             return modele
-        modele = CommandeModele.objects.all().order_by("nom")
+        modele = CommandeModele.objects.filter(Q(structure__in=self.request.user.structures.all()) | Q(structure__isnull=True)).order_by("nom")
         return modele[0].pk if modele else 0
 
     def get_form_kwargs(self, **kwargs):
@@ -61,6 +63,7 @@ class Page(crud.Page):
 
 class Deplacer(Deplacer_lignes):
     model = CommandeModeleColonne
+    chemin_structure = "modele__structure"
 
 
 class Liste(Page, crud.Liste):

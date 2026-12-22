@@ -15,6 +15,7 @@ from fiche_individu.forms.individu_inscriptions import Formulaire
 
 class Page(crud.Page):
     model = Inscription
+    chemin_structure = "activite__structure"
     url_liste = "inscriptions_activite_liste"
     url_modifier = "inscriptions_activite_modifier"
     url_supprimer = "inscriptions_activite_supprimer"
@@ -149,25 +150,25 @@ class Liste(Page, crud.Liste):
             return self.Create_boutons_actions(html)
 
         def Get_mail(self, instance, *args, **kwargs):
-            return instance.individu.mail
+            return self.Echapper(instance.individu.mail)
 
         def Get_mobile(self, instance, *args, **kwargs):
-            return instance.individu.tel_mobile
+            return self.Echapper(instance.individu.tel_mobile)
 
         def Get_ville_individu(self, instance, *args, **kwargs):
-            return instance.individu.ville_resid
+            return self.Echapper(instance.individu.ville_resid)
 
         def Get_ville_famille(self, instance, *args, **kwargs):
-            return instance.famille.ville_resid
+            return self.Echapper(instance.famille.ville_resid)
 
         def Get_tel_parents(self, instance, *args, **kwargs):
-            return self.Calc_tel_parents(idindividu=instance.individu_id, idfamille=instance.famille_id)
+            return self.Echapper(self.Calc_tel_parents(idindividu=instance.individu_id, idfamille=instance.famille_id))
 
         def Get_mail_parents(self, instance, *args, **kwargs):
-            return self.Calc_mail_parents(idindividu=instance.individu_id, idfamille=instance.famille_id)
+            return self.Echapper(self.Calc_mail_parents(idindividu=instance.individu_id, idfamille=instance.famille_id))
 
         def Get_mail_famille(self, instance, *args, **kwargs):
-            return instance.famille.mail
+            return self.Echapper(instance.famille.mail)
 
         def Get_num_cotisation(self, instance, *args, **kwargs):
             # Importation initiale des cotisations
@@ -180,7 +181,7 @@ class Liste(Page, crud.Liste):
             # Recherche d'une cotisation valable durant l'activité
             for cotisation in self.dict_cotisations.get(instance.famille_id, []):
                 if not cotisation.individu_id or cotisation.individu_id == instance.individu_id:
-                    return cotisation.numero
+                    return self.Echapper(cotisation.numero)
 
             return None
 

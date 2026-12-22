@@ -27,8 +27,8 @@ urlpatterns = [
     path('locations/statistiques_locations', statistiques_locations.View.as_view(), name='statistiques_locations'),
 
     # AJAX
-    path('locations/locations_impression_pdf', secure_ajax(locations_impression.Impression_pdf), name='ajax_locations_impression_pdf'),
-    path('locations/locations_email_pdf', secure_ajax(locations_email.Impression_pdf), name='ajax_locations_email_pdf'),
+    path('locations/locations_impression_pdf', secure_ajax(locations_impression.Impression_pdf, "locations_impression"), name='ajax_locations_impression_pdf'),
+    path('locations/locations_email_pdf', secure_ajax(locations_email.Impression_pdf, "locations_email"), name='ajax_locations_email_pdf'),
     path('locations/saisie/apercu', secure_ajax(saisie_location.Apercu), name='ajax_location_apercu'),
     path('locations/planning/get_donnees', secure_ajax(planning_locations.Get_donnees), name='ajax_planning_locations_get_donnees'),
     path('locations/planning/get_reperes', secure_ajax(planning_locations.Get_reperes), name='ajax_planning_locations_get_reperes'),

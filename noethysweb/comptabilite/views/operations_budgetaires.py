@@ -13,6 +13,7 @@ from comptabilite.forms.operations_budgetaires import Formulaire
 
 class Page(crud.Page):
     model = ComptaOperationBudgetaire
+    chemin_structure = "compte__structure"
     url_liste = "operations_budgetaires_liste"
     url_modifier = "operations_budgetaires_modifier"
     url_supprimer = "operations_budgetaires_supprimer"

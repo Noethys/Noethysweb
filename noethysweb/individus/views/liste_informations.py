@@ -70,10 +70,10 @@ class Liste(Page, crud.Liste):
             ordering = ["individu"]
 
         def Get_intitule(self, instance, *args, **kwargs):
-            return instance.intitule
+            return self.Echapper(instance.intitule)
 
         def Get_description(self, instance, *args, **kwargs):
-            return instance.description
+            return self.Echapper(instance.description)
 
         def Get_diffusion(self, instance, *args, **kwargs):
             html = []

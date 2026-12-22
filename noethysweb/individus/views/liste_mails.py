@@ -44,5 +44,5 @@ class Liste(Page, crud.Liste):
 
         def Get_mail(self, instance, *args, **kwargs):
             if instance.individu.mail:
-                return instance.individu.mail
-            return instance.famille.mail
+                return self.Echapper(instance.individu.mail)
+            return self.Echapper(instance.famille.mail)

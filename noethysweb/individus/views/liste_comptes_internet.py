@@ -272,7 +272,7 @@ class Liste(Page, crud.Liste):
             return ""
 
         def Get_internet_identifiant(self, instance, *args, **kwargs):
-            return instance.internet_identifiant
+            return self.Echapper(instance.internet_identifiant)
 
         def Get_internet_mdp(self, instance, *args, **kwargs):
-            return "******" if instance.internet_mdp and instance.internet_mdp.startswith("custom") else instance.internet_mdp
+            return self.Echapper("******" if instance.internet_mdp and instance.internet_mdp.startswith("custom") else instance.internet_mdp)

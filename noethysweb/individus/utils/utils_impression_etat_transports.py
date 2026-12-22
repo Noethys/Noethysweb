@@ -6,7 +6,8 @@
 import logging
 logger = logging.getLogger(__name__)
 from django.db.models import Q
-from reportlab.platypus import Paragraph, Table, TableStyle, Spacer
+from reportlab.platypus import Table, TableStyle, Spacer
+from core.utils.utils_pdf import Paragraph
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib import colors
 from reportlab.graphics.barcode import code39

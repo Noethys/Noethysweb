@@ -6,6 +6,7 @@
 import json
 from django.urls import reverse
 from django.db.models import Q
+from django.utils.safestring import mark_safe
 from core.views import crud
 from core.models import Activite, Inscription, Quotient, Famille
 from core.views.customdatatable import CustomDatatable, Colonne
@@ -117,7 +118,7 @@ class Liste(Page, crud.CustomListe):
                         utils_dates.ConvertDateToFR(quotient.date_debut) if quotient else "",
                         utils_dates.ConvertDateToFR(quotient.date_fin) if quotient else "",
                         quotient.observations if quotient and quotient.observations else "",
-                        " ".join(boutons),
+                        mark_safe(" ".join(boutons)),
                     ])
 
         return CustomDatatable(colonnes=self.colonnes, lignes=lignes, filtres=filtres_colonnes, mode=self.Get_mode_filtres(), formule=self.Get_arbre_formule())

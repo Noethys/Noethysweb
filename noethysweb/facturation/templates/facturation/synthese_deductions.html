@@ -44,7 +44,7 @@
                         <thead>
                             <tr>
                                 {% for colonne in liste_colonnes %}
-                                    <th data-field="{{ forloop.counter0 }}"
+                                    <th data-field="{{ forloop.counter0 }}" data-escape="true"
                                         data-halign="center"
                                         data-align="center"
                                         data-footer-formatter="calcule_total"

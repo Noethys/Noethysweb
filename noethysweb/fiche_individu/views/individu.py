@@ -12,6 +12,7 @@ from core.views import crud
 from core.views.base import CustomView
 from core.models import Individu, Famille, Note, Rattachement, Inscription, ContactUrgence, Information, Scolarite, Consommation
 from core.utils import utils_texte, utils_dates
+from core.utils.utils_droits_fiches import Controle_droits_fiche
 from fiche_individu.utils.utils_individu import LISTE_ONGLETS
 from individus.utils import utils_pieces_manquantes, utils_vaccinations, utils_assurances
 from cotisations.utils import utils_cotisations_manquantes
@@ -81,13 +82,13 @@ class Liste(Page, crud.Liste):
             return self.Create_boutons_actions(html)
 
         def Get_tel_domicile(self, instance, *args, **kwargs):
-            return instance.individu.tel_domicile
+            return self.Echapper(instance.individu.tel_domicile)
 
         def Get_tel_mobile(self, instance, *args, **kwargs):
-            return instance.individu.tel_mobile
+            return self.Echapper(instance.individu.tel_mobile)
 
         def Get_mail(self, instance, *args, **kwargs):
-            return instance.individu.mail
+            return self.Echapper(instance.individu.mail)
 
         def Get_age(self, instance, *args, **kwargs):
             return instance.individu.Get_age()
@@ -96,28 +97,29 @@ class Liste(Page, crud.Liste):
             return utils_dates.ConvertDateToFR(instance.individu.date_naiss)
 
         def Get_rue_resid(self, instance, *args, **kwargs):
-            return instance.individu.rue_resid
+            return self.Echapper(instance.individu.rue_resid)
 
         def Get_cp_resid(self, instance, *args, **kwargs):
-            return instance.individu.cp_resid
+            return self.Echapper(instance.individu.cp_resid)
 
         def Get_ville_resid(self, instance, *args, **kwargs):
-            return instance.individu.ville_resid
+            return self.Echapper(instance.individu.ville_resid)
 
         def Get_secteur(self, instance, *args, **kwargs):
-            return instance.individu.secteur
+            return self.Echapper(instance.individu.secteur)
 
         def Get_genre(self, instance, *args, **kwargs):
             return instance.individu.Get_sexe()
 
         def Get_tel_parents(self, instance, *args, **kwargs):
-            return self.Calc_tel_parents(idindividu=instance.individu_id, idfamille=instance.famille_id)
+            return self.Echapper(self.Calc_tel_parents(idindividu=instance.individu_id, idfamille=instance.famille_id))
 
         def Get_mail_parents(self, instance, *args, **kwargs):
-            return self.Calc_mail_parents(idindividu=instance.individu_id, idfamille=instance.famille_id)
+            return self.Echapper(self.Calc_mail_parents(idindividu=instance.individu_id, idfamille=instance.famille_id))
 
 
-class Onglet(CustomView):
+class Onglet(Controle_droits_fiche, CustomView):
+    prefixe_droits = "individu"
     menu_code = "individus_toc"
     objet_singulier = "un individu"
     liste_onglets = LISTE_ONGLETS

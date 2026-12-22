@@ -64,15 +64,15 @@ class Liste(Page, crud.Liste):
             return instance.get_categorie_display()
 
         def Get_origine(self, instance, **kwargs):
-            if instance.depart_lieu: return instance.depart_lieu.nom
-            if instance.depart_arret: return instance.depart_arret.nom
-            if instance.depart_localisation: return instance.depart_localisation
+            if instance.depart_lieu: return self.Echapper(instance.depart_lieu.nom)
+            if instance.depart_arret: return self.Echapper(instance.depart_arret.nom)
+            if instance.depart_localisation: return self.Echapper(instance.depart_localisation)
             return ""
 
         def Get_destination(self, instance, **kwargs):
-            if instance.arrivee_lieu: return instance.arrivee_lieu.nom
-            if instance.arrivee_arret: return instance.arrivee_arret.nom
-            if instance.arrivee_localisation: return instance.arrivee_localisation
+            if instance.arrivee_lieu: return self.Echapper(instance.arrivee_lieu.nom)
+            if instance.arrivee_arret: return self.Echapper(instance.arrivee_arret.nom)
+            if instance.arrivee_localisation: return self.Echapper(instance.arrivee_localisation)
             return ""
 
 

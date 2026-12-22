@@ -12,7 +12,7 @@ from django.conf import settings
 from django.core.cache import cache
 from core.views.menu import GetMenuPrincipal
 from core.models import Organisateur, Consommation, PortailMessage, PortailRenseignement
-from core.utils import utils_parametres
+from core.utils import utils_parametres, utils_structures
 from noethysweb.version import GetVersion
 
 
@@ -138,6 +138,11 @@ class CustomView(LoginRequiredMixin, UserPassesTestMixin): #, PermissionRequired
         # Vérifie que cette fonction est compatible avec le mode DEMO
         if not self.compatible_demo and settings.MODE_DEMO:
             logger.debug("Interdiction d'accéder à cette page : Fonction incompatible avec le mode démo.")
+            return False
+
+        # Vérifie que les données demandées ne sont pas associées à une autre structure
+        if not utils_structures.Page_autorisee(self):
+            logger.debug("Interdiction d'accéder à cette page : Données associées à une autre structure.")
             return False
 
         # Vérification spéciale d'une page

@@ -6,7 +6,8 @@
 import logging, decimal, datetime
 logger = logging.getLogger(__name__)
 from django.db.models import Sum
-from reportlab.platypus import Paragraph, Spacer, Table, TableStyle
+from reportlab.platypus import Spacer, Table, TableStyle
+from core.utils.utils_pdf import Paragraph
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib import colors
 from core.utils import utils_dates, utils_impression, utils_preferences, utils_polices

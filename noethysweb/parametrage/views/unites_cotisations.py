@@ -14,6 +14,8 @@ from parametrage.forms.unites_cotisations import Formulaire
 
 class Page(crud.Page):
     model = UniteCotisation
+    chemin_structure = "type_cotisation__structure"
+    modele_categorie = TypeCotisation
     url_liste = "unites_cotisations_liste"
     url_ajouter = "unites_cotisations_ajouter"
     url_modifier = "unites_cotisations_modifier"
@@ -43,7 +45,7 @@ class Page(crud.Page):
         type_cotisation = self.kwargs.get('categorie', None)
         if type_cotisation:
             return type_cotisation
-        type_cotisation = TypeCotisation.objects.all().order_by("nom")
+        type_cotisation = TypeCotisation.objects.filter(Q(structure__in=self.request.user.structures.all()) | Q(structure__isnull=True)).order_by("nom")
         return type_cotisation[0].pk if type_cotisation else 0
 
     def get_form_kwargs(self, **kwargs):

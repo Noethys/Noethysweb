@@ -97,7 +97,7 @@ class Liste(Page, crud.Liste):
             ordering = ['date_debut']
 
         def Get_nom(self, instance, **kwargs):
-            return instance.Get_nom()
+            return self.Echapper(instance.Get_nom())
 
         def Get_date_fin(self, instance, **kwargs):
             if instance.date_fin == datetime.date(2999, 1, 1):

@@ -127,9 +127,9 @@ class Liste(Page, crud.Liste):
 
         def Get_nom_cotisation(self, instance, *args, **kwargs):
             if instance.prestation:
-                return instance.prestation.label
+                return self.Echapper(instance.prestation.label)
             else:
-                return "%s - %s" % (instance.type_cotisation.nom, instance.unite_cotisation.nom)
+                return self.Echapper("%s - %s" % (instance.type_cotisation.nom, instance.unite_cotisation.nom))
 
         def Get_actions_speciales(self, instance, *args, **kwargs):
             """ Inclut l'idindividu dans les boutons d'actions """

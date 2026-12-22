@@ -6,7 +6,8 @@
 import logging
 logger = logging.getLogger(__name__)
 from core.utils import utils_dates, utils_impression, utils_preferences, utils_conversion, utils_polices
-from reportlab.platypus import Paragraph, Spacer, Table, TableStyle
+from reportlab.platypus import Spacer, Table, TableStyle
+from core.utils.utils_pdf import Paragraph
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib import colors
 

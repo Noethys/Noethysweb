@@ -4,6 +4,7 @@
 #  Distribué sous licence GNU GPL.
 
 from django.db.models import Q
+from django.utils.safestring import mark_safe
 from core.views import crud
 from core.models import QuestionnaireReponse, QuestionnaireQuestion, FiltreListe, Famille, LISTE_CATEGORIES_QUESTIONNAIRES
 
@@ -69,6 +70,6 @@ class Liste(crud.CustomListe):
 
     def Formate_reponse(self, reponse=None):
         if reponse and isinstance(reponse, str):
-            if reponse.lower() == "oui": return "<small class='badge badge-pill badge-success'><i class='fa fa-check margin-r-5'></i>Oui</small>"
-            if reponse.lower() == "non": return "<small class='badge badge-pill badge-danger'><i class='fa fa-remove margin-r-5'></i>Non</small>"
+            if reponse.lower() == "oui": return mark_safe("<small class='badge badge-pill badge-success'><i class='fa fa-check margin-r-5'></i>Oui</small>")
+            if reponse.lower() == "non": return mark_safe("<small class='badge badge-pill badge-danger'><i class='fa fa-remove margin-r-5'></i>Non</small>")
         return reponse

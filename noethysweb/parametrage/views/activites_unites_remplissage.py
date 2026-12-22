@@ -78,7 +78,7 @@ class Liste(Page, crud.Liste):
         def Get_unites_conso(self, instance, *args, **kwargs):
             """ Liste des unités de consommation associées, triées par ordre """
             unites = sorted(instance.unites.all(), key=lambda unite: unite.ordre or 0)
-            return ", ".join([unite.nom for unite in unites]) or "<span class='text-muted'>Aucune</span>"
+            return self.Echapper(", ".join([unite.nom for unite in unites])) or "<span class='text-muted'>Aucune</span>"
 
         def Get_actions_speciales(self, instance, *args, **kwargs):
             """ Inclut l'idactivite dans les boutons d'actions """

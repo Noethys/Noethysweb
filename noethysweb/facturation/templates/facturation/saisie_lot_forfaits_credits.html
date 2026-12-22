@@ -60,7 +60,7 @@
                                     <tr>
                                         <th data-field="state" data-halign="center" data-align="center"data-checkbox="true"></th>
                                         {% for colonne in data.liste_colonnes %}
-                                            <th data-field="{{ forloop.counter0 }}" data-halign="center" data-align="center" data-footer-formatter="calcule_total"
+                                            <th data-field="{{ forloop.counter0 }}" data-escape="true" data-halign="center" data-align="center" data-footer-formatter="calcule_total"
                                             >{{ colonne }}</th>
                                         {% endfor %}
                                     </tr>

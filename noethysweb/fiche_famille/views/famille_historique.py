@@ -51,9 +51,9 @@ class Liste(Page, crud.Liste):
             footer = False
 
         def Formate_detail(self, instance, **kwargs):
-            return instance.detail
+            return self.Echapper(instance.detail)
 
         def Formate_utilisateur(self, instance, **kwargs):
             if instance.utilisateur:
-                return instance.utilisateur.get_full_name() or instance.utilisateur.get_short_name() or instance.utilisateur
+                return self.Echapper(instance.utilisateur.get_full_name() or instance.utilisateur.get_short_name() or instance.utilisateur)
             return ""

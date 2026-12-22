@@ -7,12 +7,13 @@ import logging
 logger = logging.getLogger(__name__)
 logging.getLogger('PIL').setLevel(logging.WARNING)
 from django.db.models import Q
-from reportlab.platypus import Spacer, Paragraph, Table, TableStyle
+from reportlab.platypus import Spacer, Table, TableStyle
+from core.utils.utils_pdf import Paragraph
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.pagesizes import A4, portrait, landscape
 from reportlab.lib import colors
 from core.models import AchatArticle
-from core.utils import utils_dates, utils_impression, utils_polices
+from core.utils import utils_dates, utils_impression, utils_polices, utils_structures
 
 
 class Impression(utils_impression.Impression):
@@ -28,6 +29,8 @@ class Impression(utils_impression.Impression):
             demande__date_echeance__lte=self.dict_donnees["periode"][1],
             achete__in=self.dict_donnees["achete"]
         )
+        if self.dict_donnees.get("utilisateur"):
+            conditions &= utils_structures.Get_condition(self.dict_donnees["utilisateur"], "demande__structure")
         articles = AchatArticle.objects.select_related("fournisseur", "categorie", "demande", "demande__collaborateur").filter(conditions).order_by("demande__iddemande")
         if not articles:
             self.erreurs.append("Aucun article n'a été trouvé avec les paramètres donnés")

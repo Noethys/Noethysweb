@@ -9,7 +9,7 @@ from django.views.generic import TemplateView
 from django.shortcuts import render
 from core.models import AchatDemande
 from core.views.base import CustomView
-from core.utils import utils_parametres
+from core.utils import utils_parametres, utils_structures
 from comptabilite.forms.suivi_achats import Formulaire as Form_parametres_suivi_achats
 
 
@@ -33,7 +33,7 @@ def Get_achats(request):
     """ Importation des demandes d'achats pour le widget """
     parametres = utils_parametres.Get_categorie(categorie="suivi_achats", utilisateur=request.user, parametres={"periode": "14"})
     date_max = datetime.date.today() + datetime.timedelta(days=int(parametres["periode"]))
-    demandes = AchatDemande.objects.select_related("collaborateur").filter(date_echeance__lte=date_max, etat__lt=100).order_by("date_echeance")
+    demandes = AchatDemande.objects.select_related("collaborateur").filter(utils_structures.Get_condition(request.user), date_echeance__lte=date_max, etat__lt=100).order_by("date_echeance")
     return demandes
 
 

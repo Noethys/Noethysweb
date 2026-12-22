@@ -6,7 +6,7 @@
 from django.urls import reverse_lazy, reverse
 from core.views.base import CustomView
 from django.views.generic import TemplateView
-from core.utils import utils_dates, utils_infos_individus, utils_dictionnaires
+from core.utils import utils_dates, utils_infos_individus, utils_dictionnaires, utils_texte
 from individus.forms.liste_inscriptions_attente import Formulaire
 from core.models import Inscription, Activite, Groupe
 from django.db.models import Q, Count
@@ -122,7 +122,7 @@ class View(CustomView, TemplateView):
 
         for IDactivite in listeActivites:
             id_activite = "activite_%s" % IDactivite
-            liste_resultats.append({"id": id_activite, "pid": 0, "type": "activite", "label": dictActivites[IDactivite]["nom"], "date_saisie": "", "categorie_tarif": "", "action": ""})
+            liste_resultats.append({"id": id_activite, "pid": 0, "type": "activite", "label": utils_texte.Echapper(dictActivites[IDactivite]["nom"]), "date_saisie": "", "categorie_tarif": "", "action": ""})
 
             # Branches Groupes
             listeGroupes = list(dictInscriptions[IDactivite].keys())
@@ -130,12 +130,12 @@ class View(CustomView, TemplateView):
 
             for IDgroupe in listeGroupes:
                 id_groupe = "groupe_%s" % IDgroupe
-                liste_resultats.append({"id": id_groupe, "pid": id_activite, "type": "groupe", "label": dictGroupes[IDgroupe], "date_saisie": "", "categorie_tarif": "", "action": ""})
+                liste_resultats.append({"id": id_groupe, "pid": id_activite, "type": "groupe", "label": utils_texte.Echapper(dictGroupes[IDgroupe]), "date_saisie": "", "categorie_tarif": "", "action": ""})
 
                 # Branches Inscriptions
                 num = 1
                 for dictInscription in dictInscriptions[IDactivite][IDgroupe]:
-                    texteIndividu = "%d. %s" % (num, dictInscription["nom_individu"])
+                    texteIndividu = "%d. %s" % (num, utils_texte.Echapper(dictInscription["nom_individu"]))
 
                     # Recherche si place dispo
                     nbre_places_dispo = self.RechercheSiPlaceDispo(dictActivites[IDactivite], IDgroupe)

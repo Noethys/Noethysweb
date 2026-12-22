@@ -99,10 +99,10 @@ class Liste(Page, crud.Liste):
             ordering = ["individu__nom", "individu__prenom"]
 
         def Get_rue_resid(self, instance, *args, **kwargs):
-            return instance.individu.rue_resid
+            return self.Echapper(instance.individu.rue_resid)
 
         def Get_cp_resid(self, instance, *args, **kwargs):
-            return instance.individu.cp_resid
+            return self.Echapper(instance.individu.cp_resid)
 
         def Get_ville_resid(self, instance, *args, **kwargs):
-            return instance.individu.ville_resid
+            return self.Echapper(instance.individu.ville_resid)

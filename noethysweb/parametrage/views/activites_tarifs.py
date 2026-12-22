@@ -155,7 +155,7 @@ class Liste(Page, crud.Liste):
             return instance.get_methode_display()
 
         def Get_categories(self, instance, *args, **kwargs):
-            return ", ".join([categorie.nom for categorie in instance.categories_tarifs.all()])
+            return self.Echapper(", ".join([categorie.nom for categorie in instance.categories_tarifs.all()]))
 
         def Get_actions_speciales(self, instance, *args, **kwargs):
             """ Inclut l'idactivite dans les boutons d'actions """

@@ -294,7 +294,8 @@ def Generer_pdf(request):
 
 class Impression_frequentation(Impression):
     def Draw(self):
-        from reportlab.platypus import Table, TableStyle, Spacer, Paragraph, KeepTogether
+        from reportlab.platypus import Table, TableStyle, Spacer, KeepTogether
+        from core.utils.utils_pdf import Paragraph
         from reportlab.lib.styles import ParagraphStyle
         from reportlab.lib import colors
         from core.utils import utils_polices

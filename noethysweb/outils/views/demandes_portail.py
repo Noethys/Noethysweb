@@ -13,6 +13,7 @@ from core.views import crud
 from core.models import PortailRenseignement, TypeSieste, Caisse, Individu, Secteur, CategorieTravail, RegimeAlimentaire, TypeMaladie, \
                         Medecin, ContactUrgence, Assurance, Information, QuestionnaireQuestion, Vaccin, Activite, Groupe, Quotient
 from core.data import data_civilites
+from django.utils.html import format_html
 from core.utils import utils_dates, utils_parametres
 from portail.utils import utils_champs
 
@@ -194,16 +195,16 @@ class Liste(Page, crud.Liste):
                 label = "Inscription à une activité"
                 warning = True
             if warning:
-                label = "<i class='fa fa-warning text-yellow' title='Information importante'></i> " + label
-            return label
+                return format_html("<i class='fa fa-warning text-yellow' title='Information importante'></i> {}", label)
+            return self.Echapper(label)
 
         def Formate_traitement(self, instance, **kwargs):
             if instance.traitement_date:
-                return "%s (%s)" % (utils_dates.ConvertDateToFR(instance.traitement_date), instance.traitement_utilisateur)
+                return self.Echapper("%s (%s)" % (utils_dates.ConvertDateToFR(instance.traitement_date), instance.traitement_utilisateur))
             return ""
 
         def Formate_individu(self, instance, **kwargs):
-            return instance.individu.Get_nom() if instance.individu else ""
+            return self.Echapper(instance.individu.Get_nom() if instance.individu else "")
 
         def Formate_etat(self, instance, **kwargs):
             if instance.validation_auto:
@@ -217,12 +218,12 @@ class Liste(Page, crud.Liste):
         def Formate_ancienne_valeur(self, instance, **kwargs):
             if not instance.ancienne_valeur:
                 return ""
-            return """<span class='text-danger'>%s</span>""" % self.Formate_valeur(json.loads(instance.ancienne_valeur), instance)
+            return format_html("<span class='text-danger'>{}</span>", self.Formate_valeur(json.loads(instance.ancienne_valeur), instance))
 
         def Formate_nouvelle_valeur(self, instance, **kwargs):
             if not instance.nouvelle_valeur:
                 return ""
-            return """<span class='text-success'>%s</span>""" % self.Formate_valeur(json.loads(instance.nouvelle_valeur), instance)
+            return format_html("<span class='text-success'>{}</span>", self.Formate_valeur(json.loads(instance.nouvelle_valeur), instance))
 
         def Get_boutons_validation(self, instance, *args, **kwargs):
             html = []

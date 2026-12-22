@@ -5,6 +5,7 @@
 
 from django import forms
 from django.forms import ModelForm
+from core.utils import utils_texte
 from core.forms.base import FormulaireBase
 from crispy_forms.helper import FormHelper
 from crispy_forms.layout import Layout, Hidden, Fieldset, HTML
@@ -59,13 +60,13 @@ class Formulaire(FormulaireBase, ModelForm):
         texte_intro = ""
         options = []
         if self.instance.famille:
-            texte_intro = "<p>Note pour la famille : %s</p>" % self.instance.famille
+            texte_intro = "<p>Note pour la famille : %s</p>" % utils_texte.Echapper_crispy(self.instance.famille)
             options += [Field("afficher_accueil"), Field("afficher_liste"), Field("afficher_facture"), Field("rappel_famille")]
         if self.instance.individu:
-            texte_intro = "<p>Note pour l'individu : %s</p>" % self.instance.individu
+            texte_intro = "<p>Note pour l'individu : %s</p>" % utils_texte.Echapper_crispy(self.instance.individu)
             options += [Field("afficher_accueil"), Field("afficher_liste"), Field("afficher_commande"),]
         if self.instance.collaborateur:
-            texte_intro = "<p>Note pour le collaborateur : %s</p>" % self.instance.collaborateur
+            texte_intro = "<p>Note pour le collaborateur : %s</p>" % utils_texte.Echapper_crispy(self.instance.collaborateur)
             options += [Field("afficher_accueil"),]
 
         # Accès publication

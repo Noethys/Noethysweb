@@ -22,6 +22,13 @@ from core.models import Famille, Tarif, Inscription
 from core.utils import utils_dates, utils_texte
 
 
+def Famille_autorisee(request, idfamille=None):
+    """ Sur le portail, une famille ne peut consulter que ses propres forfaits """
+    if getattr(request.user, "categorie", None) != "famille":
+        return True
+    return str(idfamille) == str(request.user.famille.pk)
+
+
 def Creation_forfait(request):
     # Validation des données saisies
     if not request.POST["idfamille"]: return JsonResponse({"erreur": "Vous devez sélectionner une famille"}, status=401)
@@ -38,6 +45,8 @@ def Creation_forfait(request):
     else:
         idprestation = uuid.uuid4()
     dict_forfait = json.loads(request.POST["dict_forfait"])
+    if not Famille_autorisee(request, request.POST["idfamille"]) or not Famille_autorisee(request, dict_forfait["famille"]):
+        return JsonResponse({"erreur": "Famille non autorisée"}, status=403)
     tarif = Tarif.objects.get(pk=dict_forfait["tarif"])
     dict_prestation = {
         "date": str(utils_dates.ConvertDateFRtoDate(request.POST["date"])),
@@ -75,6 +84,8 @@ def Get_familles(request):
 
 def Get_forfaits_disponibles(request):
     idfamille = request.POST["idfamille"]
+    if not Famille_autorisee(request, idfamille):
+        return JsonResponse({"erreur": "Famille non autorisée"}, status=403)
     activite = request.POST["activite"]
     selection = request.POST["selection"]
     liste_idinscription = json.loads(request.POST.get("liste_idinscription"))

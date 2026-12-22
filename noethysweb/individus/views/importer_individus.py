@@ -109,7 +109,7 @@ class View(CustomView, TemplateView):
 
         context = {
             "form_parametres": form_parametres,
-            "data_excel": mark_safe(json.dumps(data_excel)),
+            "data_excel": mark_safe(json.dumps(data_excel).replace("</", "<\\/")),
             "colonnes": colonnes,
             "ligne_entetes": ligne_entetes,
             "type_import": form_parametres.cleaned_data["type_import"],

@@ -137,7 +137,7 @@ class Liste(Page, MultipleDatatableView):
             footer = False
 
         def Get_intitule(self, instance, *args, **kwargs):
-            return instance.intitule
+            return self.Echapper(instance.intitule)
 
         def Get_actions_speciales(self, instance, *args, **kwargs):
             """ Inclut l'idindividu dans les boutons d'actions """

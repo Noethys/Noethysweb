@@ -62,10 +62,10 @@ class Liste(Page, crud.Liste):
             return instance.individu.Get_age()
 
         def Get_rue_resid(self, instance, *args, **kwargs):
-            return instance.individu.Get_adresse()["rue"]
+            return self.Echapper(instance.individu.Get_adresse()["rue"])
 
         def Get_cp_resid(self, instance, *args, **kwargs):
-            return instance.individu.Get_adresse()["cp"]
+            return self.Echapper(instance.individu.Get_adresse()["cp"])
 
         def Get_ville_resid(self, instance, *args, **kwargs):
-            return instance.individu.Get_adresse()["ville"]
+            return self.Echapper(instance.individu.Get_adresse()["ville"])

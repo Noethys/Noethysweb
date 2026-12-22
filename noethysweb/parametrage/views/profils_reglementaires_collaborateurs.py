@@ -54,7 +54,7 @@ class Liste(Page, crud.Liste):
             ordering = ["nom"]
 
         def Get_nom(self, instance, *args, **kwargs):
-            return "%s%s" % (instance.nom, " <span class='badge badge-info'>Par défaut</span>" if instance.defaut else "")
+            return "%s%s" % (self.Echapper(instance.nom), " <span class='badge badge-info'>Par défaut</span>" if instance.defaut else "")
 
         def Get_regles(self, instance, *args, **kwargs):
             textes = ["%s %s" % (regle["court"], Format_valeur_regle(regle["code"], getattr(instance, regle["code"])))

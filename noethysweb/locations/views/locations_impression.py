@@ -86,7 +86,7 @@ class Liste(Page, crud.Liste):
             ordering = ["date_debut"]
 
         def Get_nom_produit(self, instance, *args, **kwargs):
-            return instance.produit.nom
+            return self.Echapper(instance.produit.nom)
 
         def Get_actions_speciales(self, instance, *args, **kwargs):
             """ Inclut l'idindividu dans les boutons d'actions """

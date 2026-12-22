@@ -14,7 +14,7 @@
         {% for ligne in datatable.lignes %}
             <tr>
             {% for valeur in ligne %}
-                <td class="text-center">{{ valeur|safe }}</td>
+                <td class="text-center">{{ valeur|stringformat:"s" }}</td>
             {% endfor %}
             </tr>
         {% endfor %}

@@ -9,7 +9,8 @@ logging.getLogger('PIL').setLevel(logging.WARNING)
 from django.db.models import Q, Sum
 from django.conf import settings
 from django.templatetags.static import static
-from reportlab.platypus import Paragraph, Spacer, Table, TableStyle, PageBreak
+from reportlab.platypus import Spacer, Table, TableStyle, PageBreak
+from core.utils.utils_pdf import Paragraph
 from reportlab.platypus.flowables import ParagraphAndImage, Image, Flowable
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.pagesizes import A4, portrait, landscape

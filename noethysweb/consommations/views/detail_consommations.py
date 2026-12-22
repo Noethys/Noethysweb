@@ -4,6 +4,7 @@
 #  Distribué sous licence GNU GPL.
 
 import json
+from django.http import Http404
 from django.urls import reverse
 from django.views.generic import TemplateView
 from django.db.models import Q
@@ -12,9 +13,27 @@ from core.utils import utils_dates
 from core.models import Consommation, Groupe, UniteRemplissage, Evenement
 
 
+# L'une au moins de ces permissions est nécessaire : elles donnent déjà accès aux consommations des individus
+PERMISSIONS = ("suivi_consommations", "gestionnaire_conso", "liste_consommations", "edition_liste_conso", "liste_attente", "liste_demandes",
+               "famille_consommations", "famille_consommations_modifier", "individu_consommations")
+
+
 class View(CustomView, TemplateView):
     menu_code = "accueil"
     template_name = "consommations/detail_consommations.html"
+
+    def test_func_page(self):
+        if not any(self.request.user.has_perm("core.%s" % code) for code in PERMISSIONS):
+            return False
+        # Le groupe et l'événement demandés doivent appartenir à une activité des structures de l'utilisateur
+        condition = Q(activite__structure__in=self.request.user.structures.all())
+        parties = self.kwargs["donnee"].split("_")
+        try:
+            if "event" in self.kwargs["donnee"]:
+                return Groupe.objects.filter(condition, pk=int(parties[3])).exists() and Evenement.objects.filter(condition, pk=int(parties[4])).exists()
+            return Groupe.objects.filter(condition, pk=int(parties[2])).exists()
+        except (IndexError, ValueError):
+            raise Http404
 
     def get_context_data(self, **kwargs):
         context = super(View, self).get_context_data(**kwargs)

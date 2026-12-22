@@ -102,7 +102,7 @@ class Liste(Page, crud.Liste):
             return utils_locations.Formate_etat(instance)
 
         def Get_nom_produit(self, instance, *args, **kwargs):
-            return instance.produit.nom
+            return self.Echapper(instance.produit.nom)
 
         def Get_actions_speciales(self, instance, *args, **kwargs):
             view = kwargs["view"]

@@ -33,7 +33,7 @@ class Liste(Page, crud.Liste):
     model = AchatCategorie
 
     def get_queryset(self):
-        return AchatCategorie.objects.filter(self.Get_filtres("Q"))
+        return AchatCategorie.objects.filter(self.Get_filtres("Q"), self.Get_condition_structure())
 
     def get_context_data(self, **kwargs):
         context = super(Liste, self).get_context_data(**kwargs)

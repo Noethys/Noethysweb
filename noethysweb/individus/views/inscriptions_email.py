@@ -8,6 +8,7 @@ logger = logging.getLogger(__name__)
 from django.urls import reverse_lazy, reverse
 from core.views.mydatatableview import MyDatatable, columns, helpers
 from core.views import crud
+from core.utils import utils_structures
 from django.db.models import Q
 from individus.forms.inscriptions_choix_modele import Formulaire as Form_modele
 from core.models import Mail, DocumentJoint, Inscription, Destinataire, AdresseMail, ModeleEmail
@@ -21,6 +22,8 @@ def Impression_pdf(request):
     inscriptions_cochees = json.loads(request.POST.get("inscriptions_cochees"))
     if not inscriptions_cochees:
         return JsonResponse({"erreur": "Veuillez cocher au moins une inscription dans la liste"}, status=401)
+
+    utils_structures.Verifier(request, Inscription, inscriptions_cochees, "activite__structure")
 
     # Récupération du modèle de document
     valeurs_form_modele = json.loads(request.POST.get("form_modele"))

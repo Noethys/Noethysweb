@@ -11,7 +11,7 @@ from django.db.models import Q
 from core.views.mydatatableview import MyDatatable, columns, helpers
 from core.views import crud
 from core.models import Inscription, Consommation, Ouverture
-from core.utils import utils_dates
+from core.utils import utils_dates, utils_structures
 from individus.forms.inscriptions_modifier import Formulaire_activite, Formulaire_options
 
 
@@ -22,6 +22,7 @@ def Appliquer(request):
     inscriptions_cochees = json.loads(request.POST.get("inscriptions_cochees"))
     if not inscriptions_cochees:
         return JsonResponse({"erreur": "Veuillez cocher au moins une inscription à modifier dans la liste"}, status=401)
+    utils_structures.Verifier(request, Inscription, inscriptions_cochees, "activite__structure")
     inscriptions = Inscription.objects.filter(pk__in=inscriptions_cochees)
 
     # Récupération des options
@@ -125,7 +126,7 @@ class Liste(Page, crud.Liste):
     model = Inscription
 
     def get_queryset(self):
-        return Inscription.objects.select_related("famille", "individu", "groupe", "categorie_tarif").filter(self.Get_filtres("Q"), activite_id=self.kwargs.get("idactivite", None))
+        return Inscription.objects.select_related("famille", "individu", "groupe", "categorie_tarif").filter(self.Get_filtres("Q"), activite_id=self.kwargs.get("idactivite", None), activite__structure__in=self.request.user.structures.all())
 
     def get_context_data(self, **kwargs):
         context = super(Liste, self).get_context_data(**kwargs)

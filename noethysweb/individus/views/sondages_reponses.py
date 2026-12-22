@@ -53,10 +53,29 @@ class Table(Element):
         self.nbre_reponses = len(lignes)
 
 
+def Echapper_cellule(texte=""):
+    """ Réponse à afficher dans le tableur jexcel, qui interprète le HTML et évalue les textes commençant par = comme des formules """
+    texte = str(texte).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    return " %s" % texte if texte.startswith("=") else texte
+
+
 class Base(CustomView, TemplateView):
     template_name = "individus/sondages/sondages_tableau.html"
     menu_code = "individus_toc"
     type_affichage = None
+
+    def test_func_page(self):
+        # Consultation des réponses ou paramétrage des formulaires (bouton Consulter les réponses)
+        if not self.request.user.has_perm("core.sondages_reponses_resume") and not self.request.user.has_perm("core.sondages_liste"):
+            return False
+        # Le formulaire doit être accessible aux structures de l'utilisateur
+        if not self.Get_idsondage():
+            return True
+        sondage = Sondage.objects.filter(pk=self.Get_idsondage()).first()
+        return not sondage or self.Get_sondages().filter(pk=sondage.pk).exists()
+
+    def Get_sondages(self):
+        return Sondage.objects.filter(Q(structure__in=self.request.user.structures.all()) | Q(structure__isnull=True))
 
     def get_context_data(self, **kwargs):
         context = super(Base, self).get_context_data(**kwargs)
@@ -65,7 +84,7 @@ class Base(CustomView, TemplateView):
         context['box_introduction'] = "Consultez les réponses des familles aux formulaires du portail (sondages, enquêtes...). Sélectionnez un formulaire dans la liste déroulante puis choisissez un type d'affichage : tableau, résumé ou détail des réponses."
 
         # Importation des sondages
-        context["liste_sondages"] = [(None, "--------")] + [(sondage.pk, sondage.titre) for sondage in Sondage.objects.filter(Q(structure__in=self.request.user.structures.all()) | Q(structure__isnull=True)).order_by("pk")]
+        context["liste_sondages"] = [(None, "--------")] + [(sondage.pk, sondage.titre) for sondage in self.Get_sondages().order_by("pk")]
         context["idsondage"] = self.Get_idsondage()
 
         # Type affichage
@@ -108,8 +127,8 @@ class Tableau(Base):
             ]
             for question in questions:
                 ligne.append(dict_reponses.get((repondant.pk, question.pk), ""))
-            lignes.append(ligne)
-        context["lignes"] = mark_safe(json.dumps(lignes))
+            lignes.append([Echapper_cellule(valeur) for valeur in ligne])
+        context["lignes"] = mark_safe(json.dumps(lignes).replace("</", "<\\/"))
         return context
 
 

@@ -75,7 +75,7 @@ class Liste(Page, crud.Liste):
             ordering = ['adresse']
 
         def Get_adresse(self, instance, **kwargs):
-            return instance.adresse
+            return self.Echapper(instance.adresse)
 
         def Get_default(self, instance, **kwargs):
             return "<i class='fa fa-check text-success'></i>" if instance.defaut else ""

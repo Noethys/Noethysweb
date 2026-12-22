@@ -45,7 +45,7 @@ class Liste(Page, crud.Liste):
             ordering = ["individu"]
 
         def Get_maladies(self, instance, *args, **kwargs):
-            return ", ".join([maladie.nom for maladie in instance.maladies.all()])
+            return self.Echapper(", ".join([maladie.nom for maladie in instance.maladies.all()]))
 
         def Get_actions_speciales(self, instance, *args, **kwargs):
             html = [

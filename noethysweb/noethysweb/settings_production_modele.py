@@ -44,6 +44,11 @@ URL_BUREAU = "utilisateur/"
 URL_PORTAIL = ""
 PORTAIL_ACTIF = True
 
+# Code de la page /deblocage/<code> qui lève les blocages de connexion (10 caractères minimum, aléatoire).
+# S'il n'est pas renseigné, les 10 derniers caractères de URL_GESTION sont utilisés, sauf si URL_GESTION
+# a gardé sa valeur par défaut : la page de déblocage est alors désactivée.
+# CODE_DEBLOCAGE = "XXXXXXXXXXXXXXXXXXXX"
+
 #########################################################################################
 # HOSTS : Saisissez les hosts autorisés (IP ou urls du serveur).
 # Obligatoire pour fonctionner sur un serveur.

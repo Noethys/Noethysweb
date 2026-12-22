@@ -8,6 +8,7 @@ from django import forms
 from crispy_forms.helper import FormHelper
 from crispy_forms.layout import Layout, HTML, Div, ButtonHolder
 from crispy_forms.bootstrap import Field
+from core.utils import utils_texte
 from core.widgets import DateRangePickerWidget, SelectionActivitesWidget, DateTimePickerWidget
 from core.forms.base import FormulaireBase
 from core.models import Consommation
@@ -67,7 +68,7 @@ class Formulaire_modifier_reservation(FormulaireBase, forms.Form):
             detail = "de la consommation %s du %s" % (consommations[0].unite.nom, consommations[0].date.strftime("%d/%m/%Y"))
         else:
             detail = "des consommations %s du %s" % (" + ".join([conso.unite.nom for conso in consommations]), consommations[0].date.strftime("%d/%m/%Y"))
-        texte_intro = "<p>Vous pouvez modifier ci-dessous l'heure de saisie %s pour %s. Cela vous permet notamment de modifier la position de l'individu dans la liste d'attente.</p>" % (detail, consommations[0].individu.prenom)
+        texte_intro = "<p>Vous pouvez modifier ci-dessous l'heure de saisie %s pour %s. Cela vous permet notamment de modifier la position de l'individu dans la liste d'attente.</p>" % (utils_texte.Echapper_crispy(detail), utils_texte.Echapper_crispy(consommations[0].individu.prenom))
 
         # Date de saisie
         self.fields["date_saisie"].initial = min([conso.date_saisie for conso in consommations])

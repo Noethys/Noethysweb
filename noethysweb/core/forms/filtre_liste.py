@@ -3,7 +3,7 @@
 #  Noethysweb, application de gestion multi-activités.
 #  Distribué sous licence GNU GPL.
 
-import json, datetime
+import json, datetime, re
 import dateutil.parser
 from operator import itemgetter
 from django import forms
@@ -46,6 +46,9 @@ def Get_form_filtres(request):
 
     # Importation de la view
     import importlib
+    # Sécurité : le nom de la liste vient du navigateur, seul un module de vues peut être importé
+    if not re.fullmatch(r"\w+(\.\w+)*\.views(\.\w+)+", nom_view):
+        return JsonResponse({"erreur": "Liste inconnue"}, status=403)
     view = importlib.import_module(nom_view)
     liste_view = getattr(view, nom_classe)
     model = getattr(liste_view, "model", None)

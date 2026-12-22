@@ -55,7 +55,7 @@ class Liste(Page, crud.Liste):
 
         def Formate_utilisateur(self, instance, **kwargs):
             if instance.utilisateur:
-                return instance.utilisateur.get_full_name() or instance.utilisateur.get_short_name() or instance.utilisateur
+                return self.Echapper(instance.utilisateur.get_full_name() or instance.utilisateur.get_short_name() or instance.utilisateur)
             return ""
 
 

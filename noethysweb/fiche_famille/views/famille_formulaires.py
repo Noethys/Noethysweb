@@ -56,7 +56,7 @@ class Liste(Page, crud.Liste):
             ordering = ["date_creation"]
 
         def Formate_individu(self, instance, **kwargs):
-            return instance.individu.Get_nom() if instance.individu else ""
+            return self.Echapper(instance.individu.Get_nom() if instance.individu else "")
 
         def Get_actions_speciales(self, instance, *args, **kwargs):
             html = [

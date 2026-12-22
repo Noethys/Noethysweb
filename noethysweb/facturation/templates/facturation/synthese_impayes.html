@@ -61,7 +61,7 @@
                             <tr>
                                 {% for colonne in liste_colonnes %}
                                     <th
-                                        data-field="col{{ forloop.counter0 }}"
+                                        data-field="col{{ forloop.counter0 }}" data-escape="true"
                                         data-halign="center"
                                         {% if forloop.counter0 > 0 %}
                                             data-align="center"

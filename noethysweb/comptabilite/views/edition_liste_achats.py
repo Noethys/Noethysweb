@@ -16,6 +16,7 @@ def Generer_pdf(request):
     if not form.is_valid():
         return JsonResponse({"erreur": "Veuillez compléter les paramètres"}, status=401)
     options = form.cleaned_data
+    options["utilisateur"] = request.user
 
     # Création du PDF
     from comptabilite.utils import utils_impression_achats

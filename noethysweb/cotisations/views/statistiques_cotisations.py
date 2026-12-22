@@ -413,7 +413,8 @@ def Generer_pdf(request):
 
 class Impression_statistiques(Impression):
     def Draw(self):
-        from reportlab.platypus import Table, TableStyle, Spacer, Paragraph, Image, KeepTogether
+        from reportlab.platypus import Table, TableStyle, Spacer, Image, KeepTogether
+        from core.utils.utils_pdf import Paragraph
         from reportlab.lib.styles import ParagraphStyle
         from reportlab.lib import colors
         from core.utils import utils_polices

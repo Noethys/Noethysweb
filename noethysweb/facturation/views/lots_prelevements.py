@@ -257,7 +257,7 @@ class Consulter(Page, crud.Liste):
             return utils_texte.Masquer_iban(instance.mandat.iban) if instance.mandat else None
 
         def Get_bic(self, instance, *args, **kwargs):
-            return instance.mandat.bic if instance.mandat else None
+            return self.Echapper(instance.mandat.bic if instance.mandat else None)
 
         def Formate_statut(self, instance, **kwargs):
             return instance.get_statut_display()

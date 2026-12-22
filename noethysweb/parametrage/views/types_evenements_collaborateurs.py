@@ -52,7 +52,7 @@ class Liste(Page, crud.Liste):
             ordering = ["nom"]
 
         def Get_nom(self, instance, *args, **kwargs):
-            return """<i class="fa fa-circle margin-r-5" style="color: %s"></i> %s""" % (instance.couleur, instance.nom)
+            return """<i class="fa fa-circle margin-r-5" style="color: %s"></i> %s""" % (self.Echapper(instance.couleur), self.Echapper(instance.nom))
 
         def Get_type(self, instance, *args, **kwargs):
             return instance.get_type_display()

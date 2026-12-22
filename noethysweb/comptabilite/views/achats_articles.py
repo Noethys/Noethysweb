@@ -7,12 +7,14 @@ from django.db.models import Q
 from django.http import JsonResponse, HttpResponseRedirect
 from core.views.mydatatableview import MyDatatable, columns, helpers
 from core.views import crud
+from core.utils import utils_structures
 from core.models import AchatArticle
 from comptabilite.forms.achats_articles import Formulaire
 
 
 def Modifier_achete(request):
     idarticle = int(request.POST["idarticle"])
+    utils_structures.Verifier(request, AchatArticle, [idarticle], "demande__structure")
     article = AchatArticle.objects.get(pk=idarticle)
     article.achete = not article.achete
     article.save()
@@ -21,6 +23,7 @@ def Modifier_achete(request):
 
 class Page(crud.Page):
     model = AchatArticle
+    chemin_structure = "demande__structure"
     url_liste = "achats_articles_liste"
     url_modifier = "achats_articles_modifier"
     url_supprimer = "achats_articles_supprimer"
@@ -76,7 +79,7 @@ class Liste(Page, crud.Liste):
             return "<i class='fa %s' style='cursor: pointer;' onclick='modifier_achete(%d)' title='Cliquez ici pour modifier'></i>" % ("fa-check-circle-o text-green" if instance.achete else "fa-times-circle text-red", instance.pk)
 
         def Get_nom_collaborateur(self, instance, *args, **kwargs):
-            return instance.demande.collaborateur.Get_nom() if instance.demande.collaborateur else ""
+            return self.Echapper(instance.demande.collaborateur.Get_nom() if instance.demande.collaborateur else "")
 
 
 class Modifier(Page, crud.Modifier):

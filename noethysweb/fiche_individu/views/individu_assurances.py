@@ -110,7 +110,7 @@ class Liste(Page, crud.Liste):
             }
 
         def Get_num_contrat(self, instance, *args, **kwargs):
-            return instance.num_contrat
+            return self.Echapper(instance.num_contrat)
 
         def Get_actions_speciales(self, instance, *args, **kwargs):
             """ Inclut l'idindividu dans les boutons d'actions """

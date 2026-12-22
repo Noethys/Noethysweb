@@ -9,7 +9,8 @@ logging.getLogger('PIL').setLevel(logging.WARNING)
 from django.conf import settings
 from django.db.models import Q
 from django.core.cache import cache
-from reportlab.platypus import Paragraph, Table, TableStyle, PageBreak
+from reportlab.platypus import Table, TableStyle, PageBreak
+from core.utils.utils_pdf import Paragraph
 from reportlab.platypus.flowables import Image
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib import colors

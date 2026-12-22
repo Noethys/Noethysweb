@@ -9,7 +9,8 @@ import os, uuid, logging
 logger = logging.getLogger(__name__)
 logging.getLogger('PIL').setLevel(logging.WARNING)
 from django.conf import settings
-from reportlab.platypus import Paragraph, Table, TableStyle, Spacer, PageBreak, Image
+from reportlab.platypus import Table, TableStyle, Spacer, PageBreak, Image
+from core.utils.utils_pdf import Paragraph
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.pagesizes import A4, portrait, landscape
 from reportlab.lib import colors

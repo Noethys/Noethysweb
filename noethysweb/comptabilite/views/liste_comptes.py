@@ -52,7 +52,7 @@ class Liste(Page, crud.Liste):
             ordering = ["nom"]
 
         def Get_numero(self, instance, **kwargs):
-            return instance.numero
+            return self.Echapper(instance.numero)
 
         def Formate_montant(self, instance, **kwargs):
             return utils_texte.Formate_montant(kwargs["default_value"])

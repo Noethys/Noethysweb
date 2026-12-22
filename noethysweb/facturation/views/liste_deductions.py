@@ -57,4 +57,4 @@ class Liste(Page, crud.Liste):
             return utils_dates.ConvertDateToFR(instance.prestation.individu.date_naiss) if instance.prestation.individu else ""
 
         def Get_num_allocataire(self, instance, *args, **kwargs):
-            return instance.famille.num_allocataire
+            return self.Echapper(instance.famille.num_allocataire)

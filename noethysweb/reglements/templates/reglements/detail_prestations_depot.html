@@ -50,12 +50,12 @@
                     <table id="table" class="table-sm table-xxs" data-show-footer='true' data-tree-show-field='label' class="table table-sm">
                         <thead>
                             <tr>
-                                <th data-field="label" data-halign="center" data-align="left" data-footer-formatter="calcule_total" data-cell-style="formate_case">Activité/Prestation</th>
+                                <th data-field="label" data-escape="true" data-halign="center" data-align="left" data-footer-formatter="calcule_total" data-cell-style="formate_case">Activité/Prestation</th>
                                 {% if afficher_tarif_unitaire %}
-                                    <th data-field="tarif_unitaire" data-halign="center" data-align="center" data-footer-formatter="calcule_total" data-formatter="formate_montant" data-cell-style="formate_case">Tarif unitaire</th>
+                                    <th data-field="tarif_unitaire" data-escape="true" data-halign="center" data-align="center" data-footer-formatter="calcule_total" data-formatter="formate_montant" data-cell-style="formate_case">Tarif unitaire</th>
                                 {% endif %}
-                                <th data-field="quantite" data-halign="center" data-align="center" data-footer-formatter="calcule_nbre" data-cell-style="formate_case">Quantité</th>
-                                <th data-field="total" data-halign="center" data-align="center" data-footer-formatter="calcule_total" data-formatter="formate_montant" data-cell-style="formate_case">Total</th>
+                                <th data-field="quantite" data-escape="true" data-halign="center" data-align="center" data-footer-formatter="calcule_nbre" data-cell-style="formate_case">Quantité</th>
+                                <th data-field="total" data-escape="true" data-halign="center" data-align="center" data-footer-formatter="calcule_total" data-formatter="formate_montant" data-cell-style="formate_case">Total</th>
                             </tr>
                         </thead>
                     </table>

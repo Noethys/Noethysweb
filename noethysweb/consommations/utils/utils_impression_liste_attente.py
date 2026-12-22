@@ -7,7 +7,8 @@ import logging, datetime
 logger = logging.getLogger(__name__)
 logging.getLogger('PIL').setLevel(logging.WARNING)
 from xml.sax.saxutils import escape
-from reportlab.platypus import Spacer, Paragraph, Table, TableStyle
+from reportlab.platypus import Spacer, Table, TableStyle
+from core.utils.utils_pdf import Paragraph
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.pagesizes import A4, landscape, portrait
 from reportlab.lib import colors

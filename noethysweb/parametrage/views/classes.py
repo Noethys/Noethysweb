@@ -88,7 +88,7 @@ class Liste(Page, crud.Liste):
             ordering = ["date_debut"]
 
         def Get_niveaux(self, instance, *args, **kwargs):
-            return ", ".join([niveau.abrege for niveau in instance.niveaux.all()])
+            return self.Echapper(", ".join([niveau.abrege for niveau in instance.niveaux.all()]))
 
 
 class Ajouter(Page, crud.Ajouter):

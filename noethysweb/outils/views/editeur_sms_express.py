@@ -27,7 +27,10 @@ def Envoyer_sms(request):
     if not destinataire: return JsonResponse({"message": "Vous devez sélectionner un destinataire"}, status=401)
 
     # Enregistrement des éventuelles modifications dans le SMS
-    sms = SMS.objects.get(pk=idsms)
+    # Sécurité : uniquement un SMS préparé par l'utilisateur lui-même
+    sms = SMS.objects.filter(pk=idsms, utilisateur=request.user).first()
+    if not sms:
+        return JsonResponse({"message": "Ce SMS n'existe pas ou ne vous appartient pas"}, status=403)
     sms.configuration_sms_id = configuration_sms
     sms.objet = objet
     sms.texte = texte

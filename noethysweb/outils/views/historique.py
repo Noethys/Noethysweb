@@ -62,16 +62,16 @@ class Liste(Page, crud.Liste):
             ordering = ['-idaction']
 
         def Formate_detail(self, instance, **kwargs):
-            return instance.detail
+            return self.Echapper(instance.detail)
 
         def Formate_individu(self, instance, **kwargs):
-            return instance.individu.Get_nom() if instance.individu else ""
+            return self.Echapper(instance.individu.Get_nom() if instance.individu else "")
 
         def Formate_collaborateur(self, instance, **kwargs):
-            return instance.collaborateur.Get_nom() if instance.collaborateur else ""
+            return self.Echapper(instance.collaborateur.Get_nom() if instance.collaborateur else "")
 
         def Formate_utilisateur(self, instance, **kwargs):
             if instance.utilisateur.categorie == "utilisateur":
-                return instance.utilisateur.username if instance.utilisateur else ""
+                return self.Echapper(instance.utilisateur.username if instance.utilisateur else "")
             else:
-                return instance.utilisateur.famille
+                return self.Echapper(instance.utilisateur.famille)

@@ -20,7 +20,8 @@ from reportlab.lib.enums import TA_RIGHT
 from reportlab.lib.utils import ImageReader
 from reportlab.pdfbase.pdfmetrics import stringWidth
 from reportlab.pdfgen import canvas as rl_canvas
-from reportlab.platypus import Paragraph, Spacer, Table, TableStyle, PageBreak, KeepTogether, CondPageBreak, NextPageTemplate, Flowable
+from reportlab.platypus import Spacer, Table, TableStyle, PageBreak, KeepTogether, CondPageBreak, NextPageTemplate, Flowable
+from core.utils.utils_pdf import Paragraph
 from reportlab.platypus.doctemplate import BaseDocTemplate, PageTemplate
 from reportlab.platypus.frames import Frame
 from reportlab.platypus.tableofcontents import TableOfContents

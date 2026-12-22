@@ -91,16 +91,16 @@ class Liste(Page, crud.Liste):
             }
 
         def Get_tel_domicile(self, instance, *args, **kwargs):
-            return instance.tel_domicile
+            return self.Echapper(instance.tel_domicile)
 
         def Get_tel_mobile(self, instance, *args, **kwargs):
-            return instance.tel_mobile
+            return self.Echapper(instance.tel_mobile)
 
         def Get_tel_travail(self, instance, *args, **kwargs):
-            return instance.tel_travail
+            return self.Echapper(instance.tel_travail)
 
         def Get_lien(self, instance, *args, **kwargs):
-            return instance.lien
+            return self.Echapper(instance.lien)
 
         def Get_autorisations(self, instance, *args, **kwargs):
             return instance.Get_autorisations()

@@ -65,8 +65,8 @@ class Liste(Page, crud.Liste):
 
         def Get_auteur(self, instance, *args, **kwargs):
             if instance.utilisateur:
-                return instance.utilisateur
-            return instance.famille.nom
+                return self.Echapper(instance.utilisateur)
+            return self.Echapper(instance.famille.nom)
 
         def Get_actions(self, instance, *args, **kwargs):
             view = kwargs["view"]

@@ -138,7 +138,7 @@ class Liste(Page, crud.Liste):
             return utils_dates.ConvertDateToFR(instance.individu.date_naiss)
 
         def Get_ville_individu(self, instance, *args, **kwargs):
-            return instance.individu.ville_resid
+            return self.Echapper(instance.individu.ville_resid)
 
         def Formate_statut(self, instance, *args, **kwargs):
             if instance.statut == "attente":

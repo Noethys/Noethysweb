@@ -4,7 +4,8 @@
 #  Distribué sous licence GNU GPL.
 
 import re
-from django.utils.html import strip_tags
+from django.utils.html import strip_tags, conditional_escape
+from django.utils.safestring import mark_safe
 from core.utils import utils_preferences
 
 
@@ -14,6 +15,15 @@ def Masquer_iban(iban="", caractere="*"):
         return ""
     iban = str(iban).replace(" ", "")
     return caractere * max(len(iban) - 4, 0) + iban[-4:]
+
+def Echapper(valeur=None):
+    """ Échappe une donnée à insérer dans du HTML construit en Python (None est conservé) """
+    return None if valeur is None else conditional_escape(valeur)
+
+def Echapper_crispy(valeur=None):
+    """ Échappe une donnée à insérer dans un HTML() de crispy forms. Ce texte est interprété comme un gabarit Django :
+    les accolades sont donc neutralisées en plus du HTML """
+    return mark_safe(conditional_escape("" if valeur is None else valeur).replace("{", "&#123;").replace("}", "&#125;"))
 
 def Convert_liste_to_texte_virgules(liste=[]):
     """ Convertit un liste ['a', 'b', 'c'] en un texte 'a, b et c' """

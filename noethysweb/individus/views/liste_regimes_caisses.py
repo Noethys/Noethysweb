@@ -47,7 +47,7 @@ class Liste(Page, crud.Liste):
             ordering = ["nom"]
 
         def Get_num_allocataire(self, instance, *args, **kwargs):
-            return instance.num_allocataire
+            return self.Echapper(instance.num_allocataire)
 
         def Get_actions_speciales(self, instance, *args, **kwargs):
             html = [

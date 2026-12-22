@@ -55,7 +55,7 @@ class Liste(Page, crud.Liste):
             ordering = ["ordre", "nom"]
 
         def Get_categorie(self, instance, *args, **kwargs):
-            return """<i class="fa fa-circle margin-r-5" style="color: %s"></i> %s""" % (instance.categorie.couleur, instance.categorie.nom)
+            return """<i class="fa fa-circle margin-r-5" style="color: %s"></i> %s""" % (self.Echapper(instance.categorie.couleur), self.Echapper(instance.categorie.nom))
 
         def Get_unite(self, instance, *args, **kwargs):
             if instance.unite == "JOURS":

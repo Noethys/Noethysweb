@@ -94,7 +94,7 @@ class Liste(Page, crud.Liste):
                 return "Du %s au %s" % (instance.date_debut.strftime('%d/%m/%Y'), instance.date_fin.strftime('%d/%m/%Y'))
 
         def Get_groupes(self, instance, *args, **kwargs):
-            return ", ".join([groupe.nom for groupe in instance.groupes_activites.all()])
+            return self.Echapper(", ".join([groupe.nom for groupe in instance.groupes_activites.all()]))
 
         def Get_actions_speciales(self, instance, *args, **kwargs):
             """ Inclut la duplication dans les boutons d'actions """

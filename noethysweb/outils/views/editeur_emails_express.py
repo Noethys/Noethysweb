@@ -28,7 +28,10 @@ def Envoyer_email(request):
     if not adresse_exp: return JsonResponse({"message": "Vous devez sélectionner une adresse d'expédition"}, status=401)
 
     # Enregistrement des éventuelles modifications dans le mail
-    mail = Mail.objects.get(pk=idmail)
+    # Sécurité : uniquement un email préparé par l'utilisateur lui-même
+    mail = Mail.objects.filter(pk=idmail, utilisateur=request.user).first()
+    if not mail:
+        return JsonResponse({"message": "Cet email n'existe pas ou ne vous appartient pas"}, status=403)
     mail.adresse_exp_id = adresse_exp
     mail.objet = objet
     mail.html = html

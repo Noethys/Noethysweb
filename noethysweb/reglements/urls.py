@@ -53,8 +53,8 @@ urlpatterns = [
     path('reglements/corriger_ventilation/apercu', secure_ajax(corriger_ventilation.Get_apercu), name='ajax_corriger_ventilation_apercu'),
 
     # AJAX
-    path('facturation/depots_reglements_impression_pdf', secure_ajax(depots_reglements.Impression_pdf), name='ajax_depots_reglements_impression_pdf'),
-    path('facturation/edition_ventilations_reglements/generer_pdf', secure_ajax(edition_ventilations_reglements.Generer_pdf), name='ajax_edition_ventilations_reglements_generer_pdf'),
+    path('facturation/depots_reglements_impression_pdf', secure_ajax(depots_reglements.Impression_pdf, "depots_reglements_liste"), name='ajax_depots_reglements_impression_pdf'),
+    path('facturation/edition_ventilations_reglements/generer_pdf', secure_ajax(edition_ventilations_reglements.Generer_pdf, "edition_ventilations_reglements"), name='ajax_edition_ventilations_reglements_generer_pdf'),
     path('reglements/statistiques_reglements/exporter_excel', secure_ajax(statistiques_reglements.Exporter_excel), name='ajax_statistiques_reglements_exporter_excel'),
     path('reglements/statistiques_reglements/generer_pdf', secure_ajax(statistiques_reglements.Generer_pdf), name='ajax_statistiques_reglements_generer_pdf'),
 ]

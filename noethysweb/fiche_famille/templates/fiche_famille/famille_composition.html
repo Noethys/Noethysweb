@@ -482,8 +482,8 @@
                                 {% endif %}
 
                                 {% if rattachement.individu.rue_resid or rattachement.individu.ville_resid %}
-                                    <li title="{{ rattachement.individu.Get_rue_resid|default:""|safe }} {{ rattachement.individu.cp_resid|default:"" }} {{ rattachement.individu.ville_resid|default:"" }}">
-                                        <i class="fa fa-map-marker"></i> {{ rattachement.individu.Get_rue_resid|default:""|safe }} {{ rattachement.individu.cp_resid|default:"" }} {{ rattachement.individu.ville_resid|default:"" }}
+                                    <li title="{{ rattachement.individu.rue_resid|default:"" }} {{ rattachement.individu.cp_resid|default:"" }} {{ rattachement.individu.ville_resid|default:"" }}">
+                                        <i class="fa fa-map-marker"></i> {{ rattachement.individu.rue_resid|default:"" }} {{ rattachement.individu.cp_resid|default:"" }} {{ rattachement.individu.ville_resid|default:"" }}
                                         {% if rattachement.individu.adresse_auto %}<i class="fa fa-link" title="Cette adresse est rattachée"></i>{% endif %}
                                     </li>
                                 {% endif %}

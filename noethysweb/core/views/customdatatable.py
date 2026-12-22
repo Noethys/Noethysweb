@@ -3,10 +3,11 @@
 #  Noethysweb, application de gestion multi-activités.
 #  Distribué sous licence GNU GPL.
 
+import html
 from decimal import Decimal
 from core.utils import utils_dates, utils_formule_filtres
 from django.utils.html import format_html
-from django.utils.safestring import mark_safe
+from django.utils.safestring import SafeString, mark_safe
 from django.urls import reverse_lazy, reverse
 
 
@@ -20,6 +21,7 @@ class Colonne():
 
 
 class CustomDatatable():
+    """ Tableau simple. Les valeurs des lignes sont échappées à l'affichage : utiliser mark_safe ou format_html pour du HTML construit par l'application """
     def __init__(self, colonnes=[], lignes=[], filtres=[], mode="ET", formule=None):
         self.colonnes = colonnes
         self.lignes = lignes
@@ -90,7 +92,8 @@ class CustomDatatable():
                 valeur = True if valeur in (True, "True", "Oui", "oui") else False
 
             if colonne.classe in ("CharField", ""):
-                valeur = str(valeur or "").lower()
+                # Les cellules HTML de l'application (SafeString) sont comparées sans leurs entités
+                valeur = (html.unescape(str(valeur)) if isinstance(valeur, SafeString) else str(valeur or "")).lower()
                 criteres = [str(critere or "").lower() for critere in criteres]
 
             # Comparaison

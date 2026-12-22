@@ -12,7 +12,7 @@ from crispy_forms.utils import render_crispy_form
 from core.views.mydatatableview import MyDatatable, columns, helpers
 from core.views import crud
 from core.models import AchatDemande, AchatArticle
-from core.utils import utils_parametres
+from core.utils import utils_parametres, utils_structures
 from comptabilite.forms.achats_demandes import Formulaire
 from comptabilite.forms.achats_demandes_articles import Formulaire as Formulaire_article
 
@@ -88,6 +88,7 @@ def Form_valid(form=None, request=None, object=None):
 
     # Récupération des articles
     articles = json.loads(form.cleaned_data.get("articles", "[]"))
+    utils_structures.Verifier(request, AchatArticle, [article["idarticle"] for article in articles], "demande__structure")
 
     # Sauvegarde
     object = form.save()
@@ -143,7 +144,7 @@ class Liste(Page, crud.Liste):
             }
 
         def Get_nom_collaborateur(self, instance, *args, **kwargs):
-            return instance.collaborateur.Get_nom() if instance.collaborateur else ""
+            return self.Echapper(instance.collaborateur.Get_nom() if instance.collaborateur else "")
 
         def Get_etat(self, instance, *args, **kwargs):
             if instance.etat == 100: return "<small class='badge badge-success'>100 %</small>"

@@ -10,12 +10,30 @@ from django.template.context_processors import csrf
 from crispy_forms.utils import render_crispy_form
 
 
+# Seuls formulaires utilisables par ce widget (attribut module_form des widgets Select_avec_commandes_advanced) :
+# nom du champ à afficher et permissions dont l'une au moins est nécessaire (page de paramétrage ou page contenant le widget)
+MODULES_AUTORISES = {
+    "parametrage.forms.tiers": ("nom", ("tiers_liste", "operations_tresorerie_liste")),
+    "parametrage.forms.modes_reglements": ("label", ("modes_reglements_liste", "operations_tresorerie_liste")),
+    "parametrage.forms.achats_fournisseurs": ("nom", ("achats_fournisseurs_liste", "achats_articles_liste", "achats_demandes_liste", "planning_achats")),
+    "parametrage.forms.achats_categories": ("nom", ("achats_categories_liste", "achats_articles_liste", "achats_demandes_liste", "planning_achats")),
+    "parametrage.forms.comptes_comptables": ("nom", ("comptes_comptables_liste", "categories_comptables_liste")),
+}
+
+
 def Modifier(request):
     action = request.POST.get("action", None)
-    champ_nom = request.POST.get("champ_nom", "nom")
+
+    # Contrôle du formulaire demandé : le nom du module vient du navigateur
+    nom_module = request.POST.get("module_form", "")
+    if request.method != "POST" or nom_module not in MODULES_AUTORISES:
+        return JsonResponse({"erreur": "Formulaire non autorisé"}, status=403)
+    champ_nom, permissions = MODULES_AUTORISES[nom_module]
+    if not any(request.user.has_perm("core.%s" % permission) for permission in permissions):
+        return JsonResponse({"erreur": "Vous n'avez pas la permission de modifier ces données"}, status=403)
 
     # Récupération du formulaire
-    module = importlib.import_module(request.POST.get("module_form", None))
+    module = importlib.import_module(nom_module)
     module_form = getattr(module, "Formulaire")
 
     # Récupération de l'instance

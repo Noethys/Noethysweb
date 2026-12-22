@@ -61,6 +61,7 @@ def Get_form_ventilation(request):
 
 class Page(crud.Page):
     model = ComptaOperation
+    chemin_structure = "compte__structure"
     url_liste = "operations_tresorerie_liste"
     url_modifier = "operations_tresorerie_modifier"
     url_supprimer = "operations_tresorerie_supprimer"

@@ -123,6 +123,8 @@ class Consulter(Page, crud.Liste):
     template_name = "parametrage/albums.html"
     mode = "CONSULTATION"
     model = Photo
+    modele_structure = Album    # L'identifiant de l'URL est celui de l'album
+    chemin_structure = "structure"
     boutons_liste = []
     url_supprimer_plusieurs = "albums_supprimer_plusieurs_photos"
 
@@ -170,7 +172,7 @@ class Consulter(Page, crud.Liste):
                     <a href="%s" data-toggle="lightbox" data-title="%s" data-gallery="gallery">
                         <img class="img-fluid img-thumbnail" style="max-height: 100px;" src="%s">
                     </a>
-                """ % (instance.fichier.url, instance.titre or "Sans titre", instance.fichier.url)
+                """ % (instance.fichier.url, self.Echapper(instance.titre or "Sans titre"), instance.fichier.url)
             return ""
 
         def Get_actions_speciales(self, instance, *args, **kwargs):
@@ -184,6 +186,7 @@ class Consulter(Page, crud.Liste):
 class Modifier_photo(Page, crud.Modifier):
     form_class = Formulaire_photo
     model = Photo
+    chemin_structure = "album__structure"
 
     def get_success_url(self):
         return reverse_lazy(self.url_consulter, kwargs={'pk': self.kwargs['idalbum']})
@@ -191,6 +194,7 @@ class Modifier_photo(Page, crud.Modifier):
 
 class Supprimer_photo(Page, crud.Supprimer):
     model = Photo
+    chemin_structure = "album__structure"
     objet_singulier = "une photo"
 
     def get_success_url(self):
@@ -199,6 +203,7 @@ class Supprimer_photo(Page, crud.Supprimer):
 
 class Supprimer_plusieurs_photos(Page, crud.Supprimer_plusieurs):
     model = Photo
+    chemin_structure = "album__structure"
     objet_pluriel = "des photos"
 
     def get_success_url(self):

@@ -13,6 +13,7 @@ from django.db.models import Q
 
 class Page(crud.Page):
     model = Inscription
+    chemin_structure = "activite__structure"
     url_liste = "inscriptions_liste"
     url_modifier = "inscriptions_modifier"
     url_supprimer = "inscriptions_supprimer"
@@ -89,13 +90,13 @@ class Liste(Page, crud.Liste):
             return self.Create_boutons_actions(html)
 
         def Get_ville_individu(self, instance, *args, **kwargs):
-            return instance.individu.ville_resid
+            return self.Echapper(instance.individu.ville_resid)
 
         def Get_ville_famille(self, instance, *args, **kwargs):
-            return instance.famille.ville_resid
+            return self.Echapper(instance.famille.ville_resid)
 
         def Get_mail_famille(self, instance, *args, **kwargs):
-            return instance.famille.mail
+            return self.Echapper(instance.famille.mail)
 
 
 class Ajouter(Page, crud.Ajouter):

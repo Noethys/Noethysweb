@@ -6,7 +6,8 @@
 """ PDF du planning annuel de l'espace collaborateur : reproduction de la vue « Colonnes » affichée à l'écran
     (une colonne par mois, une ligne par jour), en lecture seule et sans alertes réglementaires. """
 
-from reportlab.platypus import Spacer, Table, TableStyle, Paragraph
+from reportlab.platypus import Spacer, Table, TableStyle
+from core.utils.utils_pdf import Paragraph
 from reportlab.platypus.flowables import Flowable
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib import colors

@@ -13,13 +13,22 @@ from crispy_forms.utils import render_crispy_form
 from core.views.mydatatableview import MyDatatable, columns
 from core.views import crud
 from core.models import Sondage, SondagePage, SondageQuestion
+from core.utils import utils_structures
 from parametrage.forms.sondages import Formulaire_sondage, Formulaire_page, Formulaire_question
+
+
+def Verifier_structure(request, idsondage=None, idpage=None, idquestion=None):
+    """ Le formulaire, la page et la question doivent être accessibles aux structures de l'utilisateur """
+    utils_structures.Verifier(request, Sondage, [idsondage])
+    utils_structures.Verifier(request, SondagePage, [idpage], "sondage__structure")
+    utils_structures.Verifier(request, SondageQuestion, [idquestion], "page__sondage__structure")
 
 
 def Get_form_page(request):
     # Récupération des données
     idsondage = int(request.POST.get("idsondage", 0))
     idpage = int(request.POST.get("idpage", 0))
+    Verifier_structure(request, idsondage=idsondage, idpage=idpage)
     page = SondagePage.objects.get(pk=idpage) if idpage else None
 
     # Création et rendu html du formulaire
@@ -28,6 +37,8 @@ def Get_form_page(request):
 
 
 def Valid_form_page(request):
+    Verifier_structure(request, idsondage=request.POST["sondage"], idpage=request.POST.get("idpage"))
+
     # Importation de la page si c'est une modification
     page = SondagePage.objects.get(pk=int(request.POST["idpage"])) if request.POST.get("idpage", None) != "None" else None
 
@@ -42,6 +53,7 @@ def Valid_form_page(request):
 
 
 def Supprimer_page(request):
+    Verifier_structure(request, idpage=request.POST.get("idpage"))
     page = SondagePage.objects.get(pk=int(request.POST.get("idpage", 0)))
     page.delete()
     return JsonResponse({"success": True})
@@ -51,6 +63,7 @@ def Get_form_question(request):
     # Récupération des données
     idpage = int(request.POST.get("idpage", 0))
     idquestion = int(request.POST.get("idquestion", 0))
+    Verifier_structure(request, idpage=idpage, idquestion=idquestion)
     question = SondageQuestion.objects.get(pk=idquestion) if idquestion else None
 
     # Création et rendu html du formulaire
@@ -59,6 +72,8 @@ def Get_form_question(request):
 
 
 def Valid_form_question(request):
+    Verifier_structure(request, idpage=request.POST["page"], idquestion=request.POST.get("idquestion"))
+
     # Importation de la question si c'est une modification
     question = SondageQuestion.objects.get(pk=int(request.POST["idquestion"])) if request.POST.get("idquestion", None) != "None" else None
 
@@ -73,6 +88,7 @@ def Valid_form_question(request):
 
 
 def Supprimer_question(request):
+    Verifier_structure(request, idquestion=request.POST.get("idquestion"))
     question = SondageQuestion.objects.get(pk=int(request.POST.get("idquestion", 0)))
     question.delete()
     return JsonResponse({"success": True})
@@ -82,6 +98,7 @@ def Reorganiser(request):
     donnee = request.POST.get("donnee")
     nouvel_ordre = json.loads(request.POST.get("nouvel_ordre"))
     idsondage = int(request.POST.get("idsondage"))
+    Verifier_structure(request, idsondage=idsondage)
 
     if donnee == "page":
         dict_pages = {page.pk:page for page in SondagePage.objects.filter(sondage_id=idsondage)}

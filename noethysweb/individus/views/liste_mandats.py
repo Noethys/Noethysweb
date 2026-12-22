@@ -65,7 +65,7 @@ class Liste(Page, crud.Liste):
             return utils_texte.Masquer_iban(instance.iban)
 
         def Get_bic(self, instance, *args, **kwargs):
-            return instance.bic
+            return self.Echapper(instance.bic)
 
         def Get_actions_speciales(self, instance, *args, **kwargs):
             html = [

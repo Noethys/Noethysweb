@@ -12,7 +12,8 @@ from reportlab.lib import colors
 from reportlab.lib.units import mm
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.enums import TA_CENTER, TA_RIGHT
-from reportlab.platypus import Paragraph, Table, TableStyle, Spacer, Image
+from reportlab.platypus import Table, TableStyle, Spacer, Image
+from core.utils.utils_pdf import Paragraph
 from core.models import ContratCollaborateur, Organisateur
 from core.utils import utils_polices
 from core.utils.utils_impression import Impression

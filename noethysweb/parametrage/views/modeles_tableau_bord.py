@@ -63,7 +63,7 @@ class Liste(Page, crud.Liste):
             textes = ["Groupe '%s'" % groupe.name for groupe in instance.groupes.all()]
             if instance.nbre_utilisateurs:
                 textes.append("%d utilisateur%s" % (instance.nbre_utilisateurs, "s" if instance.nbre_utilisateurs > 1 else ""))
-            return ", ".join(textes)
+            return self.Echapper(", ".join(textes))
 
         def Get_actions_speciales(self, instance, *args, **kwargs):
             html = [

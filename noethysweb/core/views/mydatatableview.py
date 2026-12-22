@@ -10,7 +10,7 @@ from django.views import View
 from django.http import JsonResponse
 from datatableview import Datatable, columns, helpers
 from datatableview.views import DatatableView, MultipleDatatableView, XEditableDatatableView
-from core.utils import utils_texte, utils_parametres
+from core.utils import utils_texte, utils_parametres, utils_structures
 from core.models import Parametre, Rattachement
 
 
@@ -30,6 +30,9 @@ class Deplacer_lignes(View):
     def post(self, request, *args, **kwargs):
         data = request.POST.get("deplacements")
         dict_deplacements = json.loads(data)
+        chemin = getattr(self, "chemin_structure", None) or utils_structures.Get_chemin_defaut(self.model)
+        if chemin:
+            utils_structures.Verifier(request, self.model, list(dict_deplacements), chemin)
         for id, new_ordre in dict_deplacements.items():
             niveau = self.model.objects.get(pk=int(id))
             niveau.ordre = int(new_ordre)
@@ -100,6 +103,10 @@ class MyDatatable(Datatable):
             if valeur is not None and not self.get_processor_method(column, index):
                 data[str(index)] = conditional_escape(valeur)
         return data
+
+    def Echapper(self, valeur=None):
+        """ Échappe une valeur renvoyée par une colonne calculée (à utiliser pour toute donnée saisie par un utilisateur ou une famille) """
+        return utils_texte.Echapper(valeur)
 
     def Create_boutons_actions(self, liste_boutons=[]):
         # Les boutons sont déjà du HTML construit (et échappé) par Create_bouton : simple assemblage

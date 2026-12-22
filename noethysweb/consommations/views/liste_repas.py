@@ -7,7 +7,7 @@ import json
 from django.db.models import Q
 from django.views.generic import TemplateView
 from core.views.base import CustomView
-from core.utils import utils_dates
+from core.utils import utils_dates, utils_texte
 from core.models import Consommation, Information, Ouverture
 from consommations.forms.liste_repas import Formulaire
 
@@ -125,7 +125,7 @@ class View(CustomView, TemplateView):
                 infos_individu = list(dict_informations_individu.get(individu, []))
                 infos_individu.extend([regime.nom for regime in individu.regimes_alimentaires.all()])
                 if infos_individu:
-                    liste_infos.append("<b>%s</b> : %s." % (individu.Get_nom(), ", ".join(infos_individu)))
+                    liste_infos.append("<b>%s</b> : %s." % (utils_texte.Echapper(individu.Get_nom()), utils_texte.Echapper(", ".join(infos_individu))))
             ligne.append("<small>%s</small>" % "<br>".join(liste_infos))
 
             liste_lignes.append(ligne)

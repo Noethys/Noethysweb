@@ -5,7 +5,7 @@
 
 """ Editions des collaborateurs : fiches, trombinoscope, liste téléphonique, liste personnalisable, étiquettes et badges """
 
-import datetime, os, re, uuid
+import datetime, html, os, re, uuid
 from django.conf import settings
 from django.http import JsonResponse
 from reportlab.lib import colors
@@ -102,7 +102,8 @@ class Impression_fiches(Impression_edition):
         if "questionnaire" in rubriques:
             dict_choix = {choix.pk: choix for choix in QuestionnaireChoix.objects.all()}
             for reponse in QuestionnaireReponse.objects.select_related("question").filter(collaborateur__in=collaborateurs).order_by("question__ordre"):
-                texte = re.sub(r"<[^>]+>", "", str(reponse.Get_reponse_fr(dict_choix=dict_choix))).strip()
+                valeur = reponse.Get_reponse_fr(dict_choix=dict_choix)
+                texte = html.unescape(re.sub(r"<[^>]+>", "", valeur)).strip() if hasattr(valeur, "__html__") else str(valeur).strip()
                 reponses.setdefault(reponse.collaborateur_id, []).append((reponse.question.label, texte))
 
         style_label = Style("label", 8, couleur=COULEUR_TEXTE_CLAIR)

@@ -79,7 +79,7 @@ class Liste(Page, crud.Liste):
             ordering = ["date_saisie"]
 
         def Get_ville_resid(self, instance, *args, **kwargs):
-            return instance.individu.ville_resid
+            return self.Echapper(instance.individu.ville_resid)
 
         def Get_etat(self, instance, **kwargs):
             return instance.get_etat_display()

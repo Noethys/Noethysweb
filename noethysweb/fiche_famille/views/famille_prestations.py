@@ -177,7 +177,7 @@ class Liste(Page, crud.Liste):
             return "<span title='%s' class='%s'>%s</span>" % (title, classe, utils_texte.Formate_montant(instance.montant, avec_symbole=False))
 
         def Formate_individu(self, instance, **kwargs):
-            return instance.individu.Get_nom() if instance.individu else ""
+            return self.Echapper(instance.individu.Get_nom() if instance.individu else "")
 
         def Get_actions_speciales(self, instance, *args, **kwargs):
             """ Inclut l'idindividu dans les boutons d'actions """

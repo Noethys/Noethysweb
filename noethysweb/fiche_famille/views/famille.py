@@ -18,6 +18,7 @@ from core.views import crud
 from core.models import Famille, Note, Rattachement, CATEGORIES_RATTACHEMENT, Prestation, Reglement, PortailMessage, Inscription, Facture, Ventilation
 from individus.utils import utils_pieces_manquantes, utils_informations_manquantes, utils_vaccinations, utils_assurances
 from fiche_individu.forms.individu import Formulaire
+from core.utils.utils_droits_fiches import Controle_droits_fiche
 from fiche_famille.utils.utils_famille import LISTE_ONGLETS
 from fiche_famille.utils import utils_transfert_familles
 from cotisations.utils import utils_cotisations_manquantes
@@ -159,22 +160,22 @@ class Liste(Page, crud.Liste):
             return self.Create_boutons_actions(html)
 
         def Get_rue_resid(self, instance, *args, **kwargs):
-            return instance.rue_resid
+            return self.Echapper(instance.rue_resid)
 
         def Get_cp_resid(self, instance, *args, **kwargs):
-            return instance.cp_resid
+            return self.Echapper(instance.cp_resid)
 
         def Get_ville_resid(self, instance, *args, **kwargs):
-            return instance.ville_resid
+            return self.Echapper(instance.ville_resid)
 
         def Get_secteur(self, instance, *args, **kwargs):
-            return instance.secteur
+            return self.Echapper(instance.secteur)
 
         def Get_mail(self, instance, *args, **kwargs):
-            return instance.mail
+            return self.Echapper(instance.mail)
 
         def Get_portable(self, instance, *args, **kwargs):
-            return instance.mobile
+            return self.Echapper(instance.mobile)
 
 
     class datatable_class_transfert(datatable_class):
@@ -200,7 +201,7 @@ class Supprimer_famille(Page, crud.Supprimer):
 
 
 
-class Onglet(CustomView):
+class Onglet(Controle_droits_fiche, CustomView):
     menu_code = "individus_toc"
     objet_singulier = "une famille"
     liste_onglets = LISTE_ONGLETS

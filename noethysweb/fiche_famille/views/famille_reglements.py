@@ -8,6 +8,7 @@ from decimal import Decimal
 from django.urls import reverse_lazy, reverse
 from django.http import JsonResponse
 from django.shortcuts import render
+from django.db import transaction
 from django.db.models import Sum, Q
 from core.views.mydatatableview import MyDatatable, columns, helpers
 from core.views import crud
@@ -243,22 +244,35 @@ class ClasseCommune(Page):
         # Enregistrement de la ventilation
         liste_ventilations = json.loads(self.request.POST.get("ventilation"))
 
-        # Importe les ventilations existantes
-        ventilations_reglement = Ventilation.objects.filter(reglement_id=reglement.pk)
+        with transaction.atomic():
+            # Verrouille le règlement pour éviter les doublons en cas d'enregistrements simultanés
+            Reglement.objects.select_for_update().get(pk=reglement.pk)
 
-        # Enregistre les ventilations
-        liste_IDtraitees = []
-        for dict_temp in liste_ventilations:
-            Ventilation.objects.update_or_create(famille=reglement.famille, prestation_id=dict_temp["idprestation"],
-                                                 reglement=reglement, defaults={"montant": Decimal(dict_temp["montant"])})
-            liste_IDtraitees.append(dict_temp["idprestation"])
+            # Importe les ventilations existantes (plusieurs lignes possibles pour une même prestation)
+            dict_ventilations = {}
+            for ventilation in Ventilation.objects.filter(reglement_id=reglement.pk).order_by("pk"):
+                dict_ventilations.setdefault(ventilation.prestation_id, []).append(ventilation)
+            liste_ID_prestations = list(dict_ventilations.keys())
 
-        # Supprime les ventilations obsolètes
-        liste_ID_prestations = []
-        for ventilation in ventilations_reglement:
-            liste_ID_prestations.append(ventilation.prestation_id)
-            if ventilation.prestation_id not in liste_IDtraitees:
-                ventilation.delete()
+            # Enregistre les ventilations
+            liste_IDtraitees = []
+            liste_ID_obsoletes = []
+            for dict_temp in liste_ventilations:
+                idprestation = int(dict_temp["idprestation"])
+                existantes = dict_ventilations.pop(idprestation, [])
+                ventilation = existantes[0] if existantes else Ventilation(reglement=reglement, prestation_id=idprestation)
+                ventilation.famille = reglement.famille
+                ventilation.montant = Decimal(dict_temp["montant"])
+                ventilation.save()
+                liste_IDtraitees.append(idprestation)
+
+                # Le montant saisi est le total de la prestation : les doublons éventuels sont supprimés
+                liste_ID_obsoletes += [doublon.pk for doublon in existantes[1:]]
+
+            # Supprime les ventilations obsolètes
+            for ventilations in dict_ventilations.values():
+                liste_ID_obsoletes += [ventilation.pk for ventilation in ventilations]
+            Ventilation.objects.filter(pk__in=liste_ID_obsoletes).delete()
 
         # Recalcule le solde des factures associées
         utils_factures.Maj_solde_actuel(liste_idprestation=liste_ID_prestations + liste_IDtraitees)

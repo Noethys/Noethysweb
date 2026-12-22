@@ -52,7 +52,7 @@ class Liste(Page, crud.Liste):
             ordering = ["nom"]
 
         def Get_types_maladies(self, instance, *args, **kwargs):
-            return ", ".join([type_maladie.nom for type_maladie in instance.types_maladies.all().order_by("nom")])
+            return self.Echapper(", ".join([type_maladie.nom for type_maladie in instance.types_maladies.all().order_by("nom")]))
 
         def Get_validite(self, instance, **kwargs):
             if instance.duree_validite == None:

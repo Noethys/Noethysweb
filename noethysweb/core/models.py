@@ -13,6 +13,7 @@ from django_resized import ResizedImageField
 from django_cryptography.fields import encrypt
 from django.utils.translation import gettext_lazy as _
 from django.utils.module_loading import import_string
+from django.utils.html import format_html
 from multiselectfield import MultiSelectField
 from core.data import data_civilites
 from core.data.data_modeles_impressions import CATEGORIES as CATEGORIES_MODELES_IMPRESSIONS
@@ -2906,7 +2907,7 @@ class QuestionnaireReponse(models.Model):
                 couleur, icone = choix.couleur, choix.icone
                 if couleur and not icone : icone = "circle"
                 if icone and couleur:
-                    return "<i class='fa fa-%s margin-r-5' style='color: %s'></i> %s</span>" % (icone, couleur, choix.label)
+                    return format_html("<i class='fa fa-{} margin-r-5' style='color: {}'></i> {}", icone, couleur, choix.label)
                 return choix.label
         if self.question.controle in ("entier", "slider") and self.reponse:
             return str(self.reponse)

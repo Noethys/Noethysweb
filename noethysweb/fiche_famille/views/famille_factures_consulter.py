@@ -69,7 +69,7 @@ class Consulter(Page, crud.Liste):
             ordering = ["date"]
 
         def Formate_individu(self, instance, **kwargs):
-            return instance.individu.Get_nom() if instance.individu else ""
+            return self.Echapper(instance.individu.Get_nom() if instance.individu else "")
 
         def Formate_montant(self, instance, **kwargs):
             return utils_texte.Formate_montant(instance.montant)

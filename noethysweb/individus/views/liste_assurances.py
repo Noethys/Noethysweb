@@ -81,10 +81,10 @@ class Liste(Page, crud.Liste):
             }
 
         def Formate_individu(self, instance, **kwargs):
-            return instance.individu.Get_nom() if instance.individu else ""
+            return self.Echapper(instance.individu.Get_nom() if instance.individu else "")
 
         def Get_num_contrat(self, instance, **kwargs):
-            return instance.num_contrat
+            return self.Echapper(instance.num_contrat)
 
         def Get_document(self, instance, **kwargs):
             if instance.document:

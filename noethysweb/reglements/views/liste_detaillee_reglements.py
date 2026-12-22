@@ -57,4 +57,4 @@ class Liste(Page, crud.Liste):
 
         def Get_prestations(self, instance, *args, **kwargs):
             ventilations = Ventilation.objects.values('prestation__label').filter(reglement=instance.pk).annotate(total=Sum("montant"))
-            return ", ".join(["%s (%0.2f %s)" % (x["prestation__label"], x["total"], utils_preferences.Get_symbole_monnaie()) for x in ventilations])
+            return self.Echapper(", ".join(["%s (%0.2f %s)" % (x["prestation__label"], x["total"], utils_preferences.Get_symbole_monnaie()) for x in ventilations]))

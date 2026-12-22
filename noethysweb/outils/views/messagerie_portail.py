@@ -10,6 +10,7 @@ from django.http import JsonResponse
 from django.template.defaultfilters import truncatechars, striptags
 from core.views import crud
 from core.models import PortailMessage, Structure, Famille
+from core.utils import utils_structures
 from outils.forms.messagerie_portail import Formulaire, Envoi_notification_message
 
 
@@ -17,6 +18,7 @@ def Marquer_lu(request):
     """ Marquer un message comme lu ou non """
     idmessage = int(request.POST.get("idmessage"))
     etat = request.POST.get("etat")
+    utils_structures.Verifier(request, PortailMessage, [idmessage])
     message = PortailMessage.objects.filter(pk=idmessage)
     if etat == "true":
         message.update(date_lecture=datetime.datetime.now())
@@ -35,7 +37,7 @@ class Page(crud.Page):
         context['box_introduction'] = "Retrouvez ici les messages envoyés par les familles depuis la rubrique Contact du portail et qui n'ont pas encore été lus. Cliquez sur un message pour afficher la conversation, y répondre ou le marquer comme lu."
         liste_messages_discussion = PortailMessage.objects.select_related("famille", "structure", "utilisateur").filter(famille_id=self.get_idfamille(), structure_id=self.get_idstructure()).order_by("date_creation")
         context['liste_messages_discussion'] = list(liste_messages_discussion)
-        messages_non_lus = PortailMessage.objects.select_related("famille", "structure").filter(utilisateur__isnull=True, date_lecture__isnull=True).order_by("date_creation")
+        messages_non_lus = PortailMessage.objects.select_related("famille", "structure").filter(utilisateur__isnull=True, date_lecture__isnull=True, structure__in=self.request.user.structures.all()).order_by("date_creation")
         context['messagerie_liste_messages_non_lus'] = list(messages_non_lus)
 
         if self.get_idstructure():

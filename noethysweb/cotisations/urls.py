@@ -49,9 +49,9 @@ urlpatterns = [
     path('cotisations/depots_cotisations/cotisations/supprimer_plusieurs/<int:iddepot>/<str:listepk>', depots_cotisations.Supprimer_plusieurs_cotisations.as_view(), name='depots_cotisations_supprimer_plusieurs_cotisations'),
 
     # AJAX
-    path('cotisations/saisie_lot_cotisations/appliquer', secure_ajax(saisie_lot_cotisations.Appliquer), name='ajax_saisie_lot_cotisations_appliquer'),
-    path('cotisations/cotisations_impression_pdf', secure_ajax(cotisations_impression.Impression_pdf), name='ajax_cotisations_impression_pdf'),
-    path('cotisations/cotisations_email_pdf', secure_ajax(cotisations_email.Impression_pdf), name='ajax_cotisations_email_pdf'),
+    path('cotisations/saisie_lot_cotisations/appliquer', secure_ajax(saisie_lot_cotisations.Appliquer, "saisie_lot_cotisations"), name='ajax_saisie_lot_cotisations_appliquer'),
+    path('cotisations/cotisations_impression_pdf', secure_ajax(cotisations_impression.Impression_pdf, "cotisations_impression"), name='ajax_cotisations_impression_pdf'),
+    path('cotisations/cotisations_email_pdf', secure_ajax(cotisations_email.Impression_pdf, "cotisations_email"), name='ajax_cotisations_email_pdf'),
 
 
     # AJAX statistiques des adhésions

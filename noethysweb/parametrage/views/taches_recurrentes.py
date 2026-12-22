@@ -29,7 +29,7 @@ class Liste(Page, crud.Liste):
     model = Tache_recurrente
 
     def get_queryset(self):
-        return Tache_recurrente.objects.filter(self.Get_filtres("Q"))
+        return Tache_recurrente.objects.filter(self.Get_filtres("Q"), self.Get_condition_structure())
 
     def get_context_data(self, **kwargs):
         context = super(Liste, self).get_context_data(**kwargs)

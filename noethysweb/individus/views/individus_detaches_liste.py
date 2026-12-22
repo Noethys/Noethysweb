@@ -58,13 +58,13 @@ class Liste(Page, crud.Liste):
             return utils_dates.ConvertDateToFR(instance.date_naiss)
 
         def Get_rue_resid(self, instance, *args, **kwargs):
-            return instance.rue_resid
+            return self.Echapper(instance.rue_resid)
 
         def Get_cp_resid(self, instance, *args, **kwargs):
-            return instance.cp_resid
+            return self.Echapper(instance.cp_resid)
 
         def Get_ville_resid(self, instance, *args, **kwargs):
-            return instance.ville_resid
+            return self.Echapper(instance.ville_resid)
 
 
 class Supprimer(Page, crud.Supprimer):

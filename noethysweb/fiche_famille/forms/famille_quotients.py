@@ -13,6 +13,7 @@ from core.utils.utils_commandes import Commandes
 from core.models import Famille, Quotient
 from core.widgets import DatePickerWidget
 from core.utils import utils_preferences
+from core.utils.utils_texte import Echapper_crispy
 from individus.utils import utils_quotients
 
 
@@ -84,7 +85,8 @@ class Formulaire(FormulaireBase, ModelForm):
                         <span>Caisse : %s</span>
                         <span class="ml-5">Allocataire : %s</span>
                         <span class="ml-5">N° allocataire : %s</span>
-                        """ % (famille.caisse.nom if famille.caisse else "Inconnue", famille.allocataire or "Inconnu", famille.num_allocataire or "Inconnu")),
+                        """ % (Echapper_crispy(famille.caisse.nom if famille.caisse else "Inconnue"), Echapper_crispy(famille.allocataire or "Inconnu"),
+                               Echapper_crispy(famille.num_allocataire or "Inconnu"))),
                         css_class="alert alert-light text-center"
                     ),
                 ),

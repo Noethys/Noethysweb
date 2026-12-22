@@ -112,7 +112,7 @@
                         {% for ligne in element.lignes %}
                             <tr>
                             {% for valeur in ligne %}
-                                <td style="text-align: center;">{{ valeur|safe }}</td>
+                                <td style="text-align: center;">{{ valeur|stringformat:"s" }}</td>
                             {% endfor %}
                             </tr>
                         {% endfor %}

@@ -6,6 +6,7 @@
 from django import forms
 from crispy_forms.helper import FormHelper
 from crispy_forms.layout import Layout, Hidden, Submit, HTML, Fieldset, Div, ButtonHolder
+from core.utils import utils_texte
 from core.utils.utils_commandes import Commandes
 from core.models import Individu, Famille, Rattachement, Lien, CATEGORIES_RATTACHEMENT, CHOIX_AUTORISATIONS
 from core.data.data_liens import DICT_TYPES_LIENS
@@ -78,7 +79,7 @@ class Formulaire(FormulaireBase, forms.Form):
                         # Affichage des contrôles
                         liste_ctrl.append(
                             Div(
-                                HTML("<label class='col-form-label col-md-2' style='padding-top: 8px;'><b>%s</b></label>" % rattachement.individu.prenom),
+                                HTML("<label class='col-form-label col-md-2' style='padding-top: 8px;'><b>%s</b></label>" % utils_texte.Echapper_crispy(rattachement.individu.prenom)),
                                 Div(nom_ctrl_lien, css_class="controls col-md-5", id=nom_ctrl_lien),
                                 Div(nom_ctrl_autorisation, css_class="controls col-md-5", id=nom_ctrl_autorisation),
                                 css_class="row form-group",

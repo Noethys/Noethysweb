@@ -45,7 +45,7 @@ class Liste(Page, crud.Liste):
             ordering = ["individu"]
 
         def Get_regimes(self, instance, *args, **kwargs):
-            return ", ".join([regime.nom for regime in instance.regimes_alimentaires.all()])
+            return self.Echapper(", ".join([regime.nom for regime in instance.regimes_alimentaires.all()]))
 
         def Get_actions_speciales(self, instance, *args, **kwargs):
             html = [

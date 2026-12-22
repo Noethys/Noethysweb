@@ -71,13 +71,13 @@ class Liste(Page, crud.Liste):
             ordering = ["date_debut"]
 
         def Get_mail(self, instance, *args, **kwargs):
-            return instance.famille.mail
+            return self.Echapper(instance.famille.mail)
 
         def Get_nom_cotisation(self, instance, *args, **kwargs):
             if instance.prestation:
-                return instance.prestation.label
+                return self.Echapper(instance.prestation.label)
             else:
-                return "%s - %s" % (instance.type_cotisation.nom, instance.unite_cotisation.nom)
+                return self.Echapper("%s - %s" % (instance.type_cotisation.nom, instance.unite_cotisation.nom))
 
         def Get_solde(self, instance, *args, **kwargs):
             # Calcul du solde de la prestation de la cotisation
@@ -120,13 +120,13 @@ class Liste(Page, crud.Liste):
             return ""
 
         def Get_rue_resid(self, instance, *args, **kwargs):
-            return instance.famille.rue_resid
+            return self.Echapper(instance.famille.rue_resid)
 
         def Get_cp_resid(self, instance, *args, **kwargs):
-            return instance.famille.cp_resid
+            return self.Echapper(instance.famille.cp_resid)
 
         def Get_ville_resid(self, instance, *args, **kwargs):
-            return instance.famille.ville_resid
+            return self.Echapper(instance.famille.ville_resid)
 
 
 class Supprimer_plusieurs(Page, crud.Supprimer_plusieurs):

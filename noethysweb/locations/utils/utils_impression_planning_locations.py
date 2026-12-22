@@ -4,7 +4,8 @@
 #  Distribué sous licence GNU GPL.
 
 import datetime
-from reportlab.platypus import Spacer, Table, TableStyle, Paragraph
+from reportlab.platypus import Spacer, Table, TableStyle
+from core.utils.utils_pdf import Paragraph
 from reportlab.platypus.flowables import Flowable
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.pagesizes import A4, landscape

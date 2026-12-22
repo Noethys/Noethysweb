@@ -5,7 +5,8 @@
 
 import logging, datetime, calendar
 logger = logging.getLogger(__name__)
-from reportlab.platypus import Spacer, Table, TableStyle, PageBreak, Paragraph, KeepTogether, CondPageBreak
+from reportlab.platypus import Spacer, Table, TableStyle, PageBreak, KeepTogether, CondPageBreak
+from core.utils.utils_pdf import Paragraph
 from reportlab.platypus.flowables import Flowable
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.pagesizes import A4, landscape

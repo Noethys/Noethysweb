@@ -18,10 +18,11 @@ from consommations.views.grille import Get_periode, Get_generic_data, Save_grill
 from django.db import IntegrityError
 from consommations.forms.grille_traitement_lot import Formulaire as form_traitement_lot
 from consommations.forms.appliquer_semaine_type import Formulaire as form_appliquer_semaine_type
+from core.utils.utils_droits_fiches import Controle_droits_fiche
 from consommations.forms.grille_forfaits import Formulaire as form_forfaits
 
 
-class Onglet(CustomView):
+class Onglet(Controle_droits_fiche, CustomView):
     menu_code = "individus_toc"
 
     def get_context_data(self, **kwargs):

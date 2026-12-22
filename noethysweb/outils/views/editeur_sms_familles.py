@@ -43,14 +43,14 @@ class Liste(Page_destinataires, crud.Liste):
 
         def Get_mobile(self, instance, *args, **kwargs):
             if instance.mobile_blocage:
-                return "<span class='text-red' title='La famille ne souhaite pas recevoir des SMS groupés'><i class='fa fa-ban'></i> %s</span>" % instance.mobile
-            return instance.mobile
+                return "<span class='text-red' title='La famille ne souhaite pas recevoir des SMS groupés'><i class='fa fa-ban'></i> %s</span>" % self.Echapper(instance.mobile)
+            return self.Echapper(instance.mobile)
 
         def Get_rue_resid(self, instance, *args, **kwargs):
-            return instance.rue_resid
+            return self.Echapper(instance.rue_resid)
 
         def Get_cp_resid(self, instance, *args, **kwargs):
-            return instance.cp_resid
+            return self.Echapper(instance.cp_resid)
 
         def Get_ville_resid(self, instance, *args, **kwargs):
-            return instance.ville_resid
+            return self.Echapper(instance.ville_resid)
