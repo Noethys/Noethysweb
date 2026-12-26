@@ -5,7 +5,7 @@
 {# Modal Grille Traitement par lot #}
 {% embed 'core/modal.html' with modal_footer=True %}
     {% block modal_id %}modal_traitement_lot{% endblock %}
-    {% block modal_titre %}<i class="fa fa-magic mr-2" aria-hidden="true"></i>Traitement par lot{% endblock %}
+    {% block modal_titre %}<i class="fa fa-magic me-2" aria-hidden="true"></i>Traitement par lot{% endblock %}
     {% block modal_classe %}modal-lg{% endblock %}
     {% block modal_body %}
         <form id="form_traitement_lot" method="post" novalidate>
@@ -16,9 +16,9 @@
 
     {% block modal_footer %}
         <button type="submit" form="form_traitement_lot" class="btn btn-primary" id="tl_bouton_valider">
-            <i class="fa fa-check mr-1" aria-hidden="true"></i><span>Ajouter les consommations</span>
+            <i class="fa fa-check me-1" aria-hidden="true"></i><span>Ajouter les consommations</span>
         </button>
-        <button type="button" class="btn btn-danger" data-dismiss="modal"><i class="fa fa-ban mr-1" aria-hidden="true"></i>Annuler</button>
+        <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class="fa fa-ban me-1" aria-hidden="true"></i>Annuler</button>
     {% endblock %}
 {% endembed %}
 

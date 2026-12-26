@@ -148,7 +148,7 @@
                         <small class="form-text text-muted">Début de l'activité par défaut</small>
                     </div>
                     <div class="ail_champ">
-                        <label class="ail_label" for="ail_date_fin">Date de fin <span class="font-weight-normal text-muted">(facultatif)</span></label>
+                        <label class="ail_label" for="ail_date_fin">Date de fin <span class="fw-normal text-muted">(facultatif)</span></label>
                         <input type="date" class="form-control" id="ail_date_fin">
                     </div>
                 </div>
@@ -183,7 +183,7 @@
                     <div class="ail_bloc_source" data-source="reinscription">
                         <div class="ail_champ">
                             <label class="ail_label" for="ail_source_activite">Individus inscrits à l'activité</label>
-                            <select class="form-control" id="ail_source_activite">
+                            <select class="form-select" id="ail_source_activite">
                                 <option value="">----------</option>
                                 {% for id, nom, active in activites_source %}<option value="{{ id }}">{{ nom }}{% if not active %} (terminée){% endif %}</option>{% endfor %}
                             </select>
@@ -205,7 +205,7 @@
                             <div class="ail_pastilles" id="ail_individus_ajoutes" aria-live="polite"></div>
                         </div>
                         <div class="ail_champ">
-                            <label class="ail_label" for="ail_liste_texte">Ou coller une liste <span class="font-weight-normal text-muted">(un « NOM Prénom » par ligne, depuis un tableur)</span></label>
+                            <label class="ail_label" for="ail_liste_texte">Ou coller une liste <span class="fw-normal text-muted">(un « NOM Prénom » par ligne, depuis un tableur)</span></label>
                             <textarea class="form-control" id="ail_liste_texte" rows="5" placeholder="DUPONT Léa&#10;MARTIN Hugo"></textarea>
                         </div>
                     </div>
@@ -217,7 +217,7 @@
                     <div class="ail_bloc_filtre" data-filtre="scolarite">
                         <div class="ail_ligne_champs">
                             <div class="ail_champ" style="width: 320px;">
-                                <span class="ail_label">Écoles <span class="font-weight-normal text-muted">(aucune cochée = toutes)</span></span>
+                                <span class="ail_label">Écoles <span class="fw-normal text-muted">(aucune cochée = toutes)</span></span>
                                 <div class="ail_cases ail_cases_defilement" id="ail_ecoles">
                                     {% for ecole in config.scolarite.ecoles %}<label><input type="checkbox" class="ail_ecole" value="{{ ecole.id }}"> {{ ecole.nom }}</label>{% empty %}<span class="text-muted">Aucune école paramétrée</span>{% endfor %}
                                 </div>
@@ -228,7 +228,7 @@
                             </div>
                         </div>
                         <div class="ail_champ" style="max-width: none;">
-                            <span class="ail_label">Niveaux scolaires <span class="font-weight-normal text-muted">(aucun coché = tous)</span></span>
+                            <span class="ail_label">Niveaux scolaires <span class="fw-normal text-muted">(aucun coché = tous)</span></span>
                             <div class="ail_cases">
                                 {% for niveau in config.scolarite.niveaux %}<label><input type="checkbox" class="ail_niveau" value="{{ niveau.id }}"> {{ niveau.nom }}</label>{% empty %}<span class="text-muted">Aucun niveau paramétré</span>{% endfor %}
                             </div>
@@ -251,11 +251,11 @@
                 </div>
 
                 <div class="ail_section">
-                    <h5>Affiner <span class="font-weight-normal text-muted">(facultatif, cumulable)</span></h5>
+                    <h5>Affiner <span class="fw-normal text-muted">(facultatif, cumulable)</span></h5>
                     <div class="ail_affiner_ligne" id="ail_ligne_profil">
                         <label for="ail_profil">Profil des individus :</label>
                         <div class="ail_bloc_filtre">
-                            <select class="form-control" id="ail_profil" style="max-width: 260px;">
+                            <select class="form-select" id="ail_profil" style="max-width: 260px;">
                                 {% for code, label in config.profils %}<option value="{{ code }}">{{ label }}</option>{% endfor %}
                             </select>
                         </div>
@@ -283,7 +283,7 @@
                         <div class="ail_sous_bloc table-responsive" id="ail_corr_groupes"></div>
                     </div>
                     <label class="ail_radio riche"><input type="radio" name="ail_mode_groupe" value="unique"> Un seul groupe pour tous :
-                        <select class="form-control form-control-sm ail_select_groupes" id="ail_groupe_unique" style="width: auto;" aria-label="Groupe unique"></select></label>
+                        <select class="form-select form-select-sm ail_select_groupes" id="ail_groupe_unique" style="width: auto;" aria-label="Groupe unique"></select></label>
                     <label class="ail_radio"><input type="radio" name="ail_mode_groupe" value="individuel"> Je choisirai individu par individu à l'étape suivante</label>
                 </fieldset>
 
@@ -296,17 +296,17 @@
                     <label class="ail_radio"><input type="radio" name="ail_mode_tarif" value="ville"> Selon la ville de résidence de la famille</label>
                     <div class="ail_sous_bloc" id="ail_bloc_tarif_ville">
                         <div class="ail_radio riche">
-                            <select class="form-control form-control-sm ail_select_categories" id="ail_categorie_ville" style="width: auto;" aria-label="Catégorie si la ville fait partie de la liste"></select>
+                            <select class="form-select form-select-sm ail_select_categories" id="ail_categorie_ville" style="width: auto;" aria-label="Catégorie si la ville fait partie de la liste"></select>
                             <span>si la ville est l'une de :</span>
                         </div>
                         <div class="ail_etiquettes mb-2" id="ail_villes_tarif" data-placeholder="Ajouter une ville..."></div>
                         <div class="ail_radio riche">
                             <span>sinon</span>
-                            <select class="form-control form-control-sm ail_select_categories" id="ail_categorie_autre" style="width: auto;" aria-label="Catégorie pour les autres villes"></select>
+                            <select class="form-select form-select-sm ail_select_categories" id="ail_categorie_autre" style="width: auto;" aria-label="Catégorie pour les autres villes"></select>
                         </div>
                     </div>
                     <label class="ail_radio riche"><input type="radio" name="ail_mode_tarif" value="unique"> Une seule catégorie pour tous :
-                        <select class="form-control form-control-sm ail_select_categories" id="ail_categorie_unique" style="width: auto;" aria-label="Catégorie unique"></select></label>
+                        <select class="form-select form-select-sm ail_select_categories" id="ail_categorie_unique" style="width: auto;" aria-label="Catégorie unique"></select></label>
                 </fieldset>
                 <datalist id="ail_liste_villes"></datalist>
             </section>
@@ -327,8 +327,8 @@
                     <label><input type="checkbox" id="ail_afficher_deja"> Afficher les déjà inscrits</label>
                     <span class="flex-grow-1"></span>
                     <span class="text-muted">Pour les individus cochés affichés :</span>
-                    <select class="form-control form-control-sm ail_select_groupes" id="ail_lot_groupe" style="width: auto;" aria-label="Changer le groupe des individus cochés"></select>
-                    <select class="form-control form-control-sm ail_select_categories" id="ail_lot_categorie" style="width: auto;" aria-label="Changer la catégorie de tarif des individus cochés"></select>
+                    <select class="form-select form-select-sm ail_select_groupes" id="ail_lot_groupe" style="width: auto;" aria-label="Changer le groupe des individus cochés"></select>
+                    <select class="form-select form-select-sm ail_select_categories" id="ail_lot_categorie" style="width: auto;" aria-label="Changer la catégorie de tarif des individus cochés"></select>
                 </div>
 
                 <div class="table-responsive">
@@ -350,7 +350,7 @@
                     </table>
                 </div>
                 <div class="ail_pagination">
-                    <span class="text-muted mr-auto" id="ail_info_pagination"></span>
+                    <span class="text-muted me-auto" id="ail_info_pagination"></span>
                     <div id="ail_boutons_pagination" class="btn-group btn-group-sm" role="group" aria-label="Pages"></div>
                 </div>
             </section>
@@ -373,7 +373,7 @@
             <div class="ail_jauges" id="ail_jauges" aria-live="polite"></div>
             <span class="ail_espace"></span>
             <button type="button" class="btn btn-default" id="ail_bouton_precedent" style="display: none;"><i class="fa fa-arrow-left margin-r-5" aria-hidden="true"></i>Précédent</button>
-            <button type="button" class="btn btn-primary" id="ail_bouton_suivant">Suivant : Individus<i class="fa fa-arrow-right ml-2" aria-hidden="true"></i></button>
+            <button type="button" class="btn btn-primary" id="ail_bouton_suivant">Suivant : Individus<i class="fa fa-arrow-right ms-2" aria-hidden="true"></i></button>
             <button type="button" class="btn btn-success" id="ail_bouton_generer" style="display: none;"><i class="fa fa-bolt margin-r-5" aria-hidden="true"></i><span>Générer les inscriptions</span></button>
         </div>
     </div>
@@ -518,7 +518,7 @@
                         .prop("disabled", numero === 6 || n > etat.etape_max).attr("aria-current", n === numero ? "step" : null);
                 });
                 $("#ail_bouton_precedent").toggle(numero > 1 && numero < 6);
-                $("#ail_bouton_suivant").toggle(numero < 5).html("Suivant : " + Echapper(TITRES_ETAPES[numero + 1] || "") + "<i class='fa fa-arrow-right ml-2' aria-hidden='true'></i>");
+                $("#ail_bouton_suivant").toggle(numero < 5).html("Suivant : " + Echapper(TITRES_ETAPES[numero + 1] || "") + "<i class='fa fa-arrow-right ms-2' aria-hidden='true'></i>");
                 $("#ail_bouton_generer").toggle(numero === 5);
                 $("#ail_bouton_annuler").toggle(numero < 6);
                 $("#ail_barre_bas").toggle(numero < 6);
@@ -795,17 +795,17 @@
                 if (reinscription) {
                     var compteurs = etat.compteurs.par_groupe_origine || {};
                     var groupes_coches = $(".ail_groupe_origine:checked").map(function () {return this.value}).get();
-                    var html = "<table class='table table-sm mb-1' style='max-width: 720px;'><thead><tr><th scope='col'>Groupe d'origine</th><th scope='col'>Nouveau groupe</th><th scope='col' class='text-right'>Individus</th><th scope='col' class='text-right'>Places restantes</th></tr></thead><tbody>";
+                    var html = "<table class='table table-sm mb-1' style='max-width: 720px;'><thead><tr><th scope='col'>Groupe d'origine</th><th scope='col'>Nouveau groupe</th><th scope='col' class='text-end'>Individus</th><th scope='col' class='text-end'>Places restantes</th></tr></thead><tbody>";
                     etat.source.groupes.filter(function (g) {return groupes_coches.indexOf(String(g.id)) !== -1}).forEach(function (g) {
                         var valeur = $("#ail_corr_groupe_" + g.id).length ? parseInt($("#ail_corr_groupe_" + g.id).val()) || null : etat.source.correspondances_groupes[g.id];
-                        html += "<tr><td>" + Echapper(g.nom) + "</td><td><select class='form-control form-control-sm ail_corr_groupe' id='ail_corr_groupe_" + g.id + "' data-origine='" + g.id + "' aria-label='Nouveau groupe pour " + Echapper(g.nom) + "'>" +
-                                Options(etat.activite.groupes, valeur, "À choisir dans l'aperçu") + "</select></td><td class='text-right'>" + (compteurs[g.id] || 0) + "</td><td class='text-right ail_places' data-origine='" + g.id + "'></td></tr>";
+                        html += "<tr><td>" + Echapper(g.nom) + "</td><td><select class='form-select form-select-sm ail_corr_groupe' id='ail_corr_groupe_" + g.id + "' data-origine='" + g.id + "' aria-label='Nouveau groupe pour " + Echapper(g.nom) + "'>" +
+                                Options(etat.activite.groupes, valeur, "À choisir dans l'aperçu") + "</select></td><td class='text-end'>" + (compteurs[g.id] || 0) + "</td><td class='text-end ail_places' data-origine='" + g.id + "'></td></tr>";
                     });
                     $("#ail_corr_groupes").html(html + "</tbody></table><small class='text-muted'>Correspondance proposée automatiquement d'après le nom des groupes.</small>");
                     var html_cat = "<table class='table table-sm mb-1' style='max-width: 560px;'><thead><tr><th scope='col'>Catégorie d'origine</th><th scope='col'>Nouvelle catégorie</th></tr></thead><tbody>";
                     etat.source.categories.forEach(function (c) {
                         var valeur = $("#ail_corr_categorie_" + c.id).length ? parseInt($("#ail_corr_categorie_" + c.id).val()) || null : etat.source.correspondances_categories[c.id];
-                        html_cat += "<tr><td>" + Echapper(c.nom) + "</td><td><select class='form-control form-control-sm ail_corr_categorie' id='ail_corr_categorie_" + c.id + "' data-origine='" + c.id + "' aria-label='Nouvelle catégorie pour " + Echapper(c.nom) + "'>" +
+                        html_cat += "<tr><td>" + Echapper(c.nom) + "</td><td><select class='form-select form-select-sm ail_corr_categorie' id='ail_corr_categorie_" + c.id + "' data-origine='" + c.id + "' aria-label='Nouvelle catégorie pour " + Echapper(c.nom) + "'>" +
                                     Options(etat.activite.categories, valeur, "À choisir dans l'aperçu") + "</select></td></tr>";
                     });
                     $("#ail_corr_categories").html(html_cat + "</tbody></table>");
@@ -825,7 +825,7 @@
                     var idgroupe = parseInt($("#ail_corr_groupe_" + $(this).data("origine")).val());
                     var groupe = Get_groupe(idgroupe);
                     var places = groupe && groupe.max ? groupe.max - groupe.inscrits : null;
-                    $(this).text(places === null ? (groupe ? "Illimitées" : "") : places).toggleClass("text-warning font-weight-bold", places !== null && places <= 0);
+                    $(this).text(places === null ? (groupe ? "Illimitées" : "") : places).toggleClass("text-warning fw-bold", places !== null && places <= 0);
                 });
             }
             function Actualiser_modes() {
@@ -906,19 +906,19 @@
                     var index = etat.lignes.indexOf(ligne), remarques = Get_remarques(ligne);
                     var famille = ligne.familles.find(function (f) {return f.id === ligne.famille});
                     var cellule_famille = ligne.familles.length > 1
-                        ? "<select class='form-control ail_champ_ligne' data-champ='famille' aria-label='Famille de " + Echapper(ligne.nom) + "'>" + Options(ligne.familles, ligne.famille, "Choisir...") + "</select>"
+                        ? "<select class='form-select ail_champ_ligne' data-champ='famille' aria-label='Famille de " + Echapper(ligne.nom) + "'>" + Options(ligne.familles, ligne.famille, "Choisir...") + "</select>"
                         : Echapper(ligne.familles[0].nom);
                     var badges = remarques.alertes.map(function (r) {return "<span class='ail_badge alerte'>" + Echapper(r) + "</span>"}).join("") +
                                  remarques.infos.map(function (r) {return "<span class='ail_badge info'>" + Echapper(r) + "</span>"}).join("");
                     return "<tr data-index='" + index + "' class='" + (ligne.coche ? "" : "decoche") + "'>" +
                         "<td><input type='checkbox' class='ail_coche' aria-label='Inscrire " + Echapper(ligne.nom) + "'" + (ligne.coche ? " checked" : "") + "></td>" +
-                        "<td class='font-weight-bold'>" + Echapper(ligne.nom) + "</td>" +
+                        "<td class='fw-bold'>" + Echapper(ligne.nom) + "</td>" +
                         "<td>" + cellule_famille + "</td>" +
                         "<td>" + (ligne.age === null ? "–" : Pluriel(ligne.age, "an")) + "</td>" +
                         "<td>" + Echapper(famille ? famille.ville : ligne.familles.map(function (f) {return f.ville}).join(" / ")) + "</td>" +
                         (afficher_origine ? "<td class='text-muted'>" + Echapper(famille ? famille.groupe_origine : (ligne.familles[0].groupe_origine || "")) + "</td>" : "") +
-                        "<td><select class='form-control ail_champ_ligne' data-champ='groupe' aria-label='Groupe de " + Echapper(ligne.nom) + "'>" + Options(etat.activite.groupes, ligne.groupe, "Choisir...") + "</select></td>" +
-                        "<td><select class='form-control ail_champ_ligne' data-champ='categorie_tarif' aria-label='Catégorie de tarif de " + Echapper(ligne.nom) + "'>" + Options(etat.activite.categories, ligne.categorie_tarif, "Choisir...") + "</select></td>" +
+                        "<td><select class='form-select ail_champ_ligne' data-champ='groupe' aria-label='Groupe de " + Echapper(ligne.nom) + "'>" + Options(etat.activite.groupes, ligne.groupe, "Choisir...") + "</select></td>" +
+                        "<td><select class='form-select ail_champ_ligne' data-champ='categorie_tarif' aria-label='Catégorie de tarif de " + Echapper(ligne.nom) + "'>" + Options(etat.activite.categories, ligne.categorie_tarif, "Choisir...") + "</select></td>" +
                         "<td>" + badges + "</td></tr>";
                 }).join("");
                 if ($("#ail_afficher_deja").prop("checked") && etat.page === nbre_pages) {
@@ -945,9 +945,9 @@
                 $("#ail_boutons_pagination").html(boutons);
                 // Compteurs
                 var nbre_verifier = etat.lignes.filter(function (l) {return l.coche && Get_remarques(l).a_verifier}).length;
-                $("#ail_badges_apercu").html("<span class='ail_badge neutre font-weight-bold'>" + etat.lignes.filter(function (l) {return l.coche}).length + " à inscrire" + "</span>" +
+                $("#ail_badges_apercu").html("<span class='ail_badge neutre fw-bold'>" + etat.lignes.filter(function (l) {return l.coche}).length + " à inscrire" + "</span>" +
                     (etat.deja_inscrits.length ? "<span class='ail_badge neutre'>" + Pluriel(etat.deja_inscrits.length, "déjà inscrit") + "</span>" : "") +
-                    (nbre_verifier ? "<span class='ail_badge alerte font-weight-bold'>" + nbre_verifier + " à vérifier</span>" : ""));
+                    (nbre_verifier ? "<span class='ail_badge alerte fw-bold'>" + nbre_verifier + " à vérifier</span>" : ""));
                 Dessiner_jauges();
             }
 
@@ -1022,14 +1022,14 @@
 
                 var par_categorie = {};
                 cochees.forEach(function (l) {var cle = l.groupe + "_" + l.categorie_tarif; par_categorie[cle] = (par_categorie[cle] || 0) + 1});
-                html += "<div class='table-responsive'><table class='table table-sm' style='max-width: 900px;'><thead><tr><th scope='col'>Groupe</th><th scope='col' class='text-right'>Déjà inscrits</th><th scope='col' class='text-right'>Nouveaux</th><th scope='col' class='text-right'>Total / places</th><th scope='col'>Répartition par catégorie</th></tr></thead><tbody>";
+                html += "<div class='table-responsive'><table class='table table-sm' style='max-width: 900px;'><thead><tr><th scope='col'>Groupe</th><th scope='col' class='text-end'>Déjà inscrits</th><th scope='col' class='text-end'>Nouveaux</th><th scope='col' class='text-end'>Total / places</th><th scope='col'>Répartition par catégorie</th></tr></thead><tbody>";
                 var depassements = [];
                 Get_capacites().forEach(function (c) {
                     if (!c.nouveaux) {return}
                     var repartition = etat.activite.categories.map(function (cat) {var n = par_categorie[c.groupe.id + "_" + cat.id]; return n ? Echapper(cat.nom) + " : " + n : null}).filter(Boolean).join(" · ");
                     if (c.depassement) {depassements.push(c)}
-                    html += "<tr" + (c.depassement ? " class='table-warning'" : "") + "><td" + (c.depassement ? " class='font-weight-bold'" : "") + ">" + Echapper(c.groupe.nom) + "</td><td class='text-right'>" + c.groupe.inscrits + "</td><td class='text-right'>" + c.nouveaux + "</td>" +
-                            "<td class='text-right" + (c.depassement ? " font-weight-bold" : "") + "'>" + c.total + (c.groupe.max ? " / " + c.groupe.max : "") + "</td><td>" + repartition + "</td></tr>";
+                    html += "<tr" + (c.depassement ? " class='table-warning'" : "") + "><td" + (c.depassement ? " class='fw-bold'" : "") + ">" + Echapper(c.groupe.nom) + "</td><td class='text-end'>" + c.groupe.inscrits + "</td><td class='text-end'>" + c.nouveaux + "</td>" +
+                            "<td class='text-end" + (c.depassement ? " fw-bold" : "") + "'>" + c.total + (c.groupe.max ? " / " + c.groupe.max : "") + "</td><td>" + repartition + "</td></tr>";
                 });
                 html += "</tbody></table></div>";
 
@@ -1086,7 +1086,7 @@
                 data.erreurs_forfaits.forEach(function (x) {a_traiter.push([x.nom, x.message, null, null])});
                 if (a_traiter.length) {
                     html += "<h5 style='font-size: 15px; font-weight: 600;'>À traiter</h5><div class='table-responsive'><table class='table table-sm' style='max-width: 900px;'><tbody>" + a_traiter.map(function (x) {
-                        return "<tr><td class='font-weight-bold'>" + Echapper(x[0]) + "</td><td>" + Echapper(x[1]) + "</td><td class='text-right'>" + (x[2] ? "<a href='" + Echapper(x[2]) + "' target='_blank' rel='noopener'>" + Echapper(x[3]) + "</a>" : "") + "</td></tr>";
+                        return "<tr><td class='fw-bold'>" + Echapper(x[0]) + "</td><td>" + Echapper(x[1]) + "</td><td class='text-end'>" + (x[2] ? "<a href='" + Echapper(x[2]) + "' target='_blank' rel='noopener'>" + Echapper(x[3]) + "</a>" : "") + "</td></tr>";
                     }).join("") + "</tbody></table></div>";
                 }
                 html += "<div class='d-flex flex-wrap align-items-center pt-3 border-top' style='gap: 10px;'>" +

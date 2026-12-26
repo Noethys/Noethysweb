@@ -12,7 +12,7 @@
 
         <div>
             <label for="graphique_choix_activite" class="col-form-label">Activité</label>
-            <select id="graphique_choix_activite" class="form-control">
+            <select id="graphique_choix_activite" class="form-select">
                 {% for activite in activites %}
                     <option {% if graphique_individus_activite == categorie %}selected{% endif %} value="{{ activite.pk }}">{{ activite.nom }}</option>
                 {% endfor %}
@@ -22,7 +22,7 @@
         <div class="buttonHolder">
             <div class="modal-footer" style="padding-bottom:0px;padding-right:0px;padding-left:0px;">
                 <button type="button" class="btn btn-primary" id="graphique_individus_valider"><i class="fa fa-check margin-r-5"></i>Valider</button>
-                <button type="button" class="btn btn-danger" data-dismiss="modal"><i class='fa fa-ban margin-r-5'></i>Annuler</button>
+                <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class='fa fa-ban margin-r-5'></i>Annuler</button>
             </div>
         </div>
 

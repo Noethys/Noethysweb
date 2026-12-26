@@ -119,7 +119,7 @@ class Formulaire_parametres(FormulaireBase, forms.Form):
             self.fields[nom].widget.attrs.update({"class": "form-control form-control-sm champ_gabarit", "data-champ": nom, "step": "0.01"})
         self.fields["gabarit"].widget.attrs.update({"class": "form-control"})
         for nom in ("centrer", "contours", "reperes"):
-            self.fields[nom].widget.attrs.update({"class": "custom-control-input"})
+            self.fields[nom].widget.attrs.update({"class": "form-check-input"})
         self.fields["nbre_copies"].widget.attrs.update({"class": "form-control text-center", "style": "max-width: 56px"})
 
     def Get_dimensions_modeles(self):

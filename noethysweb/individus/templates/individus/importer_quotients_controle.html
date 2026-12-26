@@ -25,7 +25,7 @@
                 <tr>
                     <td>{{ fiche.famille.nom }}</td>
                     <td class="text-center">
-                        {% if fiche.bloquante %}<span class="badge badge-danger">Impossible</span>{% else %}<span class="badge badge-warning">Possible</span>{% endif %}
+                        {% if fiche.bloquante %}<span class="badge text-bg-danger">Impossible</span>{% else %}<span class="badge text-bg-warning">Possible</span>{% endif %}
                     </td>
                     <td>
                         {% if not fiche.autorisation %}

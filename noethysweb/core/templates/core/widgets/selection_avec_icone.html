@@ -1,7 +1,7 @@
 {% load static %}
 {% load embed %}
 
-<select id="{{ id }}" name="{{ name }}" data-minimum-input-length="0" data-allow-clear="false" lang="fr" class="select2widget form-control django-select2" {{ disabled }}>
+<select id="{{ id }}" name="{{ name }}" data-minimum-input-length="0" data-allow-clear="false" lang="fr" class="select2widget form-select django-select2" {{ disabled }}>
     {% for valeur, choix in choices %}
         <option value="{{ valeur }}" data-couleur="{{ choix.couleur }}" data-icone="{% if choix.couleur and not choix.icone %}circle{% else %}{{ choix.icone }}{% endif %}" {% if value|slugify == valeur|slugify %}selected{% endif %}>{% if valeur %}{{ choix.label }}{% else %}{{ choix }}{% endif %}</option>
     {% endfor %}

@@ -47,7 +47,7 @@ class Formulaire(FormulaireBase, ModelForm):
             ButtonHolder(
                 Div(
                     HTML("""<button type="button" class="btn btn-primary" id="id_assureur_bouton_valider" title="Valider"><i class="fa fa-check margin-r-5"></i>Valider</button>"""),
-                    HTML("""<button type="button" class="btn btn-danger" data-dismiss="modal"><i class='fa fa-ban margin-r-5'></i>Annuler</button>"""),
+                    HTML("""<button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class='fa fa-ban margin-r-5'></i>Annuler</button>"""),
                     css_class="modal-footer", style="padding-bottom:0px;padding-right:0px;"
                 ),
             ),

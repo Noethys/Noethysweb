@@ -3581,13 +3581,13 @@ class ContactUrgence(models.Model):
     def Get_autorisations(self):
         autorisations = []
         if self.autorisation_sortie:
-            autorisations.append("""<span class='badge badge-success' title="Autorisé à récupérer l'individu"><i class='fa fa-sign-out margin-r-5'></i>Sortie</span>""")
+            autorisations.append("""<span class='badge text-bg-success' title="Autorisé à récupérer l'individu"><i class='fa fa-sign-out margin-r-5'></i>Sortie</span>""")
         if self.autorisation_appel:
-            autorisations.append("""<span class='badge badge-success' title="Contacter en cas d'urgence"><i class='fa fa-phone margin-r-5'></i>Urgence</span>""")
+            autorisations.append("""<span class='badge text-bg-success' title="Contacter en cas d'urgence"><i class='fa fa-phone margin-r-5'></i>Urgence</span>""")
         return " ".join(autorisations)
 
     def Get_autorisations_b5(self):
-        return self.Get_autorisations().replace("badge-success", "rounded-pill text-bg-success")
+        return self.Get_autorisations().replace("text-bg-success", "rounded-pill text-bg-success")
 
 
 class Assurance(models.Model):

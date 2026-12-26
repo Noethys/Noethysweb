@@ -11,20 +11,16 @@
 
 <div class="input-group input-group-nowrap">
     {% if icon %}
-        <div class="input-group-prepend">
             <i class="fa {{ icon }} input-group-text"></i>
-        </div>
     {% endif %}
-    <select id="{{ id }}" name="{{ name }}" data-minimum-input-length="0" data-width="100%" data-allow-clear="false" lang="fr" class="select2widget form-control django-select2">
+    <select id="{{ id }}" name="{{ name }}" data-minimum-input-length="0" data-width="100%" data-allow-clear="false" lang="fr" class="select2widget form-select django-select2">
         {% for choix in choices %}
             <option value="{{ choix.0 }}" {% if value == choix.0 %}selected{% endif %}>{{ choix.1 }}</option>
         {% endfor %}
     </select>
-    <div class="input-group-append">
         <button id="{{ id }}_bouton_ajouter" title="Ajouter" class="btn btn-default input-group-text" type="button"><i class="fa fa-plus"></i></button>
         <button id="{{ id }}_bouton_modifier" title="Modifier" class="btn btn-default input-group-text" type="button"><i class="fa fa-pencil"></i></button>
         <button id="{{ id }}_bouton_supprimer" title="Supprimer" class="btn btn-default input-group-text" type="button"><i class="fa fa-trash"></i></button>
-    </div>
 </div>
 
 {# Modal de modification #}
@@ -38,7 +34,7 @@
         <div class="buttonHolder">
             <div class="modal-footer" style="padding-bottom:0px;padding-right:0px;padding-left:0px;">
                 <button type="button" class="btn btn-primary" onclick="valider_form_{{ id }}()"><i class="fa fa-check margin-r-5"></i>Valider</button>
-                <button type="button" class="btn btn-danger" data-dismiss="modal"><i class='fa fa-ban margin-r-5'></i>Annuler</button>
+                <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class='fa fa-ban margin-r-5'></i>Annuler</button>
             </div>
         </div>
 

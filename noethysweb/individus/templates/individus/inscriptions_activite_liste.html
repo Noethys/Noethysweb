@@ -11,17 +11,15 @@
         {% block box_contenu %}
 
             <div class="input-group">
-                <div class="input-group-prepend">
                     <span class="input-group-text">Activité</span>
-                </div>
-                <select id="choix_activite" class="form-control">
+                <select id="choix_activite" class="form-select">
                     {% for code, label in liste_activites %}
                         <option {% if code == activite %}selected{% endif %} value="{% if not code %}0{% else %}{{ code }}{% endif %}">{{ label }}</option>
                     {% endfor %}
                 </select>
             </div>
 
-            <div class="form-check text-right">
+            <div class="form-check text-end nw-natif">
                 <input type="checkbox" class="checkboxinput form-check-input" id="check_afficher_obsoletes" {% if afficher_obsoletes %}checked{% endif %}>
                 <label for="check_afficher_obsoletes" class="form-check-label">
                     Afficher les activités obsolètes
@@ -29,10 +27,8 @@
             </div>
 
             <div class="input-group" {% if not activite %}style="display: none;"{% endif %}>
-                <div class="input-group-prepend">
                     <span class="input-group-text">Groupe</span>
-                </div>
-                <select id="choix_groupe" class="form-control">
+                <select id="choix_groupe" class="form-select">
                     {% for code, label in liste_groupes %}
                         <option {% if code == groupe %}selected{% endif %} value="{% if not code %}0{% else %}{{ code }}{% endif %}">{{ label }}</option>
                     {% endfor %}

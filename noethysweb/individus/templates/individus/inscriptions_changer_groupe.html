@@ -141,7 +141,7 @@
                     <div class="cgl_fleche" aria-hidden="true"><i class="fa fa-long-arrow-right"></i></div>
                     <fieldset class="cgl_cadre destination">
                         <legend><label for="cgl_destination" style="margin: 0; font-weight: 600;">Nouveau groupe</label></legend>
-                        <select class="form-control" id="cgl_destination"></select>
+                        <select class="form-select" id="cgl_destination"></select>
                         <div class="cgl_jauge mt-3" id="cgl_jauge_destination" aria-live="polite"></div>
                     </fieldset>
                 </div>
@@ -182,7 +182,7 @@
                                 <th scope="col" id="cgl_entete_age">Âge</th>
                                 <th scope="col" class="cgl_col_groupe">Groupe actuel</th>
                                 <th scope="col">Inscrit depuis</th>
-                                <th scope="col" class="text-right">Consos à transférer</th>
+                                <th scope="col" class="text-end">Consos à transférer</th>
                                 <th scope="col">Contrôle</th>
                             </tr>
                         </thead>
@@ -225,7 +225,7 @@
             <div class="cgl_jauge" id="cgl_jauge_bas" aria-live="polite" style="display: none;"></div>
             <span class="cgl_espace"></span>
             <span id="cgl_compteur_bas" aria-live="polite"></span>
-            <button type="button" class="btn btn-primary" id="cgl_bouton_suivant">Suivant : Individus<i class="fa fa-arrow-right ml-2" aria-hidden="true"></i></button>
+            <button type="button" class="btn btn-primary" id="cgl_bouton_suivant">Suivant : Individus<i class="fa fa-arrow-right ms-2" aria-hidden="true"></i></button>
             <button type="button" class="btn btn-success" id="cgl_bouton_appliquer" style="display: none;"><i class="fa fa-bolt margin-r-5" aria-hidden="true"></i><span>Appliquer le changement de groupe</span></button>
         </div>
     </div>
@@ -416,13 +416,13 @@
                     var coche = !!etat.coches[ligne.id];
                     return "<tr class='" + (ligne.blocage ? "bloque" : (coche ? "" : "decoche")) + "'>" +
                         "<td><input type='checkbox' class='cgl_coche' data-id='" + ligne.id + "'" + (coche ? " checked" : "") + (ligne.blocage ? " disabled" : "") + " aria-label='Sélectionner " + Echapper(ligne.nom) + "'></td>" +
-                        "<td class='font-weight-bold'>" + Echapper(ligne.nom) + "</td>" +
+                        "<td class='fw-bold'>" + Echapper(ligne.nom) + "</td>" +
                         "<td>" + Echapper(ligne.nom_famille) + "</td>" +
                         "<td class='nowrap'>" + Date_fr(ligne.date_naiss) + "</td>" +
                         "<td>" + (ligne.age === null ? "" : ligne.age + " ans") + "</td>" +
                         (plusieurs_origines ? "<td>" + Echapper(ligne.nom_groupe) + "</td>" : "") +
                         "<td class='nowrap'>" + Date_fr(ligne.date_debut) + "</td>" +
-                        "<td class='text-right'>" + (ligne.blocage ? "–" : ligne.nbre_conso) + "</td>" +
+                        "<td class='text-end'>" + (ligne.blocage ? "–" : ligne.nbre_conso) + "</td>" +
                         "<td>" + Badge_controle(ligne) + "</td></tr>";
                 }).join("") : "<tr><td colspan='9' class='text-center text-muted py-3'>Aucune inscription à afficher</td></tr>");
                 $(".cgl_col_groupe").toggle(plusieurs_origines);
@@ -486,7 +486,7 @@
             function Dessiner_verification() {
                 var date = $("#cgl_date").val(), d = etat.apercu.destination;
                 var a_decider = Lignes_cochees().filter(function (l) {return l.nbre_fermees});
-                var tous = a_decider.length > 1 ? "<div class='cgl_tous'><span class='font-weight-bold'>" + a_decider.length + " individus ont des consommations sur des dates fermées dans le nouveau groupe.</span> Pour tous :" +
+                var tous = a_decider.length > 1 ? "<div class='cgl_tous'><span class='fw-bold'>" + a_decider.length + " individus ont des consommations sur des dates fermées dans le nouveau groupe.</span> Pour tous :" +
                     "<button type='button' class='btn btn-default btn-sm cgl_choix_tous' data-choix='exclure'>Les laisser dans leur groupe</button>" +
                     "<button type='button' class='btn btn-default btn-sm cgl_choix_tous' data-choix='supprimer'>Les changer de groupe et supprimer ces consommations</button></div>" : "";
                 $("#cgl_decisions").html(tous + a_decider.map(function (l) {
@@ -565,7 +565,7 @@
                     $(this).find(".numero").html(numero < etape || etape === 4 ? "<i class='fa fa-check' aria-hidden='true'></i>" : numero);
                 });
                 $("#cgl_bouton_precedent").toggle(etape > 1 && etape < 4);
-                $("#cgl_bouton_suivant").toggle(etape < 3).html(etape < 3 ? "Suivant : " + TITRES_ETAPES[etape + 1] + "<i class='fa fa-arrow-right ml-2' aria-hidden='true'></i>" : "");
+                $("#cgl_bouton_suivant").toggle(etape < 3).html(etape < 3 ? "Suivant : " + TITRES_ETAPES[etape + 1] + "<i class='fa fa-arrow-right ms-2' aria-hidden='true'></i>" : "");
                 $("#cgl_bouton_appliquer").toggle(etape === 3);
                 $("#cgl_barre_bas").toggle(etape < 4);
                 if (etape === 3) {Dessiner_verification()}
@@ -628,7 +628,7 @@
                 }
                 if (data.erreurs.length) {
                     html += "<h5 style='font-size: 15px; font-weight: 600;'>À traiter</h5><div class='table-responsive'><table class='table table-sm' style='max-width: 900px;'><tbody>" + data.erreurs.map(function (x) {
-                        return "<tr><td class='font-weight-bold'>" + Echapper(x.nom) + "</td><td>" + Echapper(x.message) + "</td></tr>";
+                        return "<tr><td class='fw-bold'>" + Echapper(x.nom) + "</td><td>" + Echapper(x.message) + "</td></tr>";
                     }).join("") + "</tbody></table></div>";
                 }
                 html += "<div class='d-flex flex-wrap align-items-center pt-3 border-top' style='gap: 10px;'>" +

@@ -23,7 +23,7 @@
         .iev_groupes label {font-weight: normal; margin-right: 14px}
         .iev_aide_defaut {color: #6c757d; font-size: 13px}
         .iev_table td, .iev_table th {vertical-align: middle; padding: 6px 8px}
-        .iev_exemple {color: #6c757d; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap}
+        .iev_exemple, td.iev_exemple, th.iev_exemple {color: #6c757d; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap}
         .iev_compteurs .badge {font-size: 13px; font-weight: 500; padding: 6px 10px; margin-right: 6px; cursor: pointer}
         .iev_compteurs .badge.inactif {opacity: .45}
         .iev_avertissement {display: block; color: #b8860b; font-size: 12px; white-space: normal}
@@ -80,9 +80,9 @@
                         <div class="form-group row">
                             <label for="iev_fichier" class="col-md-3 col-form-label">Fichier XLSX*</label>
                             <div class="col-md-9">
-                                <input type="file" id="iev_fichier" class="form-control-file" accept=".xlsx,.xlsm,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+                                <input type="file" id="iev_fichier" class="form-control nw-fichier" accept=".xlsx,.xlsm,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
                                 <small class="form-text iev_liens_aide">
-                                    <a href="#" data-toggle="modal" data-target="#iev_modal_aide"><i class="fa fa-question-circle margin-r-5"></i>Comment préparer le fichier Excel ?</a>
+                                    <a href="#" data-bs-toggle="modal" data-bs-target="#iev_modal_aide"><i class="fa fa-question-circle margin-r-5"></i>Comment préparer le fichier Excel ?</a>
                                     <span class="text-muted mx-2">·</span>
                                     <a href="{% url 'activites_evenements_importer_exemple' idactivite=activite.idactivite %}"><i class="fa fa-download margin-r-5"></i>Télécharger un fichier exemple</a>
                                 </small>
@@ -90,12 +90,12 @@
                         </div>
                         <div class="form-group row" id="iev_ligne_feuille" style="display: none;">
                             <label for="iev_feuille" class="col-md-3 col-form-label">Feuille</label>
-                            <div class="col-md-9"><select id="iev_feuille" class="form-control" style="max-width: 320px;"></select></div>
+                            <div class="col-md-9"><select id="iev_feuille" class="form-select" style="max-width: 320px;"></select></div>
                         </div>
                         <div class="form-group row">
                             <label for="iev_unite" class="col-md-3 col-form-label">Unité par défaut</label>
                             <div class="col-md-9">
-                                <select id="iev_unite" class="form-control" style="max-width: 320px;">
+                                <select id="iev_unite" class="form-select" style="max-width: 320px;">
                                     <option value="">— Aucune (colonne Unité obligatoire) —</option>
                                     {% for unite in unites %}<option value="{{ unite.pk }}" {% if forloop.first %}selected{% endif %}>{{ unite.nom }}</option>{% endfor %}
                                 </select>
@@ -165,7 +165,7 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title" id="iev_modal_aide_titre"><i class="fa fa-question-circle margin-r-5"></i>Comment préparer le fichier Excel ?</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Fermer"><span aria-hidden="true">&times;</span></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
                 </div>
                 <div class="modal-body">
                                 <p>
@@ -182,7 +182,7 @@
                                     <thead><tr><th style="width: 28%;">Champ</th><th>Contenu attendu</th></tr></thead>
                                     <tbody>
                                         {% for champ in champs %}
-                                            <tr><td><b>{{ champ.label }}</b>{% if champ.obligatoire %} <span class="badge badge-danger">obligatoire</span>{% endif %}</td><td>{{ champ.aide }}</td></tr>
+                                            <tr><td><b>{{ champ.label }}</b>{% if champ.obligatoire %} <span class="badge text-bg-danger">obligatoire</span>{% endif %}</td><td>{{ champ.aide }}</td></tr>
                                         {% endfor %}
                                     </tbody>
                                 </table>
@@ -205,7 +205,7 @@
                                 </ul>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-default" data-dismiss="modal">Fermer</button>
+                    <button type="button" class="btn btn-default" data-bs-dismiss="modal">Fermer</button>
                 </div>
             </div>
         </div>
@@ -259,8 +259,8 @@
             }
             function Dessiner_bouton_suivant() {
                 var $bouton = $("#iev_bouton_suivant").toggle(etat.etape < 4).prop("disabled", false).removeClass("btn-primary btn-success");
-                if (etat.etape === 1) {$bouton.addClass("btn-primary").html("Lire le fichier<i class='fa fa-arrow-right ml-2' aria-hidden='true'></i>")}
-                if (etat.etape === 2) {$bouton.addClass("btn-primary").html("Aperçu<i class='fa fa-arrow-right ml-2' aria-hidden='true'></i>")}
+                if (etat.etape === 1) {$bouton.addClass("btn-primary").html("Lire le fichier<i class='fa fa-arrow-right ms-2' aria-hidden='true'></i>")}
+                if (etat.etape === 2) {$bouton.addClass("btn-primary").html("Aperçu<i class='fa fa-arrow-right ms-2' aria-hidden='true'></i>")}
                 if (etat.etape === 3) {
                     var nbre = etat.compteurs ? etat.compteurs.a_creer : 0;
                     $bouton.addClass("btn-success").prop("disabled", !nbre).html("<i class='fa fa-check margin-r-5' aria-hidden='true'></i>" + (nbre ? "Importer " + Pluriel(nbre, "événement") : "Aucun événement à importer"));
@@ -333,8 +333,8 @@
                         options += "<option value='" + champ.code + "'" + (feuille.associations[index] === champ.code ? " selected" : "") + ">" + Echapper(champ.label + (champ.obligatoire ? " *" : "")) + "</option>";
                     });
                     html += "<tr><td>" + Echapper(colonne) + "</td><td class='iev_exemple' title='" + Echapper(feuille.exemples[index]) + "'>" + Echapper(feuille.exemples[index]) + "</td>" +
-                            "<td><label class='sr-only' for='iev_asso_" + index + "'>Champ associé à la colonne " + Echapper(colonne) + "</label>" +
-                            "<select class='form-control form-control-sm iev_association' id='iev_asso_" + index + "' data-index='" + index + "'>" + options + "</select></td></tr>";
+                            "<td><label class='visually-hidden' for='iev_asso_" + index + "'>Champ associé à la colonne " + Echapper(colonne) + "</label>" +
+                            "<select class='form-select form-select-sm iev_association' id='iev_asso_" + index + "' data-index='" + index + "'>" + options + "</select></td></tr>";
                 });
                 $("#iev_corps_associations").html(html);
             }
@@ -360,13 +360,13 @@
             }
 
             // ------------------------- Étape 3 : aperçu -------------------------
-            var STATUTS = {creer: {classe: "badge-success", label: "à créer"}, doublon: {classe: "badge-warning", label: "doublon ignoré", pluriel: "doublons ignorés"}, erreur: {classe: "badge-danger", label: "ligne en erreur", pluriel: "lignes en erreur"}};
+            var STATUTS = {creer: {classe: "text-bg-success", label: "à créer"}, doublon: {classe: "text-bg-warning", label: "doublon ignoré", pluriel: "doublons ignorés"}, erreur: {classe: "text-bg-danger", label: "ligne en erreur", pluriel: "lignes en erreur"}};
             function Dessiner_apercu(compteurs) {
                 etat.compteurs = compteurs;
-                var badges = "<span class='badge badge-secondary iev_filtre' data-filtre='tous'>Tout afficher</span>" +
-                    "<span class='badge badge-success iev_filtre' data-filtre='creer'>" + Pluriel(compteurs.a_creer, "événement à créer", "événements à créer") + "</span>";
-                if (compteurs.doublons) {badges += "<span class='badge badge-warning iev_filtre' data-filtre='doublon'>" + Pluriel(compteurs.doublons, "doublon ignoré", "doublons ignorés") + "</span>"}
-                if (compteurs.erreurs) {badges += "<span class='badge badge-danger iev_filtre' data-filtre='erreur'>" + Pluriel(compteurs.erreurs, "ligne en erreur", "lignes en erreur") + "</span>"}
+                var badges = "<span class='badge text-bg-secondary iev_filtre' data-filtre='tous'>Tout afficher</span>" +
+                    "<span class='badge text-bg-success iev_filtre' data-filtre='creer'>" + Pluriel(compteurs.a_creer, "événement à créer", "événements à créer") + "</span>";
+                if (compteurs.doublons) {badges += "<span class='badge text-bg-warning iev_filtre' data-filtre='doublon'>" + Pluriel(compteurs.doublons, "doublon ignoré", "doublons ignorés") + "</span>"}
+                if (compteurs.erreurs) {badges += "<span class='badge text-bg-danger iev_filtre' data-filtre='erreur'>" + Pluriel(compteurs.erreurs, "ligne en erreur", "lignes en erreur") + "</span>"}
                 $("#iev_compteurs").html(badges);
                 var infos = [];
                 if (compteurs.ouvertures) {infos.push(Pluriel(compteurs.ouvertures, "ouverture sera créée", "ouvertures seront créées") + " automatiquement dans le calendrier.")}

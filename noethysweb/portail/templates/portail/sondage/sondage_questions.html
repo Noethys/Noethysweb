@@ -47,7 +47,7 @@
                         <a type="button" class="btn btn-default" href="{% url 'portail_sondage' code=sondage.code %}">
                             <i class="fa fa-home margin-r-5" aria-hidden="true"></i>Début
                         </a>
-                        <div class="text-right">
+                        <div class="text-end">
                             <button type="submit" class="btn btn-success" title="Valider" value="Valider">
                                 <i class="fa fa-send margin-r-5" aria-hidden="true"></i>Envoyer
                             </button>
@@ -59,7 +59,7 @@
                         <div id="stepper-sondage" class="bs-stepper">
                             <div class="bs-stepper-header" role="tablist" aria-label="Étapes du sondage">
                                 {% for page, form in pages %}
-                                    <div class="step" data-target="#page-{{ page.ordre }}">
+                                    <div class="step" data-bs-target="#page-{{ page.ordre }}">
                                         <button type="button" class="step-trigger" role="tab" id="tab-page-{{ page.ordre }}"
                                                 aria-selected="{% if forloop.first %}true{% else %}false{% endif %}" aria-controls="page-{{ page.ordre }}"
                                                 tabindex="{% if forloop.first %}0{% else %}-1{% endif %}">
@@ -75,7 +75,7 @@
                                     <section id="page-{{ page.ordre }}" class="content" role="tabpanel" aria-labelledby="tab-page-{{ page.ordre }}">
                                         {% if page.description %}<div class="mb-4">{{ page.description }}</div>{% endif %}
                                         {% crispy form %}
-                                        <div class="text-right">
+                                        <div class="text-end">
                                             <a type="button" class="btn btn-default" href="{% url 'portail_sondage' code=sondage.code %}" aria-label="Retour au début">
                                                 <i class="fa fa-home margin-r-5" aria-hidden="true"></i>Début
                                             </a>

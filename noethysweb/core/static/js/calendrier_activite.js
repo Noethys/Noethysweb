@@ -133,7 +133,7 @@ $(function () {
         placer_popup(case_jour);
         envoyer(D.url_detail, {date: date}).done(function (data) {
             if (popup !== cible) {return}
-            let html = `<button type="button" class="close" aria-label="Fermer"><span aria-hidden="true">&times;</span></button><h4>${esc(data.label)}</h4>`;
+            let html = `<button type="button" class="btn-close" aria-label="Fermer"></button><h4>${esc(data.label)}</h4>`;
             if (data.infos.length) {html += `<div class="co-discret">${esc(data.infos.join(", "))}</div>`}
             html += "<div class='co-popup-corps'>";
             if (data.lignes.length) {

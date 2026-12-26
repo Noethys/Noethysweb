@@ -16,13 +16,13 @@
 
                 <div class="alert alert-secondary mb-0">
                     <div class="d-flex flex-row">
-                        <span class="align-self-center mr-auto">
+                        <span class="align-self-center me-auto">
                             {% if repondant.individu %}{{ repondant.individu.Get_nom }} : {% endif %}{{ repondant.sondage.titre }}
                         </span>
                     </div>
                 </div>
 
-                <div class="text-right mb-3 text-muted text-xs">
+                <div class="text-end mb-3 text-muted text-xs">
                     Saisi le {{ repondant.date_creation }}{% if repondant.date_modification %} | Modifié le {{ repondant.date_modification }}{% endif %}
                 </div>
 

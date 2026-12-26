@@ -101,7 +101,7 @@
             if (etat.nbre_collaborateurs > 1 && modele.eligibles !== null) {
                 var classe = modele.eligibles === 0 ? " smp-aucun" : (modele.eligibles < etat.nbre_collaborateurs ? " smp-partiel" : "");
                 elig = "<span class='smp-elig" + classe + "' title='Collaborateurs à qui ce modèle est proposé'><i class='fa fa-users' aria-hidden='true'></i> "
-                    + modele.eligibles + " / " + etat.nbre_collaborateurs + "<span class='sr-only'> collaborateurs concernés</span></span>";
+                    + modele.eligibles + " / " + etat.nbre_collaborateurs + "<span class='visually-hidden'> collaborateurs concernés</span></span>";
             } else if (!propose) {
                 elig = "<span class='smp-elig smp-aucun'>Non proposé</span>";
             } else {

@@ -23,24 +23,18 @@
 
         <div>
             <div class="input-group input-group-sm" style="width: 170px;">
-                <div class="input-group-prepend">
                     <button type="submit" class="input-group-text"><i class="fa fa-search"></i></button>
-                </div>
                 <input type="search" id="rechercher" class="form-control form-control-sm text-sm" title="Rechercher une date ou un individu" placeholder="Rechercher...">
                 {% if data.mode == "date" or data.mode == "pointeuse" %}
-                    <div class="input-group-append">
                         <button type="button" name="bouton_suggestions" class="btn btn-default" title="Accéder aux suggestions de recherche"><i class="fa fa-bars"></i></button>
-                    </div>
                 {% endif %}
             </div>
         </div>
 
         <div>
             <div class="input-group input-group-sm">
-                <div class="input-group-prepend">
                     <button type="submit" class="input-group-text"><i class="fa fa-pencil"></i></button>
-                </div>
-                <select style="width: 130px;" class="select form-control form-control-sm text-sm" id="mode_saisie" title="Sélection du mode de saisie">
+                <select style="width: 130px;" class="select form-select form-select-sm text-sm" id="mode_saisie" title="Sélection du mode de saisie">
                     <option value="reservation">Réservation</option>
                     <option value="attente">Attente</option>
                     <option value="refus">Refus</option>
@@ -50,14 +44,12 @@
                     <option value="demande">Demande</option>
                     <option value="apayer">À payer</option>
                 </select>
-                <div class="input-group-append">
-                    <span class="input-group-text p-0 pl-2">
-                        <span class="custom-switch custom-switch-on-primary" title="Activer le pointage en 1 clic">
-                            <input type="checkbox" class="custom-control-input case_switch" id="switch_pointage_one_click">
-                            <label class="custom-control-label" for="switch_pointage_one_click"></label>
+                    <span class="input-group-text p-0 ps-2">
+                        <span class="form-switch" title="Activer le pointage en 1 clic">
+                            <input type="checkbox" class="form-check-input case_switch" id="switch_pointage_one_click">
+                            <label class="form-check-label" for="switch_pointage_one_click"></label>
                         </span>
                     </span>
-                </div>
             </div>
         </div>
 

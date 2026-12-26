@@ -98,7 +98,7 @@ class Exporter():
             <div class='text-red'>Les erreurs suivantes ont été rencontrées :<div><ul class='mt-2'>%s</ul>
             <div class="buttonHolder">
                 <div class="modal-footer" style="padding-bottom:0px;padding-right:0px;padding-left:0px;">
-                    <button type="button" class="btn btn-danger" data-dismiss="modal"><i class='fa fa-times margin-r-5'></i>Fermer</button>
+                    <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class='fa fa-times margin-r-5'></i>Fermer</button>
                 </div>
             </div>
         """ % "".join(["<li>%s</li>" % erreur for erreur in self.erreurs])

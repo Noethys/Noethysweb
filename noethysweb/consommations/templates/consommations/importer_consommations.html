@@ -150,7 +150,7 @@
                     <div class="imc_champ">
                         <label class="imc_label" for="imc_modele">Modèle d'import</label>
                         <div class="d-flex" style="gap: 8px;">
-                            <select class="form-control" id="imc_modele"></select>
+                            <select class="form-select" id="imc_modele"></select>
                             <button type="button" class="btn btn-default" id="imc_supprimer_modele" title="Supprimer ce modèle" aria-label="Supprimer ce modèle"><i class="fa fa-trash" aria-hidden="true"></i></button>
                         </div>
                         <small class="form-text text-muted">Un modèle mémorise la structure et les correspondances. Vous pourrez en enregistrer un à la fin de l'import.</small>
@@ -158,12 +158,12 @@
                     <span class="imc_label">Fichier</span>
                     <div class="imc_fichier">
                         <i class="fa fa-file-excel-o" aria-hidden="true"></i>
-                        <div class="flex-grow-1" aria-live="polite"><div class="font-weight-bold" id="imc_nom_fichier">Aucun fichier sélectionné</div><div class="text-muted" id="imc_detail_fichier">Formats XLSX ou CSV, 10 Mo maximum</div></div>
-                        <input type="file" id="imc_fichier" accept=".xlsx,.xlsm,.csv" class="sr-only" tabindex="-1" aria-label="Fichier à importer">
+                        <div class="flex-grow-1" aria-live="polite"><div class="fw-bold" id="imc_nom_fichier">Aucun fichier sélectionné</div><div class="text-muted" id="imc_detail_fichier">Formats XLSX ou CSV, 10 Mo maximum</div></div>
+                        <input type="file" id="imc_fichier" accept=".xlsx,.xlsm,.csv" class="visually-hidden" tabindex="-1" aria-label="Fichier à importer">
                         <button type="button" class="btn btn-default btn-sm" id="imc_parcourir">Choisir un fichier</button>
                     </div>
                     <div id="imc_zone_feuilles" style="display: none;">
-                        <span class="imc_label">Feuilles à importer <span class="font-weight-normal text-muted">(une ou plusieurs)</span></span>
+                        <span class="imc_label">Feuilles à importer <span class="fw-normal text-muted">(une ou plusieurs)</span></span>
                         <div class="imc_feuilles" id="imc_feuilles"></div>
                         <small class="form-text text-muted">Cochez plusieurs feuilles si elles ont la même organisation, par exemple une feuille par jour, par semaine ou par classe.</small>
                     </div>
@@ -183,7 +183,7 @@
                         <div class="imc_groupe" data-si="tableau">
                             <div class="titre">En-têtes</div>
                             <div class="imc_champ"><label for="imc_organisation">Organisation</label>
-                                <select class="form-control" id="imc_organisation" data-champ="organisation">
+                                <select class="form-select" id="imc_organisation" data-champ="organisation">
                                     <option value="deux">Deux lignes : dates, puis créneaux</option><option value="ensemble">Une ligne : date et créneau ensemble</option>
                                     <option value="dates">Une ligne : dates seules</option><option value="creneaux">Une ligne : créneaux seuls</option>
                                 </select></div>
@@ -192,44 +192,44 @@
                                 <div class="imc_champ" data-si="deux creneaux"><label for="imc_ligne_creneaux">Ligne des créneaux</label><input type="number" min="1" class="form-control" id="imc_ligne_creneaux" data-champ="ligne_creneaux"></div>
                             </div>
                             <div class="imc_colonnes">
-                                <div class="imc_champ"><label for="imc_col_debut">Première colonne</label><select class="form-control imc_choix_colonne" id="imc_col_debut" data-champ="col_debut"></select></div>
-                                <div class="imc_champ"><label for="imc_col_fin">Dernière colonne</label><select class="form-control imc_choix_colonne" id="imc_col_fin" data-champ="col_fin"></select></div>
+                                <div class="imc_champ"><label for="imc_col_debut">Première colonne</label><select class="form-select imc_choix_colonne" id="imc_col_debut" data-champ="col_debut"></select></div>
+                                <div class="imc_champ"><label for="imc_col_fin">Dernière colonne</label><select class="form-select imc_choix_colonne" id="imc_col_fin" data-champ="col_fin"></select></div>
                             </div>
                         </div>
                         <div class="imc_groupe" data-si="liste">
                             <div class="titre">Colonnes</div>
                             <div class="imc_colonnes">
-                                <div class="imc_champ"><label for="imc_col_date">Date</label><select class="form-control imc_choix_colonne" id="imc_col_date" data-champ="col_date"></select></div>
-                                <div class="imc_champ"><label for="imc_col_creneau">Unité</label><select class="form-control imc_choix_colonne" id="imc_col_creneau" data-champ="col_creneau" data-vide="Aucune"></select></div>
+                                <div class="imc_champ"><label for="imc_col_date">Date</label><select class="form-select imc_choix_colonne" id="imc_col_date" data-champ="col_date"></select></div>
+                                <div class="imc_champ"><label for="imc_col_creneau">Unité</label><select class="form-select imc_choix_colonne" id="imc_col_creneau" data-champ="col_creneau" data-vide="Aucune"></select></div>
                             </div>
                             <div class="imc_colonnes">
-                                <div class="imc_champ"><label for="imc_col_valeur">État</label><select class="form-control imc_choix_colonne" id="imc_col_valeur" data-champ="col_valeur" data-vide="Aucune"></select></div>
-                                <div class="imc_champ"><label for="imc_col_quantite">Quantité</label><select class="form-control imc_choix_colonne" id="imc_col_quantite" data-champ="col_quantite" data-vide="Aucune"></select></div>
+                                <div class="imc_champ"><label for="imc_col_valeur">État</label><select class="form-select imc_choix_colonne" id="imc_col_valeur" data-champ="col_valeur" data-vide="Aucune"></select></div>
+                                <div class="imc_champ"><label for="imc_col_quantite">Quantité</label><select class="form-select imc_choix_colonne" id="imc_col_quantite" data-champ="col_quantite" data-vide="Aucune"></select></div>
                             </div>
                             <div class="imc_colonnes">
-                                <div class="imc_champ"><label for="imc_col_heure_debut">Heure de début</label><select class="form-control imc_choix_colonne" id="imc_col_heure_debut" data-champ="col_heure_debut" data-vide="Aucune"></select></div>
-                                <div class="imc_champ"><label for="imc_col_heure_fin">Heure de fin</label><select class="form-control imc_choix_colonne" id="imc_col_heure_fin" data-champ="col_heure_fin" data-vide="Aucune"></select></div>
+                                <div class="imc_champ"><label for="imc_col_heure_debut">Heure de début</label><select class="form-select imc_choix_colonne" id="imc_col_heure_debut" data-champ="col_heure_debut" data-vide="Aucune"></select></div>
+                                <div class="imc_champ"><label for="imc_col_heure_fin">Heure de fin</label><select class="form-select imc_choix_colonne" id="imc_col_heure_fin" data-champ="col_heure_fin" data-vide="Aucune"></select></div>
                             </div>
                         </div>
                         <div class="imc_groupe">
                             <div class="titre">Dates</div>
                             <div class="imc_champ" id="imc_zone_format"><label for="imc_format_dates">Format</label>
-                                <select class="form-control" id="imc_format_dates" data-champ="format_dates">
+                                <select class="form-select" id="imc_format_dates" data-champ="format_dates">
                                     <option value="complete">Date complète (16/11/2026)</option><option value="jour_mois">Jour et mois (16/11)</option>
                                     <option value="jour_semaine">Jours de la semaine (Lundi…)</option><option value="num_jour">Numéros de jour (1 à 31)</option>
                                 </select></div>
                             <div class="imc_champ" id="imc_zone_annee"><label for="imc_annee">Année</label><input type="number" min="2000" max="2100" class="form-control" id="imc_annee" data-champ="annee"></div>
                             <div class="imc_champ" id="imc_zone_periode"><label for="imc_periode_par_feuille">Contenu des feuilles</label>
-                                <select class="form-control" id="imc_periode_par_feuille"><option value="">Même période (une feuille par groupe)</option><option value="1">Une période par feuille (jour, semaine, mois)</option></select></div>
+                                <select class="form-select" id="imc_periode_par_feuille"><option value="">Même période (une feuille par groupe)</option><option value="1">Une période par feuille (jour, semaine, mois)</option></select></div>
                             <div id="imc_references"></div>
                         </div>
                         <div class="imc_groupe">
                             <div class="titre">Individus</div>
                             <div class="imc_champ"><label for="imc_noms">Nom et prénom</label>
-                                <select class="form-control" id="imc_noms" data-champ="noms"><option value="deux">Deux colonnes</option><option value="nom_prenom">Une colonne : NOM Prénom</option><option value="prenom_nom">Une colonne : Prénom NOM</option></select></div>
+                                <select class="form-select" id="imc_noms" data-champ="noms"><option value="deux">Deux colonnes</option><option value="nom_prenom">Une colonne : NOM Prénom</option><option value="prenom_nom">Une colonne : Prénom NOM</option></select></div>
                             <div class="imc_colonnes">
-                                <div class="imc_champ"><label for="imc_col_nom" id="imc_label_col_nom">Colonne nom</label><select class="form-control imc_choix_colonne" id="imc_col_nom" data-champ="col_nom"></select></div>
-                                <div class="imc_champ" id="imc_zone_prenom"><label for="imc_col_prenom">Colonne prénom</label><select class="form-control imc_choix_colonne" id="imc_col_prenom" data-champ="col_prenom"></select></div>
+                                <div class="imc_champ"><label for="imc_col_nom" id="imc_label_col_nom">Colonne nom</label><select class="form-select imc_choix_colonne" id="imc_col_nom" data-champ="col_nom"></select></div>
+                                <div class="imc_champ" id="imc_zone_prenom"><label for="imc_col_prenom">Colonne prénom</label><select class="form-select imc_choix_colonne" id="imc_col_prenom" data-champ="col_prenom"></select></div>
                             </div>
                             <div class="imc_colonnes">
                                 <div class="imc_champ"><label for="imc_ligne_debut">Première ligne</label><input type="number" min="1" class="form-control" id="imc_ligne_debut" data-champ="ligne_debut"></div>
@@ -390,7 +390,7 @@
                 });
                 $("#imc_barre_bas").toggle(numero < 6);
                 $("#imc_bouton_precedent").toggle(numero > 1);
-                $("#imc_bouton_suivant").toggle(numero < 5).html("Suivant : " + Echapper(TITRES_ETAPES[numero + 1] || "") + "<i class='fa fa-arrow-right ml-2' aria-hidden='true'></i>");
+                $("#imc_bouton_suivant").toggle(numero < 5).html("Suivant : " + Echapper(TITRES_ETAPES[numero + 1] || "") + "<i class='fa fa-arrow-right ms-2' aria-hidden='true'></i>");
                 $("#imc_bouton_importer").toggle(numero === 5);
                 if (numero === 2) {Charger_structure()}
                 if (numero === 3) {Charger_correspondances()}
@@ -670,7 +670,7 @@
             }
             function Dessiner_correspondances() {
                 var c = etat.correspondances, unites = etat.activite.unites.map(function (u) {return [u.id, u.nom]}).concat([["0", "Ne pas importer"]]);
-                var html = "<h5>Créneaux</h5><div class='table-responsive'><table class='table table-sm imc_table'><thead><tr><th scope='col'>Dans le fichier</th><th scope='col' class='text-right'>Cases remplies</th><th scope='col' style='width: 280px;'>Unité de consommation</th><th scope='col' style='width: 250px;'>Contenu des cellules</th><th scope='col'>Horaires</th></tr></thead><tbody>" +
+                var html = "<h5>Créneaux</h5><div class='table-responsive'><table class='table table-sm imc_table'><thead><tr><th scope='col'>Dans le fichier</th><th scope='col' class='text-end'>Cases remplies</th><th scope='col' style='width: 280px;'>Unité de consommation</th><th scope='col' style='width: 250px;'>Contenu des cellules</th><th scope='col'>Horaires</th></tr></thead><tbody>" +
                     c.creneaux.map(function (creneau, n) {
                         var choix = etat.creneaux[creneau.cle], unite = Get_unite(choix.unite), horaires = "";
                         if (unite) {
@@ -679,9 +679,9 @@
                             else if (unite.heure_debut && unite.heure_fin) {horaires = Echapper(unite.heure_debut + " - " + unite.heure_fin) + " <span class='text-muted'>(de l'unité)</span>"}
                         }
                         var titre = creneau.titre || "Toutes les dates";
-                        return "<tr data-n='" + n + "'><td><span class='imc_source'>" + Echapper(titre) + "</span></td><td class='text-right'>" + Nombre(creneau.nbre) + "</td>" +
-                            "<td><select class='form-control imc_unite' aria-label='Unité pour " + Echapper(titre) + "'>" + Options(unites, choix.unite, choix.unite ? undefined : "Choisir une unité") + "</select></td>" +
-                            "<td>" + (unite ? "<select class='form-control imc_contenu' aria-label='Contenu pour " + Echapper(titre) + "'>" + Options(unite.contenus.map(function (code) {return [code, CONFIG.contenus[code]]}), choix.contenu) + "</select>" : "") + "</td><td>" + horaires + "</td></tr>";
+                        return "<tr data-n='" + n + "'><td><span class='imc_source'>" + Echapper(titre) + "</span></td><td class='text-end'>" + Nombre(creneau.nbre) + "</td>" +
+                            "<td><select class='form-select imc_unite' aria-label='Unité pour " + Echapper(titre) + "'>" + Options(unites, choix.unite, choix.unite ? undefined : "Choisir une unité") + "</select></td>" +
+                            "<td>" + (unite ? "<select class='form-select imc_contenu' aria-label='Contenu pour " + Echapper(titre) + "'>" + Options(unite.contenus.map(function (code) {return [code, CONFIG.contenus[code]]}), choix.contenu) + "</select>" : "") + "</td><td>" + horaires + "</td></tr>";
                     }).join("") + "</tbody></table></div>";
                 var valeurs = Get_valeurs_presence(), cles = Object.keys(valeurs).sort(function (a, b) {return valeurs[b] - valeurs[a]});
                 if (cles.length) {
@@ -689,12 +689,12 @@
                     if (cles.length > c.nbre_max_valeurs) {
                         html += "<div class='imc_avertissement'>Ces créneaux contiennent trop de valeurs différentes. Vérifiez le contenu des cellules ci-dessus ou la structure du fichier.</div>";
                     } else {
-                        html += "<div class='table-responsive'><table class='table table-sm imc_table'><thead><tr><th scope='col'>Dans le fichier</th><th scope='col' class='text-right'>Cases</th><th scope='col' style='width: 320px;'>Si aucune consommation n'existe</th><th scope='col' style='width: 320px;'>Si une réservation existe déjà</th></tr></thead><tbody>" +
+                        html += "<div class='table-responsive'><table class='table table-sm imc_table'><thead><tr><th scope='col'>Dans le fichier</th><th scope='col' class='text-end'>Cases</th><th scope='col' style='width: 320px;'>Si aucune consommation n'existe</th><th scope='col' style='width: 320px;'>Si une réservation existe déjà</th></tr></thead><tbody>" +
                             cles.map(function (cle) {
                                 var choix = etat.valeurs[cle], texte = c.valeurs[cle].texte || "(vide)";
-                                return "<tr data-valeur='" + Echapper(cle) + "'><td><span class='imc_source'>" + Echapper(texte) + "</span></td><td class='text-right'>" + Nombre(valeurs[cle]) + "</td>" +
-                                    "<td><select class='form-control imc_action' data-action='absente' aria-label='Action pour " + Echapper(texte) + " sans consommation existante'>" + Options(Object.entries(CONFIG.actions_absente), choix.absente, choix.absente ? undefined : "Choisir une action") + "</select></td>" +
-                                    "<td><select class='form-control imc_action' data-action='reservation' aria-label='Action pour " + Echapper(texte) + " avec une réservation existante'>" + Options(Object.entries(CONFIG.actions_reservation), choix.reservation, choix.reservation ? undefined : "Choisir une action") + "</select></td></tr>";
+                                return "<tr data-valeur='" + Echapper(cle) + "'><td><span class='imc_source'>" + Echapper(texte) + "</span></td><td class='text-end'>" + Nombre(valeurs[cle]) + "</td>" +
+                                    "<td><select class='form-select imc_action' data-action='absente' aria-label='Action pour " + Echapper(texte) + " sans consommation existante'>" + Options(Object.entries(CONFIG.actions_absente), choix.absente, choix.absente ? undefined : "Choisir une action") + "</select></td>" +
+                                    "<td><select class='form-select imc_action' data-action='reservation' aria-label='Action pour " + Echapper(texte) + " avec une réservation existante'>" + Options(Object.entries(CONFIG.actions_reservation), choix.reservation, choix.reservation ? undefined : "Choisir une action") + "</select></td></tr>";
                             }).join("") + "</tbody></table></div>";
                     }
                     html += "</div>";
@@ -702,9 +702,9 @@
                 if (Has_detail()) {
                     var choix_existante = [["actualiser", etat.regles.etat === "present" ? "Passer en présent et actualiser" : "Actualiser les heures et quantités"], ["conserver", "Conserver telle quelle"]];
                     html += "<div class='imc_section'><h5>Heures et quantités</h5><div class='d-flex flex-wrap' style='gap: 16px;'>" +
-                        (c.liste ? "" : "<div class='imc_champ' style='width: 280px;'><label class='imc_label' for='imc_regle_etat'>Consommations importées comme</label><select class='form-control imc_regle' id='imc_regle_etat' data-regle='etat'>" + Options([["present", "Présent"], ["reservation", "Réservation"]], etat.regles.etat) + "</select></div>" +
-                            "<div class='imc_champ' style='width: 280px;'><label class='imc_label' for='imc_regle_existante'>Si une réservation existe déjà</label><select class='form-control imc_regle' id='imc_regle_existante' data-regle='existante'>" + Options(choix_existante, etat.regles.existante) + "</select></div>") +
-                        "<div class='imc_champ' style='width: 280px;'><label class='imc_label' for='imc_regle_heure'>Si une heure manque</label><select class='form-control imc_regle' id='imc_regle_heure' data-regle='heure_manquante'>" + Options([["signaler", "Ne pas importer et signaler"], ["unite", "Utiliser l'heure de l'unité"]], etat.regles.heure_manquante) + "</select></div></div></div>";
+                        (c.liste ? "" : "<div class='imc_champ' style='width: 280px;'><label class='imc_label' for='imc_regle_etat'>Consommations importées comme</label><select class='form-select imc_regle' id='imc_regle_etat' data-regle='etat'>" + Options([["present", "Présent"], ["reservation", "Réservation"]], etat.regles.etat) + "</select></div>" +
+                            "<div class='imc_champ' style='width: 280px;'><label class='imc_label' for='imc_regle_existante'>Si une réservation existe déjà</label><select class='form-select imc_regle' id='imc_regle_existante' data-regle='existante'>" + Options(choix_existante, etat.regles.existante) + "</select></div>") +
+                        "<div class='imc_champ' style='width: 280px;'><label class='imc_label' for='imc_regle_heure'>Si une heure manque</label><select class='form-select imc_regle' id='imc_regle_heure' data-regle='heure_manquante'>" + Options([["signaler", "Ne pas importer et signaler"], ["unite", "Utiliser l'heure de l'unité"]], etat.regles.heure_manquante) + "</select></div></div></div>";
                 }
                 $("#imc_correspondances").html(html);
             }
@@ -747,7 +747,7 @@
                     });
                     $("#imc_individus").html("<div class='imc_kpis' id='imc_kpis_individus'></div><div class='imc_outils'><input type='search' class='form-control form-control-sm' id='imc_filtre_individus' placeholder='Rechercher...' style='width: 230px;' aria-label='Rechercher un individu'>" +
                         "<label class='imc_case'><input type='checkbox' id='imc_avec_presence' checked> Masquer les individus sans présence</label><label class='imc_case'><input type='checkbox' id='imc_anomalies'> Anomalies uniquement</label></div>" +
-                        "<div class='table-responsive'><table class='table table-sm table-hover imc_table'><thead><tr><th scope='col'>Dans le fichier</th><th scope='col' class='text-center'>Présences</th><th scope='col'>Résultat</th><th scope='col' style='width: 320px;'>Inscrit dans Noethysweb</th><th scope='col' style='width: 130px;'><span class='sr-only'>Actions</span></th></tr></thead><tbody id='imc_corps_individus'></tbody></table></div>" +
+                        "<div class='table-responsive'><table class='table table-sm table-hover imc_table'><thead><tr><th scope='col'>Dans le fichier</th><th scope='col' class='text-center'>Présences</th><th scope='col'>Résultat</th><th scope='col' style='width: 320px;'>Inscrit dans Noethysweb</th><th scope='col' style='width: 130px;'><span class='visually-hidden'>Actions</span></th></tr></thead><tbody id='imc_corps_individus'></tbody></table></div>" +
                         "<div class='d-flex align-items-center' style='gap: 12px;'><span class='text-muted' id='imc_info_individus'></span><button type='button' class='btn btn-default btn-sm' id='imc_plus_individus'>Afficher plus</button></div>" +
                         "<div class='imc_aide mt-3'><i class='fa fa-bookmark-o margin-r-5' aria-hidden='true'></i>Les correspondances que vous confirmez sont mémorisées pour cette activité : elles ne seront plus demandées aux prochains imports.</div>");
                     Dessiner_individus();
@@ -771,10 +771,10 @@
                     var statut = Get_statut_individu(l), choix = etat.individus[l.cle];
                     var propositions = l.propositions.map(function (p) {return [p.id, p.label]});
                     var valeur = statut === "verifier" ? (propositions[0] || [""])[0] : (choix || "0");
-                    var inscrit = "<select class='form-control imc_inscrit' aria-label='Inscrit correspondant à " + Echapper(l.texte) + "'>" + Options(propositions.concat([["0", "Ne pas importer"], ["autre", "Choisir un autre inscrit…"]]), valeur) + "</select>";
+                    var inscrit = "<select class='form-select imc_inscrit' aria-label='Inscrit correspondant à " + Echapper(l.texte) + "'>" + Options(propositions.concat([["0", "Ne pas importer"], ["autre", "Choisir un autre inscrit…"]]), valeur) + "</select>";
                     var bouton = statut === "verifier" ? "<button type='button' class='btn btn-success btn-sm imc_confirmer'><i class='fa fa-check margin-r-5' aria-hidden='true'></i>Confirmer</button>" : statut === "introuvable" || statut === "ignore" ? "<button type='button' class='btn btn-default btn-sm imc_rechercher'><i class='fa fa-search margin-r-5' aria-hidden='true'></i>Rechercher</button>" : "";
                     var nom = l.prenom ? "<b>" + Echapper(l.nom) + "</b> " + Echapper(l.prenom) : "<b>" + Echapper(l.texte) + "</b>";
-                    return "<tr data-cle='" + Echapper(l.cle) + "'><td>" + nom + "</td><td class='text-center'>" + Nombre(l.presences) + "</td><td><span class='imc_badge " + BADGES[statut][0] + "'>" + BADGES[statut][1] + "</span> <span class='text-muted'>" + Echapper(statut === "confirme" || statut === "ignore" ? "" : l.info) + "</span></td><td>" + inscrit + "</td><td class='text-right'>" + bouton + "</td></tr>";
+                    return "<tr data-cle='" + Echapper(l.cle) + "'><td>" + nom + "</td><td class='text-center'>" + Nombre(l.presences) + "</td><td><span class='imc_badge " + BADGES[statut][0] + "'>" + BADGES[statut][1] + "</span> <span class='text-muted'>" + Echapper(statut === "confirme" || statut === "ignore" ? "" : l.info) + "</span></td><td>" + inscrit + "</td><td class='text-end'>" + bouton + "</td></tr>";
                 }).join("") || "<tr><td colspan='5' class='text-center text-muted py-3'>Aucun individu à afficher</td></tr>");
                 $("#imc_info_individus").text(Pluriel(Math.min(etat.limite, visibles.length), "individu affiché", "individus affichés") + " sur " + visibles.length);
                 $("#imc_plus_individus").toggle(visibles.length > etat.limite);
@@ -848,8 +848,8 @@
             function Dessiner_simulation() {
                 var s = etat.simulation;
                 var html = Dessiner_kpis(s.totaux);
-                if (s.alertes.length) {html += "<div class='imc_avertissement'><b><i class='fa fa-exclamation-triangle margin-r-5' aria-hidden='true'></i>À contrôler dans le fichier</b><ul class='mb-0 mt-1 pl-3'>" + s.alertes.map(function (a) {return "<li>" + Echapper(a) + "</li>"}).join("") + "</ul></div>"}
-                if (s.depassements.length) {html += "<div class='imc_avertissement'><b>Places dépassées</b><ul class='mb-0 mt-1 pl-3'>" + s.depassements.map(function (d) {return "<li>" + Echapper(d.date_fr + " · " + d.libelle) + " (" + d.capacite + " places) : " + Pluriel(d.nbre, "réservation créée", "réservations créées") + " en attente</li>"}).join("") + "</ul></div>"}
+                if (s.alertes.length) {html += "<div class='imc_avertissement'><b><i class='fa fa-exclamation-triangle margin-r-5' aria-hidden='true'></i>À contrôler dans le fichier</b><ul class='mb-0 mt-1 ps-3'>" + s.alertes.map(function (a) {return "<li>" + Echapper(a) + "</li>"}).join("") + "</ul></div>"}
+                if (s.depassements.length) {html += "<div class='imc_avertissement'><b>Places dépassées</b><ul class='mb-0 mt-1 ps-3'>" + s.depassements.map(function (d) {return "<li>" + Echapper(d.date_fr + " · " + d.libelle) + " (" + d.capacite + " places) : " + Pluriel(d.nbre, "réservation créée", "réservations créées") + " en attente</li>"}).join("") + "</ul></div>"}
                 if (!s.lignes.some(function (l) {return l.a_traiter})) {html += "<div class='alert alert-light border'>Il n'y a rien à importer avec ces réglages.</div>"}
 
                 // Colonnes affichées : celles qui contiennent au moins un résultat
@@ -861,16 +861,16 @@
                     unites.forEach(function (u, n) {etat.colonnes.push({cle: d.date + "_" + u.id, date: d, unite: u, premiere: n === 0, nbre: unites.length})});
                 });
                 html += "<div class='imc_outils'><input type='search' class='form-control form-control-sm' id='imc_filtre_simulation' placeholder='Rechercher...' style='width: 230px;' aria-label='Rechercher un individu'><label class='imc_case'><input type='checkbox' id='imc_anomalies_simulation'> À vérifier uniquement</label></div>" +
-                    "<div class='table-responsive'><table class='table table-sm table-hover imc_table'><thead><tr><th rowspan='2' style='width: 34px;'><span class='sr-only'>Importer</span></th><th rowspan='2' scope='col'>Individu</th>" +
+                    "<div class='table-responsive'><table class='table table-sm table-hover imc_table'><thead><tr><th rowspan='2' style='width: 34px;'><span class='visually-hidden'>Importer</span></th><th rowspan='2' scope='col'>Individu</th>" +
                     etat.colonnes.filter(function (c) {return c.premiere}).map(function (c) {return "<th scope='colgroup' colspan='" + c.nbre + "' class='text-center imc_jour' title='" + Echapper(c.date.complet) + "'>" + Echapper(c.date.jour + " " + c.date.label) + "</th>"}).join("") + "</tr><tr>" +
-                    etat.colonnes.map(function (c) {return "<th scope='col' class='text-center font-weight-normal" + (c.premiere ? " imc_jour" : "") + "' title='" + Echapper(c.unite.nom) + "'>" + Echapper(c.unite.abrege) + "</th>"}).join("") + "</tr></thead><tbody id='imc_corps_simulation'></tbody></table></div>" +
+                    etat.colonnes.map(function (c) {return "<th scope='col' class='text-center fw-normal" + (c.premiere ? " imc_jour" : "") + "' title='" + Echapper(c.unite.nom) + "'>" + Echapper(c.unite.abrege) + "</th>"}).join("") + "</tr></thead><tbody id='imc_corps_simulation'></tbody></table></div>" +
                     "<div class='d-flex align-items-center' style='gap: 12px;'><span class='text-muted' id='imc_info_simulation'></span><button type='button' class='btn btn-default btn-sm' id='imc_plus_simulation'>Afficher plus</button></div><div class='imc_legende' id='imc_legende_simulation'></div>";
 
                 // Contrôle des totaux
                 var controle = {};
                 s.controle.forEach(function (c) {controle[c.date + "_" + c.unite] = c});
                 var dates = s.dates.filter(function (d) {return s.unites.some(function (u) {return controle[d.date + "_" + u.id]})});
-                html += "<div class='imc_section'><h5>Contrôle des totaux <span class='font-weight-normal text-muted'>(présences retenues / présences du fichier)</span></h5><div class='table-responsive'><table class='table table-sm imc_table' style='width: auto;'><thead><tr><th scope='col'>Unité</th>" +
+                html += "<div class='imc_section'><h5>Contrôle des totaux <span class='fw-normal text-muted'>(présences retenues / présences du fichier)</span></h5><div class='table-responsive'><table class='table table-sm imc_table' style='width: auto;'><thead><tr><th scope='col'>Unité</th>" +
                     dates.map(function (d) {return "<th scope='col' class='text-center'>" + Echapper(d.jour + " " + d.label) + "</th>"}).join("") + "<th scope='col' class='text-center'>Total</th></tr></thead><tbody>" + s.unites.map(function (u) {
                         var retenues = 0, fichier = 0;
                         var cellules = dates.map(function (d) {
@@ -900,7 +900,7 @@
                         etat.colonnes.map(function (col) {
                             return "<td class='text-center" + (col.premiere ? " imc_jour" : "") + "'>" + (cellules[col.cle] || []).map(function (c) {
                                 var infos = s.statuts[c.statut], texte = infos.label + (c.detail ? " (" + c.detail + ")" : "");
-                                return "<span class='imc_code " + infos.groupe + "' title='" + Echapper(texte) + "'><span aria-hidden='true'>" + Get_code(c) + "</span><span class='sr-only'>" + Echapper(texte) + "</span></span>";
+                                return "<span class='imc_code " + infos.groupe + "' title='" + Echapper(texte) + "'><span aria-hidden='true'>" + Get_code(c) + "</span><span class='visually-hidden'>" + Echapper(texte) + "</span></span>";
                             }).join(" ") + "</td>";
                         }).join("") + "</tr>";
                 }).join("") || "<tr><td colspan='" + (etat.colonnes.length + 2) + "' class='text-center text-muted py-3'>Aucun individu à afficher</td></tr>");
@@ -993,11 +993,11 @@
                 Object.keys(etat.simulation.totaux).forEach(function (k) {if (["creer", "attente", "modifier", "supprimer"].indexOf(k) === -1) {totaux[k] = etat.simulation.totaux[k]}});
                 var a_verifier = Get_lignes_compte_rendu().filter(function (l) {return ["attente", "reserve", "erreur"].indexOf(l[5]) !== -1});
                 var html = "<div class='imc_succes'><i class='fa " + (cumul.interrompu ? "fa-pause-circle text-warning" : "fa-check-circle") + "' aria-hidden='true'></i><div><h4 id='imc_titre_7' class='mb-0'>" + (cumul.interrompu ? "Import interrompu" : "Import terminé") + "</h4><div class='text-muted'>" + Echapper(etat.activite.nom) + " · " + Pluriel(total, "consommation enregistrée", "consommations enregistrées") + ". Les prestations ont été recalculées.</div></div></div>" + Dessiner_kpis(totaux);
-                if (cumul.erreurs.length) {html += "<div class='alert alert-danger'><b>Erreurs</b><ul class='mb-0 pl-3'>" + cumul.erreurs.map(function (e) {return "<li>" + Echapper(e.nom + " : " + e.message) + "</li>"}).join("") + "</ul></div>"}
+                if (cumul.erreurs.length) {html += "<div class='alert alert-danger'><b>Erreurs</b><ul class='mb-0 ps-3'>" + cumul.erreurs.map(function (e) {return "<li>" + Echapper(e.nom + " : " + e.message) + "</li>"}).join("") + "</ul></div>"}
                 if (a_verifier.length) {
-                    html += "<h5>À vérifier (" + Nombre(a_verifier.length) + ")</h5><div class='table-responsive' style='max-height: 420px; overflow-y: auto;'><table class='table table-sm imc_table'><thead><tr><th scope='col'>Individu</th><th scope='col'>Date</th><th scope='col'>Unité</th><th scope='col'>Motif</th><th scope='col'><span class='sr-only'>Actions</span></th></tr></thead><tbody>" + a_verifier.slice(0, 500).map(function (l) {
+                    html += "<h5>À vérifier (" + Nombre(a_verifier.length) + ")</h5><div class='table-responsive' style='max-height: 420px; overflow-y: auto;'><table class='table table-sm imc_table'><thead><tr><th scope='col'>Individu</th><th scope='col'>Date</th><th scope='col'>Unité</th><th scope='col'>Motif</th><th scope='col'><span class='visually-hidden'>Actions</span></th></tr></thead><tbody>" + a_verifier.slice(0, 500).map(function (l) {
                         var lien = l[6].individu && l[6].famille ? "<a href='" + URLS.grille.replace("999999991", l[6].famille).replace("999999992", l[6].individu) + "' target='_blank' rel='noopener'>Ouvrir la grille</a>" : "";
-                        return "<tr><td>" + Echapper(l[0]) + "</td><td>" + Echapper(l[1]) + "</td><td>" + Echapper(l[2]) + "</td><td><span class='imc_badge " + (l[5] === "erreur" ? "erreur" : "attention") + "'>" + Echapper(l[3]) + "</span></td><td class='text-right'>" + lien + "</td></tr>";
+                        return "<tr><td>" + Echapper(l[0]) + "</td><td>" + Echapper(l[1]) + "</td><td>" + Echapper(l[2]) + "</td><td><span class='imc_badge " + (l[5] === "erreur" ? "erreur" : "attention") + "'>" + Echapper(l[3]) + "</span></td><td class='text-end'>" + lien + "</td></tr>";
                     }).join("") + "</tbody></table></div>";
                 }
                 html += "<div class='d-flex flex-wrap align-items-center pt-3 border-top' style='gap: 10px;'><button type='button' class='btn btn-default' id='imc_exporter'><i class='fa fa-file-excel-o margin-r-5' aria-hidden='true'></i>Exporter le compte rendu (Excel)</button><a class='btn btn-default' href='" + URLS.nouveau + "'>Nouvel import</a><span class='flex-grow-1'></span>" +

@@ -78,7 +78,7 @@ class Formulaire(FormulaireBase, ModelForm):
 def Get_html_mots_cles(liste_mots_cles=[]):
     html_detail = []
     for code, label in liste_mots_cles:
-        html_detail.append("""<tr><td class='pr-5'>%s</td><td><b>%s</b></td></tr> """ % (label, code))
+        html_detail.append("""<tr><td class='pe-5'>%s</td><td><b>%s</b></td></tr> """ % (label, code))
     html = """
     <style>
         .liste_mots_cles {

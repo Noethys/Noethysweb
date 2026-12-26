@@ -429,7 +429,7 @@
 
                             <div class="bandeau">
 
-                                <div class="vignette-image" {% if rattachement.individu.Get_photo %}data-toggle="modal" data-target="#modal_photo_{{ rattachement.pk }}"{% endif %}>
+                                <div class="vignette-image" {% if rattachement.individu.Get_photo %}data-bs-toggle="modal" data-bs-target="#modal_photo_{{ rattachement.pk }}"{% endif %}>
                                     {% if rattachement.individu.Get_photo %}
                                         <img src="{{ rattachement.individu.Get_photo }}" alt="">
                                         <div class="loupe-overlay"><i class="fa fa-search-plus"></i></div>
@@ -447,7 +447,7 @@
 
                                 <div class="bouton_actions">
                                     <a href="{% url 'famille_consommations' idfamille=idfamille idindividu=rattachement.individu.idindividu %}" title="Ouvrir la grille des consommations"><i class="fa fa-calendar"></i></a>
-                                    <a href="#" data-toggle="dropdown" title="Ouvrir le menu"><i class="fa fa-bars"></i></a>
+                                    <a href="#" data-bs-toggle="dropdown" title="Ouvrir le menu"><i class="fa fa-bars"></i></a>
                                     <ul class="dropdown-menu">
                                         {# Accéder à la grille des conso #}
                                         <li class="dropdown-item"><a href="{% url 'famille_consommations' idfamille=idfamille idindividu=rattachement.individu.idindividu %}"><i class="fa fa-calendar"></i> Grille des consommations</a></li>
@@ -522,9 +522,7 @@
                                 <div class="modal-content">
                                     <div class="modal-header">
                                         <h5 class="modal-title" id="modal_photo_{{ rattachement.pk }}_label">{{ rattachement.individu.Get_nom }}</h5>
-                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                            <span aria-hidden="true">&times;</span>
-                                        </button>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                                     </div>
                                     <div class="modal-body text-center">
                                         <img src="{{ rattachement.individu.Get_photo }}" alt="" style="max-width: 100%; border-radius: 8px;">
@@ -557,20 +555,20 @@
                     </div>
                     {% if soldes_activites %}
                     <div class="dropdown solde-detail">
-                        <a href="#" class="small" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="Afficher le détail du solde par activité">Détail par activité <i class="fa fa-caret-down"></i></a>
+                        <a href="#" class="small" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="Afficher le détail du solde par activité">Détail par activité <i class="fa fa-caret-down"></i></a>
                         <div class="dropdown-menu p-2">
                             <table class="table table-sm table-borderless small mb-0">
-                                <tr class="text-muted"><td>Activité</td><td>Période</td><td class="text-right">Solde</td></tr>
+                                <tr class="text-muted"><td>Activité</td><td>Période</td><td class="text-end">Solde</td></tr>
                                 {% for ligne in soldes_activites %}
                                     <tr>
                                         <td class="{% if ligne.complement %}text-muted{% endif %}">{{ ligne.nom }}</td>
                                         <td class="text-nowrap text-muted">{% if ligne.periode_debut %}{{ ligne.periode_debut|date:"m/Y" }}{% if ligne.periode_debut|date:"m/Y" != ligne.periode_fin|date:"m/Y" %} - {{ ligne.periode_fin|date:"m/Y" }}{% endif %}{% endif %}</td>
-                                        <td class="text-right text-nowrap {% if ligne.solde < 0 %}text-red{% else %}text-blue{% endif %}">{% if ligne.solde > 0 %}+{% endif %}{{ ligne.solde|montant }}</td>
+                                        <td class="text-end text-nowrap {% if ligne.solde < 0 %}text-red{% else %}text-blue{% endif %}">{% if ligne.solde > 0 %}+{% endif %}{{ ligne.solde|montant }}</td>
                                     </tr>
                                 {% endfor %}
                                 <tr class="border-top">
                                     <th colspan="2">Total</th>
-                                    <th class="text-right text-nowrap {% if solde_global < 0 %}text-red{% endif %}{% if solde_global > 0 %}text-blue{% endif %}">{% if solde_global > 0 %}+{% endif %}{{ solde_global|montant }}</th>
+                                    <th class="text-end text-nowrap {% if solde_global < 0 %}text-red{% endif %}{% if solde_global > 0 %}text-blue{% endif %}">{% if solde_global > 0 %}+{% endif %}{{ solde_global|montant }}</th>
                                 </tr>
                             </table>
                         </div>
@@ -583,16 +581,16 @@
                     </div>
                     {% if factures_impayees %}
                     <div class="dropdown solde-detail">
-                        <a href="#" class="small" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="Afficher les factures non soldées">{{ factures_impayees|length }} facture{{ factures_impayees|length|pluralize }} non soldée{{ factures_impayees|length|pluralize }} <i class="fa fa-caret-down"></i></a>
+                        <a href="#" class="small" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="Afficher les factures non soldées">{{ factures_impayees|length }} facture{{ factures_impayees|length|pluralize }} non soldée{{ factures_impayees|length|pluralize }} <i class="fa fa-caret-down"></i></a>
                         <div class="dropdown-menu p-2">
                             <table class="table table-sm table-borderless small mb-0">
-                                <tr class="text-muted"><td>N°</td><td>Date</td><td>Période</td><td class="text-right">Reste dû</td></tr>
+                                <tr class="text-muted"><td>N°</td><td>Date</td><td>Période</td><td class="text-end">Reste dû</td></tr>
                                 {% for facture in factures_impayees %}
                                     <tr>
                                         <td class="text-nowrap"><a href="{% url 'famille_factures_modifier' idfamille=idfamille pk=facture.pk %}" class="text-primary" title="Ouvrir la facture">{{ facture.prefixe.prefixe|default:"" }}{{ facture.numero }}</a></td>
                                         <td class="text-nowrap">{{ facture.date_edition|date:"d/m/Y" }}</td>
                                         <td class="text-nowrap text-muted">{{ facture.date_debut|date:"m/Y" }}{% if facture.date_debut|date:"m/Y" != facture.date_fin|date:"m/Y" %} - {{ facture.date_fin|date:"m/Y" }}{% endif %}</td>
-                                        <td class="text-right text-nowrap {% if facture.solde_actuel > 0 %}text-red{% else %}text-blue{% endif %}">{{ facture.solde_actuel|montant }}</td>
+                                        <td class="text-end text-nowrap {% if facture.solde_actuel > 0 %}text-red{% else %}text-blue{% endif %}">{{ facture.solde_actuel|montant }}</td>
                                     </tr>
                                 {% endfor %}
                             </table>

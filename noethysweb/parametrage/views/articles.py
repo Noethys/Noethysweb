@@ -59,9 +59,9 @@ class Liste(Page, crud.Liste):
 
         def Get_statut(self, instance, *args, **kwargs):
             if instance.statut == "publie":
-                return "<small class='badge badge-success'>Publié</small>"
+                return "<small class='badge text-bg-success'>Publié</small>"
             else:
-                return "<small class='badge badge-danger'>Non publié</small>"
+                return "<small class='badge text-bg-danger'>Non publié</small>"
 
         def Get_apercu(self, instance, *args, **kwargs):
             html = [self.Create_bouton(url=reverse("articles_apercu", args=[instance.pk]), title="Aperçu", icone="fa-search")]

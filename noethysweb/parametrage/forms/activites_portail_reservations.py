@@ -384,7 +384,7 @@ def Get_html_delais_jours(action="ajout"):
             {%% endif %%}
             <div class="table-responsive">
                 <table class="table table-sm table-bordered mb-1 delais_jours">
-                    <thead class="thead-light">
+                    <thead class="table-light">
                         <tr class="delais_entete_periodes"><th></th><th colspan="2">Période scolaire</th><th colspan="2" class="delais_col_vacances">Vacances</th></tr>
                         <tr><th style="width: 110px;">Jour</th><th>Délai</th><th style="width: 130px;">Heure limite</th><th class="delais_col_vacances">Délai</th><th class="delais_col_vacances" style="width: 130px;">Heure limite</th></tr>
                     </thead>
@@ -402,8 +402,8 @@ EXTRA_SCRIPT = """
     .delais_jours.avec_vacances {max-width: none; min-width: 700px;}
     .delais_jours:not(.avec_vacances) .delais_col_vacances, .delais_jours:not(.avec_vacances) .delais_entete_periodes {display: none;}
     .delais_jours td.delais_col_vacances {background-color: #fff8d6;}
-    .delais_jours .thead-light th.delais_col_vacances {background-color: #ffe9a3;}
-    .dark-mode .delais_jours td.delais_col_vacances, .dark-mode .delais_jours .thead-light th.delais_col_vacances {background-color: #4a4630;}
+    .delais_jours .table-light th.delais_col_vacances {background-color: #ffe9a3;}
+    .dark-mode .delais_jours td.delais_col_vacances, .dark-mode .delais_jours .table-light th.delais_col_vacances {background-color: #4a4630;}
 </style>
 <script>
 

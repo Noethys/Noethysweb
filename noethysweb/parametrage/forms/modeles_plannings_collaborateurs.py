@@ -160,7 +160,7 @@ EXTRA_SCRIPT = """
     function Maj_options_cycle() {
         var nb = parseInt($("input[name='nb_semaines']:checked").val() || 1);
         var reperage = $("input[name='reperage']:checked").val();
-        $("input[name='reperage'][value='PARITE']").closest(".custom-control, .form-check").toggle(nb === 2);
+        $("input[name='reperage'][value='PARITE']").closest(".form-check").toggle(nb === 2);
         if (nb !== 2 && reperage === "PARITE") {
             $("input[name='reperage'][value='APPLICATION']").prop("checked", true);
             reperage = "APPLICATION";

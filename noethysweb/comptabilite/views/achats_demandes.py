@@ -147,9 +147,9 @@ class Liste(Page, crud.Liste):
             return self.Echapper(instance.collaborateur.Get_nom() if instance.collaborateur else "")
 
         def Get_etat(self, instance, *args, **kwargs):
-            if instance.etat == 100: return "<small class='badge badge-success'>100 %</small>"
-            elif instance.etat == 0: return "<small class='badge badge-danger'>0 %</small>"
-            else: return "<small class='badge badge-warning'>%d %%</small>" % instance.etat
+            if instance.etat == 100: return "<small class='badge text-bg-success'>100 %</small>"
+            elif instance.etat == 0: return "<small class='badge text-bg-danger'>0 %</small>"
+            else: return "<small class='badge text-bg-warning'>%d %%</small>" % instance.etat
 
 
 class Ajouter(Page, crud.Ajouter):

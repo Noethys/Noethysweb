@@ -18,7 +18,7 @@ from portail.utils.utils_summernote import SummernoteTextFormField
 
 
 class SummernoteInplaceWidgetBS5(SummernoteInplaceWidget):
-    """ Force les assets Summernote en thème Bootstrap 5, indépendamment de SUMMERNOTE_THEME (global = bs4). """
+    """ Force les assets Summernote en thème Bootstrap 5. """
     def _media(self):
         config = get_config()
         return forms.Media(

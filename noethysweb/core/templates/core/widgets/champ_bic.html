@@ -1,8 +1,6 @@
 <div class="input-group">
     <input type="{{ widget.type }}" name="{{ widget.name }}"{% if widget.value != None %} value="{{ widget.value }}"{% endif %} class="{{ widget.attrs.class }}" id="{{ widget.attrs.id }}"{% if widget.attrs.maxlength %} maxlength="{{ widget.attrs.maxlength }}"{% endif %}{% if widget.attrs.required %} required{% endif %}>
-    <div class="input-group-append">
         <span class="input-group-text" id="{{ widget.attrs.id }}_feedback"></span>
-    </div>
 </div>
 <script>
 (function() {

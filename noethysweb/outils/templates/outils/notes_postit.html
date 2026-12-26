@@ -91,7 +91,7 @@
                         <a class="supprimer" href="{% url 'collaborateur_notes_supprimer' idcollaborateur=note.collaborateur_id pk=note.pk %}" title="Supprimer la note" aria-label="Supprimer la note du {{ note.date_saisie|date:'d/m/Y' }}"><i class="fa fa-trash" aria-hidden="true"></i></a>
                     {% endif %}
                 </div>
-                <div class="note-texte">{% if note.priorite == "HAUTE" %}<i class="fa fa-exclamation-triangle" aria-hidden="true" title="Priorité haute"></i> <span class="sr-only">Priorité haute :</span>{% endif %}{{ note.texte|linebreaksbr }}</div>
+                <div class="note-texte">{% if note.priorite == "HAUTE" %}<i class="fa fa-exclamation-triangle" aria-hidden="true" title="Priorité haute"></i> <span class="visually-hidden">Priorité haute :</span>{% endif %}{{ note.texte|linebreaksbr }}</div>
                 <div class="note-meta">
                     <span>{{ note.date_saisie|date:"d/m/Y" }}</span>
                     {% if note.categorie %}<span class="note-categorie" title="{{ note.categorie.nom }}">{{ note.categorie.nom }}</span>{% endif %}

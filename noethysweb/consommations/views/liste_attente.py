@@ -496,7 +496,7 @@ def Get_resultats(parametres={}, etat="attente", request=None):
 
                         # Icone
                         if placeDispo:
-                            label = "<i class='fa fa-check margin-r-5 text-green'></i> %s <small class='badge badge-pill badge-success'>Disponible</small>" % texteIndividu
+                            label = "<i class='fa fa-check margin-r-5 text-green'></i> %s <small class='badge rounded-pill text-bg-success'>Disponible</small>" % texteIndividu
                         else:
                             label = "<i class='fa fa-remove margin-r-5 text-red'></i> %s" % texteIndividu
 
@@ -514,9 +514,9 @@ def Get_resultats(parametres={}, etat="attente", request=None):
                             ])
                         titre_menu = escape("Actions pour %s" % inscription.individu.Get_nom())
                         action = """<div class="dropdown la-menu">""" \
-                                 """<button type="button" class="la-menu-bouton" data-toggle="dropdown" data-boundary="viewport" aria-haspopup="true" aria-expanded="false" title="%s" aria-label="%s">""" \
+                                 """<button type="button" class="la-menu-bouton" data-bs-toggle="dropdown" data-bs-boundary="viewport" aria-haspopup="true" aria-expanded="false" title="%s" aria-label="%s">""" \
                                  """<i class="fa fa-ellipsis-h"></i></button>""" \
-                                 """<div class="dropdown-menu dropdown-menu-right">%s</div></div>""" % (titre_menu, titre_menu, "".join(items))
+                                 """<div class="dropdown-menu dropdown-menu-end">%s</div></div>""" % (titre_menu, titre_menu, "".join(items))
 
                         liste_resultats.append({
                             "id": "individu_%s" % inscription.individu_id, "pid": id_evenement, "type": "individu", "label": label, "idfamille": inscription.famille_id, "idindividu": inscription.individu_id,

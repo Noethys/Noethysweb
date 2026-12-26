@@ -33,11 +33,11 @@
 
                         {# Rattachés au formulaire du cadre "Modèle" par l'attribut form #}
                         <button type="submit" form="modeles_documents_form" id="bouton_enregistrer" class="btn btn-primary btn-sm editeur-enregistrer" name="dupliquer" title="Enregistrer (Ctrl+S)"><i class="fa fa-check"></i><span class="libelle-barre libelle-enregistrer">Enregistrer</span></button>
-                        <a href="{{ view.get_success_url }}" id="bouton_quitter" class="btn btn-danger btn-sm ml-1" title="Annuler et revenir à la liste des modèles"><i class="fa fa-times"></i><span class="libelle-barre libelle-annuler">Annuler</span></a>
+                        <a href="{{ view.get_success_url }}" id="bouton_quitter" class="btn btn-danger btn-sm ms-1" title="Annuler et revenir à la liste des modèles"><i class="fa fa-times"></i><span class="libelle-barre libelle-annuler">Annuler</span></a>
                         <span class="editeur-sep"></span>
 
                         <div class="btn-group">
-                            <button type="button" class="btn btn-success btn-sm dropdown-toggle" data-toggle="dropdown" title="Ajouter un élément"><i class="fa fa-plus"></i><span class="libelle-barre libelle-ajouter">Ajouter</span></button>
+                            <button type="button" class="btn btn-success btn-sm dropdown-toggle" data-bs-toggle="dropdown" title="Ajouter un élément"><i class="fa fa-plus"></i><span class="libelle-barre libelle-ajouter">Ajouter</span></button>
                             <div class="dropdown-menu editeur-menu-ajouter">
                                 <h6 class="dropdown-header">Formes</h6>
                                 <a class="dropdown-item" href="#" data-ajouter="texte"><i class="fa fa-fw fa-font"></i> Texte</a>
@@ -71,7 +71,7 @@
                             </div>
                         </div>
 
-                        <button type="button" id="bouton_inserer_champ" class="btn btn-primary btn-sm ml-1" title="Insérer un champ dans le texte en cours d'édition" style="display: none;"><i class="fa fa-code margin-r-5"></i>Insérer un champ</button>
+                        <button type="button" id="bouton_inserer_champ" class="btn btn-primary btn-sm ms-1" title="Insérer un champ dans le texte en cours d'édition" style="display: none;"><i class="fa fa-code margin-r-5"></i>Insérer un champ</button>
 
                         <span class="editeur-sep"></span>
                         <button type="button" class="btn btn-outil" id="bouton_annuler" title="Annuler (Ctrl+Z)"><i class="fa fa-undo"></i></button>
@@ -85,7 +85,7 @@
                             <button type="button" class="btn btn-outil fonctions_objet" data-ordre="derriere" title="Mettre à l'arrière-plan"><svg class="icone-ordre" viewBox="0 0 16 16" aria-hidden="true"><rect class="plein" x="4.5" y="4.5" width="7" height="7"/><rect class="fond" x="1.5" y="1.5" width="7" height="7"/><rect class="fond" x="7.5" y="7.5" width="7" height="7"/></svg></button>
                         </span>
                         <div class="btn-group menu-ordre">
-                            <button type="button" class="btn btn-outil dropdown-toggle fonctions_objet" data-toggle="dropdown" id="menu_ordre_bouton" title="Ordre des plans"></button>
+                            <button type="button" class="btn btn-outil dropdown-toggle fonctions_objet" data-bs-toggle="dropdown" id="menu_ordre_bouton" title="Ordre des plans"></button>
                             <div class="dropdown-menu">
                                 <a class="dropdown-item" href="#" data-ordre-menu="devant">Premier plan</a>
                                 <a class="dropdown-item" href="#" data-ordre-menu="avancer">Avancer</a>
@@ -102,27 +102,27 @@
                         <button type="button" class="btn btn-outil" id="bascule_grille" title="Afficher la grille"><i class="fa fa-th"></i></button>
                         <button type="button" class="btn btn-outil" id="bascule_magnetisme" title="Magnétisme : aligner automatiquement sur la page, les marges, les autres objets et la grille (maintenir Ctrl pour désactiver temporairement)"><i class="fa fa-magnet"></i></button>
                         <div class="btn-group">
-                            <button type="button" class="btn btn-outil dropdown-toggle" data-toggle="dropdown" title="Options d'affichage"><i class="fa fa-sliders"></i></button>
-                            <div class="dropdown-menu dropdown-menu-right editeur-menu-affichage p-2">
+                            <button type="button" class="btn btn-outil dropdown-toggle" data-bs-toggle="dropdown" title="Options d'affichage"><i class="fa fa-sliders"></i></button>
+                            <div class="dropdown-menu dropdown-menu-end editeur-menu-affichage p-2">
                                 <div class="options-compactes">
-                                    <div class="custom-control custom-checkbox"><input type="checkbox" class="custom-control-input" id="option_grille"><label class="custom-control-label" for="option_grille">Grille</label></div>
-                                    <div class="custom-control custom-checkbox"><input type="checkbox" class="custom-control-input" id="option_magnetisme"><label class="custom-control-label" for="option_magnetisme">Magnétisme</label></div>
+                                    <div class="form-check"><input type="checkbox" class="form-check-input" id="option_grille"><label class="form-check-label" for="option_grille">Grille</label></div>
+                                    <div class="form-check"><input type="checkbox" class="form-check-input" id="option_magnetisme"><label class="form-check-label" for="option_magnetisme">Magnétisme</label></div>
                                 </div>
-                                <div class="custom-control custom-checkbox"><input type="checkbox" class="custom-control-input" id="option_regles"><label class="custom-control-label" for="option_regles">Règles</label></div>
-                                <div class="custom-control custom-checkbox"><input type="checkbox" class="custom-control-input" id="option_marges"><label class="custom-control-label" for="option_marges">Marges de sécurité</label></div>
+                                <div class="form-check"><input type="checkbox" class="form-check-input" id="option_regles"><label class="form-check-label" for="option_regles">Règles</label></div>
+                                <div class="form-check"><input type="checkbox" class="form-check-input" id="option_marges"><label class="form-check-label" for="option_marges">Marges de sécurité</label></div>
                                 <div class="dropdown-divider"></div>
                                 <div class="input-group input-group-sm mb-1">
-                                    <div class="input-group-prepend"><span class="input-group-text">Pas de la grille</span></div>
+                                    <span class="input-group-text">Pas de la grille</span>
                                     <input type="number" id="option_pas_grille" class="form-control" min="1" max="50" step="1">
-                                    <div class="input-group-append"><span class="input-group-text">mm</span></div>
+                                    <span class="input-group-text">mm</span>
                                 </div>
                                 <div class="input-group input-group-sm">
-                                    <div class="input-group-prepend"><span class="input-group-text">Marges</span></div>
+                                    <span class="input-group-text">Marges</span>
                                     <input type="number" id="option_marge" class="form-control" min="0" max="50" step="1">
-                                    <div class="input-group-append"><span class="input-group-text">mm</span></div>
+                                    <span class="input-group-text">mm</span>
                                 </div>
                                 <div class="dropdown-divider"></div>
-                                <a href="#" class="dropdown-item px-1 small" id="bouton_raccourcis"><i class="fa fa-keyboard-o fa-fw"></i> Raccourcis clavier <span class="text-muted float-right">?</span></a>
+                                <a href="#" class="dropdown-item px-1 small" id="bouton_raccourcis"><i class="fa fa-keyboard-o fa-fw"></i> Raccourcis clavier <span class="text-muted float-end">?</span></a>
                             </div>
                         </div>
 
@@ -138,8 +138,8 @@
                         <div class="editeur-barre-droite">
                             <button type="button" class="btn btn-outil" id="zoom_moins" title="Zoom arrière (Ctrl+-)"><i class="fa fa-search-minus"></i></button>
                             <div class="btn-group">
-                                <button type="button" class="btn btn-default btn-sm dropdown-toggle editeur-zoom" data-toggle="dropdown" id="zoom_valeur" title="Niveau de zoom (100 % = taille réelle)">100 %</button>
-                                <div class="dropdown-menu dropdown-menu-right menu-zoom">
+                                <button type="button" class="btn btn-default btn-sm dropdown-toggle editeur-zoom" data-bs-toggle="dropdown" id="zoom_valeur" title="Niveau de zoom (100 % = taille réelle)">100 %</button>
+                                <div class="dropdown-menu dropdown-menu-end menu-zoom">
                                     <a class="dropdown-item" href="#" data-zoom="ajuster"><i class="fa fa-fw fa-arrows-alt"></i>Ajuster à la page<small class="menu-zoom-info">Ctrl+0</small></a>
                                     <a class="dropdown-item" href="#" data-zoom="largeur"><i class="fa fa-fw fa-arrows-h"></i>Ajuster à la largeur</a>
                                     <div class="dropdown-divider"></div>
@@ -152,7 +152,7 @@
                                 </div>
                             </div>
                             <button type="button" class="btn btn-outil" id="zoom_plus" title="Zoom avant (Ctrl++)"><i class="fa fa-search-plus"></i></button>
-                            <button type="button" class="btn btn-default btn-sm ml-1" id="bouton_pdf" title="Aperçu PDF"><i class="fa fa-file-pdf-o"></i><span class="libelle-apercu">Aperçu</span></button>
+                            <button type="button" class="btn btn-default btn-sm ms-1" id="bouton_pdf" title="Aperçu PDF"><i class="fa fa-file-pdf-o"></i><span class="libelle-apercu">Aperçu</span></button>
                         </div>
                     </div>
 
@@ -188,9 +188,9 @@
             <div class="card editeur-panneau">
                 <div class="card-header p-0 border-bottom-0">
                     <ul class="nav nav-tabs" role="tablist">
-                        <li class="nav-item"><a class="nav-link active" id="onglet_proprietes" data-toggle="pill" href="#panneau_proprietes" role="tab"><i class="fa fa-sliders margin-r-5"></i>Propriétés</a></li>
-                        <li class="nav-item"><a class="nav-link" id="onglet_calques" data-toggle="pill" href="#panneau_calques" role="tab"><i class="fa fa-clone margin-r-5"></i>Calques</a></li>
-                        <li class="nav-item"><a class="nav-link" id="onglet_champs" data-toggle="pill" href="#panneau_champs" role="tab"><i class="fa fa-code margin-r-5"></i>Champs</a></li>
+                        <li class="nav-item"><a class="nav-link active" id="onglet_proprietes" data-bs-toggle="pill" href="#panneau_proprietes" role="tab"><i class="fa fa-sliders margin-r-5"></i>Propriétés</a></li>
+                        <li class="nav-item"><a class="nav-link" id="onglet_calques" data-bs-toggle="pill" href="#panneau_calques" role="tab"><i class="fa fa-clone margin-r-5"></i>Calques</a></li>
+                        <li class="nav-item"><a class="nav-link" id="onglet_champs" data-bs-toggle="pill" href="#panneau_champs" role="tab"><i class="fa fa-code margin-r-5"></i>Champs</a></li>
                     </ul>
                 </div>
                 <div class="card-body p-0">
@@ -279,7 +279,7 @@
                                     </div>
                                     <div class="prop-ligne">
                                         <label class="prop-champ prop-champ-court"><span>Épais.</span><input type="number" id="objet_trait_epaisseur" min="0" step="0.25"></label>
-                                        <select id="objet_trait_style" class="form-control form-control-sm">
+                                        <select id="objet_trait_style" class="form-select form-select-sm">
                                             <option value="null">Plein</option>
                                             <option value="[1,2]">Pointillés</option>
                                             <option value="[6,3]">Traits longs</option>
@@ -298,7 +298,7 @@
                             {# Codes-barres #}
                             <div id="prop_codebarres" class="prop-section">
                                 <div class="prop-titre">Code-barres</div>
-                                <select id="objet_cb_norme" class="form-control form-control-sm mb-2">
+                                <select id="objet_cb_norme" class="form-select form-select-sm mb-2">
                                     <option value="Codabar">Codabar</option>
                                     <option value="Code11">Code11</option>
                                     <option value="I2of5">I2of5</option>
@@ -313,9 +313,9 @@
                                     <option value="POSTNET">POSTNET</option>
                                     <option value="datamatrix">Datamatrix</option>
                                 </select>
-                                <div class="custom-control custom-checkbox">
-                                    <input type="checkbox" class="custom-control-input" id="codes_barres_numero">
-                                    <label class="custom-control-label" for="codes_barres_numero">Afficher le numéro</label>
+                                <div class="form-check">
+                                    <input type="checkbox" class="form-check-input" id="codes_barres_numero">
+                                    <label class="form-check-label" for="codes_barres_numero">Afficher le numéro</label>
                                 </div>
                             </div>
 
@@ -327,7 +327,7 @@
                                 <div class="small text-warning mt-1" id="qr_vide"><i class="fa fa-exclamation-triangle margin-r-5"></i>Contenu vide : rien ne sera imprimé.</div>
                                 <div class="prop-ligne mt-2">
                                     <span class="small text-muted text-nowrap">Correction d'erreur</span>
-                                    <select id="objet_qr_correction" class="form-control form-control-sm" title="Plus le niveau est élevé, plus le code reste lisible s'il est abîmé, mais plus il est dense">
+                                    <select id="objet_qr_correction" class="form-select form-select-sm" title="Plus le niveau est élevé, plus le code reste lisible s'il est abîmé, mais plus il est dense">
                                         <option value="L">L · 7 %</option>
                                         <option value="M">M · 15 %</option>
                                         <option value="Q">Q · 25 %</option>
@@ -352,7 +352,7 @@
                                 </div>
                                 <div class="prop-ligne mt-2">
                                     <span class="small text-muted text-nowrap">Par rapport à</span>
-                                    <select id="alignement_reference" class="form-control form-control-sm">
+                                    <select id="alignement_reference" class="form-select form-select-sm">
                                         <option value="selection">la sélection</option>
                                         <option value="page">la page</option>
                                         <option value="marges">les marges</option>
@@ -376,7 +376,7 @@
                         <div class="tab-pane fade" id="panneau_champs" role="tabpanel">
                             <div class="panneau-entete">
                                 <div class="input-group input-group-sm">
-                                    <div class="input-group-prepend"><span class="input-group-text"><i class="fa fa-search"></i></span></div>
+                                    <span class="input-group-text"><i class="fa fa-search"></i></span>
                                     <input type="search" id="champs_recherche" class="form-control" placeholder="Rechercher un champ" aria-label="Rechercher un champ">
                                 </div>
                                 <i class="fa fa-question-circle-o panneau-aide" title="Clic : insère le champ dans le texte sélectionné (au curseur s'il est en cours d'édition), sinon crée un nouveau texte. Glisser sur la page : crée un texte à cet endroit."></i>

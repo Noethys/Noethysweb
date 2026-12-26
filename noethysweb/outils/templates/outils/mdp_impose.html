@@ -101,22 +101,22 @@
                     <fieldset class="form-group">
                         <legend>Comptes concernés</legend>
                         {% for stat in stats %}
-                            <div class="custom-control custom-checkbox">
-                                <input type="checkbox" class="custom-control-input coche-categorie" id="categorie_{{ stat.code }}" value="{{ stat.code }}"
+                            <div class="form-check">
+                                <input type="checkbox" class="form-check-input coche-categorie" id="categorie_{{ stat.code }}" value="{{ stat.code }}"
                                        data-nbre="{{ stat.nbre_comptes }}" data-attente="{{ stat.nbre_en_attente }}" {% if stat.code == "utilisateur" %}checked{% endif %} {% if not stat.nbre_comptes %}disabled{% endif %}>
-                                <label class="custom-control-label font-weight-normal" for="categorie_{{ stat.code }}">{{ stat.label }} <span class="text-muted">({{ stat.nbre_comptes }})</span></label>
+                                <label class="form-check-label fw-normal" for="categorie_{{ stat.code }}">{{ stat.label }} <span class="text-muted">({{ stat.nbre_comptes }})</span></label>
                             </div>
                         {% endfor %}
                     </fieldset>
                     <fieldset class="form-group">
                         <legend>Options</legend>
-                        <div class="custom-control custom-checkbox">
-                            <input type="checkbox" class="custom-control-input" id="option_exclure_moi" checked>
-                            <label class="custom-control-label font-weight-normal" for="option_exclure_moi">Exclure mon propre compte</label>
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="option_exclure_moi" checked>
+                            <label class="form-check-label fw-normal" for="option_exclure_moi">Exclure mon propre compte</label>
                         </div>
-                        <div class="custom-control custom-checkbox mt-2">
-                            <input type="checkbox" class="custom-control-input" id="option_invalider">
-                            <label class="custom-control-label font-weight-normal" for="option_invalider">Invalider aussi le mot de passe actuel
+                        <div class="form-check mt-2">
+                            <input type="checkbox" class="form-check-input" id="option_invalider">
+                            <label class="form-check-label fw-normal" for="option_invalider">Invalider aussi le mot de passe actuel
                                 <br><small class="text-muted">En cas de fuite avérée : les comptes sont déconnectés et ne peuvent plus se connecter avec l'ancien mot de passe.</small>
                             </label>
                         </div>
@@ -196,13 +196,13 @@
                         <tbody>
                             {% for action in dernieres_actions %}
                                 <tr>
-                                    <td class="pl-3" style="width: 150px;">{{ action.horodatage|date:"d/m/Y H:i" }}</td>
+                                    <td class="ps-3" style="width: 150px;">{{ action.horodatage|date:"d/m/Y H:i" }}</td>
                                     <td>{{ action.titre }}</td>
                                     <td class="text-muted">{{ action.detail }}</td>
-                                    <td class="text-muted pr-3 text-right">{{ action.utilisateur|default:"" }}</td>
+                                    <td class="text-muted pe-3 text-end">{{ action.utilisateur|default:"" }}</td>
                                 </tr>
                             {% empty %}
-                                <tr><td class="pl-3 text-muted">Aucune opération effectuée à ce jour.</td></tr>
+                                <tr><td class="ps-3 text-muted">Aucune opération effectuée à ce jour.</td></tr>
                             {% endfor %}
                         </tbody>
                     </table>
@@ -245,7 +245,7 @@
             var invalider = $("#option_invalider").is(":checked");
             if (action === "imposer" && invalider) {
                 message = "<div class='alert alert-danger'><i class='fa fa-warning margin-r-5'></i><strong>Le mot de passe actuel de " + $("#total_selection").text() + " comptes sera invalidé</strong> (" + labels + ").</div>" +
-                          "<ul class='mb-0 pl-3'><li>Les personnes concernées sont déconnectées immédiatement et ne peuvent plus se connecter avec leur ancien mot de passe.</li>" +
+                          "<ul class='mb-0 ps-3'><li>Les personnes concernées sont déconnectées immédiatement et ne peuvent plus se connecter avec leur ancien mot de passe.</li>" +
                           "<li>Familles et collaborateurs : ils devront utiliser la fonction « Mot de passe oublié » du portail (un email valide est indispensable).</li>" +
                           "<li>Utilisateurs : attribuez-leur un mot de passe provisoire depuis l'administration, ils devront le changer à leur connexion.</li>" +
                           "<li>Votre propre compte n'est jamais invalidé.</li></ul>";

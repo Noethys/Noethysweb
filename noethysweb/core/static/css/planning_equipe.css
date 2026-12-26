@@ -49,7 +49,7 @@
 }
 .pl-app *, .pl-app *::before, .pl-app *::after {box-sizing: border-box;}
 .pl-app [hidden] {display: none !important;}
-.pl-muted {color: var(--pl-muted);}
+.pl-muted, td.pl-muted, th.pl-muted {color: var(--pl-muted);}
 .pl-petit {font-size: 12px;}
 
 /* ---------------- Mise en page ---------------- */
@@ -479,11 +479,11 @@
 .pl-type-doc:has(input:focus-visible) {outline: 2px solid rgb(var(--couleur-principale-rgb, 60, 141, 188)); outline-offset: 2px;}
 .pl-type-doc[hidden] {display: none;}
 .pl-diff-colonnes {display: grid; grid-template-columns: 1fr 1fr; gap: 16px;}
-.pl-diff-colonnes .custom-control {margin-bottom: 4px;}
+.pl-diff-colonnes .form-check {margin-bottom: 4px;}
 .pl-diff-pieces {margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--pl-bordure-legere);}
-.pl-diff-pieces .custom-control {margin-bottom: 2px;}
+.pl-diff-pieces .form-check {margin-bottom: 2px;}
 .pl-diff-pieces-detail {display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-left: 1.5rem;}
-.pl-diff-pieces-detail .custom-control {margin-bottom: 0;}
+.pl-diff-pieces-detail .form-check {margin-bottom: 0;}
 .pl-diff-pieces-detail .pl-select {height: 26px;}
 .pl-diff-pieces .pl-diff-pieces-detail.inactif {opacity: .5;}
 .pl-diff-pieces p {margin-left: 1.5rem; margin-top: 3px;}
@@ -633,7 +633,7 @@
 .pl-evt-entete .modal-title {margin: 0; font-size: 19px; font-weight: 700;}
 .pl-evt-soustitre {margin: 2px 0 0; font-size: 14px; color: rgba(255, 255, 255, 0.9); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
 .pl-evt-entete .close {align-self: flex-start;}
-.pl-evt-corps label:not(.custom-control-label):not(.smp-item) {display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; margin-bottom: 5px;}
+.pl-evt-corps label:not(.form-check-label):not(.smp-item) {display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; margin-bottom: 5px;}
 .pl-evt-corps label .fa {width: 14px; text-align: center; color: var(--pl-muted, #5b6472);}
 .pl-evt-horaires {display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap;}
 .pl-evt-champ-date {width: 190px;}
@@ -679,7 +679,7 @@
 .pi-per-conflit > .fa {margin-top: 3px;}
 .pi-per-conflit-titre {margin: 0 0 6px;}
 .pi-per-conflit-choix {display: flex; flex-wrap: wrap; gap: 4px 20px;}
-.pl-evt-corps .pi-per-conflit-choix label.custom-control-label {font-weight: 400;}
+.pl-evt-corps .pi-per-conflit-choix label.form-check-label {font-weight: 400;}
 .pi-per-conflit-detail {opacity: 0.8;}
 .pl-evt-corps .pi-per-rubrique {display: flex; align-items: center; gap: 6px; margin-bottom: 5px; font-size: 13px; font-weight: 600;}
 .pl-evt-corps .pi-per-rubrique .fa {width: 14px; text-align: center; color: var(--pl-muted, #5b6472);}
@@ -687,4 +687,4 @@
 .pl-ls-periode[hidden] {display: none;}
 .pl-ls-periode span {color: #9aa4b2;}
 .pl-ls-choix {margin: -6px 0 12px; padding: 8px 10px; border: 1px solid var(--pl-bordure, #e2e6ec); border-radius: 10px;}
-.pl-evt-corps .pl-ls-choix label:not(.custom-control-label):not(.smp-item) {margin: 0; font-size: 14px; font-weight: 400;}
+.pl-evt-corps .pl-ls-choix label:not(.form-check-label):not(.smp-item) {margin: 0; font-size: 14px; font-weight: 400;}

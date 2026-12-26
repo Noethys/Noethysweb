@@ -36,7 +36,6 @@ docx-mailmerge2
 xlrd
 xlsxwriter
 pcloud
-crispy-bootstrap4
 crispy-bootstrap5
 openpyxl
 py7zr

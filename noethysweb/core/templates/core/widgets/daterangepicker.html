@@ -142,7 +142,6 @@
 {% include 'core/widgets/daterangepicker_styles.html' %}
 
 <div class="input-group">
-    <div class="input-group-prepend">
         {% if afficher_check %}
             <span class="input-group-text">
                 <input name="checkbox_{{ name }}" type="text" value="{% if value %}true{% else %}false{% endif %}" hidden>
@@ -150,6 +149,5 @@
             </span>
         {% endif %}
         <i class="fa {% if icon %}{{ icon }}{% else %}fa-calendar{% endif %} input-group-text" aria-hidden="true"></i>
-    </div>
     <input type="text" autocomplete="off" class="{{ class }}" name="{{ name }}" id="{{ id }}" value="{{ value }}" />
 </div>

@@ -352,7 +352,7 @@ function maj_datepicker_{% firstof id_js id %}(data){
 {% else %}
 
     <div class="input-group date{% if taille_groupe %} input-group-{{ taille_groupe }}{% endif %}">
-        {% if bootstrap_version != 5 %}<div class="input-group-prepend">{% endif %}
+        {% if bootstrap_version != 5 %}{% endif %}
             {% if fleches_encadrantes %}
                 <button id="datepicker_moins_{{ id }}" title="Sélectionner la veille" aria-label="Sélectionner la veille" class="btn btn-default" type="button"><i class="fa fa-chevron-left" aria-hidden="true"></i></button>
             {% endif %}
@@ -366,7 +366,7 @@ function maj_datepicker_{% firstof id_js id %}(data){
                 </span>
             {% endif %}
             <span class="input-group-text" aria-hidden="true"><i class="fa {% if icon %}{{ icon }}{% else %}fa-calendar{% endif %}" aria-hidden="true"></i></span>
-        {% if bootstrap_version != 5 %}</div>{% endif %}
+        {% if bootstrap_version != 5 %}{% endif %}
         <input type="text" autocomplete="off" placeholder="{% trans "Sélectionner une date" %}" class="{{ class }} datepicker_{{ id }}"
                data-date-format="{{ format }}" name="{{ name }}" id="{{ id }}"
                value="{{ value|date:djformat }}"
@@ -374,14 +374,14 @@ function maj_datepicker_{% firstof id_js id %}(data){
                 {% if aria_describedby %}aria-describedby="{{ aria_describedby }}"{% endif %} {% if aria_label %}aria-label="{{ aria_label }}"{% endif %}
         />
         {% if fleches_encadrantes %}
-            {% if bootstrap_version != 5 %}<div class="input-group-append">{% endif %}
+            {% if bootstrap_version != 5 %}{% endif %}
                 <button id="datepicker_plus_{{ id }}" title="Sélectionner le lendemain" aria-label="Sélectionner le lendemain" class="btn btn-default" type="button"><i class="fa fa-chevron-right" aria-hidden="true"></i></button>
-            {% if bootstrap_version != 5 %}</div>{% endif %}
+            {% if bootstrap_version != 5 %}{% endif %}
         {% elif afficher_fleches %}
-            {% if bootstrap_version != 5 %}<div class="input-group-append">{% endif %}
+            {% if bootstrap_version != 5 %}{% endif %}
                 <button id="datepicker_moins_{{ id }}" title="Sélectionner la veille" class="btn btn-default" type="button"><i class="fa fa-chevron-left"></i></button>
                 <button id="datepicker_plus_{{ id }}" title="Sélectionner le lendemain" class="btn btn-default" type="button"><i class="fa fa-chevron-right"></i></button>
-            {% if bootstrap_version != 5 %}</div>{% endif %}
+            {% if bootstrap_version != 5 %}{% endif %}
         {% endif %}
     </div>
 {% endif %}

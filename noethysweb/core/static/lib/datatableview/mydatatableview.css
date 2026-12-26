@@ -759,7 +759,7 @@ table.dataTable tbody th.select-checkbox:before, table.dataTable tbody th.select
 }
 
 /* Indicateur de chargement : pastille centrée juste sous les en-têtes (top calculé par nw_placer_chargement).
-   Sélecteur renforcé pour primer sur « div.dataTables_wrapper div.dataTables_processing » de dataTables.bootstrap4.css. */
+   Sélecteur renforcé pour primer sur « div.dataTables_wrapper div.dataTables_processing » de dataTables.bootstrap5.css. */
 div.dataTables_wrapper.nw-dt div.dataTables_processing {
     top: 48px;
     left: 50%;
@@ -908,13 +908,13 @@ div.dataTables_wrapper.nw-dt div.dataTables_processing > div:last-child {
 }
 
 /* ---------- Plein écran : menu latéral et barre du haut masqués ---------- */
-body.nw-plein-ecran .main-sidebar,
-body.nw-plein-ecran .main-header,
-body.nw-plein-ecran .content-header,
-body.nw-plein-ecran .main-footer {
+body.nw-plein-ecran .app-sidebar,
+body.nw-plein-ecran .app-header,
+body.nw-plein-ecran .app-content-header,
+body.nw-plein-ecran .app-footer {
     display: none !important;
 }
-body.nw-plein-ecran .content-wrapper {
+body.nw-plein-ecran .app-main {
     margin-left: 0 !important;
     padding-top: 0 !important;
     min-height: 100vh !important;

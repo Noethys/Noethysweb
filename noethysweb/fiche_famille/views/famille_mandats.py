@@ -80,7 +80,7 @@ class Liste(Page, crud.Liste):
             return utils_texte.Masquer_iban(instance.iban)
 
         def Get_actif(self, instance, *args, **kwargs):
-            return "<small class='badge badge-success'>Activé</small>" if instance.actif else "<small class='badge badge-danger'>Désactivé</small>"
+            return "<small class='badge text-bg-success'>Activé</small>" if instance.actif else "<small class='badge text-bg-danger'>Désactivé</small>"
 
         def Get_actions_speciales(self, instance, *args, **kwargs):
             view = kwargs["view"]

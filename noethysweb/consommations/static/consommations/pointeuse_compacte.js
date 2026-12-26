@@ -301,11 +301,11 @@
             var libelle_unite = dict_unites[idunite].abrege || dict_unites[idunite].nom;
             var texte_etat = LIBELLES_ETATS[statut_autre.conso.etat];
             etiquettes += "<span class='pc-etiquette" + (statut_autre.code === "present" ? " pc-etiquette-present" : "") + "' title='" + echapper(nom_unite(idunite) + " : " + texte_etat) + "'>"
-            etiquettes += echapper(libelle_unite) + "<span class='sr-only'> : " + echapper(texte_etat) + "</span></span>";
+            etiquettes += echapper(libelle_unite) + "<span class='visually-hidden'> : " + echapper(texte_etat) + "</span></span>";
         });
         var memo = get_memo(inscription);
         if (memo && memo.texte) {
-            etiquettes += "<span class='pc-etiquette pc-etiquette-memo' title='" + echapper(memo.texte) + "'>Mémo<span class='sr-only'> : " + echapper(memo.texte) + "</span></span>";
+            etiquettes += "<span class='pc-etiquette pc-etiquette-memo' title='" + echapper(memo.texte) + "'>Mémo<span class='visually-hidden'> : " + echapper(memo.texte) + "</span></span>";
         }
         $carte.find(".pc-autres").html(etiquettes);
     }

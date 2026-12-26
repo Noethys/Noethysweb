@@ -26,8 +26,8 @@
                 <div class="card-header">
                     <h3 class="card-title">Destinataires</h3>
                     <div class="card-tools">
-                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Réduire" aria-label="Diminuer">
-                            <i class="fa fa-minus"></i>
+                        <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse" title="Réduire" aria-label="Diminuer">
+                            <i data-lte-icon="expand" class="fa fa-plus"></i><i data-lte-icon="collapse" class="fa fa-minus"></i>
                         </button>
                     </div>
                 </div>
@@ -39,15 +39,15 @@
                     {% endif %}
                     <ul class="list-group list-group-flush" {% if sms.verrouillage_destinataires %}style="background-color: #fafafa;"{% endif %}>
                         {% if sms.verrouillage_destinataires %}
-                            {% if categories.individu %}<a class="list-group-item list-group-item-action"><i class="fa fa-user fa-fw margin-r-5"></i>Individus <span class="float-right badge bg-blue">{{ categories.individu }}</span></a>{% endif %}
-                            {% if categories.famille %}<a class="list-group-item list-group-item-action"><i class="fa fa-users fa-fw margin-r-5"></i>Familles <span class="float-right badge bg-blue">{{ categories.famille }}</span></a>{% endif %}
-                            {% if categories.collaborateur %}<a class="list-group-item list-group-item-action"><i class="fa fa-users fa-fw margin-r-5"></i>Collaborateurs <span class="float-right badge bg-blue">{{ categories.collaborateur }}</span></a>{% endif %}
-                            {% if categories.saisie_libre %}<a class="list-group-item list-group-item-action"><i class="fa fa-edit fa-fw margin-r-5"></i>Saisie libre <span class="float-right badge bg-blue">{{ categories.saisie_libre }}</span></a>{% endif %}
+                            {% if categories.individu %}<a class="list-group-item list-group-item-action"><i class="fa fa-user fa-fw margin-r-5"></i>Individus <span class="float-end badge bg-blue">{{ categories.individu }}</span></a>{% endif %}
+                            {% if categories.famille %}<a class="list-group-item list-group-item-action"><i class="fa fa-users fa-fw margin-r-5"></i>Familles <span class="float-end badge bg-blue">{{ categories.famille }}</span></a>{% endif %}
+                            {% if categories.collaborateur %}<a class="list-group-item list-group-item-action"><i class="fa fa-users fa-fw margin-r-5"></i>Collaborateurs <span class="float-end badge bg-blue">{{ categories.collaborateur }}</span></a>{% endif %}
+                            {% if categories.saisie_libre %}<a class="list-group-item list-group-item-action"><i class="fa fa-edit fa-fw margin-r-5"></i>Saisie libre <span class="float-end badge bg-blue">{{ categories.saisie_libre }}</span></a>{% endif %}
                         {% else %}
-                            <a class="list-group-item list-group-item-action" href="#" onclick="$('[name=action]').val('ajouter_individus');$('#form_editeur_sms').submit();" title="Sélectionner des individus"><i class="fa fa-user fa-fw margin-r-5"></i>Individus <span class="float-right badge bg-blue">{{ categories.individu }}</span></a>
-                            <a class="list-group-item list-group-item-action" href="#" onclick="$('[name=action]').val('ajouter_familles');$('#form_editeur_sms').submit();" title="Sélectionner des familles"><i class="fa fa-users fa-fw margin-r-5"></i>Familles <span class="float-right badge bg-blue">{{ categories.famille }}</span></a>
-                            <a class="list-group-item list-group-item-action" href="#" onclick="$('[name=action]').val('ajouter_collaborateurs');$('#form_editeur_sms').submit();" title="Sélectionner des collaborateurs"><i class="fa fa-users fa-fw margin-r-5"></i>Collaborateurs <span class="float-right badge bg-blue">{{ categories.collaborateur }}</span></a>
-                            <a class="list-group-item list-group-item-action" href="#" onclick="$('[name=action]').val('ajouter_saisie_libre');$('#form_editeur_sms').submit();" title="Saisir des numéros de téléphone"><i class="fa fa-edit fa-fw margin-r-5"></i>Saisie libre <span class="float-right badge bg-blue">{{ categories.saisie_libre }}</span></a>
+                            <a class="list-group-item list-group-item-action" href="#" onclick="$('[name=action]').val('ajouter_individus');$('#form_editeur_sms').submit();" title="Sélectionner des individus"><i class="fa fa-user fa-fw margin-r-5"></i>Individus <span class="float-end badge bg-blue">{{ categories.individu }}</span></a>
+                            <a class="list-group-item list-group-item-action" href="#" onclick="$('[name=action]').val('ajouter_familles');$('#form_editeur_sms').submit();" title="Sélectionner des familles"><i class="fa fa-users fa-fw margin-r-5"></i>Familles <span class="float-end badge bg-blue">{{ categories.famille }}</span></a>
+                            <a class="list-group-item list-group-item-action" href="#" onclick="$('[name=action]').val('ajouter_collaborateurs');$('#form_editeur_sms').submit();" title="Sélectionner des collaborateurs"><i class="fa fa-users fa-fw margin-r-5"></i>Collaborateurs <span class="float-end badge bg-blue">{{ categories.collaborateur }}</span></a>
+                            <a class="list-group-item list-group-item-action" href="#" onclick="$('[name=action]').val('ajouter_saisie_libre');$('#form_editeur_sms').submit();" title="Saisir des numéros de téléphone"><i class="fa fa-edit fa-fw margin-r-5"></i>Saisie libre <span class="float-end badge bg-blue">{{ categories.saisie_libre }}</span></a>
                         {% endif %}
                     </ul>
                 </div>
@@ -60,8 +60,8 @@
                 <div class="card-header">
                     <h3 class="card-title">Envois</h3>
                     <div class="card-tools">
-                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Réduire" aria-label="Diminuer">
-                            <i class="fa fa-minus"></i>
+                        <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse" title="Réduire" aria-label="Diminuer">
+                            <i data-lte-icon="expand" class="fa fa-plus"></i><i data-lte-icon="collapse" class="fa fa-minus"></i>
                         </button>
                     </div>
                 </div>

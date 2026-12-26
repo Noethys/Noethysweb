@@ -14,7 +14,7 @@
             <div class="form-group">
                 <label for="id_lot_code_analytique">Code analytique</label>
                 <input type="text" class="form-control" id="id_lot_code_analytique" maxlength="200">
-                <div class="form-check mt-1">
+                <div class="form-check mt-1 nw-natif">
                     <input type="checkbox" class="form-check-input" id="id_lot_effacer_code_analytique">
                     <label class="form-check-label small" for="id_lot_effacer_code_analytique">Effacer le code analytique des prestations</label>
                 </div>
@@ -22,7 +22,7 @@
             <div class="form-group">
                 <label for="id_lot_code_compta">Code comptable</label>
                 <input type="text" class="form-control" id="id_lot_code_compta" maxlength="200">
-                <div class="form-check mt-1">
+                <div class="form-check mt-1 nw-natif">
                     <input type="checkbox" class="form-check-input" id="id_lot_effacer_code_compta">
                     <label class="form-check-label small" for="id_lot_effacer_code_compta">Effacer le code comptable des prestations</label>
                 </div>
@@ -31,7 +31,7 @@
             <div class="buttonHolder">
                 <div class="modal-footer" style="padding-bottom:0px;padding-right:0px;padding-left:0px;">
                     <button type="button" class="btn btn-primary" onclick="valider_modal_codes()"><i class="fa fa-check margin-r-5"></i>Appliquer</button>
-                    <button type="button" class="btn btn-danger" data-dismiss="modal"><i class="fa fa-ban margin-r-5"></i>Annuler</button>
+                    <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class="fa fa-ban margin-r-5"></i>Annuler</button>
                 </div>
             </div>
         {% endblock %}

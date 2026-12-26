@@ -62,7 +62,7 @@
         .fcaf_unites tr.detail > td {padding: 0; background: #fbfcfd}
         .fcaf_detail {display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; padding: 14px 16px}
         .fcaf_detail h6 {font-size: 13px; font-weight: 700; color: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 62%, #000); text-transform: uppercase; letter-spacing: .02em}
-        .fcaf_detail .form-row label {font-size: 12.5px; margin-bottom: 2px; color: #495057}
+        .fcaf_detail .row.gx-2 label {font-size: 12.5px; margin-bottom: 2px; color: #495057}
         .fcaf_exemple {margin-top: 8px; padding: 6px 10px; border-radius: 4px; background: #f1f3f5; font-size: 12.5px; color: #495057}
         .fcaf_exemple.erreur {background: #fdecee; color: #a8323e}
         .fcaf_lien {padding: 0; border: 0; background: none; color: var(--couleur-principale, #3c8dbc); font-size: 13px; white-space: nowrap}
@@ -98,7 +98,7 @@
         .dark-mode .fcaf_section, .dark-mode .fcaf_controles > li {border-color: rgba(255, 255, 255, .07)}
         .dark-mode .fcaf_unites tr.activite td, .dark-mode .fcaf_tableau thead th, .dark-mode .fcaf_tableau tr.ligne_age th {background: #3f474e}
         .dark-mode .fcaf_unites tr.detail > td, .dark-mode .fcaf_tableau tr.ligne_sous_total th, .dark-mode .fcaf_tableau tr.ligne_sous_total td {background: #3a4047}
-        .dark-mode .fcaf_detail .form-row label, .dark-mode .fcaf_tableau tr.ligne_dont th, .dark-mode .fcaf_tableau tr.ligne_dont td {color: #ced4da}
+        .dark-mode .fcaf_detail .row.gx-2 label, .dark-mode .fcaf_tableau tr.ligne_dont th, .dark-mode .fcaf_tableau tr.ligne_dont td {color: #ced4da}
         .dark-mode .fcaf_detail h6 {color: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 55%, #fff)}
         .dark-mode .fcaf_exemple {background: #454d55; color: #e9ecef}
         .dark-mode .fcaf_kpi {background: #343a40}
@@ -119,10 +119,10 @@
                 <div class="fcaf_profil">{% crispy form_profil %}</div>
                 {% if profils_etat_global %}
                     <div class="dropdown">
-                        <button type="button" class="btn btn-default dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="Reprendre les paramètres d'un profil de l'état global">
+                        <button type="button" class="btn btn-default dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="Reprendre les paramètres d'un profil de l'état global">
                             <i class="fa fa-download margin-r-5" aria-hidden="true"></i>Importer de l'état global
                         </button>
-                        <div class="dropdown-menu dropdown-menu-right">
+                        <div class="dropdown-menu dropdown-menu-end">
                             {% for profil in profils_etat_global %}
                                 <a class="dropdown-item fcaf_import_etat_global" href="#" data-idprofil="{{ profil.pk }}">{{ profil.nom }}</a>
                             {% endfor %}
@@ -193,12 +193,12 @@
                         <button type="button" class="btn btn-default btn-sm fcaf_jours_preset" data-hors="0,1,3,4" data-vacs="">Périscolaire lun-mar-jeu-ven</button>
                         <button type="button" class="btn btn-default btn-sm fcaf_jours_preset" data-hors="" data-vacs="0,1,2,3,4,5,6">Vacances uniquement</button>
                         <button type="button" class="btn btn-default btn-sm fcaf_jours_preset" data-hors="0,1,2,3,4,5,6" data-vacs="">Hors vacances uniquement</button>
-                        <button type="button" class="fcaf_lien ml-2" data-toggle="collapse" data-target="#fcaf_jours_detail" aria-expanded="false" aria-controls="fcaf_jours_detail">Détailler les jours</button>
+                        <button type="button" class="fcaf_lien ms-2" data-bs-toggle="collapse" data-bs-target="#fcaf_jours_detail" aria-expanded="false" aria-controls="fcaf_jours_detail">Détailler les jours</button>
                     </div>
                     <div class="collapse" id="fcaf_jours_detail">
                         <div class="fcaf_jours">
                             <span></span>
-                            {% for jour in "LMMJVSD" %}<span class="text-center font-weight-bold">{{ jour }}</span>{% endfor %}
+                            {% for jour in "LMMJVSD" %}<span class="text-center fw-bold">{{ jour }}</span>{% endfor %}
                             <span>Jours hors vacances</span>
                             {% for index in "0123456" %}<label><input type="checkbox" class="fcaf_jour" data-type="hors" value="{{ index }}" aria-label="Hors vacances, jour {{ forloop.counter }}"></label>{% endfor %}
                             <span>Jours de vacances</span>
@@ -231,7 +231,7 @@
                                 <th scope="col" style="width: 34%;">Unité</th>
                                 <th scope="col" class="fcaf_col_realise">Méthode pour le réalisé</th>
                                 <th scope="col" class="fcaf_col_facture">Méthode pour le facturé</th>
-                                <th scope="col"><span class="sr-only">Réglages</span></th>
+                                <th scope="col"><span class="visually-hidden">Réglages</span></th>
                             </tr>
                         </thead>
                         <tbody></tbody>
@@ -251,7 +251,7 @@
                     </div>
                     <div class="fcaf_champ">
                         <label for="fcaf_regime_inconnu">Familles sans régime connu</label>
-                        <select id="fcaf_regime_inconnu" class="form-control" aria-describedby="fcaf_regime_aide">
+                        <select id="fcaf_regime_inconnu" class="form-select" aria-describedby="fcaf_regime_aide">
                             <option value="">Les afficher dans « Sans régime »</option>
                             {% for idregime, nom in config.regimes %}<option value="{{ idregime }}">Les rattacher au régime « {{ nom }} »</option>{% endfor %}
                         </select>
@@ -268,7 +268,7 @@
                     <div class="fcaf_champ" role="radiogroup" aria-labelledby="fcaf_label_ventilation">
                         <span class="fcaf_label" id="fcaf_label_ventilation">Lignes du tableau</span>
                         {% for code, label in config.ventilations %}
-                            <div class="form-check">
+                            <div class="form-check nw-natif">
                                 <input class="form-check-input" type="radio" name="fcaf_ventilation" id="fcaf_ventilation_{{ code }}" value="{{ code }}" {% if forloop.first %}checked{% endif %}>
                                 <label class="form-check-label" for="fcaf_ventilation_{{ code }}">{{ label }}</label>
                             </div>
@@ -286,7 +286,7 @@
                     </div>
                     <div class="fcaf_champ">
                         <label for="fcaf_regroupement">Un tableau par</label>
-                        <select id="fcaf_regroupement" class="form-control">
+                        <select id="fcaf_regroupement" class="form-select">
                             {% for code, label in config.regroupements %}<option value="{{ code }}">{% if code == "aucun" %}Un seul tableau{% else %}{{ label }}{% endif %}</option>{% endfor %}
                         </select>
                         <div id="fcaf_ligne_qf" class="mt-3" style="display: none;">
@@ -297,15 +297,15 @@
                     </div>
                     <div class="fcaf_champ">
                         <span class="fcaf_label">Options</span>
-                        <div class="form-check">
+                        <div class="form-check nw-natif">
                             <input class="form-check-input" type="checkbox" id="fcaf_par_regime">
                             <label class="form-check-label" for="fcaf_par_regime">Une colonne par régime social (général, MSA…)</label>
                         </div>
-                        <div class="form-check mt-2">
+                        <div class="form-check mt-2 nw-natif">
                             <input class="form-check-input" type="radio" name="fcaf_format" id="fcaf_format_decimal" value="decimal" checked>
                             <label class="form-check-label" for="fcaf_format_decimal">Heures décimales (8,50)</label>
                         </div>
-                        <div class="form-check">
+                        <div class="form-check nw-natif">
                             <input class="form-check-input" type="radio" name="fcaf_format" id="fcaf_format_horaire" value="horaire">
                             <label class="form-check-label" for="fcaf_format_horaire">Heures et minutes (8h30)</label>
                         </div>
@@ -319,7 +319,7 @@
           <div class="d-flex flex-wrap justify-content-between" style="gap: 8px;">
             <div>
                 <button type="button" class="btn btn-default" id="fcaf_precedent"><i class="fa fa-arrow-left margin-r-5" aria-hidden="true"></i>Précédent</button>
-                <button type="button" class="btn btn-default" id="fcaf_suivant">Suivant<i class="fa fa-arrow-right ml-1" aria-hidden="true"></i></button>
+                <button type="button" class="btn btn-default" id="fcaf_suivant">Suivant<i class="fa fa-arrow-right ms-1" aria-hidden="true"></i></button>
             </div>
             <div>
                 <button type="button" class="btn btn-primary" id="fcaf_calculer"><i class="fa fa-calculator margin-r-5" aria-hidden="true"></i>Calculer</button>
@@ -535,10 +535,10 @@
                 compteur_filtres += 1;
                 var id = "fcaf_filtre_" + compteur_filtres;
                 var ligne = $("<div class='fcaf_filtre' id='" + id + "'>" +
-                    "<select class='form-control champ' aria-label='Critère du filtre'>" + html_select_champs() + "</select>" +
-                    "<select class='form-control operateur' aria-label='Condition'></select>" +
+                    "<select class='form-select champ' aria-label='Critère du filtre'>" + html_select_champs() + "</select>" +
+                    "<select class='form-select operateur' aria-label='Condition'></select>" +
                     "<div class='valeurs'></div>" +
-                    "<select class='form-control mode' aria-label='Effet du filtre'><option value='uniquement'>Uniquement ceux-là</option><option value='dont'>En plus du total (« dont »)</option></select>" +
+                    "<select class='form-select mode' aria-label='Effet du filtre'><option value='uniquement'>Uniquement ceux-là</option><option value='dont'>En plus du total (« dont »)</option></select>" +
                     "<button type='button' class='btn btn-default supprimer' title='Retirer le filtre' aria-label='Retirer le filtre'><i class='fa fa-times' aria-hidden='true'></i></button>" +
                     "</div>");
                 $("#fcaf_filtres").append(ligne);
@@ -563,7 +563,7 @@
                 var zone = ligne.find(".valeurs").empty();
                 if (!champ || ["coche", "non_coche", "vide", "non_vide"].indexOf(operateur) !== -1) {return}
                 if (champ.type === "choix" || champ.type === "liste") {
-                    var select = $("<select multiple class='form-control valeur' aria-label='Valeurs'></select>").attr("size", Math.min(4, Math.max(2, champ.choix.length)));
+                    var select = $("<select multiple class='form-select valeur' aria-label='Valeurs'></select>").attr("size", Math.min(4, Math.max(2, champ.choix.length)));
                     var selection = (filtre.valeur || []).map(String);
                     champ.choix.forEach(function (choix) {
                         select.append($("<option>").val(choix[0]).text(choix[1]).prop("selected", selection.indexOf(String(choix[0])) !== -1));
@@ -696,12 +696,12 @@
                         if (unite.horaires) {infos.push(unite.horaires)}
                         if (unite.equiv_heures) {infos.push("équivalence " + unite.equiv_heures)}
                         var ligne = $("<tr class='unite' data-idunite='" + unite.id + "'>" +
-                            "<td><div class='form-check'><input class='form-check-input actif' type='checkbox' id='fcaf_unite_" + unite.id + "'>" +
+                            "<td><div class='form-check nw-natif'><input class='form-check-input actif' type='checkbox' id='fcaf_unite_" + unite.id + "'>" +
                             "<label class='form-check-label' for='fcaf_unite_" + unite.id + "'>" + echapper(unite.nom) + "</label></div>" +
-                            "<div class='infos ml-4'>" + echapper(infos.join(" · ")) + "</div></td>" +
-                            "<td class='fcaf_col_realise'><select class='form-control form-control-sm type' data-colonne='realise' aria-label='Méthode pour le réalisé de " + echapper(unite.nom) + "'>" + options_types(p.realise.type) + "</select></td>" +
-                            "<td class='fcaf_col_facture'><select class='form-control form-control-sm type' data-colonne='facture' aria-label='Méthode pour le facturé de " + echapper(unite.nom) + "'>" + options_types(p.facture.type) + "</select></td>" +
-                            "<td class='text-right'><button type='button' class='fcaf_lien affiner' aria-expanded='false' aria-controls='fcaf_detail_" + unite.id + "'><i class='fa fa-chevron-down margin-r-5' aria-hidden='true'></i>Affiner</button></td>" +
+                            "<div class='infos ms-4'>" + echapper(infos.join(" · ")) + "</div></td>" +
+                            "<td class='fcaf_col_realise'><select class='form-select form-select-sm type' data-colonne='realise' aria-label='Méthode pour le réalisé de " + echapper(unite.nom) + "'>" + options_types(p.realise.type) + "</select></td>" +
+                            "<td class='fcaf_col_facture'><select class='form-select form-select-sm type' data-colonne='facture' aria-label='Méthode pour le facturé de " + echapper(unite.nom) + "'>" + options_types(p.facture.type) + "</select></td>" +
+                            "<td class='text-end'><button type='button' class='fcaf_lien affiner' aria-expanded='false' aria-controls='fcaf_detail_" + unite.id + "'><i class='fa fa-chevron-down margin-r-5' aria-hidden='true'></i>Affiner</button></td>" +
                             "</tr>");
                         ligne.find(".actif").prop("checked", p.actif);
                         ligne.toggleClass("desactivee", !p.actif);
@@ -723,8 +723,8 @@
                 var html = "<div class='fcaf_reglages fcaf_col_" + colonne + "' data-colonne='" + colonne + "'><h6>" + (colonne === "realise" ? "Réalisé" : "Facturé") + "</h6>";
                 var prefixe = "fcaf_" + colonne + "_" + idunite + "_";
                 if (p.type === "1") {
-                    html += "<div class='form-row'>" +
-                        "<div class='col-12 mb-2'><label for='" + prefixe + "arrondi'>Arrondi</label><select id='" + prefixe + "arrondi' class='form-control form-control-sm champ' data-champ='arrondi'>" +
+                    html += "<div class='row gx-2'>" +
+                        "<div class='col-12 mb-2'><label for='" + prefixe + "arrondi'>Arrondi</label><select id='" + prefixe + "arrondi' class='form-select form-select-sm champ' data-champ='arrondi'>" +
                         CONFIG.arrondis.map(function (a) {return "<option value='" + a[0] + "'" + (a[0] === (p.arrondi || "") ? " selected" : "") + ">" + echapper(a[1]) + "</option>"}).join("") + "</select></div>" +
                         "<div class='col-6 mb-2'><label for='" + prefixe + "duree_seuil'>Durée minimum retenue</label><input id='" + prefixe + "duree_seuil' class='form-control form-control-sm champ' data-champ='duree_seuil' placeholder='hh:mm' value='" + echapper(p.duree_seuil) + "'></div>" +
                         "<div class='col-6 mb-2'><label for='" + prefixe + "duree_plafond'>Durée maximum retenue</label><input id='" + prefixe + "duree_plafond' class='form-control form-control-sm champ' data-champ='duree_plafond' placeholder='hh:mm' value='" + echapper(p.duree_plafond) + "'></div>" +

@@ -13,10 +13,8 @@
             {# Sélection du regroupement #}
             <p>
                 <div class="input-group">
-                    <div class="input-group-prepend">
                         <span class="input-group-text">{{ label_regroupement }}</span>
-                    </div>
-                    <select id="choix_regroupement" class="form-control">
+                    <select id="choix_regroupement" class="form-select">
                         {% for idregroupement, label in liste_regroupements %}
                             <option {% if idregroupement == idligne %}selected{% endif %} value="{% if not idregroupement %}{% url url_liste categorie=categorie %}{% else %}{% url url_liste categorie=categorie idligne=idregroupement %}{% endif %}">{{ label }}</option>
                         {% endfor %}

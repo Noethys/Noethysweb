@@ -2293,7 +2293,7 @@
     $("#bouton_pdf").on("click", apercu_pdf);
     $("#bouton_raccourcis, [data-action=raccourcis]").on("click", function (e) {
         e.preventDefault();
-        $(".editeur-menu-affichage").prev("[data-toggle=dropdown]").dropdown("hide");
+        $(".editeur-menu-affichage").prev("[data-bs-toggle=dropdown]").dropdown("hide");
         $("#modal_raccourcis").modal("show");
     });
 
@@ -2704,7 +2704,9 @@
     new ResizeSensor(document.getElementById("div_canvas"), redimensionner_canvas);
     $(window).on("resize", dimensionner_zone);
     // La carte "Modèle" repliable peut décaler la zone : on recalcule après les animations
-    $(document).on("expanded.lte.cardwidget collapsed.lte.cardwidget", function () { setTimeout(dimensionner_zone, 50); });
+    ["expanded.lte.card-widget", "collapsed.lte.card-widget"].forEach(function (evenement) {
+        document.addEventListener(evenement, function () { setTimeout(dimensionner_zone, 50); });
+    });
     // Le cadre "Modèle" peut changer de hauteur (erreurs de saisie, listes repliées sur deux lignes)
     if (window.ResizeObserver) {
         new ResizeObserver(ajuster_panneau).observe(document.getElementById("caracteristiques_modele"));

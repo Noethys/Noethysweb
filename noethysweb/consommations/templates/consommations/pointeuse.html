@@ -33,9 +33,9 @@
 
 </head>
 
-<body class="pt-body accent-lightblue border-bottom-0 layout-fixed text-sm" style="height: auto;">
+<body class="pt-body text-sm" style="height: auto;">
 
-    <div class="wrapper">
+    <div class="app-wrapper">
 
         <nav id="sidebar" class="pt-index" aria-label="Aller aux individus par lettre">
             {% for lettre in "ABCDEFGHIJKLMNOPQRSTUVWXYZ" %}
@@ -43,9 +43,9 @@
             {% endfor %}
         </nav>
 
-        <div class="content-wrapper">
+        <div class="app-main">
 
-            <section class="content p-0">
+            <section class="app-content p-0">
                 <div class="container-fluid">
 
                     {% block messages %}
@@ -92,7 +92,7 @@
                         {% endblock %}
                         {% block modal_footer %}
                             <button type="submit" class="btn btn-primary" name="type_submit" form="form-maj" value="MAJ" title="Appliquer les paramètres sélectionnés"><i class="fa fa-check margin-r-5"></i>Appliquer</button>
-                            <button type="button" class="btn btn-danger" data-dismiss="modal"><i class='fa fa-ban margin-r-5'></i>Annuler</button>
+                            <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class='fa fa-ban margin-r-5'></i>Annuler</button>
                         {% endblock %}
                     {% endembed %}
 
@@ -107,7 +107,7 @@
                             </div>
                         {% endblock %}
                         {% block modal_footer %}
-                            <button type="button" class="btn btn-danger" data-dismiss="modal"><i class='fa fa-close margin-r-5'></i>Fermer</button>
+                            <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class='fa fa-close margin-r-5'></i>Fermer</button>
                         {% endblock %}
                     {% endembed %}
 

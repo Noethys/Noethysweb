@@ -48,7 +48,7 @@ $(function () {
     };
 
     function creer_select(options, valeur) {
-        var $select = $("<select class='form-control form-control-sm'>");
+        var $select = $("<select class='form-select form-select-sm'>");
         options.forEach(function (option) {$select.append($("<option>").val(option.code).text(option.label))});
         $select.val(valeur);
         return $select;
@@ -94,7 +94,7 @@ $(function () {
 
             var $supprimer = $("<button type='button' class='btn btn-default btn-xs' title='Supprimer la colonne' aria-label='Supprimer la colonne'><i class='fa fa-trash' aria-hidden='true'></i></button>");
             $supprimer.on("click", function () {colonnes.splice(index, 1); afficher(); maj_valeur()});
-            $tr.append($("<td class='text-right'>").append($supprimer));
+            $tr.append($("<td class='text-end'>").append($supprimer));
             $tbody.append($tr);
         });
     };

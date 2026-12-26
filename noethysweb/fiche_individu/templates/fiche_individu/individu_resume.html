@@ -187,7 +187,7 @@
                     {# Photo #}
                     <div class="photo">
                         {% if individu.photo %}
-                            <a class="photo-zoomable" href="#modal_photo_fiche" data-toggle="modal" title="Agrandir la photo" aria-label="Agrandir la photo" style="border-radius: 8px;">
+                            <a class="photo-zoomable" href="#modal_photo_fiche" data-bs-toggle="modal" title="Agrandir la photo" aria-label="Agrandir la photo" style="border-radius: 8px;">
                                 <img src="{{ individu.Get_photo }}" alt="Photo de {{ individu.prenom|default:'' }} {{ individu.nom }}">
                                 <span class="loupe-overlay" aria-hidden="true" style="font-size: 28px;"><i class="fa fa-search-plus"></i></span>
                             </a>
@@ -204,8 +204,8 @@
                         <div>
                             <div class="nom-fiche">
                                 <h2>{{ individu.nom }} {{ individu.prenom|default:"" }}</h2>
-                                {% if rattachement %}<span class="badge {% if rattachement.categorie == 1 %}badge-primary{% elif rattachement.categorie == 2 %}badge-info{% else %}badge-secondary{% endif %}">{{ rattachement.get_categorie_display }}</span>{% endif %}
-                                {% if individu.deces %}<span class="badge badge-dark">{% if individu.annee_deces %}Décédé{% if individu.Get_sexe == "F" %}e{% endif %} en {{ individu.annee_deces }}{% else %}Décédé{% if individu.Get_sexe == "F" %}e{% endif %}{% endif %}</span>{% endif %}
+                                {% if rattachement %}<span class="badge {% if rattachement.categorie == 1 %}text-bg-primary{% elif rattachement.categorie == 2 %}text-bg-info{% else %}text-bg-secondary{% endif %}">{{ rattachement.get_categorie_display }}</span>{% endif %}
+                                {% if individu.deces %}<span class="badge text-bg-dark">{% if individu.annee_deces %}Décédé{% if individu.Get_sexe == "F" %}e{% endif %} en {{ individu.annee_deces }}{% else %}Décédé{% if individu.Get_sexe == "F" %}e{% endif %}{% endif %}</span>{% endif %}
                             </div>
                             <div class="sous-titre">
                                 {% if individu.date_naiss %}Né{% if individu.Get_sexe == "F" %}e{% endif %} le {{ individu.date_naiss|date:"d/m/Y" }} ({{ individu.Get_age }} an{{ individu.Get_age|pluralize }}){% endif %}

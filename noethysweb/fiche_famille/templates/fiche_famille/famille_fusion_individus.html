@@ -29,7 +29,7 @@
                                         <td>{{ suggestion.garde.Get_nom }} <small class="text-muted">ID{{ suggestion.garde.pk }}{% if suggestion.garde.date_naiss %} — {{ suggestion.garde.date_naiss|date:"d/m/Y" }}{% endif %}</small></td>
                                         <td>
                                             {{ suggestion.doublon.Get_nom }} <small class="text-muted">ID{{ suggestion.doublon.pk }}{% if suggestion.doublon.date_naiss %} — {{ suggestion.doublon.date_naiss|date:"d/m/Y" }}{% endif %}</small>
-                                            {% if suggestion.score == 2 %}<span class="badge badge-danger ml-1">Certain</span>{% else %}<span class="badge badge-warning ml-1">Probable</span>{% endif %}
+                                            {% if suggestion.score == 2 %}<span class="badge text-bg-danger ms-1">Certain</span>{% else %}<span class="badge text-bg-warning ms-1">Probable</span>{% endif %}
                                         </td>
                                         <td>
                                             {% if suggestion.famille %}
@@ -47,11 +47,11 @@
                     <div class="fusion-titre">Sélectionner les individus</div>
                     <form method="get" style="max-width: 600px;" id="form_selection" novalidate>
                         <div class="form-group" role="radiogroup" aria-labelledby="label_garde" aria-describedby="erreur_garde">
-                            <div id="label_garde" class="font-weight-bold mb-1">1. Cochez la fiche à conserver</div>
+                            <div id="label_garde" class="fw-bold mb-1">1. Cochez la fiche à conserver</div>
                             {% for membre in membres %}
-                                <div class="custom-control custom-radio">
-                                    <input type="radio" class="custom-control-input" name="garde" id="garde_{{ membre.pk }}" value="{{ membre.pk }}">
-                                    <label class="custom-control-label" for="garde_{{ membre.pk }}">{{ membre.Get_nom }} <small class="text-muted">ID{{ membre.pk }}{% if membre.date_naiss %} — né(e) le {{ membre.date_naiss|date:"d/m/Y" }}{% endif %}</small></label>
+                                <div class="form-check">
+                                    <input type="radio" class="form-check-input" name="garde" id="garde_{{ membre.pk }}" value="{{ membre.pk }}">
+                                    <label class="form-check-label" for="garde_{{ membre.pk }}">{{ membre.Get_nom }} <small class="text-muted">ID{{ membre.pk }}{% if membre.date_naiss %} — né(e) le {{ membre.date_naiss|date:"d/m/Y" }}{% endif %}</small></label>
                                 </div>
                             {% endfor %}
                             <div id="erreur_garde" class="text-danger small mt-1 fusion-masque" role="alert"></div>
@@ -108,10 +108,10 @@
 
                         <div class="fusion-titre">Données transférées</div>
                         <table class="table table-sm table-bordered fusion-table" style="max-width: 600px;">
-                            <thead><tr><th></th><th class="text-right">Fiche absorbée</th><th class="text-right">Fiche conservée</th></tr></thead>
+                            <thead><tr><th></th><th class="text-end">Fiche absorbée</th><th class="text-end">Fiche conservée</th></tr></thead>
                             <tbody>
                                 {% for label, nbre_doublon, nbre_garde in stats %}
-                                    <tr><td>{{ label }}</td><td class="text-right {% if nbre_doublon %}font-weight-bold{% endif %}">{{ nbre_doublon }}</td><td class="text-right">{{ nbre_garde }}</td></tr>
+                                    <tr><td>{{ label }}</td><td class="text-end {% if nbre_doublon %}fw-bold{% endif %}">{{ nbre_doublon }}</td><td class="text-end">{{ nbre_garde }}</td></tr>
                                 {% endfor %}
                             </tbody>
                         </table>

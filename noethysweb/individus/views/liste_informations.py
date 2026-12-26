@@ -77,9 +77,9 @@ class Liste(Page, crud.Liste):
 
         def Get_diffusion(self, instance, *args, **kwargs):
             html = []
-            html.append("""<small style="cursor: pointer;" onclick="modifier_diffusion('L', %d)" title="Diffusion sur le listing des informations : Cliquez pour modifier." class="badge badge-%s">L</small>""" % (instance.pk, "success" if instance.diffusion_listing_enfants else "danger"))
-            html.append("""<small style="cursor: pointer;" onclick="modifier_diffusion('C', %d)" title="Diffusion sur la liste des consommations : Cliquez pour modifier." class="badge badge-%s">C</small>""" % (instance.pk, "success" if instance.diffusion_listing_conso else "danger"))
-            html.append("""<small style="cursor: pointer;" onclick="modifier_diffusion('R', %d)" title="Diffusion sur la commande des repas : Cliquez pour modifier." class="badge badge-%s">R</small>""" % (instance.pk, "success" if instance.diffusion_listing_repas else "danger"))
+            html.append("""<small style="cursor: pointer;" onclick="modifier_diffusion('L', %d)" title="Diffusion sur le listing des informations : Cliquez pour modifier." class="badge text-bg-%s">L</small>""" % (instance.pk, "success" if instance.diffusion_listing_enfants else "danger"))
+            html.append("""<small style="cursor: pointer;" onclick="modifier_diffusion('C', %d)" title="Diffusion sur la liste des consommations : Cliquez pour modifier." class="badge text-bg-%s">C</small>""" % (instance.pk, "success" if instance.diffusion_listing_conso else "danger"))
+            html.append("""<small style="cursor: pointer;" onclick="modifier_diffusion('R', %d)" title="Diffusion sur la commande des repas : Cliquez pour modifier." class="badge text-bg-%s">R</small>""" % (instance.pk, "success" if instance.diffusion_listing_repas else "danger"))
             return " ".join(html)
 
         def Get_actions_speciales(self, instance, *args, **kwargs):

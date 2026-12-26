@@ -22,13 +22,13 @@
 
                     {# Paramètres du relevé #}
                     <div class="card bg-light d-flex flex-fill mb-0 mt-3">
-                        <div class="card-body pt-0 p-3">
+                        <div class="card-body p-3">
                             <div class="row">
                                 <div class="col-8">
                                     <h2 class="lead"><b>{{ releve.nom }}</b></h2>
                                 </div>
                                 <div class="col-4">
-                                    <ul class="ml-4 mb-0 fa-ul text-muted">
+                                    <ul class="ms-4 mb-0 fa-ul text-muted">
                                         <li class="small"><span><i class="fa fa-xs fa-calendar-times-o"></i></span> Date début : {{ releve.date_debut|date }}</li>
                                         <li class="small"><span><i class="fa fa-xs fa-calendar-times-o"></i></span> Date fin : {{ releve.date_fin|date }}</li>
                                         <li class="small"><span><i class="fa fa-xs fa-bank"></i></span> Compte : {{ releve.compte.nom }}</li>

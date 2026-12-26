@@ -15,19 +15,15 @@
 
 <div class="input-group input-group-nowrap">
     {% if icon %}
-        <div class="input-group-prepend">
             <i class="fa {{ icon }} input-group-text"></i>
-        </div>
     {% endif %}
-    <select id="{{ id }}" name="{{ name }}" lang="fr" {% if theme %}data-theme="{{ theme }}"{% endif %} {% if disabled %}disabled{% endif %} data-minimum-input-length="0" data-allow-clear="true" data-placeholder="" data-width="100%" class="select2multiplewidget form-control django-select2" multiple>
+    <select id="{{ id }}" name="{{ name }}" lang="fr" {% if theme %}data-theme="{{ theme }}"{% endif %} {% if disabled %}disabled{% endif %} data-minimum-input-length="0" data-allow-clear="true" data-placeholder="" data-width="100%" class="select2multiplewidget form-select django-select2" multiple>
         {% for choix in choices %}
             <option value="{{ choix.0 }}" {% if choix.0 in selections %}selected{% endif %}>{{ choix.1 }}</option>
         {% endfor %}
     </select>
     {% if not disabled and afficher_bouton_ajouter %}
-        <div class="input-group-append">
             <button id="{{ id }}_bouton_ajouter" title="Ajouter un élément dans la liste de choix" class="ajouter_element btn btn-default input-group-text" type="button"><i class="fa fa-plus"></i></button>
-        </div>
     {% endif %}
 </div>
 
@@ -48,7 +44,7 @@
         <div class="buttonHolder">
             <div class="modal-footer" style="padding-bottom:0px;padding-right:0px;padding-left:0px;">
                 <button type="submit" class="btn btn-primary" title="Valider" id="{{ id }}_bouton_valider" value="Valider"><i class="fa fa-check margin-r-5"></i>Valider</button>
-                <button type="button" class="btn btn-danger" data-dismiss="modal"><i class='fa fa-ban margin-r-5'></i>Annuler</button>
+                <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class='fa fa-ban margin-r-5'></i>Annuler</button>
             </div>
         </div>
 

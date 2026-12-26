@@ -1,13 +1,13 @@
-<aside class="control-sidebar control-sidebar-light panneau-options" aria-label="Options d'affichage">
+<aside class="offcanvas offcanvas-end panneau-options" id="panneau_options" tabindex="-1" data-bs-scroll="true" data-bs-backdrop="false" aria-label="Options d'affichage">
     <style>
-        .panneau-options { background: #ffffff; color: #343a40; border-left: 1px solid #dee2e6; }
+        .panneau-options { --bs-offcanvas-width: 280px; background: #ffffff; color: #343a40; border-left: 1px solid #dee2e6; }
         .panneau-options .options-entete { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border-bottom: 1px solid #eef0f2; font-size: 15px; font-weight: 600; }
         .panneau-options a.options-fermer { color: #6c757d !important; padding: 2px 6px; border-radius: 4px; }
         .panneau-options a.options-fermer:hover, .panneau-options a.options-fermer:focus { color: #343a40 !important; background: #f1f3f5; }
         .panneau-options .options-section { padding: 14px 14px 4px; font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #6c757d; }
         .panneau-options fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
         .panneau-options legend.options-section { float: none; width: 100%; margin: 0; border: 0; background: none; line-height: inherit; }
-        .panneau-options .sr-only-focusable:focus + label { outline: 2px solid var(--couleur-principale, #3c8dbc); }
+        .panneau-options .visually-hidden-focusable:focus + label { outline: 2px solid var(--couleur-principale, #3c8dbc); }
 
         /* Thème : vignettes */
         .panneau-options .options-themes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; padding: 4px 14px 6px; }
@@ -63,11 +63,11 @@
         .dark-mode .panneau-options .interrupteur { background: #5a6268; }
     </style>
 
-    <div class="control-sidebar-content">
+    <div class="offcanvas-body p-0">
 
         <div class="options-entete">
             <span><i class="fa fa-sliders margin-r-5" aria-hidden="true"></i>Options d'affichage</span>
-            <a href="#" class="options-fermer" data-widget="control-sidebar" role="button" title="Fermer" aria-label="Fermer les options d'affichage"><i class="fa fa-times" aria-hidden="true"></i></a>
+            <a href="#" class="options-fermer" data-bs-dismiss="offcanvas" role="button" title="Fermer" aria-label="Fermer les options d'affichage"><i class="fa fa-times" aria-hidden="true"></i></a>
         </div>
 
         {# Thème #}
@@ -75,11 +75,11 @@
             <legend class="options-section mb-0">Thème</legend>
             <div class="options-themes">
                 <div>
-                    <input type="radio" class="sr-only" name="option_theme" id="option_theme_clair" value="clair">
+                    <input type="radio" class="visually-hidden" name="option_theme" id="option_theme_clair" value="clair">
                     <label class="options-theme clair" for="option_theme_clair"><span class="miniature" aria-hidden="true"><span class="menu"></span><span class="contenu"></span></span>Clair</label>
                 </div>
                 <div>
-                    <input type="radio" class="sr-only" name="option_theme" id="option_theme_sombre" value="sombre">
+                    <input type="radio" class="visually-hidden" name="option_theme" id="option_theme_sombre" value="sombre">
                     <label class="options-theme sombre" for="option_theme_sombre"><span class="miniature" aria-hidden="true"><span class="menu"></span><span class="contenu"></span></span>Sombre</label>
                 </div>
             </div>
@@ -91,8 +91,8 @@
             <div class="options-couleurs">
                 {% for code, nom, couleur in couleurs_principales %}
                     <span>
-                        <input type="radio" class="sr-only" name="option_couleur" id="option_couleur_{{ code }}" value="{{ code }}">
-                        <label class="options-couleur" for="option_couleur_{{ code }}" style="background: {{ couleur }};" title="{{ nom }}"><span class="sr-only">{{ nom }}</span></label>
+                        <input type="radio" class="visually-hidden" name="option_couleur" id="option_couleur_{{ code }}" value="{{ code }}">
+                        <label class="options-couleur" for="option_couleur_{{ code }}" style="background: {{ couleur }};" title="{{ nom }}"><span class="visually-hidden">{{ nom }}</span></label>
                     </span>
                 {% endfor %}
             </div>
@@ -102,26 +102,26 @@
         <fieldset>
             <legend class="options-section mb-0">Taille du texte</legend>
             <div class="options-segments">
-                <input type="radio" class="sr-only" name="option_taille" id="option_taille_grande" value="grande">
+                <input type="radio" class="visually-hidden" name="option_taille" id="option_taille_grande" value="grande">
                 <label class="options-segment" for="option_taille_grande">Grande</label>
-                <input type="radio" class="sr-only" name="option_taille" id="option_taille_normale" value="normale">
+                <input type="radio" class="visually-hidden" name="option_taille" id="option_taille_normale" value="normale">
                 <label class="options-segment" for="option_taille_normale">Normale</label>
             </div>
         </fieldset>
 
         {# Menu #}
         <div class="options-section">Menu</div>
-        <input type="checkbox" class="sr-only" id="option_menu_clair" role="switch">
+        <input type="checkbox" class="visually-hidden" id="option_menu_clair" role="switch">
         <label class="options-ligne" for="option_menu_clair">
             <span class="texte"><b>Menu clair</b><small>Fond blanc au lieu de gris foncé</small></span>
             <span class="interrupteur" aria-hidden="true"></span>
         </label>
-        <input type="checkbox" class="sr-only" id="option_menu_reduit" role="switch">
+        <input type="checkbox" class="visually-hidden" id="option_menu_reduit" role="switch">
         <label class="options-ligne" for="option_menu_reduit">
             <span class="texte"><b>Menu réduit par défaut</b><small>Seules les icônes sont affichées</small></span>
             <span class="interrupteur" aria-hidden="true"></span>
         </label>
-        <input type="checkbox" class="sr-only" id="option_menu_survol" role="switch">
+        <input type="checkbox" class="visually-hidden" id="option_menu_survol" role="switch">
         <label class="options-ligne" for="option_menu_survol">
             <span class="texte"><b>Ouvrir le menu au survol</b><small>Le menu réduit s'agrandit au passage de la souris</small></span>
             <span class="interrupteur" aria-hidden="true"></span>
@@ -129,12 +129,12 @@
 
         {# Confort #}
         <div class="options-section">Confort</div>
-        <input type="checkbox" class="sr-only" id="option_tableaux_compacts" role="switch">
+        <input type="checkbox" class="visually-hidden" id="option_tableaux_compacts" role="switch">
         <label class="options-ligne" for="option_tableaux_compacts">
             <span class="texte"><b>Tableaux compacts</b><small>Plus de lignes visibles dans les listes</small></span>
             <span class="interrupteur" aria-hidden="true"></span>
         </label>
-        <input type="checkbox" class="sr-only" id="option_contraste" role="switch">
+        <input type="checkbox" class="visually-hidden" id="option_contraste" role="switch">
         <label class="options-ligne" for="option_contraste">
             <span class="texte"><b>Contraste renforcé</b><small>Textes et bordures plus marqués</small></span>
             <span class="interrupteur" aria-hidden="true"></span>
@@ -162,6 +162,7 @@
             $($('body').hasClass('dark-mode') ? "#option_theme_sombre" : "#option_theme_clair").prop('checked', true);
             $("input[name=option_theme]").on('change', function () {
                 $('body').toggleClass('dark-mode', this.value === "sombre");
+                document.documentElement.setAttribute("data-bs-theme", this.value === "sombre" ? "dark" : "light");
                 memorise_option("dark-mode", $('body').hasClass('dark-mode'));
             });
 
@@ -181,9 +182,9 @@
             });
 
             {# Menu clair #}
-            $("#option_menu_clair").prop('checked', $('.main-sidebar').hasClass('sidebar-light-lightblue'));
+            $("#option_menu_clair").prop('checked', $('.app-sidebar').attr('data-bs-theme') === "light");
             $("#option_menu_clair").on('change', function () {
-                $('.main-sidebar').toggleClass('sidebar-light-lightblue', this.checked).toggleClass('sidebar-dark-lightblue', !this.checked);
+                $('.app-sidebar').attr('data-bs-theme', this.checked ? "light" : "dark");
                 memorise_option("menu-clair", this.checked);
             });
 
@@ -193,8 +194,10 @@
                 $('body').toggleClass('sidebar-collapse', this.checked);
                 memorise_option("masquer-sidebar", this.checked);
             });
-            $(document).on('collapsed.lte.pushmenu shown.lte.pushmenu', function () {
-                $("#option_menu_reduit").prop('checked', $('body').hasClass('sidebar-collapse'));
+            ["collapsed.lte.push-menu", "opened.lte.push-menu"].forEach(function (evenement) {
+                document.addEventListener(evenement, function () {
+                    $("#option_menu_reduit").prop('checked', $('body').hasClass('sidebar-collapse'));
+                });
             });
 
             {# Tableaux compacts #}
@@ -212,10 +215,10 @@
             });
 
             {# Ouverture du menu au survol (option enregistrée : sidebar-no-expand, de sens inverse) #}
-            $("#option_menu_survol").prop('checked', !$('.main-sidebar').hasClass('sidebar-no-expand'));
+            $("#option_menu_survol").prop('checked', !$('body').hasClass('sidebar-without-hover'));
             $("#option_menu_survol").on('change', function () {
-                $('.main-sidebar').toggleClass('sidebar-no-expand', !this.checked);
-                memorise_option("sidebar-no-expand", $('.main-sidebar').hasClass('sidebar-no-expand'));
+                $('body').toggleClass('sidebar-without-hover', !this.checked);
+                memorise_option("sidebar-no-expand", $('body').hasClass('sidebar-without-hover'));
             });
 
         });

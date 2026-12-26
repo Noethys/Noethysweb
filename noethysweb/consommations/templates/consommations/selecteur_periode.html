@@ -13,7 +13,7 @@
         <input type="number" name="annee" class="numberinput form-control" id="selection_annee" style="border-bottom: 0px;text-align: center;" value="{% now "Y" %}">
     </div>
     <div id="div_periode_mois">
-        <select multiple class="form-control" id="selection_mois" style="height: 150px;">
+        <select multiple class="form-select" id="selection_mois" style="height: 150px;">
             <option value="1">Janvier</option>
             <option value="2">Février</option>
             <option value="3">Mars</option>
@@ -29,12 +29,12 @@
         </select>
     </div>
     <div id="div_periode_vacances">
-        <select multiple class="form-control" id="selection_vacances" style="height: 115px;">
+        <select multiple class="form-select" id="selection_vacances" style="height: 115px;">
         </select>
     </div>
     <div id="div_periode_dates">
         <div class="input-group">
-            <div class="input-group-prepend"><i class="fa fa-calendar input-group-text" aria-hidden="true"></i></div>
+            <i class="fa fa-calendar input-group-text" aria-hidden="true"></i>
             <input type="text" autocomplete="off" id="selection_dates" class="form-control"/>
         </div>
     </div>

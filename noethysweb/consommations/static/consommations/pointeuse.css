@@ -15,11 +15,11 @@
     color: var(--pt-texte);
 }
 
-.pt-body .wrapper,
-.pt-body .content-wrapper {
+.pt-body .app-wrapper,
+.pt-body .app-main {
     background: var(--pt-fond) !important;
 }
-.pt-body .content-wrapper {
+.pt-body .app-main {
     margin-left: var(--pt-largeur-index) !important;
     min-height: 100vh;
 }
@@ -214,8 +214,8 @@
 .pt-body .commandes_grille .input-group .btn {
     color: var(--pt-texte-pale);
 }
-.pt-body .commandes_grille .input-group-append .input-group-text,
-.pt-body .commandes_grille .input-group-append .btn {
+.pt-body .commandes_grille .input-group .form-control ~ .input-group-text,
+.pt-body .commandes_grille .input-group .form-control ~ .btn {
     border-left: 1px solid var(--pt-ligne);
 }
 .pt-body #rechercher {

@@ -198,13 +198,13 @@
                         <table class="atl_table_jours mb-3">
                             <thead><tr><th scope="col">Jours</th>{% for jour in "LMMJVSD" %}<th scope="col">{{ jour }}</th>{% endfor %}</tr></thead>
                             <tbody>
-                                <tr><th scope="row" class="font-weight-normal">Hors vacances</th>{% for index in "0123456" %}<td><input type="checkbox" class="atl_jour_case" data-type="scolaires" value="{{ index }}" aria-label="Hors vacances, jour {{ forloop.counter }}"{% if index == "2" %} checked{% endif %}></td>{% endfor %}</tr>
-                                <tr><th scope="row" class="font-weight-normal">Vacances</th>{% for index in "0123456" %}<td><input type="checkbox" class="atl_jour_case" data-type="vacances" value="{{ index }}" aria-label="Vacances, jour {{ forloop.counter }}"></td>{% endfor %}</tr>
+                                <tr><th scope="row" class="fw-normal">Hors vacances</th>{% for index in "0123456" %}<td><input type="checkbox" class="atl_jour_case" data-type="scolaires" value="{{ index }}" aria-label="Hors vacances, jour {{ forloop.counter }}"{% if index == "2" %} checked{% endif %}></td>{% endfor %}</tr>
+                                <tr><th scope="row" class="fw-normal">Vacances</th>{% for index in "0123456" %}<td><input type="checkbox" class="atl_jour_case" data-type="vacances" value="{{ index }}" aria-label="Vacances, jour {{ forloop.counter }}"></td>{% endfor %}</tr>
                             </tbody>
                         </table>
                         <div class="atl_champ" style="max-width: 300px;">
                             <label class="atl_label" for="atl_frequence">Fréquence</label>
-                            <select class="form-control" id="atl_frequence">
+                            <select class="form-select" id="atl_frequence">
                                 <option value="1">Toutes les semaines</option><option value="2">Une semaine sur deux</option><option value="3">Une semaine sur trois</option>
                                 <option value="4">Une semaine sur quatre</option><option value="5">Les semaines paires</option><option value="6">Les semaines impaires</option>
                             </select>
@@ -234,7 +234,7 @@
                 <p class="atl_intro" id="atl_intro_3"></p>
                 <div class="table-responsive">
                     <table class="table table-sm atl_table_unites">
-                        <thead><tr><th scope="col" style="width: 34px;"><span class="sr-only">Cocher</span></th><th scope="col">Unité</th><th scope="col">Type</th><th scope="col" class="atl_colonne_parametres">Paramètres</th></tr></thead>
+                        <thead><tr><th scope="col" style="width: 34px;"><span class="visually-hidden">Cocher</span></th><th scope="col">Unité</th><th scope="col">Type</th><th scope="col" class="atl_colonne_parametres">Paramètres</th></tr></thead>
                         <tbody id="atl_unites"></tbody>
                     </table>
                 </div>
@@ -243,7 +243,7 @@
                     <div class="d-flex flex-wrap" style="gap: 28px;">
                         <div class="atl_champ" style="width: 260px;">
                             <label class="atl_label" for="atl_etat">État des consommations créées</label>
-                            <select class="form-control" id="atl_etat"><option value="reservation">Réservation</option><option value="attente">Attente</option><option value="present">Présent</option></select>
+                            <select class="form-select" id="atl_etat"><option value="reservation">Réservation</option><option value="attente">Attente</option><option value="present">Présent</option></select>
                         </div>
                         <fieldset class="atl_champ">
                             <legend class="atl_label" style="font-size: inherit;">Si le groupe ou l'événement est complet</legend>
@@ -302,7 +302,7 @@
                         <div class="atl_pastilles" id="atl_individus_ajoutes" aria-live="polite"></div>
                     </div>
                     <div class="atl_champ">
-                        <label class="atl_label" for="atl_liste_texte">Ou coller une liste <span class="font-weight-normal text-muted">(un « NOM Prénom » par ligne)</span></label>
+                        <label class="atl_label" for="atl_liste_texte">Ou coller une liste <span class="fw-normal text-muted">(un « NOM Prénom » par ligne)</span></label>
                         <textarea class="form-control" id="atl_liste_texte" rows="4"></textarea>
                     </div>
                 </div>
@@ -313,21 +313,21 @@
                 </div>
 
                 <div class="atl_section">
-                    <h5>Affiner <span class="font-weight-normal text-muted">(facultatif, cumulable)</span></h5>
+                    <h5>Affiner <span class="fw-normal text-muted">(facultatif, cumulable)</span></h5>
                     <label class="atl_radio"><input type="checkbox" class="atl_activer_filtre" data-filtre="age"> Par âge</label>
-                    <div class="atl_filtre ml-4 mb-2" data-filtre="age" style="display: none;">
+                    <div class="atl_filtre ms-4 mb-2" data-filtre="age" style="display: none;">
                         <label class="atl_radio riche">De <input type="number" min="0" max="120" class="form-control form-control-sm" id="atl_age_min" style="width: 75px;" aria-label="Âge minimum"> à
                             <input type="number" min="0" max="120" class="form-control form-control-sm" id="atl_age_max" style="width: 75px;" aria-label="Âge maximum"> ans au début de la période</label>
                     </div>
                     <label class="atl_radio"><input type="checkbox" class="atl_activer_filtre" data-filtre="scolarite"> Par scolarité</label>
-                    <div class="atl_filtre ml-4 mb-2" data-filtre="scolarite" style="display: none;">
-                        <span class="atl_label font-weight-normal">Écoles <span class="text-muted">(aucune cochée = toutes)</span></span>
+                    <div class="atl_filtre ms-4 mb-2" data-filtre="scolarite" style="display: none;">
+                        <span class="atl_label fw-normal">Écoles <span class="text-muted">(aucune cochée = toutes)</span></span>
                         <div class="atl_cases mb-2">{% for ecole in config.scolarite.ecoles %}<label><input type="checkbox" class="atl_ecole" value="{{ ecole.id }}"> {{ ecole.nom }}</label>{% empty %}<span class="text-muted">Aucune école paramétrée</span>{% endfor %}</div>
-                        <span class="atl_label font-weight-normal">Niveaux <span class="text-muted">(aucun coché = tous)</span></span>
+                        <span class="atl_label fw-normal">Niveaux <span class="text-muted">(aucun coché = tous)</span></span>
                         <div class="atl_cases">{% for niveau in config.scolarite.niveaux %}<label><input type="checkbox" class="atl_niveau" value="{{ niveau.id }}"> {{ niveau.nom }}</label>{% empty %}<span class="text-muted">Aucun niveau paramétré</span>{% endfor %}</div>
                     </div>
                     <label class="atl_radio"><input type="checkbox" class="atl_activer_filtre" data-filtre="consommations"> Selon les consommations déjà saisies sur les dates retenues</label>
-                    <div class="atl_filtre ml-4 mb-2" data-filtre="consommations" style="display: none;">
+                    <div class="atl_filtre ms-4 mb-2" data-filtre="consommations" style="display: none;">
                         <label class="atl_radio"><input type="radio" name="atl_filtre_consos" value="avec"> Uniquement ceux qui ont déjà au moins une consommation</label>
                         <label class="atl_radio"><input type="radio" name="atl_filtre_consos" value="sans" checked> Uniquement ceux qui n'ont encore aucune consommation</label>
                     </div>
@@ -441,7 +441,7 @@
                 });
                 $("#atl_barre_bas").toggle(numero < 6);
                 $("#atl_bouton_precedent").toggle(numero > 1);
-                $("#atl_bouton_suivant").toggle(numero < 5).html("Suivant : " + Echapper(TITRES_ETAPES[numero + 1] || "") + "<i class='fa fa-arrow-right ml-2' aria-hidden='true'></i>");
+                $("#atl_bouton_suivant").toggle(numero < 5).html("Suivant : " + Echapper(TITRES_ETAPES[numero + 1] || "") + "<i class='fa fa-arrow-right ms-2' aria-hidden='true'></i>");
                 $("#atl_bouton_appliquer").toggle(numero === 5);
                 if (numero === 2) {Preparer_raccourcis(); Charger_calendrier()}
                 if (numero === 3) {Preparer_etape_3()}
@@ -863,7 +863,7 @@
                 html += "<div class='atl_kpi'><div class='valeur'>" + Nombre(s.nbre_inscriptions) + "</div><div class='libelle'>inscriptions · " + Pluriel(s.nbre_dates, "date") + "</div></div></div>";
                 if (s.depassements.length) {
                     var regle = {attente: "Les dernières demandes par ordre alphabétique sont créées en attente.", ignorer: "Les demandes au-delà des places ne sont pas créées.", forcer: ""}[$("[name=atl_complet]:checked").val()];
-                    html += "<div class='atl_avertissement'><b>" + Pluriel(s.depassements.length, "dépassement") + " de capacité</b><ul class='mb-1 mt-1 pl-3'>" + s.depassements.slice(0, 12).map(function (d) {
+                    html += "<div class='atl_avertissement'><b>" + Pluriel(s.depassements.length, "dépassement") + " de capacité</b><ul class='mb-1 mt-1 ps-3'>" + s.depassements.slice(0, 12).map(function (d) {
                         return "<li>" + Echapper(d.date_fr) + " · " + Echapper(d.libelle) + " (" + d.capacite + " places) : " + Pluriel(d.nbre, "demande") + " au-delà</li>";
                     }).join("") + (s.depassements.length > 12 ? "<li>...</li>" : "") + "</ul><span style='font-size: 14px;'>" + regle + " <a href='#' class='atl_retour_unites'>Modifier ce choix</a></span></div>";
                 }
@@ -875,8 +875,8 @@
                         "<button type='button' class='btn btn-default btn-sm' id='atl_detail_dates' aria-expanded='false'>Voir le détail par date</button></div>" +
                         "<div id='atl_zone_detail_dates' style='display: none;'></div>" +
                         "<div class='table-responsive'><table class='table table-sm table-hover atl_table'><thead><tr><th scope='col' style='width: 34px;'><input type='checkbox' id='atl_tout_cocher' aria-label='Cocher ou décocher les individus affichés'></th>" +
-                        "<th scope='col'>Individu</th><th scope='col'>Groupe</th><th scope='col' class='text-right'>" + verbe.charAt(0).toUpperCase() + verbe.slice(1) + "</th><th scope='col' class='text-right'>Autres</th><th scope='col'>Remarque</th></tr></thead><tbody id='atl_corps_simulation'></tbody></table></div>" +
-                        "<div class='atl_pagination'><span class='text-muted mr-auto' id='atl_info_pagination'></span><div id='atl_boutons_pagination' class='btn-group btn-group-sm' role='group' aria-label='Pages'></div></div>";
+                        "<th scope='col'>Individu</th><th scope='col'>Groupe</th><th scope='col' class='text-end'>" + verbe.charAt(0).toUpperCase() + verbe.slice(1) + "</th><th scope='col' class='text-end'>Autres</th><th scope='col'>Remarque</th></tr></thead><tbody id='atl_corps_simulation'></tbody></table></div>" +
+                        "<div class='atl_pagination'><span class='text-muted me-auto' id='atl_info_pagination'></span><div id='atl_boutons_pagination' class='btn-group btn-group-sm' role='group' aria-label='Pages'></div></div>";
                 $("#atl_simulation").html(html);
                 Dessiner_lignes_simulation();
             }
@@ -901,7 +901,7 @@
                     var exclu = !!etat.exclus[l.inscription];
                     var badges = l.remarques.map(function (r) {return "<span class='atl_badge " + (r.statut === "attente" || r.statut === "complet" ? "alerte" : "neutre") + "'>" + Echapper(r.texte) + "</span>"}).join("");
                     return "<tr data-inscription='" + l.inscription + "' class='" + (exclu ? "decoche" : "") + "'><td><input type='checkbox' class='atl_inclure' aria-label='Inclure " + Echapper(l.nom) + "'" + (exclu ? "" : " checked") + (l.a_traiter ? "" : " disabled") + "></td>" +
-                           "<td class='font-weight-bold'>" + Echapper(l.nom) + "</td><td>" + Echapper(groupes[l.groupe] || "") + "</td><td class='text-right'>" + Nombre(principal) + "</td><td class='text-right'>" + Nombre(autres) + "</td><td>" + badges + "</td></tr>";
+                           "<td class='fw-bold'>" + Echapper(l.nom) + "</td><td>" + Echapper(groupes[l.groupe] || "") + "</td><td class='text-end'>" + Nombre(principal) + "</td><td class='text-end'>" + Nombre(autres) + "</td><td>" + badges + "</td></tr>";
                 }).join("");
                 $("#atl_corps_simulation").html(html || "<tr><td colspan='6' class='text-center text-muted py-3'>Aucun individu à afficher</td></tr>");
                 $("#atl_tout_cocher").prop("checked", lignes.length > 0 && lignes.every(function (l) {return !etat.exclus[l.inscription]}));
@@ -946,8 +946,8 @@
                 if (!visible) {
                     var codes = [];
                     etat.simulation.par_date.forEach(function (j) {Object.keys(j).forEach(function (k) {if (k in etat.simulation.statuts && codes.indexOf(k) === -1) {codes.push(k)}})});
-                    $zone.html("<div class='table-responsive'><table class='table table-sm' style='max-width: 900px;'><thead><tr><th scope='col'>Date</th>" + codes.map(function (c) {return "<th scope='col' class='text-right'>" + Echapper(etat.simulation.statuts[c]) + "</th>"}).join("") + "</tr></thead><tbody>" +
-                        etat.simulation.par_date.map(function (j) {return "<tr><td>" + JOURS[(new Date(j.date + "T12:00:00").getDay() + 6) % 7] + " " + Echapper(j.date_fr) + "</td>" + codes.map(function (c) {return "<td class='text-right'>" + Nombre(j[c] || 0) + "</td>"}).join("") + "</tr>"}).join("") + "</tbody></table></div>");
+                    $zone.html("<div class='table-responsive'><table class='table table-sm' style='max-width: 900px;'><thead><tr><th scope='col'>Date</th>" + codes.map(function (c) {return "<th scope='col' class='text-end'>" + Echapper(etat.simulation.statuts[c]) + "</th>"}).join("") + "</tr></thead><tbody>" +
+                        etat.simulation.par_date.map(function (j) {return "<tr><td>" + JOURS[(new Date(j.date + "T12:00:00").getDay() + 6) % 7] + " " + Echapper(j.date_fr) + "</td>" + codes.map(function (c) {return "<td class='text-end'>" + Nombre(j[c] || 0) + "</td>"}).join("") + "</tr>"}).join("") + "</tbody></table></div>");
                 }
                 $zone.toggle(!visible);
                 $(this).attr("aria-expanded", visible ? "false" : "true").text(visible ? "Voir le détail par date" : "Masquer le détail par date");
@@ -1028,7 +1028,7 @@
                 if (a_traiter.length) {
                     html += "<h5 style='font-size: 15px; font-weight: 600;'>À vérifier (" + a_traiter.length + ")</h5><div class='table-responsive' style='max-height: 360px; overflow-y: auto;'><table class='table table-sm'><tbody>" + a_traiter.map(function (x) {
                         var lien = x.famille ? "<a href='" + URLS.grille.replace("999999991", x.famille).replace("999999992", x.individu) + "' target='_blank' rel='noopener'>Ouvrir la grille</a>" : "";
-                        return "<tr><td class='font-weight-bold'>" + Echapper(x.nom) + "</td><td>" + Echapper(x.texte) + "</td><td class='text-right'>" + lien + "</td></tr>";
+                        return "<tr><td class='fw-bold'>" + Echapper(x.nom) + "</td><td>" + Echapper(x.texte) + "</td><td class='text-end'>" + lien + "</td></tr>";
                     }).join("") + "</tbody></table></div>";
                 }
                 html += "<div class='d-flex flex-wrap align-items-center pt-3 border-top' style='gap: 10px;'>" +

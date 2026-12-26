@@ -25,18 +25,18 @@
 
 {% block page %}
 
-    <div class="content-wrapper">
+    <div class="app-main" id="main" role="main">
 
-        <div class="content-header">
+        <div class="app-content-header">
             <div class="container-fluid">
                 <div class="row mb-2">
                     <div class="col-sm-6">
-                        <h1 class="m-0 text-dark">
+                        <h1 class="m-0">
                             Tableau de bord
                         </h1>
                     </div>
                     <div class="col-sm-6">
-                        <ol class="breadcrumb float-sm-right">
+                        <ol class="breadcrumb float-sm-end">
                             <li class="breadcrumb-item"><a href="{% url 'accueil' %}"><i class="fa fa-home"></i> Accueil</a></li>
                         </ol>
                     </div>
@@ -44,7 +44,7 @@
             </div>
         </div>
 
-        <section class="content">
+        <section class="app-content">
             <div class="container-fluid">
 
                 {% block messages %}
@@ -91,7 +91,7 @@
                     {# Si aucune structure associée à cet utilisateur #}
                     {% if not request.user.structures.all %}
                         <div class="alert alert-warning">
-                            <button type="button" class="close" data-dismiss="alert" aria-hidden="true"></button>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-hidden="true"></button>
                             <h5><i class="icon fa fa-exclamation-triangle"></i> Droits de l'utilisateur</h5>
                             Aucune structure n'est associée à votre profil. Demandez à l'administrateur de modifier votre compte utilisateur. A défaut, il vous sera impossible d'accéder aux activités.
                         </div>
@@ -134,7 +134,7 @@
                         </div>
                     {% endfor %}
 
-                    <div class="text-left pb-2"><a href="{% url 'accueil_configuration' %}"><i class="fa fa-gear margin-r-5"></i>Configurer le tableau de bord</a></div>
+                    <div class="text-start pb-2"><a href="{% url 'accueil_configuration' %}"><i class="fa fa-gear margin-r-5"></i>Configurer le tableau de bord</a></div>
 
                 {% endblock contenu_page %}
             </div>

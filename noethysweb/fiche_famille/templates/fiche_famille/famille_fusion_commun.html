@@ -3,7 +3,7 @@
 {% if avertissements %}
     <div class="alert alert-warning mt-3 mb-0">
         <strong><i class="fa fa-exclamation-triangle margin-r-5"></i>Points à vérifier</strong>
-        <ul class="mb-0 pl-3">
+        <ul class="mb-0 ps-3">
             {% for avertissement in avertissements %}<li>{{ avertissement }}</li>{% endfor %}
         </ul>
     </div>
@@ -21,9 +21,9 @@
                         <td class="fusion-valeur">{{ ligne.absorbe }}</td>
                         <td class="fusion-valeur">{{ ligne.conserve|default:"<span class='text-muted'>Vide</span>" }}</td>
                         <td>
-                            {% if ligne.action == "completer" %}<span class="badge badge-success">Complété</span>
-                            {% elif ligne.action == "concatener" %}<span class="badge badge-info">Textes regroupés</span>
-                            {% else %}<span class="badge badge-secondary">Valeur conservée</span>{% endif %}
+                            {% if ligne.action == "completer" %}<span class="badge text-bg-success">Complété</span>
+                            {% elif ligne.action == "concatener" %}<span class="badge text-bg-info">Textes regroupés</span>
+                            {% else %}<span class="badge text-bg-secondary">Valeur conservée</span>{% endif %}
                         </td>
                     </tr>
                 {% endfor %}
@@ -34,9 +34,9 @@
 {% endif %}
 
 <div class="fusion-confirmation">
-    <div class="custom-control custom-checkbox">
-        <input type="checkbox" class="custom-control-input" id="id_confirmation" name="confirmation" value="1" required>
-        <label class="custom-control-label" for="id_confirmation">
+    <div class="form-check">
+        <input type="checkbox" class="form-check-input" id="id_confirmation" name="confirmation" value="1" required>
+        <label class="form-check-label" for="id_confirmation">
             J'ai vérifié les informations ci-dessus et je comprends que cette opération est <strong>irréversible</strong>.
         </label>
     </div>

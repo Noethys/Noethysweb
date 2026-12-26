@@ -171,9 +171,9 @@
 
                                 <fieldset class="form-group">
                                     <legend>Affichage</legend>
-                                    <div class="custom-control custom-checkbox">
-                                        <input type="checkbox" class="custom-control-input" id="id_afficher_nom_organisateur" name="afficher_nom_organisateur" {% if parametres.afficher_nom_organisateur %}checked{% endif %} aria-describedby="aide_nom_organisateur">
-                                        <label class="custom-control-label font-weight-normal" for="id_afficher_nom_organisateur">Afficher le nom de l'organisateur</label>
+                                    <div class="form-check">
+                                        <input type="checkbox" class="form-check-input" id="id_afficher_nom_organisateur" name="afficher_nom_organisateur" {% if parametres.afficher_nom_organisateur %}checked{% endif %} aria-describedby="aide_nom_organisateur">
+                                        <label class="form-check-label fw-normal" for="id_afficher_nom_organisateur">Afficher le nom de l'organisateur</label>
                                     </div>
                                     <small class="form-text text-muted" id="aide_nom_organisateur">Décochez cette case si votre logo inclut déjà le nom de l'organisateur.</small>
                                 </fieldset>
@@ -181,9 +181,9 @@
                                 <fieldset class="form-group">
                                     <legend>Fond d'écran</legend>
                                     {% for code, label in types_fond %}
-                                        <div class="custom-control custom-radio">
-                                            <input class="custom-control-input" type="radio" id="type_fond_{{ code }}" name="type_fond" value="{{ code }}" {% if parametres.type_fond == code %}checked{% endif %}>
-                                            <label class="custom-control-label font-weight-normal" for="type_fond_{{ code }}">{{ label }}</label>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" id="type_fond_{{ code }}" name="type_fond" value="{{ code }}" {% if parametres.type_fond == code %}checked{% endif %}>
+                                            <label class="form-check-label fw-normal" for="type_fond_{{ code }}">{{ label }}</label>
                                         </div>
                                     {% endfor %}
                                 </fieldset>
@@ -201,9 +201,9 @@
                                         {% endfor %}
                                     </div>
 
-                                    <div class="custom-control custom-checkbox mt-3">
-                                        <input type="checkbox" class="custom-control-input" id="id_saisonnier" name="saisonnier" {% if parametres.saisonnier %}checked{% endif %} aria-describedby="aide_saisonnier">
-                                        <label class="custom-control-label font-weight-normal" for="id_saisonnier">Saisonnier</label>
+                                    <div class="form-check mt-3">
+                                        <input type="checkbox" class="form-check-input" id="id_saisonnier" name="saisonnier" {% if parametres.saisonnier %}checked{% endif %} aria-describedby="aide_saisonnier">
+                                        <label class="form-check-label fw-normal" for="id_saisonnier">Saisonnier</label>
                                     </div>
                                     <small class="form-text text-muted" id="aide_saisonnier">Le fond change automatiquement selon la période de l'année. En dehors de ces périodes, ou pour une période sans fond spécifique, c'est le fond animé sélectionné ci-dessus qui s'applique.</small>
 
@@ -214,18 +214,18 @@
                                                     <th scope="col">Période</th>
                                                     <th scope="col">Dates</th>
                                                     <th scope="col">Fond</th>
-                                                    <th scope="col"><span class="sr-only">Aperçu</span></th>
+                                                    <th scope="col"><span class="visually-hidden">Aperçu</span></th>
                                                 </tr>
                                             </thead>
                                             <tbody>
                                                 {% for saison in saisons %}
                                                     <tr>
-                                                        <td>{{ saison.label }}{% if saison.en_cours %} <span class="badge badge-info">En cours</span>{% endif %}</td>
+                                                        <td>{{ saison.label }}{% if saison.en_cours %} <span class="badge text-bg-info">En cours</span>{% endif %}</td>
                                                         <td>{{ saison.periode }}</td>
                                                         <td>{% if saison.label_fond %}{{ saison.label_fond }}{% else %}<span class="text-muted">Fond sélectionné</span>{% endif %}</td>
                                                         <td class="text-center">
                                                             {% if saison.fond %}
-                                                                <button type="button" class="btn btn-xs btn-default pc-apercu-saison" data-fond="{{ saison.fond }}" title="Afficher l'aperçu de la période {{ saison.label }}"><i class="fa fa-eye" aria-hidden="true"></i><span class="sr-only">Aperçu de la période {{ saison.label }}</span></button>
+                                                                <button type="button" class="btn btn-xs btn-default pc-apercu-saison" data-fond="{{ saison.fond }}" title="Afficher l'aperçu de la période {{ saison.label }}"><i class="fa fa-eye" aria-hidden="true"></i><span class="visually-hidden">Aperçu de la période {{ saison.label }}</span></button>
                                                             {% endif %}
                                                         </td>
                                                     </tr>

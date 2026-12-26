@@ -15,18 +15,18 @@
     <div class="card-body">
         <p>Le solde correspond aux droits de la période diminués des absences posées dans le planning (catégorie d'évènements du type de congé). Le solde prévisionnel déduit en plus les demandes en attente. Cliquez sur un collaborateur pour ouvrir l'onglet Congés de sa fiche.</p>
         <div class="cg-barre">
-            <label for="cg_cp_type" class="sr-only">Type de congé</label><select id="cg_cp_type" class="form-control form-control-sm cg-select"></select>
-            <label for="cg_cp_annee" class="sr-only">Période</label><select id="cg_cp_annee" class="form-control form-control-sm cg-select"></select>
-            <label for="cg_cp_groupe" class="sr-only">Groupe</label><select id="cg_cp_groupe" class="form-control form-control-sm cg-select"><option value="">Tous les collaborateurs</option></select>
+            <label for="cg_cp_type" class="visually-hidden">Type de congé</label><select id="cg_cp_type" class="form-select form-select-sm cg-select"></select>
+            <label for="cg_cp_annee" class="visually-hidden">Période</label><select id="cg_cp_annee" class="form-select form-select-sm cg-select"></select>
+            <label for="cg_cp_groupe" class="visually-hidden">Groupe</label><select id="cg_cp_groupe" class="form-select form-select-sm cg-select"><option value="">Tous les collaborateurs</option></select>
             <span class="cg-espace"></span>
             <button type="button" class="btn btn-default btn-sm" id="cg_reporter"><i class="fa fa-share margin-r-5"></i>Reporter les soldes</button>
             <button type="button" class="btn btn-primary btn-sm" id="cg_attribuer"><i class="fa fa-list-ol margin-r-5"></i>Attribuer des droits</button>
         </div>
         <div class="table-responsive">
             <table class="table table-sm table-hover cg-table">
-                <caption class="sr-only">Compteurs de congés par collaborateur</caption>
-                <thead><tr><th scope="col">Collaborateur</th><th scope="col" class="text-right">Droits</th><th scope="col" class="text-right">Posés</th><th scope="col" class="text-right">Solde</th>
-                    <th scope="col" class="text-right">En attente</th><th scope="col" class="text-right">Solde prévisionnel</th></tr></thead>
+                <caption class="visually-hidden">Compteurs de congés par collaborateur</caption>
+                <thead><tr><th scope="col">Collaborateur</th><th scope="col" class="text-end">Droits</th><th scope="col" class="text-end">Posés</th><th scope="col" class="text-end">Solde</th>
+                    <th scope="col" class="text-end">En attente</th><th scope="col" class="text-end">Solde prévisionnel</th></tr></thead>
                 <tbody id="cg_compteurs"><tr><td colspan="6" class="text-muted">Chargement…</td></tr></tbody>
             </table>
         </div>

@@ -63,7 +63,7 @@ class Formulaire(FormulaireBase, forms.Form):
         self.helper.form_class = "form-horizontal lf-form"
         self.helper.form_method = "post"
         self.bouton = "Annuler l'option" if self.action == "annuler" and self.option else BOUTONS[self.action]
-        fermer = """href="%s\"""" % annuler_url if annuler_url else """href="#" data-dismiss="modal\""""
+        fermer = """href="%s\"""" % annuler_url if annuler_url else """href="#" data-bs-dismiss="modal\""""
         self.helper.layout = Layout(
             Commandes(enregistrer=False, ajouter=False, annuler=False, aide=False, autres_commandes=[
                 HTML("""<button type="submit" class="btn btn-%s"><i class="fa fa-%s margin-r-5" aria-hidden="true"></i><span id="lf_bouton_etat">%s</span></button> """ % ("warning" if self.action == "annuler" else "primary", "ban" if self.action == "annuler" else "check", self.bouton)),

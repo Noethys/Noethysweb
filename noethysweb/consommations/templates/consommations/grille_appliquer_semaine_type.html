@@ -169,7 +169,7 @@
                         <ul class="nav nav-pills pb-3">
                             {% for num_semaine in 2|rangelistfrom1 %}
                                 <li class="nav-item">
-                                    <a id="tab_sem_{{ num_semaine }}" class="nav-link {% if num_semaine == 1 %}active{% endif %}" href="#tab_{{ num_semaine }}" data-toggle="tab" role="tab">Semaine {{ num_semaine }}</a>
+                                    <a id="tab_sem_{{ num_semaine }}" class="nav-link {% if num_semaine == 1 %}active{% endif %}" href="#tab_{{ num_semaine }}" data-bs-toggle="tab" role="tab">Semaine {{ num_semaine }}</a>
                                 </li>
                             {% endfor %}
                         </ul>
@@ -188,10 +188,10 @@
                     <div class="nav-tabs-custom no-margin">
                         <ul class="nav nav-pills pb-3">
                             <li class="nav-item">
-                                <a id="tab_sem_4" class="nav-link active" href="#tab_4" data-toggle="tab" role="tab">{% blocktrans %}Semaine paire{% endblocktrans %}</a>
+                                <a id="tab_sem_4" class="nav-link active" href="#tab_4" data-bs-toggle="tab" role="tab">{% blocktrans %}Semaine paire{% endblocktrans %}</a>
                             </li>
                             <li class="nav-item">
-                                <a id="tab_sem_5" class="nav-link" href="#tab_5" data-toggle="tab" role="tab">{% blocktrans %}Semaine impaire{% endblocktrans %}</a>
+                                <a id="tab_sem_5" class="nav-link" href="#tab_5" data-bs-toggle="tab" role="tab">{% blocktrans %}Semaine impaire{% endblocktrans %}</a>
                             </li>
                         </ul>
                         <div class="tab-content no-padding">
@@ -209,7 +209,7 @@
         {% endblock %}
         {% block modal_footer %}
             <button type="button" class="btn btn-primary" id="bouton_valider_semaine_type"><i class="fa fa-check margin-r-5"></i>{% trans "Valider" %}</button>
-            <button type="button" class="btn btn-danger" data-dismiss="modal"><i class='fa fa-ban margin-r-5'></i>{% trans "Annuler" %}</button>
+            <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class='fa fa-ban margin-r-5'></i>{% trans "Annuler" %}</button>
         {% endblock %}
     {% endembed %}
 

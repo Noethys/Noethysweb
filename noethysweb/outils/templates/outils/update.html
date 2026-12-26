@@ -132,15 +132,15 @@
                             <p class="text-center text-muted">{{ liste_versions|length }} versions depuis votre installation</p>
                         {% endif %}
                         <div class="update-totaux">
-                            {% if totaux.nouveaute %}<span class="badge badge-pill badge-primary">{{ totaux.nouveaute }} nouveauté{{ totaux.nouveaute|pluralize }}</span>{% endif %}
-                            {% if totaux.amelioration %}<span class="badge badge-pill badge-success">{{ totaux.amelioration }} amélioration{{ totaux.amelioration|pluralize }}</span>{% endif %}
-                            {% if totaux.correction %}<span class="badge badge-pill badge-warning">{{ totaux.correction }} correction{{ totaux.correction|pluralize }}</span>{% endif %}
-                            {% if totaux.autre %}<span class="badge badge-pill badge-secondary">{{ totaux.autre }} autre{{ totaux.autre|pluralize }}</span>{% endif %}
+                            {% if totaux.nouveaute %}<span class="badge rounded-pill text-bg-primary">{{ totaux.nouveaute }} nouveauté{{ totaux.nouveaute|pluralize }}</span>{% endif %}
+                            {% if totaux.amelioration %}<span class="badge rounded-pill text-bg-success">{{ totaux.amelioration }} amélioration{{ totaux.amelioration|pluralize }}</span>{% endif %}
+                            {% if totaux.correction %}<span class="badge rounded-pill text-bg-warning">{{ totaux.correction }} correction{{ totaux.correction|pluralize }}</span>{% endif %}
+                            {% if totaux.autre %}<span class="badge rounded-pill text-bg-secondary">{{ totaux.autre }} autre{{ totaux.autre|pluralize }}</span>{% endif %}
                         </div>
                         <form id="id_form_update" method="post">
                             {% csrf_token %}
                             <div id="id_bouton_update">
-                                <button type="submit" class="btn btn-primary btn-lg btn-block"><i class="fa fa-download margin-r-5" aria-hidden="true"></i> Mettre à jour maintenant</button>
+                                <button type="submit" class="btn btn-primary btn-lg d-block w-100"><i class="fa fa-download margin-r-5" aria-hidden="true"></i> Mettre à jour maintenant</button>
                             </div>
                         </form>
                     </div>
@@ -202,14 +202,14 @@
                             <div class="update-version">
                                 <div class="update-version-titre">
                                     <strong>Version {{ dict_version.version }}</strong>
-                                    {% if dict_version.date %}<span class="text-muted small ml-2">{{ dict_version.date }}</span>{% endif %}
+                                    {% if dict_version.date %}<span class="text-muted small ms-2">{{ dict_version.date }}</span>{% endif %}
                                 </div>
                                 {% for changement in dict_version.changements %}
                                     <div class="update-changement" data-categorie="{{ changement.categorie }}">
-                                        {% if changement.categorie == "nouveaute" %}<span class="badge badge-primary">Nouveauté</span>
-                                        {% elif changement.categorie == "amelioration" %}<span class="badge badge-success">Amélioration</span>
-                                        {% elif changement.categorie == "correction" %}<span class="badge badge-warning">Correction</span>
-                                        {% else %}<span class="badge badge-secondary">Autre</span>{% endif %}
+                                        {% if changement.categorie == "nouveaute" %}<span class="badge text-bg-primary">Nouveauté</span>
+                                        {% elif changement.categorie == "amelioration" %}<span class="badge text-bg-success">Amélioration</span>
+                                        {% elif changement.categorie == "correction" %}<span class="badge text-bg-warning">Correction</span>
+                                        {% else %}<span class="badge text-bg-secondary">Autre</span>{% endif %}
                                         <span>{% if changement.module %}<strong>{{ changement.module }}</strong> : {% endif %}{{ changement.texte }}</span>
                                     </div>
                                 {% empty %}

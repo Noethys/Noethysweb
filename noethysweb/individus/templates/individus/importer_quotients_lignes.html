@@ -29,7 +29,7 @@
                         {{famille.resultat.Get_html_detail }}
                         <div class="buttonHolder">
                             <div class="modal-footer" style="padding-bottom:0px;padding-right:0px;padding-left:0px;">
-                                <button type="button" class="btn btn-danger" data-dismiss="modal"><i class='fa fa-ban margin-r-5'></i> Fermer</button>
+                                <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class='fa fa-ban margin-r-5'></i> Fermer</button>
                             </div>
                         </div>
                     {% endblock %}
@@ -53,10 +53,10 @@
             {% endif %}
         </td>
         <td class="text-center">
-            {% if famille.etat_import == "nouveau" %}<span class="badge badge-success">Nouveau</span>{% endif %}
-            {% if famille.etat_import == "modifie" %}<span class="badge badge-info">Modifié</span>{% endif %}
-            {% if famille.etat_import == "inchange" %}<span class="badge badge-secondary">Inchangé</span>{% endif %}
-            {% if famille.etat_import == "echec" %}<span class="badge badge-{{ famille.a_relancer|yesno:'warning,danger' }}">{{ famille.a_relancer|yesno:"À relancer,Non trouvé" }}</span>{% endif %}
+            {% if famille.etat_import == "nouveau" %}<span class="badge text-bg-success">Nouveau</span>{% endif %}
+            {% if famille.etat_import == "modifie" %}<span class="badge text-bg-info">Modifié</span>{% endif %}
+            {% if famille.etat_import == "inchange" %}<span class="badge text-bg-secondary">Inchangé</span>{% endif %}
+            {% if famille.etat_import == "echec" %}<span class="badge text-bg-{{ famille.a_relancer|yesno:'warning,danger' }}">{{ famille.a_relancer|yesno:"À relancer,Non trouvé" }}</span>{% endif %}
             {% if famille.ecart %}<div class="text-xs text-nowrap" title="Écart avec le quotient actuel ou précédent">{% if famille.ecart > 0 %}+{% endif %}{{ famille.ecart }}</div>{% endif %}
         </td>
         <td class="text-center">

@@ -105,10 +105,10 @@
         {% block box_contenu %}
             <div class="table-responsive">
                 <table id="table-fiches" class="table table-hover projects" style="cursor: pointer;">
-                    <caption class="sr-only">
+                    <caption class="visually-hidden">
                         {% blocktrans %}Liste des fiches de renseignements de la famille et des individus rattachés{% endblocktrans %}
                     </caption>
-                    <thead class="sr-only">
+                    <thead class="visually-hidden">
                         <tr>
                             <th scope="col">{% trans "Nom" %}</th>
                             <th scope="col">{% trans "État de la fiche" %}</th>
@@ -150,11 +150,11 @@
                                     </ul>
                                 </div>
                             </td>
-                            <td class="text-right">
+                            <td class="text-end">
                                 {% if url_fiche_famille %}
                                     <a href="{{ url_fiche_famille }}" class="btn btn-sm btn-primary" title="{% trans "Ouvrir la fiche Famille" %}">
                                         <i class="fa fa-pencil" aria-hidden="true"></i>
-                                        <span class="sr-only">{% blocktrans %}Ouvrir la fiche Famille{% endblocktrans %}</span>
+                                        <span class="visually-hidden">{% blocktrans %}Ouvrir la fiche Famille{% endblocktrans %}</span>
                                     </a>
                                 {% endif %}
                             </td>
@@ -198,10 +198,10 @@
                                         </ul>
                                     </div>
                                 </td>
-                                <td class="text-right">
+                                <td class="text-end">
                                     <a href="{% url 'portail_individu_identite' idrattachement=rattachement.pk %}" class="btn btn-sm btn-primary" title="{% blocktrans %}Ouvrir la fiche de{% endblocktrans %} {{ rattachement.individu.Get_nom }}">
                                         <i class="fa fa-pencil" aria-hidden="true"></i>
-                                        <span class="sr-only">{% blocktrans %}Ouvrir la fiche de{% endblocktrans %} {{ rattachement.individu.Get_nom }}</span>
+                                        <span class="visually-hidden">{% blocktrans %}Ouvrir la fiche de{% endblocktrans %} {{ rattachement.individu.Get_nom }}</span>
                                     </a>
                                 </td>
                             </tr>

@@ -33,11 +33,11 @@
                 <div class="card-header with-border">
                     <h3 class="card-title"><i class="fa fa-gear margin-r-5"></i> Paramètres</h3>
                     <div class="card-tools">
-                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Réduire"><i class="fa fa-minus"></i></button>
+                        <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse" title="Réduire"><i data-lte-icon="expand" class="fa fa-plus"></i><i data-lte-icon="collapse" class="fa fa-minus"></i></button>
                     </div>
                 </div>
                 <div class="card-body ed_parametres">
-                    <button type="submit" form="form_parametres" class="btn btn-default btn-block mb-3" title="Actualiser la liste selon la sélection"><i class="fa fa-refresh margin-r-5"></i> Actualiser la liste</button>
+                    <button type="submit" form="form_parametres" class="btn btn-default d-block w-100 mb-3" title="Actualiser la liste selon la sélection"><i class="fa fa-refresh margin-r-5"></i> Actualiser la liste</button>
                     {% crispy form_parametres %}
                 </div>
             </div>
@@ -56,8 +56,8 @@
                     <div class="ed_barre">
                         {% if "pdf" in edition.exports %}<button type="button" class="btn btn-primary ed_generer" data-format="pdf" title="Créer le document PDF des lignes cochées"><i class="fa fa-file-pdf-o margin-r-5"></i>Aperçu PDF</button>{% endif %}
                         {% if "xlsx" in edition.exports %}<button type="button" class="btn btn-default ed_generer" data-format="xlsx" title="Exporter les lignes cochées vers Excel"><i class="fa fa-file-excel-o margin-r-5"></i>Exporter vers Excel</button>{% endif %}
-                        <span class="ed_compteur ml-2" id="ed_compteur" aria-live="polite"></span>
-                        <input type="search" class="form-control ed_recherche ml-auto" id="ed_recherche" placeholder="Rechercher..." aria-label="Rechercher dans la liste">
+                        <span class="ed_compteur ms-2" id="ed_compteur" aria-live="polite"></span>
+                        <input type="search" class="form-control ed_recherche ms-auto" id="ed_recherche" placeholder="Rechercher..." aria-label="Rechercher dans la liste">
                     </div>
 
                     {% if lignes %}

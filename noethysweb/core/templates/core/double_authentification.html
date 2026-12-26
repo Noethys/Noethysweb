@@ -59,7 +59,7 @@
             color: #6c757d;
         }
         @media print {
-            .main-sidebar, .main-header, .content-header, .da-non-imprimable, .main-footer {
+            .app-sidebar, .app-header, .app-content-header, .da-non-imprimable, .app-footer {
                 display: none !important;
             }
         }
@@ -115,9 +115,9 @@
                             <div class="col-md-6 da-non-imprimable">
                                 <p class="mt-3 mt-md-0">Ces codes vous permettent de vous connecter si vous n'avez plus accès à votre téléphone. Chaque code ne peut servir <strong>qu'une seule fois</strong>.</p>
                                 <p class="text-danger"><i class="fa fa-exclamation-triangle margin-r-5" aria-hidden="true"></i>Ils ne seront <strong>plus jamais affichés</strong>. Conservez-les en lieu sûr (imprimés ou dans un gestionnaire de mots de passe).</p>
-                                <div class="custom-control custom-checkbox mb-3">
-                                    <input type="checkbox" class="custom-control-input" id="coche_codes_conserves">
-                                    <label class="custom-control-label font-weight-normal" for="coche_codes_conserves">J'ai conservé mes codes de secours</label>
+                                <div class="form-check mb-3">
+                                    <input type="checkbox" class="form-check-input" id="coche_codes_conserves">
+                                    <label class="form-check-label fw-normal" for="coche_codes_conserves">J'ai conservé mes codes de secours</label>
                                 </div>
                                 <a class="btn btn-primary disabled" id="bouton_terminer" href="{% url 'double_authentification_profil' %}" aria-disabled="true"><i class="fa fa-check margin-r-5" aria-hidden="true"></i>Terminer</a>
                             </div>
@@ -137,7 +137,7 @@
                             <div>
                                 <dl class="row da-etat mb-0">
                                     <dt class="col-sm-7">Codes de secours restants</dt>
-                                    <dd class="col-sm-5">{% if nbre_codes_secours <= 3 %}<span class="badge badge-warning">{{ nbre_codes_secours }}</span>{% else %}{{ nbre_codes_secours }}{% endif %}</dd>
+                                    <dd class="col-sm-5">{% if nbre_codes_secours <= 3 %}<span class="badge text-bg-warning">{{ nbre_codes_secours }}</span>{% else %}{{ nbre_codes_secours }}{% endif %}</dd>
                                     <dt class="col-sm-7">Appareils de confiance</dt>
                                     <dd class="col-sm-5">{{ nbre_appareils }}</dd>
                                     <dt class="col-sm-7">Dernière vérification</dt>
@@ -191,17 +191,15 @@
                                 <img src="{{ qrcode }}" alt="QR code à scanner avec votre application d'authentification. Si vous ne pouvez pas le scanner, utilisez la clé affichée à côté.">
                             </div>
                             <div class="col-md-8">
-                                <ol class="pl-3">
+                                <ol class="ps-3">
                                     <li>Ouvrez votre application d'authentification (Google Authenticator, Microsoft Authenticator, FreeOTP...).</li>
                                     <li>Ajoutez un compte et scannez ce QR code.</li>
                                     <li>Saisissez ci-dessous le code affiché pour confirmer.</li>
                                 </ol>
-                                <label for="id_secret" class="text-muted small font-weight-normal mb-1">Impossible de scanner ? Saisissez cette clé manuellement :</label>
+                                <label for="id_secret" class="text-muted small fw-normal mb-1">Impossible de scanner ? Saisissez cette clé manuellement :</label>
                                 <div class="input-group input-group-sm mb-3">
                                     <input type="text" id="id_secret" class="form-control da-secret" value="{{ secret }}" readonly>
-                                    <div class="input-group-append">
-                                        <button type="button" class="btn btn-default" id="bouton_copier_secret" title="Copier la clé"><i class="fa fa-copy" aria-hidden="true"></i><span class="sr-only">Copier la clé</span></button>
-                                    </div>
+                                        <button type="button" class="btn btn-default" id="bouton_copier_secret" title="Copier la clé"><i class="fa fa-copy" aria-hidden="true"></i><span class="visually-hidden">Copier la clé</span></button>
                                 </div>
                                 <form method="post">
                                     {% csrf_token %}
@@ -211,9 +209,7 @@
                                     <label for="id_code_activation">Code de confirmation</label>
                                     <div class="input-group" style="max-width: 360px;">
                                         <input type="text" name="code" id="id_code_activation" class="form-control da-code" style="max-width: none;" required autocomplete="one-time-code" inputmode="numeric" maxlength="7" placeholder="000000">
-                                        <div class="input-group-append">
                                             <button type="submit" class="btn btn-primary"><i class="fa fa-check margin-r-5" aria-hidden="true"></i>Activer</button>
-                                        </div>
                                     </div>
                                 </form>
                                 <p class="text-muted small mt-3 mb-0"><i class="fa fa-info-circle margin-r-5" aria-hidden="true"></i>Vos codes de secours s'afficheront sur cette page après l'activation.</p>

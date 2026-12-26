@@ -74,8 +74,8 @@ class Formulaire(FormulaireBase, ModelForm):
         self.helper.layout.insert(2,
             Div(HTML("""
                 <span>Individu : %s</span>
-                <span class="ml-5">Activité : %s</span>
-                <span class="ml-5">Famille : %s</span>
+                <span class="ms-5">Activité : %s</span>
+                <span class="ms-5">Famille : %s</span>
                 """ % tuple(utils_texte.Echapper_crispy(valeur) for valeur in (self.instance.individu, self.instance.activite, self.instance.inscription.famille))),
                 css_class="alert alert-light text-center"
             ),

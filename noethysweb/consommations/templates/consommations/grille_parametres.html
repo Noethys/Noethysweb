@@ -73,7 +73,7 @@
 
                 {# Activité #}
                 <div class="param-contenu" id="panneau_2" role="tabpanel">
-                    <select class="form-control" id="selection_activite" aria-label="Activité">
+                    <select class="form-select" id="selection_activite" aria-label="Activité">
                         {% for activite in data.liste_activites_possibles %}
                             <option value="{{ activite.pk }}" {% if activite == data.selection_activite %}selected{% endif %}>{{ activite.nom }}</option>
                         {% endfor %}

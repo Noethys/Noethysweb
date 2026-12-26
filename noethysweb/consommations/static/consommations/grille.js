@@ -1635,7 +1635,7 @@ function maj_remplissage(date) {
 };
 
 
-// Enchaînement de fenêtres modales (ex : Outils > Traitement par lot) : Bootstrap 4 retire la classe "modal-open"
+// Enchaînement de fenêtres modales (ex : Outils > Traitement par lot) : Bootstrap retire la classe "modal-open"
 // du body à la fin de la fermeture de la première fenêtre, alors que la seconde est déjà ouverte, ce qui bloque
 // son défilement vertical. On rétablit la classe si une fenêtre modale est encore affichée.
 $(document).on("hidden.bs.modal", ".modal", function () {

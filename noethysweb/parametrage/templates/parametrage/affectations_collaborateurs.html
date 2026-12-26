@@ -27,7 +27,7 @@
         .aff-fieldset-lien legend {width: auto; font-size: 13px; font-weight: 700; padding: 0 6px; margin: 0; text-transform: none;}
         .aff-fieldset-lien #div_id_unites_remplissage {margin-bottom: 10px;}
         .aff-fieldset-lien #div_id_unites_remplissage > label {margin-bottom: 2px;}
-        .aff-fieldset-lien #div_id_unites_remplissage .custom-control-inline {margin-bottom: 2px;}
+        .aff-fieldset-lien #div_id_unites_remplissage .form-check-inline {margin-bottom: 2px;}
         #aff_modal .form-group {margin-bottom: 12px;}
         #aff_modal .form-text {margin-top: 2px; font-size: 11.5px;}
         #aff_modal .aff-label-couleur {display: block;}
@@ -72,7 +72,7 @@
                         <button type="button" class="btn btn-default" onclick="Tout_plier(true)">Tout replier</button>
                     </div>
                     <div class="aff-recherche">
-                        <label for="aff_recherche" class="sr-only">Rechercher une affectation</label>
+                        <label for="aff_recherche" class="visually-hidden">Rechercher une affectation</label>
                         <input type="search" id="aff_recherche" class="form-control form-control-sm" placeholder="Rechercher une affectation..." oninput="Dessiner_arbre()">
                     </div>
                 </div>
@@ -88,7 +88,7 @@
         <div class="modal-content">
             <div class="modal-header bg-lightblue">
                 <h5 class="modal-title" id="aff_titre_form"><strong></strong></h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Fermer la fenêtre"><span aria-hidden="true">&times;</span></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer la fenêtre"></button>
             </div>
             <div class="modal-body">
                 <p class="text-muted mb-2" id="aff_chemin_form"></p>
@@ -96,7 +96,7 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-primary" onclick="Valider_form()"><i class="fa fa-check margin-r-5"></i>Enregistrer</button>
-                <button type="button" class="btn btn-danger" data-dismiss="modal"><i class="fa fa-times margin-r-5"></i>Annuler</button>
+                <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class="fa fa-times margin-r-5"></i>Annuler</button>
             </div>
         </div>
     </div>
@@ -162,7 +162,7 @@
                     "<span class='aff-nom'>" + Echapper(a.nom) + "</span>" +
                     (a.abrege ? "<span class='aff-abrege'>" + Echapper(a.abrege) + "</span>" : "") +
                     (a.lien ? "<span class='aff-lien' title='Consommations affichées : " + Echapper(a.lien) + "'><i class='fa fa-link' aria-hidden='true'></i>" + Echapper(a.lien) + "</span>" : "") +
-                    (a.actif ? "" : "<span class='badge badge-secondary'>Inactive</span>") +
+                    (a.actif ? "" : "<span class='badge text-bg-secondary'>Inactive</span>") +
                     "<span class='aff-nbre'>" + a.nbre_evenements + " évènement" + (a.nbre_evenements > 1 ? "s" : "") + "</span></li>";
             });
             if (!html) {
@@ -232,7 +232,7 @@
             var unites = lien.unites.map(function(u) { return String(u[0]); });
             $("#div_id_unites_remplissage input[type='checkbox']").each(function() {
                 var visible = unites.indexOf(this.value) >= 0;
-                $(this).closest(".custom-control, .form-check").toggle(visible);
+                $(this).closest(".form-check").toggle(visible);
                 if (!visible) { this.checked = false; }
             });
             $("#div_id_groupe").toggle(!!idactivite);

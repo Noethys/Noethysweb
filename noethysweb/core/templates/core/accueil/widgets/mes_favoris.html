@@ -22,9 +22,9 @@
         {% block box_titre %}<i class="fa fa-star margin-r-5" style="color: #EF9F27;"></i> Mes favoris{% endblock %}
         {% block box_outils %}
             {% if widget_favoris %}
-                <button type="button" class="btn btn-tool" title="Gérer mes favoris" data-toggle="modal" data-target="#modal_gestion_favoris"><i class="fa fa-pencil"></i></button>
+                <button type="button" class="btn btn-tool" title="Gérer mes favoris" data-bs-toggle="modal" data-bs-target="#modal_gestion_favoris"><i class="fa fa-pencil"></i></button>
             {% endif %}
-            <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Réduire"><i class="fa fa-minus"></i></button>
+            <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse" title="Réduire"><i data-lte-icon="expand" class="fa fa-plus"></i><i data-lte-icon="collapse" class="fa fa-minus"></i></button>
         {% endblock %}
         {% block card_body_classe %}p-0{% endblock %}
         {% block box_contenu %}
@@ -45,7 +45,7 @@
             {% else %}
                 <div class="favoris-vide">
                     <i class="fa fa-star-o" aria-hidden="true"></i>
-                    <div class="font-weight-bold mt-2 mb-1">Épinglez vos commandes préférées</div>
+                    <div class="fw-bold mt-2 mb-1">Épinglez vos commandes préférées</div>
                     <div style="font-size: .82rem;">Cliquez sur l'étoile <i class="fa fa-star" style="color: #EF9F27;" aria-hidden="true"></i> d'une commande dans les pages des menus pour la retrouver ici.</div>
                 </div>
             {% endif %}
@@ -72,7 +72,7 @@
                 </div>
                 <div class="modal-footer" style="padding-bottom: 0; padding-right: 0;">
                     <button type="button" class="btn btn-primary" id="favoris_enregistrer"><i class="fa fa-check margin-r-5"></i>Enregistrer</button>
-                    <button type="button" class="btn btn-danger" data-dismiss="modal"><i class="fa fa-ban margin-r-5"></i>Annuler</button>
+                    <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class="fa fa-ban margin-r-5"></i>Annuler</button>
                 </div>
             {% endblock %}
         {% endembed %}

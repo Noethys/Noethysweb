@@ -4,7 +4,7 @@
 {% block styles %}
     {{ block.super }}
     <style>
-        .ins-mini {font-size: 12px; color: #6c757d;}
+        .ins-mini, td.ins-mini, th.ins-mini {font-size: 12px; color: #6c757d;}
         .ins-pill {display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; padding: 3px 11px; font-size: 12px; background: #eef3f7; color: #24425a; font-weight: 600;}
         .ins-pill.vert {background: #e3f4ea; color: #1e6b3c;}
         .ins-pill.rouge {background: #fbe4e2; color: #a2281d;}
@@ -35,15 +35,15 @@
                             <div class="card-header"><h3 class="card-title"><i class="fa fa-gear margin-r-5"></i> Elèves à récupérer</h3></div>
                             <div class="card-body">
                                 <div class="form-group"><label for="ap_ecole">Ecole</label>
-                                    <select id="ap_ecole" class="form-control">{% for ecole in ecoles %}<option value="{{ ecole.pk }}">{{ ecole.nom }}</option>{% endfor %}</select></div>
-                                <div class="form-group"><label for="ap_periode">Période</label><select id="ap_periode" class="form-control"></select></div>
+                                    <select id="ap_ecole" class="form-select">{% for ecole in ecoles %}<option value="{{ ecole.pk }}">{{ ecole.nom }}</option>{% endfor %}</select></div>
+                                <div class="form-group"><label for="ap_periode">Période</label><select id="ap_periode" class="form-select"></select></div>
                                 <span class="ins-label">Classes d'origine</span>
                                 <div id="ap_classes" class="mb-3"></div>
                                 <span class="ins-label">Niveau proposé</span>
-                                <div class="custom-control custom-radio"><input type="radio" class="custom-control-input" id="ap_mode_suivant" name="ap_mode" value="suivant" checked><label class="custom-control-label" for="ap_mode_suivant">Niveau suivant (CP → CE1...)</label></div>
-                                <div class="custom-control custom-radio"><input type="radio" class="custom-control-input" id="ap_mode_meme" name="ap_mode" value="meme"><label class="custom-control-label" for="ap_mode_meme">Même niveau (redoublement)</label></div>
-                                <div class="custom-control custom-radio"><input type="radio" class="custom-control-input" id="ap_mode_unique" name="ap_mode" value="unique"><label class="custom-control-label" for="ap_mode_unique">Niveau unique pour tous</label></div>
-                                <select id="ap_niveau_unique" class="form-control form-control-sm mt-2" style="display: none;" aria-label="Niveau unique"></select>
+                                <div class="form-check"><input type="radio" class="form-check-input" id="ap_mode_suivant" name="ap_mode" value="suivant" checked><label class="form-check-label" for="ap_mode_suivant">Niveau suivant (CP → CE1...)</label></div>
+                                <div class="form-check"><input type="radio" class="form-check-input" id="ap_mode_meme" name="ap_mode" value="meme"><label class="form-check-label" for="ap_mode_meme">Même niveau (redoublement)</label></div>
+                                <div class="form-check"><input type="radio" class="form-check-input" id="ap_mode_unique" name="ap_mode" value="unique"><label class="form-check-label" for="ap_mode_unique">Niveau unique pour tous</label></div>
+                                <select id="ap_niveau_unique" class="form-select form-select-sm mt-2" style="display: none;" aria-label="Niveau unique"></select>
                             </div>
                         </div>
                     </div>

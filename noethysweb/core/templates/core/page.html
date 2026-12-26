@@ -10,7 +10,7 @@
 
 {% block page %}
 
-    <div class="content-wrapper">
+    <main class="app-main" id="main">
 
         {% block content_header %}
 
@@ -27,18 +27,18 @@
                 .dark-mode .titre-page-icone-s {background: #3C3489; color: #CECBF6;}
             </style>
 
-            <div class="content-header">
+            <div class="app-content-header">
                 <div class="container-fluid">
                     <div class="row mb-2">
                         <div class="col-sm-6">
-                            <h1 class="m-0 text-dark titre-page">
+                            <h1 class="m-0 titre-page">
                                 {% if menu_actif.code and menu_actif.icone %}<span class="titre-page-icone titre-page-icone-{{ menu_actif.nature|default:'a' }}" aria-hidden="true"><i class="fa fa-{{ menu_actif.icone }}"></i></span>{% endif %}
                                 {{ page_titre }}
                                 <small>{% block page_description %}{% endblock %}</small>
                             </h1>
                         </div>
                         <div class="col-sm-6">
-                            <ol class="breadcrumb float-sm-right">
+                            <ol class="breadcrumb float-sm-end">
                                 <li class="breadcrumb-item"><a href="{% url 'accueil' %}"><i class="fa fa-home"></i> Accueil</a></li>
                                 {% for item in breadcrumb %}
                                     {% if item.code %}
@@ -53,7 +53,7 @@
 
         {% endblock %}
 
-        <section class="content">
+        <div class="app-content">
             <div class="container-fluid">
 
                 {% block messages %}
@@ -100,9 +100,9 @@
                 {% endif %}
 
             </div>
-        </section>
+        </div>
 
-    </div>
+    </main>
 {% endblock page %}
 
 

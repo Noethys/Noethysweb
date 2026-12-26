@@ -52,7 +52,7 @@
     <div class="update-alerte-entete">
         <h5 id="alerte_update_titre">
             <i class="fa fa-download text-primary margin-r-5" aria-hidden="true"></i>Nouvelle version disponible
-            <small class="text-muted">{{ alerte.version_installee }} <span aria-hidden="true">→</span><span class="sr-only">vers</span> {{ alerte.version_disponible }}</small>
+            <small class="text-muted">{{ alerte.version_installee }} <span aria-hidden="true">→</span><span class="visually-hidden">vers</span> {{ alerte.version_disponible }}</small>
         </h5>
         <div class="update-alerte-actions">
             <button type="button" class="btn btn-link btn-sm text-muted p-0" onclick="masquer_alerte_update()">Masquer jusqu'à demain</button>
@@ -60,10 +60,10 @@
         </div>
     </div>
     <ul class="update-pastilles" aria-label="Changements depuis votre version">
-        {% if alerte.totaux.nouveaute %}<li><span class="badge badge-pill badge-primary">{{ alerte.totaux.nouveaute }} nouveauté{{ alerte.totaux.nouveaute|pluralize }}</span></li>{% endif %}
-        {% if alerte.totaux.amelioration %}<li><span class="badge badge-pill badge-success">{{ alerte.totaux.amelioration }} amélioration{{ alerte.totaux.amelioration|pluralize }}</span></li>{% endif %}
-        {% if alerte.totaux.correction %}<li><span class="badge badge-pill badge-warning">{{ alerte.totaux.correction }} correction{{ alerte.totaux.correction|pluralize }}</span></li>{% endif %}
-        {% if alerte.totaux.autre %}<li><span class="badge badge-pill badge-secondary">{{ alerte.totaux.autre }} autre{{ alerte.totaux.autre|pluralize }}</span></li>{% endif %}
+        {% if alerte.totaux.nouveaute %}<li><span class="badge rounded-pill text-bg-primary">{{ alerte.totaux.nouveaute }} nouveauté{{ alerte.totaux.nouveaute|pluralize }}</span></li>{% endif %}
+        {% if alerte.totaux.amelioration %}<li><span class="badge rounded-pill text-bg-success">{{ alerte.totaux.amelioration }} amélioration{{ alerte.totaux.amelioration|pluralize }}</span></li>{% endif %}
+        {% if alerte.totaux.correction %}<li><span class="badge rounded-pill text-bg-warning">{{ alerte.totaux.correction }} correction{{ alerte.totaux.correction|pluralize }}</span></li>{% endif %}
+        {% if alerte.totaux.autre %}<li><span class="badge rounded-pill text-bg-secondary">{{ alerte.totaux.autre }} autre{{ alerte.totaux.autre|pluralize }}</span></li>{% endif %}
     </ul>
 </div>
 

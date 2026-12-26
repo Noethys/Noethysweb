@@ -46,14 +46,14 @@
                         </div>
                         <div>
                             <label for="co_groupe">Groupe</label>
-                            <select class="custom-select" id="co_groupe">
+                            <select class="form-select nw-fleche" id="co_groupe">
                                 <option value="">Tous les groupes</option>
                                 {% for groupe in structure.groupes %}<option value="{{ groupe.pk }}">{{ groupe.nom }}</option>{% endfor %}
                             </select>
                         </div>
                         <div>
                             <label for="co_unite">Unité</label>
-                            <select class="custom-select" id="co_unite">
+                            <select class="form-select nw-fleche" id="co_unite">
                                 <option value="">Toutes les unités</option>
                                 {% for unite in structure.unites %}<option value="{{ unite.pk }}">{{ unite.nom }}</option>{% endfor %}
                             </select>

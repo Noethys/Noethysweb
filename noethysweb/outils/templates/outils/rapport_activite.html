@@ -81,7 +81,7 @@
                     <div class="card-header with-border">
                         <h3 class="card-title"><i class="fa fa-gear margin-r-5" aria-hidden="true"></i> Paramètres</h3>
                         <div class="card-tools">
-                            <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Réduire"><i class="fa fa-minus" aria-hidden="true"></i></button>
+                            <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse" title="Réduire"><i data-lte-icon="expand" class="fa fa-plus"></i><i data-lte-icon="collapse" class="fa fa-minus"></i></button>
                         </div>
                     </div>
                     <div class="card-body">
@@ -118,7 +118,7 @@
                             </span>
                         </div>
                         <fieldset>
-                            <legend class="sr-only">Rubriques</legend>
+                            <legend class="visually-hidden">Rubriques</legend>
                             <div class="rapport-rubriques">
                                 {% for rubrique in rubriques %}
                                     <label class="rapport-rubrique{% if rubrique.coche %} cochee{% endif %}" for="rubrique_{{ rubrique.code }}">

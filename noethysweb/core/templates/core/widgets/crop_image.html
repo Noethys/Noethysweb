@@ -14,11 +14,7 @@
                     var reader = new FileReader();
                     reader.onload = function (e) {
                         $("#image").attr("src", e.target.result);
-                        $('#modal_crop_image').modal({
-                            backdrop: "static",
-                            keyboard: false
-                        });
-                        $("#modal_crop_image").modal("show");
+                        bootstrap.Modal.getOrCreateInstance("#modal_crop_image", {backdrop: "static", keyboard: false}).show();
                     }
                     reader.readAsDataURL(this.files[0]);
                 }
@@ -99,7 +95,7 @@
         <img src="" id="image" style="max-width: 100%;">
     <div class="modal-footer d-flex" style="padding-bottom: 0px;padding-left: 0px;padding-right: 0px;">
 
-        <div class="btn-group mr-auto" role="group">
+        <div class="btn-group me-auto" role="group">
             <button type="button" id="bouton_mode_move" class="btn btn-default" title="Mode déplacement">
                 <span class="fa fa-arrows"></span>
             </button>
@@ -144,12 +140,10 @@
 {% if not disabled %}
     <div class="input-group">
         <input id="nom_fichier_{{ name }}" type="text" class="form-control" style="height: calc(2.25rem - 1px);" readonly>
-        <label class="input-group-append">
-            <span class="btn btn-default text-sm" title="Sélectionner une image" >
+        <label class="btn btn-default text-sm" title="Sélectionner une image" >
                 <i class="fa fa-folder-open-o margin-r-5"></i> Sélectionner
                 <input name="{{ name }}" id="{{ id }}" type="file" accept="image/*" style="display: none;">
-            </span>
-        </label>
+            </label>
     </div>
 {% endif %}
 

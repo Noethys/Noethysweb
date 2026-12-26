@@ -65,8 +65,8 @@
     .tl-parametres .tl-unite {display: flex; flex-wrap: wrap; align-items: center; padding: .45rem .25rem; border-radius: .35rem; gap: .3rem 0;}
     .tl-parametres .tl-unite + .tl-unite {border-top: 1px solid #f1f3f5;}
     .tl-parametres .tl-unite.selection {background: #f2f8fc;}
-    .tl-parametres .tl-unite .custom-control {min-width: 200px;}
-    .tl-parametres .tl-unite .custom-control-label {font-weight: 600;}
+    .tl-parametres .tl-unite .form-check {min-width: 200px;}
+    .tl-parametres .tl-unite .form-check-label {font-weight: 600;}
     .tl-parametres .tl-unite .tl-type {font-size: .7rem; margin-left: .4rem; vertical-align: middle; font-weight: 500;}
     .tl-parametres .tl-unite .tl-options {margin-left: auto; display: flex; gap: .4rem; align-items: center;}
     .tl-parametres .tl-unite .tl-options .input-group {width: auto;}
@@ -75,7 +75,7 @@
     .tl-parametres .tl-unite:not(.selection) .tl-options-saisie,
     .tl-parametres.tl-mode-suppr .tl-options-saisie {display: none !important;}
     .tl-parametres .tl-unite.desactivee {opacity: .55;}
-    .tl-parametres .tl-unite.desactivee .custom-control-label {font-weight: 400;}
+    .tl-parametres .tl-unite.desactivee .form-check-label {font-weight: 400;}
 
     /* Résumé */
     .tl-parametres .tl-resume {border-radius: .5rem; padding: .65rem .9rem; display: flex; align-items: flex-start; font-size: .92rem; border: 1px solid #dee2e6; background: #f8f9fa; color: #495057;}
@@ -165,7 +165,7 @@
                     {% for num, nom in jours_complets_semaine %}
                         <label class="tl-jour" title="{{ nom }}">
                             <input type="checkbox" name="jours_scolaires" value="{{ num }}" {% if num < 5 %}checked{% endif %}>
-                            <span class="tl-pastille" aria-hidden="true">{{ nom|slice:":3" }}</span><span class="sr-only">{{ nom }}</span>
+                            <span class="tl-pastille" aria-hidden="true">{{ nom|slice:":3" }}</span><span class="visually-hidden">{{ nom }}</span>
                         </label>
                     {% endfor %}
                 </div>
@@ -181,7 +181,7 @@
                     {% for num, nom in jours_complets_semaine %}
                         <label class="tl-jour" title="{{ nom }}">
                             <input type="checkbox" name="jours_vacances" value="{{ num }}" {% if num < 5 %}checked{% endif %}>
-                            <span class="tl-pastille" aria-hidden="true">{{ nom|slice:":3" }}</span><span class="sr-only">{{ nom }}</span>
+                            <span class="tl-pastille" aria-hidden="true">{{ nom|slice:":3" }}</span><span class="visually-hidden">{{ nom }}</span>
                         </label>
                     {% endfor %}
                 </div>
@@ -193,14 +193,14 @@
             </div>
             <div class="tl-ligne-jours">
                 {% if not tl_compact %}<label class="tl-lib-periode" for="traitement_lot_frequence"><i class="fa fa-repeat" aria-hidden="true"></i> Fréquence</label>{% endif %}
-                <select name="frequence_type" id="traitement_lot_frequence" class="form-control form-control-sm tl-frequence" {% if tl_compact %}aria-label="Fréquence"{% endif %}>
+                <select name="frequence_type" id="traitement_lot_frequence" class="form-select form-select-sm tl-frequence" {% if tl_compact %}aria-label="Fréquence"{% endif %}>
                     {% for valeur, libelle in form.fields.frequence_type.choices %}
                         <option value="{{ valeur }}">{{ libelle }}</option>
                     {% endfor %}
                 </select>
-                <div class="custom-control custom-switch ml-auto">
-                    <input type="checkbox" class="custom-control-input" name="inclure_feries" id="traitement_lot_feries">
-                    <label class="custom-control-label font-weight-normal" for="traitement_lot_feries">{% if tl_compact %}Inclure les fériés{% else %}Inclure les jours fériés{% endif %}</label>
+                <div class="form-check form-switch ms-auto">
+                    <input type="checkbox" class="form-check-input" name="inclure_feries" id="traitement_lot_feries">
+                    <label class="form-check-label fw-normal" for="traitement_lot_feries">{% if tl_compact %}Inclure les fériés{% else %}Inclure les jours fériés{% endif %}</label>
                 </div>
             </div>
         </div>
@@ -219,33 +219,33 @@
             {% for unite in unites %}
                 {% if unite.type|is_in_list:"Multihoraires;Evenement" %}
                     <div class="tl-unite desactivee">
-                        <div class="custom-control custom-checkbox">
-                            <input type="checkbox" class="custom-control-input" id="tl_unite_{{ unite.pk }}" disabled>
-                            <label class="custom-control-label" for="tl_unite_{{ unite.pk }}">{{ unite.nom }} <span class="badge badge-light tl-type">{{ unite.get_type_display }}</span></label>
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="tl_unite_{{ unite.pk }}" disabled>
+                            <label class="form-check-label" for="tl_unite_{{ unite.pk }}">{{ unite.nom }} <span class="badge text-bg-light tl-type">{{ unite.get_type_display }}</span></label>
                         </div>
-                        <div class="tl-options text-muted small"><i class="fa fa-info-circle mr-1" aria-hidden="true"></i>Non compatible avec le traitement par lot</div>
+                        <div class="tl-options text-muted small"><i class="fa fa-info-circle me-1" aria-hidden="true"></i>Non compatible avec le traitement par lot</div>
                     </div>
                 {% else %}
                     <div class="tl-unite">
-                        <div class="custom-control custom-checkbox">
-                            <input type="checkbox" class="custom-control-input tl-check-unite" name="unite_{{ unite.pk }}" id="tl_unite_{{ unite.pk }}" value="0" data-nom="{{ unite.nom }}">
-                            <label class="custom-control-label" for="tl_unite_{{ unite.pk }}">{{ unite.nom }} <span class="badge badge-light tl-type">{{ unite.get_type_display }}</span></label>
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input tl-check-unite" name="unite_{{ unite.pk }}" id="tl_unite_{{ unite.pk }}" value="0" data-nom="{{ unite.nom }}">
+                            <label class="form-check-label" for="tl_unite_{{ unite.pk }}">{{ unite.nom }} <span class="badge text-bg-light tl-type">{{ unite.get_type_display }}</span></label>
                         </div>
                         {% if unite.type == "Horaire" %}
                             <div class="tl-options tl-options-saisie">
                                 <div class="input-group input-group-sm">
-                                    <div class="input-group-prepend"><label class="input-group-text mb-0" for="tl_unite_{{ unite.pk }}_debut">De</label></div>
+                                    <label class="input-group-text mb-0" for="tl_unite_{{ unite.pk }}_debut">De</label>
                                     <input name="unite_{{ unite.pk }}_debut" id="tl_unite_{{ unite.pk }}_debut" type="time" value="{{ unite.heure_debut|time:'H:i' }}" class="form-control"/>
                                 </div>
                                 <div class="input-group input-group-sm">
-                                    <div class="input-group-prepend"><label class="input-group-text mb-0" for="tl_unite_{{ unite.pk }}_fin">à</label></div>
+                                    <label class="input-group-text mb-0" for="tl_unite_{{ unite.pk }}_fin">à</label>
                                     <input name="unite_{{ unite.pk }}_fin" id="tl_unite_{{ unite.pk }}_fin" type="time" value="{{ unite.heure_fin|time:'H:i' }}" class="form-control"/>
                                 </div>
                             </div>
                         {% elif unite.type == "Quantite" %}
                             <div class="tl-options tl-options-saisie">
                                 <div class="input-group input-group-sm">
-                                    <div class="input-group-prepend"><label class="input-group-text mb-0" for="tl_unite_{{ unite.pk }}_quantite">Quantité</label></div>
+                                    <label class="input-group-text mb-0" for="tl_unite_{{ unite.pk }}_quantite">Quantité</label>
                                     <input name="unite_{{ unite.pk }}_quantite" id="tl_unite_{{ unite.pk }}_quantite" type="number" class="form-control" min="1" value="1">
                                 </div>
                             </div>
@@ -308,7 +308,7 @@
             $tl.toggleClass("tl-mode-suppr", suppression);
             $tl.find(".tl-action.ajout").toggleClass("active", !suppression);
             $tl.find(".tl-action.suppr").toggleClass("active", suppression);
-            $bouton.find("i").first().attr("class", "fa mr-1 " + (suppression ? "fa-trash-o" : "fa-check"));
+            $bouton.find("i").first().attr("class", "fa me-1 " + (suppression ? "fa-trash-o" : "fa-check"));
             $bouton.find("span").first().text(suppression ? "Supprimer les consommations" : "Ajouter les consommations");
 
             // Unités
@@ -356,7 +356,7 @@
             if (DATE_MIN) {
                 var debut = moment(date_debut, "DD/MM/YYYY"), fin = moment(date_fin, "DD/MM/YYYY");
                 if (debut.isBefore(DATE_MIN, "day") || fin.isAfter(DATE_MAX, "day")) {
-                    html += "<br><small><i class='fa fa-exclamation-triangle mr-1' aria-hidden='true'></i>Seules les dates affichées dans la grille (du " + DATE_MIN.format("DD/MM/YYYY") + " au " + DATE_MAX.format("DD/MM/YYYY") + ") seront traitées.</small>";
+                    html += "<br><small><i class='fa fa-exclamation-triangle me-1' aria-hidden='true'></i>Seules les dates affichées dans la grille (du " + DATE_MIN.format("DD/MM/YYYY") + " au " + DATE_MAX.format("DD/MM/YYYY") + ") seront traitées.</small>";
                 }
             }
             $resume.addClass(suppression ? "suppr" : "ajout");

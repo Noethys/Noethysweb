@@ -178,7 +178,7 @@
                     {# Photo #}
                     <div class="photo">
                         {% if collaborateur.photo %}
-                            <a class="photo-zoomable" href="#modal_photo_fiche" data-toggle="modal" title="Agrandir la photo" aria-label="Agrandir la photo" style="border-radius: 8px;">
+                            <a class="photo-zoomable" href="#modal_photo_fiche" data-bs-toggle="modal" title="Agrandir la photo" aria-label="Agrandir la photo" style="border-radius: 8px;">
                                 <img src="{{ collaborateur.Get_photo }}" alt="Photo de {{ collaborateur.prenom|default:'' }} {{ collaborateur.nom }}">
                                 <span class="loupe-overlay" aria-hidden="true" style="font-size: 28px;"><i class="fa fa-search-plus"></i></span>
                             </a>
@@ -195,9 +195,9 @@
                         <div>
                             <div class="nom-collab">
                                 <h2>{{ collaborateur.nom }} {{ collaborateur.prenom|default:"" }}</h2>
-                                {% if situation_contrat.etat == "EN_COURS" %}<span class="badge badge-success">En poste</span>
-                                {% elif situation_contrat.etat == "A_VENIR" %}<span class="badge badge-info">Contrat à venir</span>
-                                {% elif situation_contrat.etat == "TERMINE" %}<span class="badge badge-secondary">Aucun contrat en cours</span>{% endif %}
+                                {% if situation_contrat.etat == "EN_COURS" %}<span class="badge text-bg-success">En poste</span>
+                                {% elif situation_contrat.etat == "A_VENIR" %}<span class="badge text-bg-info">Contrat à venir</span>
+                                {% elif situation_contrat.etat == "TERMINE" %}<span class="badge text-bg-secondary">Aucun contrat en cours</span>{% endif %}
                             </div>
                             <div class="sous-titre">
                                 {% if contrat %}{{ contrat.type_poste.nom }}{% if contrat.type_contrat %} · {{ contrat.type_contrat.nom }}{% endif %}{% else %}Aucun contrat saisi{% endif %}
@@ -305,7 +305,7 @@
                                 {% for absence in absences %}
                                     <li><span class="pastille" style="background: {{ absence.couleur }}"></span>
                                         <span class="nom">{% if absence.debut == absence.fin %}Le {{ absence.debut|date:"D j F" }}{% else %}Du {{ absence.debut|date:"D j F" }} au {{ absence.fin|date:"D j F" }}{% endif %} · {{ absence.nom }}</span>
-                                        {% if absence.attente %}<span class="badge badge-warning">En attente</span>{% endif %}</li>
+                                        {% if absence.attente %}<span class="badge text-bg-warning">En attente</span>{% endif %}</li>
                                 {% endfor %}
                             </ul>
                         </div>

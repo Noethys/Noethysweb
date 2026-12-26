@@ -16,8 +16,8 @@
                     </h2>
                     <div class="pl-acc-corps" id="pi_acc_corps_collab" role="region" aria-labelledby="pi_acc_tete_collab">
                         <div class="pi-collab">
-                            <label for="pi_collab_select" class="sr-only">Collaborateur affiché</label>
-                            <select id="pi_collab_select" class="form-control form-control-sm" style="width: 100%;">
+                            <label for="pi_collab_select" class="visually-hidden">Collaborateur affiché</label>
+                            <select id="pi_collab_select" class="form-select form-select-sm" style="width: 100%;">
                                 {% for c in pi_collaborateurs %}<option value="{{ c.id }}"{% if c.id == pi_collaborateur.pk %} selected{% endif %}>{{ c.nom }}</option>{% endfor %}
                             </select>
                         </div>
@@ -206,13 +206,13 @@
                     <h5 class="modal-title" id="pi_modal_periode_titre">Saisir des évènements</h5>
                     <p class="pl-evt-soustitre" id="pi_per_intro"></p>
                 </div>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Fermer la fenêtre"><span aria-hidden="true">&times;</span></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer la fenêtre"></button>
             </div>
             <div class="modal-body pl-evt-corps">
-                <div class="form-row">
-                    <div class="form-group col-md-6"><label for="pi_per_collab"><i class="fa fa-user" aria-hidden="true"></i>Collaborateur</label><select id="pi_per_collab" class="form-control" disabled></select></div>
-                    <div class="form-group col-md-6"><label for="pi_per_cat"><i class="fa fa-tag" aria-hidden="true"></i>Catégorie</label><select id="pi_per_cat" class="form-control"></select></div>
-                    <div class="form-group col-12"><label for="pi_per_aff"><i class="fa fa-map-marker" aria-hidden="true"></i>Affectation</label><select id="pi_per_aff" class="form-control"></select></div>
+                <div class="row gx-2">
+                    <div class="form-group col-md-6"><label for="pi_per_collab"><i class="fa fa-user" aria-hidden="true"></i>Collaborateur</label><select id="pi_per_collab" class="form-select" disabled></select></div>
+                    <div class="form-group col-md-6"><label for="pi_per_cat"><i class="fa fa-tag" aria-hidden="true"></i>Catégorie</label><select id="pi_per_cat" class="form-select"></select></div>
+                    <div class="form-group col-12"><label for="pi_per_aff"><i class="fa fa-map-marker" aria-hidden="true"></i>Affectation</label><select id="pi_per_aff" class="form-select"></select></div>
                 </div>
 
                 <fieldset class="form-group">
@@ -225,7 +225,7 @@
                     </div>
                     <div class="pi-per-actions">
                         <button type="button" class="btn btn-link btn-sm pi-per-ajouter" id="pi_per_ajouter"><i class="fa fa-plus margin-r-5" aria-hidden="true"></i>Ajouter une plage</button>
-                        <span class="pi-per-modeles"><span class="pi-per-ou">ou appliquer :</span><span class="sr-only">Modèles de plages :</span>
+                        <span class="pi-per-modeles"><span class="pi-per-ou">ou appliquer :</span><span class="visually-hidden">Modèles de plages :</span>
                             <button type="button" class="pi-per-modele" data-modele="journee">Journée</button>,
                             <button type="button" class="pi-per-modele" data-modele="journee_coupee">Journée avec pause</button>,
                             <button type="button" class="pi-per-modele" data-modele="matin">Matin</button>,
@@ -235,7 +235,7 @@
                 </fieldset>
 
                 <div class="form-group">
-                    <div class="custom-control custom-checkbox"><input type="checkbox" class="custom-control-input" id="pi_per_non_ouvres"><label class="custom-control-label" for="pi_per_non_ouvres">Ignorer les week-ends et les jours fériés</label></div>
+                    <div class="form-check"><input type="checkbox" class="form-check-input" id="pi_per_non_ouvres"><label class="form-check-label" for="pi_per_non_ouvres">Ignorer les week-ends et les jours fériés</label></div>
                 </div>
 
                 <div class="form-group">
@@ -248,8 +248,8 @@
                     <div>
                         <p class="pi-per-conflit-titre"><strong id="pi_per_conflit_titre"></strong> <span id="pi_per_conflit_jours"></span></p>
                         <div class="pi-per-conflit-choix">
-                            <div class="custom-control custom-radio"><input type="radio" class="custom-control-input" name="pi_per_conflit" value="ignorer" id="pi_per_conflit_ignorer"><label class="custom-control-label" for="pi_per_conflit_ignorer">Les conserver <span class="pi-per-conflit-detail">(plages en chevauchement ignorées)</span></label></div>
-                            <div class="custom-control custom-radio"><input type="radio" class="custom-control-input" name="pi_per_conflit" value="remplacer" id="pi_per_conflit_remplacer"><label class="custom-control-label" for="pi_per_conflit_remplacer">Les remplacer</label></div>
+                            <div class="form-check"><input type="radio" class="form-check-input" name="pi_per_conflit" value="ignorer" id="pi_per_conflit_ignorer"><label class="form-check-label" for="pi_per_conflit_ignorer">Les conserver <span class="pi-per-conflit-detail">(plages en chevauchement ignorées)</span></label></div>
+                            <div class="form-check"><input type="radio" class="form-check-input" name="pi_per_conflit" value="remplacer" id="pi_per_conflit_remplacer"><label class="form-check-label" for="pi_per_conflit_remplacer">Les remplacer</label></div>
                         </div>
                     </div>
                 </fieldset>
@@ -257,9 +257,9 @@
                 <div class="pl-alerte pi-per-apercu" id="pi_per_apercu" aria-live="polite"></div>
             </div>
             <div class="modal-footer">
-                <div class="custom-control custom-checkbox mr-auto"><input type="checkbox" class="custom-control-input" id="pi_per_memoriser"><label class="custom-control-label" for="pi_per_memoriser">Mémoriser ces plages par défaut</label></div>
+                <div class="form-check me-auto"><input type="checkbox" class="form-check-input" id="pi_per_memoriser"><label class="form-check-label" for="pi_per_memoriser">Mémoriser ces plages par défaut</label></div>
                 <button type="button" class="btn btn-primary" id="pi_per_valider"><i class="fa fa-check margin-r-5" aria-hidden="true"></i><span id="pi_per_valider_texte">Créer les évènements</span></button>
-                <button type="button" class="btn btn-danger" data-dismiss="modal"><i class="fa fa-times margin-r-5" aria-hidden="true"></i>Annuler</button>
+                <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class="fa fa-times margin-r-5" aria-hidden="true"></i>Annuler</button>
             </div>
         </div>
     </div>
@@ -270,24 +270,24 @@
         <div class="modal-content">
             <div class="modal-header bg-lightblue">
                 <h5 class="modal-title" id="pi_modal_lot_titre"><strong>Modifier par lot</strong></h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Fermer la fenêtre"><span aria-hidden="true">&times;</span></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer la fenêtre"></button>
             </div>
             <div class="modal-body">
                 <p id="pi_lot_intro"></p>
-                <div class="form-group"><label for="pi_lot_cat">Catégorie</label><select id="pi_lot_cat" class="form-control"></select></div>
-                <div class="form-group"><label for="pi_lot_aff">Affectation</label><select id="pi_lot_aff" class="form-control"></select></div>
+                <div class="form-group"><label for="pi_lot_cat">Catégorie</label><select id="pi_lot_cat" class="form-select"></select></div>
+                <div class="form-group"><label for="pi_lot_aff">Affectation</label><select id="pi_lot_aff" class="form-select"></select></div>
                 <div class="form-group">
-                    <div class="custom-control custom-checkbox"><input type="checkbox" class="custom-control-input" id="pi_lot_titre_coche"><label class="custom-control-label" for="pi_lot_titre_coche">Remplacer le titre par :</label></div>
-                    <label for="pi_lot_titre" class="sr-only">Nouveau titre</label><input type="text" id="pi_lot_titre" class="form-control mt-1" maxlength="200" disabled>
+                    <div class="form-check"><input type="checkbox" class="form-check-input" id="pi_lot_titre_coche"><label class="form-check-label" for="pi_lot_titre_coche">Remplacer le titre par :</label></div>
+                    <label for="pi_lot_titre" class="visually-hidden">Nouveau titre</label><input type="text" id="pi_lot_titre" class="form-control mt-1" maxlength="200" disabled>
                 </div>
-                <div class="form-row">
+                <div class="row gx-2">
                     <div class="form-group col-6"><label for="pi_lot_decalage">Décaler de (minutes)</label><input type="number" id="pi_lot_decalage" class="form-control" step="5" value="0"></div>
                     <div class="form-group col-6"><label for="pi_lot_duree">Modifier la durée de (minutes)</label><input type="number" id="pi_lot_duree" class="form-control" step="5" value="0"></div>
                 </div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-primary" id="pi_lot_valider"><i class="fa fa-check margin-r-5"></i>Appliquer</button>
-                <button type="button" class="btn btn-danger" data-dismiss="modal"><i class="fa fa-times margin-r-5"></i>Annuler</button>
+                <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class="fa fa-times margin-r-5"></i>Annuler</button>
             </div>
         </div>
     </div>
@@ -301,7 +301,7 @@
                     <h5 class="modal-title" id="pi_modal_modele_titre">Appliquer un modèle de planning</h5>
                     <p class="pl-evt-soustitre" id="pi_mod_intro"></p>
                 </div>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Fermer la fenêtre"><span aria-hidden="true">&times;</span></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer la fenêtre"></button>
             </div>
             <div class="modal-body pl-evt-corps">
                 <div class="form-group" role="group" aria-labelledby="pi_mod_titre_modeles">
@@ -318,9 +318,9 @@
                     <div>
                         <p class="pi-per-conflit-titre"><strong id="pi_mod_conflit_titre"></strong> <span id="pi_mod_conflit_jours"></span></p>
                         <div class="pi-per-conflit-choix">
-                            <div class="custom-control custom-radio"><input type="radio" class="custom-control-input" name="pi_mod_conflit" value="ignorer" id="pi_mod_conflit_ignorer"><label class="custom-control-label" for="pi_mod_conflit_ignorer">Les conserver <span class="pi-per-conflit-detail">(rien n'est écrasé)</span></label></div>
-                            <div class="custom-control custom-radio"><input type="radio" class="custom-control-input" name="pi_mod_conflit" value="remplacer" id="pi_mod_conflit_remplacer"><label class="custom-control-label" for="pi_mod_conflit_remplacer">Remplacer ceux en conflit</label></div>
-                            <div class="custom-control custom-radio"><input type="radio" class="custom-control-input" name="pi_mod_conflit" value="effacer" id="pi_mod_conflit_effacer"><label class="custom-control-label" for="pi_mod_conflit_effacer">Tout effacer avant</label></div>
+                            <div class="form-check"><input type="radio" class="form-check-input" name="pi_mod_conflit" value="ignorer" id="pi_mod_conflit_ignorer"><label class="form-check-label" for="pi_mod_conflit_ignorer">Les conserver <span class="pi-per-conflit-detail">(rien n'est écrasé)</span></label></div>
+                            <div class="form-check"><input type="radio" class="form-check-input" name="pi_mod_conflit" value="remplacer" id="pi_mod_conflit_remplacer"><label class="form-check-label" for="pi_mod_conflit_remplacer">Remplacer ceux en conflit</label></div>
+                            <div class="form-check"><input type="radio" class="form-check-input" name="pi_mod_conflit" value="effacer" id="pi_mod_conflit_effacer"><label class="form-check-label" for="pi_mod_conflit_effacer">Tout effacer avant</label></div>
                         </div>
                     </div>
                 </fieldset>
@@ -329,7 +329,7 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-primary" id="pi_mod_valider"><i class="fa fa-check margin-r-5" aria-hidden="true"></i><span id="pi_mod_valider_texte">Appliquer</span></button>
-                <button type="button" class="btn btn-danger" data-dismiss="modal"><i class="fa fa-times margin-r-5" aria-hidden="true"></i>Annuler</button>
+                <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class="fa fa-times margin-r-5" aria-hidden="true"></i>Annuler</button>
             </div>
         </div>
     </div>
@@ -340,7 +340,7 @@
         <div class="modal-content">
             <div class="modal-header bg-lightblue">
                 <h5 class="modal-title"><strong id="pi_modal_ajust_titre">Ajustement</strong></h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Fermer la fenêtre"><span aria-hidden="true">&times;</span></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer la fenêtre"></button>
             </div>
             <div class="modal-body">
                 <input type="hidden" id="pi_aju_id">
@@ -352,7 +352,7 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-primary" id="pi_aju_valider"><i class="fa fa-check margin-r-5"></i>Enregistrer</button>
-                <button type="button" class="btn btn-danger" data-dismiss="modal"><i class="fa fa-times margin-r-5"></i>Annuler</button>
+                <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class="fa fa-times margin-r-5"></i>Annuler</button>
             </div>
         </div>
     </div>
@@ -363,13 +363,13 @@
         <div class="modal-content">
             <div class="modal-header bg-lightblue">
                 <h5 class="modal-title" id="pi_modal_recup_titre"><strong>Convertir le crédit d'heures en récupération</strong></h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Fermer la fenêtre"><span aria-hidden="true">&times;</span></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer la fenêtre"></button>
             </div>
             <div class="modal-body">
                 <p class="pl-muted pl-petit">Les heures converties sont retirées du solde d'heures (sous forme d'un ajustement de l'objectif) et ajoutées au compteur de congés choisi. Le collaborateur pourra ensuite les poser comme une absence.</p>
                 <div class="pi-recup-credit" id="pi_rec_credit" aria-live="polite"></div>
-                <div class="form-row">
-                    <div class="form-group col-md-7"><label for="pi_rec_type">Compteur de destination</label><select id="pi_rec_type" class="form-control"></select></div>
+                <div class="row gx-2">
+                    <div class="form-group col-md-7"><label for="pi_rec_type">Compteur de destination</label><select id="pi_rec_type" class="form-select"></select></div>
                     <div class="form-group col-md-5"><label for="pi_rec_valeur">Heures à convertir</label><input type="text" id="pi_rec_valeur" class="form-control" inputmode="decimal" aria-describedby="pi_rec_aide">
                         <small class="form-text text-muted" id="pi_rec_aide">Décimales : 1,5 = 1h30</small></div>
                 </div>
@@ -378,7 +378,7 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-primary" id="pi_rec_valider"><i class="fa fa-exchange margin-r-5"></i>Convertir</button>
-                <button type="button" class="btn btn-danger" data-dismiss="modal"><i class="fa fa-times margin-r-5"></i>Annuler</button>
+                <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class="fa fa-times margin-r-5"></i>Annuler</button>
             </div>
         </div>
     </div>
@@ -389,10 +389,10 @@
         <div class="modal-content">
             <div class="modal-header bg-lightblue">
                 <h5 class="modal-title" id="pi_modal_objectif_titre"><strong>Objectif et ajustements</strong></h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Fermer la fenêtre"><span aria-hidden="true">&times;</span></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer la fenêtre"></button>
             </div>
             <div class="modal-body" id="pi_modal_objectif_corps"></div>
-            <div class="modal-footer"><button type="button" class="btn btn-default" data-dismiss="modal">Fermer</button></div>
+            <div class="modal-footer"><button type="button" class="btn btn-default" data-bs-dismiss="modal">Fermer</button></div>
         </div>
     </div>
 </div>
@@ -402,17 +402,17 @@
         <div class="modal-content">
             <div class="modal-header bg-lightblue">
                 <h5 class="modal-title" id="pi_modal_parametres_titre"><strong>Paramètres des objectifs</strong></h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Fermer la fenêtre"><span aria-hidden="true">&times;</span></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer la fenêtre"></button>
             </div>
             <div class="modal-body">
                 <p class="pl-muted">Valeurs par défaut pour tous les collaborateurs. Elles peuvent être remplacées contrat par contrat (champ « Volume de référence » et « Période de référence » du contrat).</p>
                 <div class="form-group"><label for="pi_par_volume">Volume annuel d'un temps plein (mode annualisé)</label><input type="text" id="pi_par_volume" class="form-control" inputmode="decimal"><small class="form-text text-muted">En heures, en général 1607.</small></div>
                 <div class="form-group"><label for="pi_par_temps_plein">Durée hebdomadaire d'un temps plein</label><input type="text" id="pi_par_temps_plein" class="form-control" inputmode="decimal"><small class="form-text text-muted">Sert à calculer la quotité : volume hebdomadaire du contrat ÷ cette durée.</small></div>
                 <div class="form-group"><label for="pi_par_forfait">Nombre de jours d'un forfait jours</label><input type="text" id="pi_par_forfait" class="form-control" inputmode="decimal"><small class="form-text text-muted">En général 218.</small></div>
-                <div class="form-row">
-                    <div class="form-group col-md-6"><label for="pi_par_periode">Période de référence par défaut</label><select id="pi_par_periode" class="form-control"><option value="CIVILE">Année civile</option><option value="SCOLAIRE">Année scolaire</option></select></div>
+                <div class="row gx-2">
+                    <div class="form-group col-md-6"><label for="pi_par_periode">Période de référence par défaut</label><select id="pi_par_periode" class="form-select"><option value="CIVILE">Année civile</option><option value="SCOLAIRE">Année scolaire</option></select></div>
                     <div class="form-group col-md-6"><label for="pi_par_mois">Début de l'année scolaire</label>
-                        <select id="pi_par_mois" class="form-control">
+                        <select id="pi_par_mois" class="form-select">
                             <option value="1">Janvier</option><option value="2">Février</option><option value="3">Mars</option><option value="4">Avril</option><option value="5">Mai</option><option value="6">Juin</option>
                             <option value="7">Juillet</option><option value="8">Août</option><option value="9">Septembre</option><option value="10">Octobre</option><option value="11">Novembre</option><option value="12">Décembre</option>
                         </select></div>
@@ -420,7 +420,7 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-primary" id="pi_par_valider"><i class="fa fa-check margin-r-5"></i>Enregistrer</button>
-                <button type="button" class="btn btn-danger" data-dismiss="modal"><i class="fa fa-times margin-r-5"></i>Annuler</button>
+                <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class="fa fa-times margin-r-5"></i>Annuler</button>
             </div>
         </div>
     </div>
@@ -431,7 +431,7 @@
         <div class="modal-content">
             <div class="modal-header bg-lightblue">
                 <h5 class="modal-title"><strong id="pi_diff_titre">Imprimer</strong></h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Fermer la fenêtre"><span aria-hidden="true">&times;</span></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer la fenêtre"></button>
             </div>
             <div class="modal-body">
                 <div id="pi_diff_types_bloc">
@@ -463,13 +463,13 @@
                     <div>
                         <div id="pi_diff_options">
                             <div class="pl-label">Options</div>
-                            <div class="custom-control custom-checkbox" data-option="affs"><input type="checkbox" class="custom-control-input" id="pi_diff_affs" checked><label class="custom-control-label" for="pi_diff_affs">Afficher les affectations</label></div>
-                            <div class="custom-control custom-checkbox" data-option="realise"><input type="checkbox" class="custom-control-input" id="pi_diff_realise"><label class="custom-control-label" for="pi_diff_realise">Afficher les heures réalisées</label></div>
-                            <div class="custom-control custom-checkbox" data-option="notes"><input type="checkbox" class="custom-control-input" id="pi_diff_notes" checked><label class="custom-control-label" for="pi_diff_notes">Afficher les notes du jour</label></div>
+                            <div class="form-check" data-option="affs"><input type="checkbox" class="form-check-input" id="pi_diff_affs" checked><label class="form-check-label" for="pi_diff_affs">Afficher les affectations</label></div>
+                            <div class="form-check" data-option="realise"><input type="checkbox" class="form-check-input" id="pi_diff_realise"><label class="form-check-label" for="pi_diff_realise">Afficher les heures réalisées</label></div>
+                            <div class="form-check" data-option="notes"><input type="checkbox" class="form-check-input" id="pi_diff_notes" checked><label class="form-check-label" for="pi_diff_notes">Afficher les notes du jour</label></div>
                             <div class="pl-diff-pieces" data-option="pieces">
-                                <div class="custom-control custom-checkbox"><input type="checkbox" class="custom-control-input" id="pi_diff_pieces"><label class="custom-control-label" for="pi_diff_pieces">Insérer les pièces manquantes du dossier</label></div>
+                                <div class="form-check"><input type="checkbox" class="form-check-input" id="pi_diff_pieces"><label class="form-check-label" for="pi_diff_pieces">Insérer les pièces manquantes du dossier</label></div>
                                 <div class="pl-diff-pieces-detail">
-                                    <div class="custom-control custom-checkbox"><input type="checkbox" class="custom-control-input" id="pi_diff_pieces_expir"><label class="custom-control-label" for="pi_diff_pieces_expir">Inclure celles qui expirent dans les</label></div>
+                                    <div class="form-check"><input type="checkbox" class="form-check-input" id="pi_diff_pieces_expir"><label class="form-check-label" for="pi_diff_pieces_expir">Inclure celles qui expirent dans les</label></div>
                                     <select id="pi_diff_pieces_delai" class="pl-select" aria-label="Délai d'expiration des pièces"><option value="30">30 jours</option><option value="60">60 jours</option><option value="90">90 jours</option></select>
                                 </div>
                                 <p class="pl-muted pl-petit mb-0" id="pi_diff_pieces_aide"></p>
@@ -487,7 +487,7 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-primary" id="pi_diff_valider"><i class="fa fa-check margin-r-5"></i>Valider</button>
-                <button type="button" class="btn btn-danger" data-dismiss="modal"><i class="fa fa-times margin-r-5"></i>Annuler</button>
+                <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class="fa fa-times margin-r-5"></i>Annuler</button>
             </div>
         </div>
     </div>

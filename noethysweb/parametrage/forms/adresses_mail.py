@@ -68,7 +68,7 @@ class Formulaire(FormulaireBase, ModelForm):
         # Affichage
         self.helper.layout = Layout(
             Commandes(annuler_url="{% url 'adresses_mail_liste' %}", autres_commandes=[
-                HTML("""<a type='button' class='btn btn-default' data-toggle="modal" data-target="#modal_envoi_mail_test"><i class="fa fa-send-o margin-r-5"></i> Envoyer un Email de test</a> """),
+                HTML("""<a type='button' class='btn btn-default' data-bs-toggle="modal" data-bs-target="#modal_envoi_mail_test"><i class="fa fa-send-o margin-r-5"></i> Envoyer un Email de test</a> """),
             ]),
             Fieldset('Généralités',
                 Field('moteur'),
@@ -342,7 +342,7 @@ $(document).ready(function() {
             <div class="buttonHolder">
                 <div class="modal-footer" style="padding-bottom:0px;padding-right:0px;padding-left:0px;">
                     <button type="button" class="btn btn-primary" id="valider_envoi_mail_test"/>Envoyer</button>
-                    <button type="button" class="btn btn-default" data-dismiss="modal">Fermer</button>
+                    <button type="button" class="btn btn-default" data-bs-dismiss="modal">Fermer</button>
                 </div>
             </div>
         </form>

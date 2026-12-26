@@ -7,7 +7,7 @@
     <style>
         /* Catégories : deux colonnes */
         .statistiques_categories > div {columns: 2; column-gap: 12px}
-        .statistiques_categories .form-check {break-inside: avoid; padding-top: 2px; padding-bottom: 2px}
+        .statistiques_categories .nw-natif.form-check {break-inside: avoid; padding-top: 2px; padding-bottom: 2px}
         .statistiques_categories input[type=checkbox] {accent-color: var(--couleur-principale, #3c8dbc)}
         .statistiques_suivi.vertical li:last-child {border-bottom: 0}
 
@@ -78,11 +78,11 @@
                 <div class="card-header with-border">
                     <h3 class="card-title"><i class="fa fa-gear margin-r-5"></i> Paramètres</h3>
                     <div class="card-tools">
-                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Réduire"><i class="fa fa-minus"></i></button>
+                        <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse" title="Réduire"><i data-lte-icon="expand" class="fa fa-plus"></i><i data-lte-icon="collapse" class="fa fa-minus"></i></button>
                     </div>
                 </div>
                 <div class="card-body">
-                    <button type="submit" form="form_statistiques_prestations" class="btn btn-primary btn-block" title="Actualiser les résultats"><i class="fa fa-refresh margin-r-5"></i> Actualiser</button>
+                    <button type="submit" form="form_statistiques_prestations" class="btn btn-primary d-block w-100" title="Actualiser les résultats"><i class="fa fa-refresh margin-r-5"></i> Actualiser</button>
                     {% if data.nbre_prestations %}
                         <div class="d-flex mt-2" style="gap: 6px;">
                             <button type="button" class="btn btn-default btn-sm flex-fill" id="bouton_excel" title="Exporter les statistiques au format Excel"><i class="fa fa-file-excel-o margin-r-5"></i> Excel</button>
@@ -193,7 +193,7 @@
                         <div class="card">
                             <div class="card-header">
                                 <h3 class="card-title">Familles facturées par quotient familial</h3>
-                                {% if data.qf_moyen %}<div class="card-tools"><span class="badge badge-light">QF moyen : {{ data.qf_moyen }}</span></div>{% endif %}
+                                {% if data.qf_moyen %}<div class="card-tools"><span class="badge text-bg-light">QF moyen : {{ data.qf_moyen }}</span></div>{% endif %}
                             </div>
                             <div class="card-body">
                                 <div class="statistiques_graphe"><canvas id="graphique_quotients" role="img" aria-label="Familles facturées par quotient familial"></canvas></div>
@@ -205,7 +205,7 @@
                         <div class="card">
                             <div class="card-header">
                                 <h3 class="card-title">Montant facturé par famille</h3>
-                                {% if data.mediane_famille %}<div class="card-tools"><span class="badge badge-light">Médiane : {{ data.mediane_famille }}</span></div>{% endif %}
+                                {% if data.mediane_famille %}<div class="card-tools"><span class="badge text-bg-light">Médiane : {{ data.mediane_famille }}</span></div>{% endif %}
                             </div>
                             <div class="card-body"><div class="statistiques_graphe"><canvas id="graphique_familles" role="img" aria-label="Nombre de familles par tranche de montant facturé"></canvas></div></div>
                         </div>

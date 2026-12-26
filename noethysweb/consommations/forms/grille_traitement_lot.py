@@ -57,12 +57,12 @@ class Formulaire(FormulaireBase, forms.Form):
                 Field('action_type', id="traitement_lot_action", wrapper_class="col-md-4"),
                 Field('date_debut', id="traitement_lot_debut", wrapper_class="col-md-4"),
                 Field('date_fin', id="traitement_lot_fin", wrapper_class="col-md-4"),
-                css_class="form-row",
+                css_class="row gx-2",
             ),
             Div(
                 InlineCheckboxes("jours_scolaires", id="traitement_lot_scolaires", wrapper_class="col-md-6"),
                 InlineCheckboxes("jours_vacances", id="traitement_lot_vacances", wrapper_class="col-md-6"),
-                css_class="form-row",
+                css_class="row gx-2",
             ),
             Field("frequence_type", id="traitement_lot_frequence"),
             Field("inclure_feries", id="traitement_lot_feries"),
@@ -77,7 +77,7 @@ class Formulaire(FormulaireBase, forms.Form):
                 ButtonHolder(
                     Div(
                         Submit('submit', 'Valider', css_class='btn-primary'),
-                        HTML("""<button type="button" class="btn btn-danger" data-dismiss="modal"><i class='fa fa-ban margin-r-5'></i>Annuler</button>"""),
+                        HTML("""<button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class='fa fa-ban margin-r-5'></i>Annuler</button>"""),
                         css_class="modal-footer", style="padding-bottom:0px;padding-right:0px;"),
                 ),
             )
@@ -121,9 +121,7 @@ EXTRA_HTML = """
                         {% if unite.type == "Quantite" %}
                             
                             <div class="input-group input-group-sm">
-                                <div class="input-group-prepend">
                                     <span class="input-group-text">Quantité</span>
-                                </div>
                                 <input name="unite_{{ unite.pk }}_quantite" type="number" class="numberinput form-control" min="1" value="1" style="width: 100px;">
                             </div>
 
@@ -132,16 +130,12 @@ EXTRA_HTML = """
                         {% if unite.type == "Horaire" %}
                         
                             <div class="input-group input-group-sm">
-                                <div class="input-group-prepend">
                                     <span class="input-group-text">Début</span>
-                                </div>
                                 <input name="unite_{{ unite.pk }}_debut" type="time" value="{{ unite.heure_debut }}" class="form-control"/>
                             </div>
                             
-                            <div class="input-group input-group-sm ml-2">
-                                <div class="input-group-prepend">
+                            <div class="input-group input-group-sm ms-2">
                                     <span class="input-group-text">Fin</span>
-                                </div>
                                 <input name="unite_{{ unite.pk }}_fin" type="time" value="{{ unite.heure_fin }}" class="form-control"/>
                             </div>
 

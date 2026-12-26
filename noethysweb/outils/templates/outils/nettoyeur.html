@@ -15,7 +15,7 @@
             text-align: left;
             margin-bottom: 8px;
         }
-        .nettoyeur-categorie .card-header {
+        .card.nettoyeur-categorie:not(.card-outline) > .card-header {
             background-color: rgba(0, 0, 0, .03);
         }
         .nettoyeur-operation {
@@ -124,7 +124,7 @@
                 <div class="card-body" id="parametres_nettoyeur">
                     <div class="form-group">
                         <label for="delai_global">Délai de conservation</label>
-                        <select id="delai_global" class="form-control">
+                        <select id="delai_global" class="form-select">
                             <option value="" selected>Pour toutes les opérations...</option>
                             {% for mois, label in choix_delais %}
                                 <option value="{{ mois }}">{{ label }}</option>
@@ -143,22 +143,22 @@
                     <fieldset class="form-group">
                         <legend>Catégories</legend>
                         {% for categorie in categories %}
-                            <div class="custom-control custom-checkbox">
-                                <input type="checkbox" class="custom-control-input filtre-categorie" id="filtre_{{ categorie.code }}" value="{{ categorie.code }}" checked>
-                                <label class="custom-control-label font-weight-normal" for="filtre_{{ categorie.code }}">{{ categorie.label }}</label>
+                            <div class="form-check">
+                                <input type="checkbox" class="form-check-input filtre-categorie" id="filtre_{{ categorie.code }}" value="{{ categorie.code }}" checked>
+                                <label class="form-check-label fw-normal" for="filtre_{{ categorie.code }}">{{ categorie.label }}</label>
                             </div>
                         {% endfor %}
                     </fieldset>
 
                     <fieldset class="form-group">
                         <legend>Affichage</legend>
-                        <div class="custom-control custom-checkbox">
-                            <input type="checkbox" class="custom-control-input" id="option_suggestions" checked>
-                            <label class="custom-control-label font-weight-normal" for="option_suggestions">Suggestions en premier</label>
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="option_suggestions" checked>
+                            <label class="form-check-label fw-normal" for="option_suggestions">Suggestions en premier</label>
                         </div>
-                        <div class="custom-control custom-checkbox">
-                            <input type="checkbox" class="custom-control-input" id="option_masquer_vides">
-                            <label class="custom-control-label font-weight-normal" for="option_masquer_vides">Masquer les opérations sans élément</label>
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="option_masquer_vides">
+                            <label class="form-check-label fw-normal" for="option_masquer_vides">Masquer les opérations sans élément</label>
                         </div>
                     </fieldset>
 
@@ -198,7 +198,7 @@
                     <i class="fa fa-search margin-r-5" aria-hidden="true"></i> Analyser
                 </button>
                 <button type="button" id="bouton_nettoyer" class="btn btn-danger" onclick="ouvrir_confirmation()">
-                    <i class="fa fa-trash margin-r-5" aria-hidden="true"></i> Nettoyer la sélection <span id="nbre_selection" class="badge badge-light">0</span>
+                    <i class="fa fa-trash margin-r-5" aria-hidden="true"></i> Nettoyer la sélection <span id="nbre_selection" class="badge text-bg-light">0</span>
                 </button>
                 <a href="{% url 'nettoyeur_registre' %}" class="btn btn-default">
                     <i class="fa fa-book margin-r-5" aria-hidden="true"></i> Registre des nettoyages
@@ -224,18 +224,18 @@
                                 <div class="nettoyeur-corps">
                                     <label class="nettoyeur-titre mb-0" for="coche_{{ operation.code }}">
                                         <i class="fa {{ operation.icone }} margin-r-5 text-muted" aria-hidden="true"></i>{{ operation.titre }}
-                                        <span class="badge badge-warning badge-suggestion" style="display: none;">Conseillé</span>
+                                        <span class="badge text-bg-warning badge-suggestion" style="display: none;">Conseillé</span>
                                         {% if operation.irreversible %}
-                                            <span class="badge badge-light border">Irréversible</span>
+                                            <span class="badge text-bg-light border">Irréversible</span>
                                         {% else %}
-                                            <span class="badge badge-light border">Réversible</span>
+                                            <span class="badge text-bg-light border">Réversible</span>
                                         {% endif %}
                                     </label>
                                     <div class="nettoyeur-description" id="description_{{ operation.code }}">{{ operation.description }}</div>
                                     {% if operation.delai_defaut %}
                                         <div class="nettoyeur-delai">
-                                            <label for="delai_{{ operation.code }}" class="mb-0 font-weight-normal text-muted">{{ operation.label_date }}</label>
-                                            <select id="delai_{{ operation.code }}" class="form-control select-delai" data-code="{{ operation.code }}" data-defaut="{{ operation.delai_defaut }}">
+                                            <label for="delai_{{ operation.code }}" class="mb-0 fw-normal text-muted">{{ operation.label_date }}</label>
+                                            <select id="delai_{{ operation.code }}" class="form-select select-delai" data-code="{{ operation.code }}" data-defaut="{{ operation.delai_defaut }}">
                                                 {% for mois, label in choix_delais %}
                                                     <option value="{{ mois }}" {% if not operation.delai_date and mois == operation.delai_mois %}selected{% endif %}>{{ label }}</option>
                                                 {% endfor %}
@@ -266,7 +266,7 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <h4 class="modal-title" id="modal_apercu_titre">Aperçu</h4>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Fermer"><span aria-hidden="true">&times;</span></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
                 </div>
                 <div class="modal-body">
                     <p id="apercu_introduction" class="text-muted small"></p>
@@ -279,10 +279,10 @@
                         <table class="table table-sm table-hover mb-0">
                             <thead>
                                 <tr>
-                                    <th class="apercu-selection" style="width: 30px;"><span class="sr-only">Inclure</span></th>
+                                    <th class="apercu-selection" style="width: 30px;"><span class="visually-hidden">Inclure</span></th>
                                     <th>Elément</th>
                                     <th>Détail</th>
-                                    <th class="text-right">Taille</th>
+                                    <th class="text-end">Taille</th>
                                 </tr>
                             </thead>
                             <tbody id="apercu_lignes"></tbody>
@@ -291,21 +291,21 @@
                     <p id="apercu_tronque" class="small text-muted mt-2 mb-0" style="display: none;">Seuls les 1000 premiers éléments sont affichés.</p>
                 </div>
                 <div class="modal-footer">
-                    <span class="mr-auto small text-muted" id="apercu_compteur"></span>
+                    <span class="me-auto small text-muted" id="apercu_compteur"></span>
                     <button type="button" class="btn btn-primary apercu-selection" onclick="apercu_valider()"><i class="fa fa-check margin-r-5" aria-hidden="true"></i> Valider la sélection</button>
-                    <button type="button" class="btn btn-danger" data-dismiss="modal"><i class="fa fa-ban margin-r-5" aria-hidden="true"></i> Annuler</button>
+                    <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class="fa fa-ban margin-r-5" aria-hidden="true"></i> Annuler</button>
                 </div>
             </div>
         </div>
     </div>
 
     {# Modal de confirmation #}
-    <div class="modal fade" id="modal_confirmation" tabindex="-1" role="dialog" aria-labelledby="modal_confirmation_titre" aria-hidden="true" data-backdrop="static">
+    <div class="modal fade" id="modal_confirmation" tabindex="-1" role="dialog" aria-labelledby="modal_confirmation_titre" aria-hidden="true" data-bs-backdrop="static">
         <div class="modal-dialog" role="document">
             <div class="modal-content">
                 <div class="modal-header">
                     <h4 class="modal-title" id="modal_confirmation_titre"><i class="fa fa-exclamation-triangle text-danger margin-r-5" aria-hidden="true"></i> Confirmer le nettoyage</h4>
-                    <button type="button" class="close bouton-fermer-confirmation" data-dismiss="modal" aria-label="Fermer"><span aria-hidden="true">&times;</span></button>
+                    <button type="button" class="btn-close bouton-fermer-confirmation" data-bs-dismiss="modal" aria-label="Fermer"></button>
                 </div>
                 <div class="modal-body">
                     <table class="table table-sm mb-3">
@@ -324,7 +324,7 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-primary" id="bouton_lancer_nettoyage" onclick="lancer_nettoyage()"><i class="fa fa-trash margin-r-5" aria-hidden="true"></i> Nettoyer</button>
-                    <button type="button" class="btn btn-danger bouton-fermer-confirmation" data-dismiss="modal" id="bouton_annuler_confirmation"><i class="fa fa-ban margin-r-5" aria-hidden="true"></i> <span>Annuler</span></button>
+                    <button type="button" class="btn btn-danger bouton-fermer-confirmation" data-bs-dismiss="modal" id="bouton_annuler_confirmation"><i class="fa fa-ban margin-r-5" aria-hidden="true"></i> <span>Annuler</span></button>
                 </div>
             </div>
         </div>
@@ -490,7 +490,7 @@
             $("#bouton_analyser").prop("disabled", true);
             $("#analyse_attente").show();
             $.each(codes, function(index, code) {
-                $("#resultat_" + code).html("<i class='fa fa-refresh fa-spin text-muted' aria-hidden='true'></i><span class='sr-only'>Analyse en cours</span>");
+                $("#resultat_" + code).html("<i class='fa fa-refresh fa-spin text-muted' aria-hidden='true'></i><span class='visually-hidden'>Analyse en cours</span>");
                 $("#exclus_" + code + ", #detail_" + code).hide();
             });
             var file = codes.slice();
@@ -690,7 +690,7 @@
             $.each(resultat.apercu, function(index, element) {
                 var label = element.url ? "<a href='" + echappe(element.url) + "' target='_blank'>" + echappe(element.label) + "</a>" : echappe(element.label);
                 var case_a_cocher = operation.selection_individuelle ? "<td><input type='checkbox' class='coche-apercu' value='" + echappe(element.id) + "' aria-label='Inclure " + echappe(element.label) + "' " + (exclus.indexOf(element.id) === -1 ? "checked" : "") + "></td>" : "";
-                lignes.push("<tr data-recherche='" + echappe((element.label + " " + element.info).toLowerCase()) + "'>" + case_a_cocher + "<td>" + label + "</td><td class='small text-muted'>" + echappe(element.info) + "</td><td class='text-right small'>" + (element.octets ? formate_taille(element.octets) : "") + "</td></tr>");
+                lignes.push("<tr data-recherche='" + echappe((element.label + " " + element.info).toLowerCase()) + "'>" + case_a_cocher + "<td>" + label + "</td><td class='small text-muted'>" + echappe(element.info) + "</td><td class='text-end small'>" + (element.octets ? formate_taille(element.octets) : "") + "</td></tr>");
             });
             $("#apercu_lignes").html(lignes.join(""));
             $("#apercu_tronque").toggle(resultat.apercu_tronque);
@@ -738,7 +738,7 @@
             $.each(selection, function(index, code) {
                 var resultat = resultats[code].resultat;
                 var octets = get_octets_retenus(code);
-                lignes.push("<tr id='ligne_confirmation_" + code + "'><td><span class='statut-confirmation'></span> " + echappe(OPERATIONS[code].titre) + "</td><td class='text-right text-nowrap'>" + formate_nombre(get_nbre_retenu(code)) + (octets ? " · " + formate_taille(octets) : "") + "</td></tr>");
+                lignes.push("<tr id='ligne_confirmation_" + code + "'><td><span class='statut-confirmation'></span> " + echappe(OPERATIONS[code].titre) + "</td><td class='text-end text-nowrap'>" + formate_nombre(get_nbre_retenu(code)) + (octets ? " · " + formate_taille(octets) : "") + "</td></tr>");
                 if (resultat.message_exclus) {
                     avertissements.push("<div class='alert alert-warning small'><i class='fa fa-shield margin-r-5' aria-hidden='true'></i>" + echappe(resultat.message_exclus) + "</div>");
                 }
@@ -788,14 +788,14 @@
                         bilan.nbre += resultat.nbre;
                         bilan.octets += resultat.octets;
                         bilan.echecs += resultat.nbre_echecs;
-                        statut.html("<i class='fa fa-check text-success' aria-hidden='true'></i><span class='sr-only'>Terminé</span>");
+                        statut.html("<i class='fa fa-check text-success' aria-hidden='true'></i><span class='visually-hidden'>Terminé</span>");
                         statut.closest("tr").find("td:last").html(formate_nombre(resultat.nbre) + " traité" + (resultat.nbre > 1 ? "s" : "") + (resultat.octets ? " · " + formate_taille(resultat.octets) : "") + (resultat.nbre_echecs ? " <span class='text-warning'>(" + resultat.nbre_echecs + " non traité" + (resultat.nbre_echecs > 1 ? "s" : "") + ")</span>" : ""));
                         if (resultat.detail && resultat.nbre_echecs) {
                             bilan.details.push(OPERATIONS[code].titre + " :\n" + resultat.detail);
                         }
                     },
                     error: function(data) {
-                        statut.html("<i class='fa fa-times text-danger' aria-hidden='true'></i><span class='sr-only'>Erreur</span>");
+                        statut.html("<i class='fa fa-times text-danger' aria-hidden='true'></i><span class='visually-hidden'>Erreur</span>");
                         bilan.erreurs.push(data.responseJSON ? data.responseJSON.erreur : "Erreur lors de l'opération " + OPERATIONS[code].titre);
                     },
                     complete: suivante

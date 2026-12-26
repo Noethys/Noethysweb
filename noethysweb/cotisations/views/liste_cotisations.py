@@ -98,7 +98,7 @@ class Liste(Page, crud.Liste):
                 couleur = "info"
             else:
                 couleur = "danger"
-            return """<span class='badge badge-%s'>%s</span>""" % (couleur, utils_texte.Formate_montant(solde))
+            return """<span class='badge text-bg-%s'>%s</span>""" % (couleur, utils_texte.Formate_montant(solde))
 
         def Get_nb_membres_foyer(self, instance, *args, **kwargs):
             # Recherche du nombre de membres dans le foyer

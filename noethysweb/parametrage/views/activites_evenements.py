@@ -225,7 +225,7 @@ class Liste(Page, crud.Liste):
         def Get_portail(self, instance, *args, **kwargs):
             # Le texte masqué est lu par les lecteurs d'écran et repris dans les exports
             icone, label = ("fa-eye", "Visible") if instance.visible_portail else ("fa-eye-slash ev-masque", "Masqué")
-            return format_html("<i class='fa {}' title='{} sur le portail' aria-hidden='true'></i><span class='sr-only'>{}</span>", icone, label, label)
+            return format_html("<i class='fa {}' title='{} sur le portail' aria-hidden='true'></i><span class='visually-hidden'>{}</span>", icone, label, label)
 
         def Get_actions_speciales(self, instance, *args, **kwargs):
             """ Inclut l'idactivite dans les boutons d'actions """

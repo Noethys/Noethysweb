@@ -13,14 +13,12 @@
 {% endif %}
 
 <div class="btn-toolbar mb-2">
-    <div class="btn-group mr-2 btn-group-sm">
+    <div class="btn-group me-2 btn-group-sm">
         <button type="button" class="btn btn-default" onclick="tout_cocher()" ><i class="fa fa-check-square-o"></i> Tout cocher</button>
         <button type="button" class="btn btn-default" onclick="tout_decocher()"><i class="fa fa-square-o"></i> Tout décocher</button>
     </div>
     <div class="input-group">
-        <div class="input-group-prepend">
             <button type="button" class="btn btn-default btn-sm" onclick="cocher_montant()"><i class="fa fa-check-square-o"></i> Cocher si dû période supérieur ou égal à</button>
-        </div>
         <input type="number" style="width: 100px;" name="montant" value="{{ montant_minimum|floatformat }}" step="0.01" class="numberinput form-control form-control-sm" id="id_montant">
     </div>
 </div>

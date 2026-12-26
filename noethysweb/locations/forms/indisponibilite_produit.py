@@ -58,7 +58,7 @@ class Formulaire(FormulaireBase, forms.ModelForm):
         commandes = [HTML("""<button type="submit" class="btn btn-primary"><i class="fa fa-check margin-r-5" aria-hidden="true"></i>Enregistrer</button> """)]
         if self.instance.pk:
             commandes.append(HTML("""<button type="button" class="btn btn-warning" id="lf_supprimer_indispo" data-id="%d"><i class="fa fa-trash margin-r-5" aria-hidden="true"></i>Supprimer</button> """ % self.instance.pk))
-        commandes.append(HTML("""<a class="btn btn-danger" href="#" data-dismiss="modal"><i class="fa fa-ban margin-r-5" aria-hidden="true"></i>Annuler</a>"""))
+        commandes.append(HTML("""<a class="btn btn-danger" href="#" data-bs-dismiss="modal"><i class="fa fa-ban margin-r-5" aria-hidden="true"></i>Annuler</a>"""))
         self.helper.layout = Layout(
             Commandes(enregistrer=False, ajouter=False, annuler=False, aide=False, autres_commandes=commandes),
             Hidden("idindisponibilite", value=self.instance.pk or ""),

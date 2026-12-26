@@ -206,7 +206,7 @@ class Formulaire(FormulaireBase, forms.Form):
             ButtonHolder(
                 Div(
                     Submit('submit', 'Valider', css_class='btn-primary'),
-                    HTML("""<button type="button" class="btn btn-danger" data-dismiss="modal"><i class='fa fa-ban margin-r-5'></i>Annuler</button>"""),
+                    HTML("""<button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class='fa fa-ban margin-r-5'></i>Annuler</button>"""),
                     css_class="modal-footer", style="padding-bottom:0px;padding-right:0px;"),
             ),
         )

@@ -168,8 +168,8 @@ class Formulaire(FormulaireBase, ModelForm):
         if not contrat.date_fin:
             texte += mark_safe(" <br>Ce précédent contrat n'a pas de date de fin : pensez à le clôturer pour éviter un chevauchement des deux contrats.")
         html = format_html("""<div class="alert alert-info d-flex align-items-center justify-content-between flex-wrap" role="status">
-            <span class="mr-2"><i class="fa fa-info-circle mr-1" aria-hidden="true"></i>{}</span>
-            <a href="?vierge=1" class="btn btn-sm btn-light mt-1 mb-1"><i class="fa fa-eraser mr-1" aria-hidden="true"></i>Vider le formulaire</a>
+            <span class="me-2"><i class="fa fa-info-circle me-1" aria-hidden="true"></i>{}</span>
+            <a href="?vierge=1" class="btn btn-sm btn-light mt-1 mb-1"><i class="fa fa-eraser me-1" aria-hidden="true"></i>Vider le formulaire</a>
         </div>""", texte)
         # Le bloc HTML de crispy est interprété comme un template Django : neutralisation des accolades éventuelles des libellés
         return [HTML(html.replace("{", "&#123;").replace("}", "&#125;"))]
@@ -221,22 +221,22 @@ HTML_CREATION_MODELE_PLANNING = """
         <div class="modal-content">
             <div class="modal-header bg-lightblue">
                 <h5 class="modal-title" id="modal_creer_modele_planning_titre"><strong>Nouveau modèle de planning</strong></h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Fermer la fenêtre"><span aria-hidden="true">&times;</span></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer la fenêtre"></button>
             </div>
             <div class="modal-body">
                 <div id="cmp_erreurs" class="alert alert-danger" role="alert" hidden></div>
                 <div class="border rounded px-3 py-2 mb-3 bg-light" id="cmp_depart" role="radiogroup" aria-labelledby="cmp_depart_titre">
                     <div class="text-muted small mb-1" id="cmp_depart_titre">Partir de</div>
-                    <div class="custom-control custom-radio">
-                        <input type="radio" class="custom-control-input" id="cmp_depart_vierge" name="cmp_depart" value="vierge" checked>
-                        <label class="custom-control-label font-weight-normal" for="cmp_depart_vierge">Un modèle vierge</label>
+                    <div class="form-check">
+                        <input type="radio" class="form-check-input" id="cmp_depart_vierge" name="cmp_depart" value="vierge" checked>
+                        <label class="form-check-label fw-normal" for="cmp_depart_vierge">Un modèle vierge</label>
                     </div>
                     <div class="d-flex align-items-center flex-wrap">
-                        <div class="custom-control custom-radio mr-2">
-                            <input type="radio" class="custom-control-input" id="cmp_depart_copie" name="cmp_depart" value="copie">
-                            <label class="custom-control-label font-weight-normal" for="cmp_depart_copie">Un modèle existant :</label>
+                        <div class="form-check me-2">
+                            <input type="radio" class="form-check-input" id="cmp_depart_copie" name="cmp_depart" value="copie">
+                            <label class="form-check-label fw-normal" for="cmp_depart_copie">Un modèle existant :</label>
                         </div>
-                        <div style="flex: 1; min-width: 240px; max-width: 520px;"><select class="form-control" id="cmp_source" aria-label="Modèle existant à copier" style="width: 100%;"></select></div>
+                        <div style="flex: 1; min-width: 240px; max-width: 520px;"><select class="form-select" id="cmp_source" aria-label="Modèle existant à copier" style="width: 100%;"></select></div>
                     </div>
                 </div>
                 <div id="cmp_info_copie" class="alert alert-info py-2" role="status" hidden></div>
@@ -244,7 +244,7 @@ HTML_CREATION_MODELE_PLANNING = """
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-primary" id="cmp_valider"><i class="fa fa-check margin-r-5"></i>Créer et sélectionner</button>
-                <button type="button" class="btn btn-danger" data-dismiss="modal"><i class="fa fa-ban margin-r-5"></i>Annuler</button>
+                <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class="fa fa-ban margin-r-5"></i>Annuler</button>
             </div>
         </div>
     </div>
@@ -260,7 +260,7 @@ HTML_CREATION_MODELE_PLANNING = """
         var $ligne = $("<div class='d-flex align-items-start'></div>"), $colonne = $("<div style='flex: 1; min-width: 0;'></div>");
         $champ.before($ligne);
         $colonne.append($champ.add($champ.next(".select2")));
-        $ligne.append($colonne).append("<button type='button' class='btn btn-default ml-2 text-nowrap' id='cmp_ouvrir'><i class='fa fa-plus margin-r-5'></i>Nouveau modèle</button>");
+        $ligne.append($colonne).append("<button type='button' class='btn btn-default ms-2 text-nowrap' id='cmp_ouvrir'><i class='fa fa-plus margin-r-5'></i>Nouveau modèle</button>");
 
         function Afficher_erreurs(erreurs) {
             $("#cmp_erreurs").html(erreurs.join("<br>")).prop("hidden", !erreurs.length);
@@ -318,7 +318,7 @@ HTML_CREATION_MODELE_PLANNING = """
         $("#cmp_source").on("select2:close", function() { setTimeout(function() { $modale.off("scroll.select2"); }, 0); });
 
         // Les listes Select2 et la sous-modale doivent pouvoir prendre le focus
-        $modale.on("shown.bs.modal", function(e) { if (e.target === this) { $(document).off("focusin.bs.modal"); } });
+        $modale.attr("data-bs-focus", "false");
 
         // Sous-modale de saisie d'un évènement au-dessus de la modale
         $(document).on("show.bs.modal", "#modal_ligne", function() {
@@ -327,7 +327,7 @@ HTML_CREATION_MODELE_PLANNING = """
             setTimeout(function() { $(".modal-backdrop").last().css("z-index", 1055); }, 0);
         });
         $(document).on("hidden.bs.modal", "#modal_ligne", function() {
-            if ($modale.hasClass("show")) { $("body").addClass("modal-open"); $(document).off("focusin.bs.modal"); }
+            if ($modale.hasClass("show")) { $("body").addClass("modal-open"); }
         });
 
         // Fermeture : suppression du formulaire et de la sous-modale

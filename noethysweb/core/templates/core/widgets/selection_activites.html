@@ -244,21 +244,21 @@
 
 <div class="boutons_radios">
     {% if afficher_toutes %}
-    <div class="form-check form-check-inline">
+    <div class="form-check form-check-inline nw-natif">
         <input class="form-check-input" type="radio" name="choix_activites" id="radio_choix_toutes_{{ id }}" title="Toutes les activités" value="toutes" {% if selection.type == "toutes" %}checked{% endif %}>
         <label class="form-check-label" for="radio_choix_toutes_{{ id }}">Toutes les activités</label>
     </div>
     {% endif %}
-    <div class="form-check form-check-inline">
+    <div class="form-check form-check-inline nw-natif">
         <input class="form-check-input" type="radio" name="choix_activites" id="radio_choix_groupes_activites_{{ id }}" title="Sélectionner des groupes d'activités" value="groupes_activites" {% if selection.type != "activites" and selection.type != "groupes" and selection.type != "toutes" %}checked{% endif %}>
         <label class="form-check-label" for="radio_choix_groupes_activites_{{ id }}" >Groupes d'activités</label>
     </div>
-    <div class="form-check form-check-inline">
+    <div class="form-check form-check-inline nw-natif">
         <input class="form-check-input" type="radio" name="choix_activites" id="radio_choix_activites_{{ id }}" title="Sélectionner des activités" value="activites" {% if selection.type == "activites" %}checked{% endif %}>
         <label class="form-check-label" for="radio_choix_activites_{{ id }}">Activités</label>
     </div>
     {% if afficher_groupes %}
-    <div class="form-check form-check-inline">
+    <div class="form-check form-check-inline nw-natif">
         <input class="form-check-input" type="radio" name="choix_activites" id="radio_choix_groupes_{{ id }}" title="Sélectionner des groupes" value="groupes" {% if selection.type == "groupes" %}checked{% endif %}>
         <label class="form-check-label" for="radio_choix_groupes_{{ id }}">Groupes</label>
     </div>

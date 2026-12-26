@@ -44,7 +44,7 @@ class Formulaire(FormulaireBase, forms.Form):
             #     Div(
             #         Submit('bouton_submit', "Sauvegarder", css_class='btn-primary'),
             #         HTML("""<a class="btn btn-default" href="{% url 'outils_toc' %}">Annuler</a>"""),
-            #         css_class="text-right"
+            #         css_class="text-end"
             #     ),
             # ),
             HTML(EXTRA_HTML),

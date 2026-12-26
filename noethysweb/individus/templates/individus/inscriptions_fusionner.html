@@ -58,7 +58,7 @@
                         <input type="search" class="form-control form-control-sm" id="fil_filtre" placeholder="Filtrer la liste..." style="width: 220px;" aria-label="Filtrer la liste">
                         <span class="flex-grow-1"></span>
                         <label for="fil_groupe_tous">Groupe des individus cochés :</label>
-                        <select class="form-control form-control-sm" id="fil_groupe_tous" style="width: auto;"></select>
+                        <select class="form-select form-select-sm" id="fil_groupe_tous" style="width: auto;"></select>
                         <button type="button" class="btn btn-default btn-sm" id="fil_appliquer_groupe">Appliquer</button>
                     </div>
                     <div class="table-responsive">
@@ -70,7 +70,7 @@
                                     <th scope="col">Famille</th>
                                     <th scope="col">Inscriptions successives</th>
                                     <th scope="col">Groupe après fusion</th>
-                                    <th scope="col" class="text-right">Consos</th>
+                                    <th scope="col" class="text-end">Consos</th>
                                     <th scope="col">Contrôle</th>
                                 </tr>
                             </thead>
@@ -169,13 +169,13 @@
             function Dessiner_chaine(ligne) {
                 return "<span class='fil_chaine'>" + ligne.inscriptions.map(function (i) {
                     return "<span class='fil_badge groupe' title='" + Echapper(Pluriel(i.nbre_conso, "consommation")) + "'><b>" + Echapper(i.nom_groupe) + "</b> " + Echapper(i.periode) + "</span>";
-                }).join("<i class='fa fa-long-arrow-right' aria-hidden='true'></i><span class='sr-only'>puis</span>") + "</span>";
+                }).join("<i class='fa fa-long-arrow-right' aria-hidden='true'></i><span class='visually-hidden'>puis</span>") + "</span>";
             }
 
             function Dessiner_controle(ligne) {
                 if (!etat.coches[ligne.id]) {return ""}
                 var a = etat.analyses[ligne.id];
-                if (!a) {return "<span class='text-muted'><i class='fa fa-refresh fa-spin' aria-hidden='true'></i><span class='sr-only'>Contrôle en cours</span></span>"}
+                if (!a) {return "<span class='text-muted'><i class='fa fa-refresh fa-spin' aria-hidden='true'></i><span class='visually-hidden'>Contrôle en cours</span></span>"}
                 if (a.blocage) {return "<span class='fil_badge erreur'>" + Echapper(a.blocage) + "</span>"}
                 var html = [];
                 if (a.nbre_changement_groupe) {html.push("<span class='fil_badge info'>" + Pluriel(a.nbre_changement_groupe, "conso change", "consos changent") + " de groupe</span>")}
@@ -197,8 +197,8 @@
                         "<td><input type='checkbox' class='fil_coche' " + (coche ? "checked" : "") + " aria-label='Fusionner les inscriptions de " + Echapper(l.nom) + "'></td>" +
                         "<td>" + Echapper(l.nom) + "</td><td>" + Echapper(l.nom_famille) + "</td>" +
                         "<td>" + Dessiner_chaine(l) + "</td>" +
-                        "<td><select class='form-control form-control-sm fil_groupe' style='width: auto;' aria-label='Groupe après fusion pour " + Echapper(l.nom) + "'>" + Options_groupes(etat.groupes[l.id]) + "</select></td>" +
-                        "<td class='text-right'>" + l.nbre_conso + "</td>" +
+                        "<td><select class='form-select form-select-sm fil_groupe' style='width: auto;' aria-label='Groupe après fusion pour " + Echapper(l.nom) + "'>" + Options_groupes(etat.groupes[l.id]) + "</select></td>" +
+                        "<td class='text-end'>" + l.nbre_conso + "</td>" +
                         "<td class='fil_controle'>" + Dessiner_controle(l) + "</td></tr>");
                 });
                 $("#fil_corps").html(html.join("") || "<tr><td colspan='7' class='text-muted'>" + (lignes.length ? "Aucun individu ne correspond au filtre." : "Aucun individu n'a d'inscriptions successives sur cette activité.") + "</td></tr>");

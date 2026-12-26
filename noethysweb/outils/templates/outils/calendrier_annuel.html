@@ -69,28 +69,28 @@
             <div class="modal-content">
                 <div class="modal-header bg-lightblue">
                     <h5 class="modal-title" id="titre_imprimer_calendrier"><strong><i class="fa fa-print margin-r-5"></i> Imprimer le calendrier annuel</strong></h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Fermer"><span aria-hidden="true">&times;</span></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
                 </div>
                 <div class="modal-body">
                     <div class="form-group">
                         <label>Période</label>
-                        <div class="custom-control custom-radio">
-                            <input class="custom-control-input" type="radio" id="type_annee_scolaire" name="type_annee" value="scolaire" checked>
-                            <label class="custom-control-label font-weight-normal" for="type_annee_scolaire">Année scolaire (septembre à août)</label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" id="type_annee_scolaire" name="type_annee" value="scolaire" checked>
+                            <label class="form-check-label fw-normal" for="type_annee_scolaire">Année scolaire (septembre à août)</label>
                         </div>
-                        <div class="custom-control custom-radio">
-                            <input class="custom-control-input" type="radio" id="type_annee_civile" name="type_annee" value="civile">
-                            <label class="custom-control-label font-weight-normal" for="type_annee_civile">Année civile (janvier à décembre)</label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" id="type_annee_civile" name="type_annee" value="civile">
+                            <label class="form-check-label fw-normal" for="type_annee_civile">Année civile (janvier à décembre)</label>
                         </div>
                     </div>
                     <div class="form-group">
                         <label for="annee_impression">Année</label>
-                        <select class="form-control" id="annee_impression"></select>
+                        <select class="form-select" id="annee_impression"></select>
                     </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-primary" id="bouton_valider_impression"><i class="fa fa-print margin-r-5"></i> Imprimer</button>
-                    <button type="button" class="btn btn-danger" data-dismiss="modal"><i class="fa fa-ban margin-r-5"></i> Annuler</button>
+                    <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class="fa fa-ban margin-r-5"></i> Annuler</button>
                 </div>
             </div>
         </div>

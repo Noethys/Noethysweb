@@ -72,7 +72,7 @@ class Formulaire(FormulaireBase, ModelForm):
 EXTRA_HTML = """
     
 <div class="btn-group">
-    <a type='button' class='btn btn-default' style='margin-top: 2px;' dropdown-toggle' title="Charger un modèle" data-toggle="dropdown" href='#'><i class="fa fa-file-text-o margin-r-5"></i>Charger un modèle</a>
+    <a type='button' class='btn btn-default' style='margin-top: 2px;' dropdown-toggle' title="Charger un modèle" data-bs-toggle="dropdown" href='#'><i class="fa fa-file-text-o margin-r-5"></i>Charger un modèle</a>
     <ul class="dropdown-menu">
         {% for modele in modeles %}
             <li class="dropdown-item"><a tabindex="-1" href="#" class="modele_email" data-idmodele="{{ modele.pk }}">{{ modele.nom }}{% if modele.defaut %} (Modèle par défaut){% endif %}</a></li>
@@ -83,7 +83,7 @@ EXTRA_HTML = """
 </div>
 
 <div class="btn-group">
-    <a type='button' class='btn btn-default' style='margin-top: 2px;' dropdown-toggle' title="Insérer une signature" data-toggle="dropdown" href='#'><i class="fa fa-file-text-o margin-r-5"></i>Insérer une signature</a>
+    <a type='button' class='btn btn-default' style='margin-top: 2px;' dropdown-toggle' title="Insérer une signature" data-bs-toggle="dropdown" href='#'><i class="fa fa-file-text-o margin-r-5"></i>Insérer une signature</a>
     <ul class="dropdown-menu">
         {% for signature in signatures %}
             <li class="dropdown-item"><a tabindex="-1" href="#" class="signature_email" data-idsignature="{{ signature.pk }}">{{ signature.nom }}</a></li>

@@ -1,0 +1,22 @@
+{# Surcharge du gabarit de crispy-bootstrap5 : ajoute la classe form-group (utilisée par les scripts et styles de Noethysweb) et affiche un label #}
+{# à la place de fieldset/legend, le style des legend étant réservé aux titres de rubrique. Le portail (bootstrap_version=5) garde le rendu d'origine. #}
+{% if field.is_hidden %}
+    {{ field }}
+{% else %}
+    <div id="div_{{ field.auto_id }}" class="form-group{% if field.field.widget.attrs.bootstrap_version %} mb-3{% endif %}{% if 'form-horizontal' in form_class %} row{% endif %}{% if wrapper_class %} {{ wrapper_class }}{% endif %}{% if field.css_classes %} {{ field.css_classes }}{% endif %}">
+
+        {% if field.label and not field.field.widget.attrs.bootstrap_version %}
+            <label class="{% if 'form-horizontal' in form_class %}col-form-label{% else %}form-label{% endif %}{% if label_class %} {{ label_class }}{% endif %}{% if field.field.required %} requiredField{% endif %}">
+                {{ field.label }}{% if field.field.required %}<span class="asteriskField">*</span>{% endif %}
+            </label>
+        {% elif field.label %}
+            <fieldset{% if field.aria_describedby %} aria-describedby="{{ field.aria_describedby }}"{% endif %}{% if 'form-horizontal' in form_class %} class="row"{% endif %}>
+            <legend for="{{ field.id_for_label }}"  class="{{ label_class }} fs-6{% if 'form-horizontal' in form_class %} col-form-label pt-0{% else %} form-label{% endif %}{% if field.field.required %} requiredField{% endif %}">
+                {{ field.label }}{% if field.field.required %}<span class="asteriskField">*</span>{% endif %}
+            </legend>
+        {% endif %}
+
+        {% if field.field.widget.attrs.bootstrap_version %}{% include 'bootstrap5/layout/radio_checkbox_select.html' %}{% else %}{% include 'bootstrap5/layout/radio_checkbox_select_interne.html' %}{% endif %}
+        {% if field.label and field.field.widget.attrs.bootstrap_version %}</fieldset>{% endif %}
+    </div>
+{% endif %}

@@ -79,10 +79,10 @@
 
                         <div class="fusion-titre">Données transférées</div>
                         <table class="table table-sm table-bordered fusion-table" style="max-width: 600px;">
-                            <thead><tr><th></th><th class="text-right">Famille absorbée</th><th class="text-right">Famille conservée</th></tr></thead>
+                            <thead><tr><th></th><th class="text-end">Famille absorbée</th><th class="text-end">Famille conservée</th></tr></thead>
                             <tbody>
                                 {% for label, nbre_doublon, nbre_garde in stats %}
-                                    <tr><td>{{ label }}</td><td class="text-right {% if nbre_doublon %}font-weight-bold{% endif %}">{{ nbre_doublon }}</td><td class="text-right">{{ nbre_garde }}</td></tr>
+                                    <tr><td>{{ label }}</td><td class="text-end {% if nbre_doublon %}fw-bold{% endif %}">{{ nbre_doublon }}</td><td class="text-end">{{ nbre_garde }}</td></tr>
                                 {% endfor %}
                             </tbody>
                         </table>
@@ -97,8 +97,8 @@
                                     <tr>
                                         <td>
                                             {{ ligne.individu.Get_nom }} <small class="text-muted">ID{{ ligne.individu.pk }}</small>
-                                            {% if ligne.score == 2 %}<span class="badge badge-danger ml-1">Doublon certain</span>
-                                            {% elif ligne.score == 1 %}<span class="badge badge-warning ml-1">Doublon probable</span>{% endif %}
+                                            {% if ligne.score == 2 %}<span class="badge text-bg-danger ms-1">Doublon certain</span>
+                                            {% elif ligne.score == 1 %}<span class="badge text-bg-warning ms-1">Doublon probable</span>{% endif %}
                                         </td>
                                         <td>{{ ligne.individu.date_naiss|date:"d/m/Y" }}</td>
                                         <td class="text-center">{{ ligne.nbre_inscriptions }}</td>
@@ -106,7 +106,7 @@
                                             {% if ligne.deja_membre %}
                                                 <span class="text-muted"><i class="fa fa-check margin-r-5"></i>Déjà membre de la famille conservée</span>
                                             {% else %}
-                                                <select name="individu_{{ ligne.individu.pk }}" class="form-control form-control-sm choix_individu" aria-label="Action pour {{ ligne.individu.Get_nom }}">
+                                                <select name="individu_{{ ligne.individu.pk }}" class="form-select form-select-sm choix_individu" aria-label="Action pour {{ ligne.individu.Get_nom }}">
                                                     <option value="">Ajouter à la famille conservée</option>
                                                     {% for individu in individus_garde %}
                                                         <option value="{{ individu.pk }}" {% if individu.pk == ligne.proposition %}selected{% endif %}>Fusionner avec {{ individu.Get_nom }}{% if individu.date_naiss %} ({{ individu.date_naiss|date:"d/m/Y" }}){% endif %}</option>

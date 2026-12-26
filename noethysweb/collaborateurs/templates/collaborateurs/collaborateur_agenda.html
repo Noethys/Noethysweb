@@ -44,7 +44,7 @@
                 <div class="ag-bloc">
                     <h3 class="ag-bloc-titre">
                         Lien d'abonnement
-                        {% if url_ical %}<span class="badge badge-success">Actif</span>{% else %}<span class="badge badge-secondary">Désactivé</span>{% endif %}
+                        {% if url_ical %}<span class="badge text-bg-success">Actif</span>{% else %}<span class="badge text-bg-secondary">Désactivé</span>{% endif %}
                         {% if url_ical %}
                             <span class="ag-infos">
                                 {% if collaborateur.ical_date_creation %}Créé le {{ collaborateur.ical_date_creation|date:"d/m/Y" }}{% endif %}
@@ -54,10 +54,10 @@
                         {% endif %}
                     </h3>
                     {% if url_ical %}
-                        <label for="ag_url" class="sr-only">Lien de l'agenda iCal</label>
+                        <label for="ag_url" class="visually-hidden">Lien de l'agenda iCal</label>
                         <div class="input-group">
                             <input type="text" id="ag_url" class="form-control ag-url" value="{{ url_ical }}" readonly>
-                            <div class="input-group-append"><button type="button" class="btn btn-default" id="ag_copier" title="Copier le lien"><i class="fa fa-copy margin-r-5"></i>Copier</button></div>
+                            <button type="button" class="btn btn-default" id="ag_copier" title="Copier le lien"><i class="fa fa-copy margin-r-5"></i>Copier</button>
                         </div>
                         <p class="text-muted small mt-2 mb-0">Ce lien secret donne accès au planning sans identifiant. Régénérez-le s'il a été diffusé à tort : l'ancien lien cessera de fonctionner et le collaborateur devra s'abonner à nouveau.</p>
                     {% else %}
@@ -72,7 +72,7 @@
                 <div class="ag-bloc mb-0">
                     <h3 class="ag-bloc-titre">Données à intégrer à l'agenda</h3>
                     <fieldset id="ag_parametres" {% if not peut_modifier %}disabled{% endif %}>
-                        <legend class="sr-only">Données à intégrer à l'agenda</legend>
+                        <legend class="visually-hidden">Données à intégrer à l'agenda</legend>
                         <div class="ag-option">
                             <input type="radio" name="ag_portee" id="ag_portee_tous" value="tous" {% if not collaborateur.ical_affectation_id %}checked{% endif %}>
                             <label for="ag_portee_tous">Tous les évènements du collaborateur</label>
@@ -80,7 +80,7 @@
                         <div class="ag-option">
                             <input type="radio" name="ag_portee" id="ag_portee_affectation" value="affectation" {% if collaborateur.ical_affectation_id %}checked{% endif %}>
                             <label for="ag_portee_affectation">Uniquement les évènements de l'affectation :</label>
-                            <select id="ag_affectation" class="form-control form-control-sm ag-affectation" aria-label="Affectation" {% if not collaborateur.ical_affectation_id %}disabled{% endif %}>
+                            <select id="ag_affectation" class="form-select form-select-sm ag-affectation" aria-label="Affectation" {% if not collaborateur.ical_affectation_id %}disabled{% endif %}>
                                 <option value="">-- Sélectionnez une affectation --</option>
                                 {% for affectation in choix_affectations %}
                                     <option value="{{ affectation.id }}" {% if affectation.id == collaborateur.ical_affectation_id %}selected{% endif %}>{{ affectation.nom }}</option>

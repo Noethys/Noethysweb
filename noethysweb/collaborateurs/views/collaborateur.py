@@ -122,9 +122,9 @@ class Liste(Page, crud.Liste):
             contrat = situation["contrat"]
             nom = escape(contrat.type_contrat.nom) if contrat.type_contrat else "Contrat"
             if situation["etat"] == "A_VENIR":
-                return "%s <span class='badge badge-info'>À venir</span>" % nom
+                return "%s <span class='badge text-bg-info'>À venir</span>" % nom
             if situation["etat"] == "TERMINE":
-                return "<span class='text-muted'>%s</span> <span class='badge badge-secondary'>Terminé</span>" % nom
+                return "<span class='text-muted'>%s</span> <span class='badge text-bg-secondary'>Terminé</span>" % nom
             return nom
 
         def Get_poste(self, instance, *args, **kwargs):

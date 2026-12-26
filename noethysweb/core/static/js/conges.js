@@ -74,10 +74,10 @@
                 (fiche ? "" : "<td><a href='" + C.urls.fiche.replace(/0$/, d.c) + "'>" + Echapper(d.collaborateur) + "</a></td>") +
                 "<td><span class='cg-pastille' style='background:" + Echapper(d.couleur) + "' aria-hidden='true'></span>" + Echapper(d.type_nom) + "</td>" +
                 "<td>" + Echapper(d.periode_txt) + (details.length ? "<br><small class='text-muted'>" + Echapper(details.join(" · ")) + "</small>" : "") + "</td>" +
-                "<td class='text-right text-nowrap'>" + Echapper(d.quantite_txt) + "</td>" +
-                "<td><span class='badge badge-" + etat[0] + "'>" + etat[1] + "</span></td>" +
+                "<td class='text-end text-nowrap'>" + Echapper(d.quantite_txt) + "</td>" +
+                "<td><span class='badge text-bg-" + etat[0] + "'>" + etat[1] + "</span></td>" +
                 "<td class='cg-saisie'>" + saisie + "</td>" +
-                "<td class='text-right text-nowrap cg-actions'>" + actions + "</td></tr>";
+                "<td class='text-end text-nowrap cg-actions'>" + actions + "</td></tr>";
         }).join(""));
     }
 
@@ -208,7 +208,7 @@
         var message = "<p>Annuler la demande de <strong>" + Echapper(d.collaborateur) + "</strong> (" + Echapper(d.type_nom) + ", " + Echapper(d.periode_txt) + ") ?</p>";
         if (d.etat === "VALIDEE") {
             message += "<p>Les absences créées dans le planning seront supprimées.</p>";
-            if (d.retires) { message += "<div class='custom-control custom-checkbox'><input type='checkbox' class='custom-control-input' id='cg_an_restaurer' checked><label class='custom-control-label' for='cg_an_restaurer'>Restaurer les évènements de travail retirés lors de la validation</label></div>"; }
+            if (d.retires) { message += "<div class='form-check'><input type='checkbox' class='form-check-input' id='cg_an_restaurer' checked><label class='form-check-label' for='cg_an_restaurer'>Restaurer les évènements de travail retirés lors de la validation</label></div>"; }
         }
         bootbox.confirm({title: "Annuler une demande", message: message, buttons: {confirm: {label: "Annuler la demande", className: "btn-danger"}, cancel: {label: "Fermer", className: "btn-default"}},
             callback: function(ok) {
@@ -237,10 +237,10 @@
             if (!data.lignes.length) { $("#cg_compteurs").html("<tr><td colspan='6' class='text-muted'>Aucun collaborateur.</td></tr>"); return; }
             $("#cg_compteurs").html(data.lignes.map(function(l) {
                 return "<tr><td><a href='" + C.urls.fiche.replace(/0$/, l.c) + "'>" + Echapper(l.collaborateur) + "</a></td>" +
-                    "<td class='text-right'>" + Echapper(l.droits_txt) + "</td><td class='text-right'>" + Echapper(l.poses_txt) + "</td>" +
-                    "<td class='text-right" + (l.solde < 0 ? " text-danger" : "") + "'><strong>" + Echapper(l.solde_txt) + "</strong></td>" +
-                    "<td class='text-right'>" + (l.attente ? Echapper(l.attente_txt) : "<span class='text-muted'>-</span>") + "</td>" +
-                    "<td class='text-right" + (l.previsionnel < 0 ? " text-danger" : "") + "'>" + Echapper(l.previsionnel_txt) + "</td></tr>";
+                    "<td class='text-end'>" + Echapper(l.droits_txt) + "</td><td class='text-end'>" + Echapper(l.poses_txt) + "</td>" +
+                    "<td class='text-end" + (l.solde < 0 ? " text-danger" : "") + "'><strong>" + Echapper(l.solde_txt) + "</strong></td>" +
+                    "<td class='text-end'>" + (l.attente ? Echapper(l.attente_txt) : "<span class='text-muted'>-</span>") + "</td>" +
+                    "<td class='text-end" + (l.previsionnel < 0 ? " text-danger" : "") + "'>" + Echapper(l.previsionnel_txt) + "</td></tr>";
             }).join(""));
         }).fail(function(xhr) { toastr.error(Message_erreur(xhr)); });
     }
@@ -261,7 +261,7 @@
 
     function Html_liste_compteurs(lignes, modifiable) {
         // Liste compacte : une ligne par type de congé, avec une jauge (posés en plein, en attente en hachuré) et le détail des droits dépliable
-        var html = "<div class='cg-liste-tete' aria-hidden='true'><span>Type</span><span>Utilisation</span><span class='text-right'>Solde</span><span></span></div>";
+        var html = "<div class='cg-liste-tete' aria-hidden='true'><span>Type</span><span>Utilisation</span><span class='text-end'>Solde</span><span></span></div>";
         lignes.forEach(function(l) {
             var couleur = Echapper(l.couleur || "#3c8dbc");
             var base = Math.max(l.droits, l.poses + l.attente);
@@ -284,8 +284,8 @@
                 "<small class='text-muted'>" + details.join(" · ") + "</small>";
             var impact = l.attente ? "<span class='cg-impact" + (l.previsionnel < 0 ? " negatif" : "") + "' title='Solde après validation des demandes en attente : " + Echapper(l.previsionnel_txt) + "'>−" + Echapper(l.attente_txt) + "</span>" : "";
             var droits = l.droits_detail.map(function(d) {
-                return "<tr><td>" + Echapper(d.nature) + "</td><td class='text-right'><strong>" + Echapper(d.valeur_txt) + "</strong></td><td>" + Echapper(d.motif || "") + "</td><td class='text-muted'>" + d.date + "</td>" +
-                    (modifiable ? "<td class='text-right'><button type='button' class='cg-lien text-danger' data-action='supprimer-droit' data-id='" + d.id + "' aria-label='Supprimer ce droit' title='Supprimer'><i class='fa fa-trash'></i></button></td>" : "") + "</tr>";
+                return "<tr><td>" + Echapper(d.nature) + "</td><td class='text-end'><strong>" + Echapper(d.valeur_txt) + "</strong></td><td>" + Echapper(d.motif || "") + "</td><td class='text-muted'>" + d.date + "</td>" +
+                    (modifiable ? "<td class='text-end'><button type='button' class='cg-lien text-danger' data-action='supprimer-droit' data-id='" + d.id + "' aria-label='Supprimer ce droit' title='Supprimer'><i class='fa fa-trash'></i></button></td>" : "") + "</tr>";
             }).join("");
             html += "<details class='cg-liste-ligne'><summary>" +
                 "<span class='cg-liste-type'><i class='fa fa-chevron-right cg-chevron' aria-hidden='true'></i><span class='cg-pastille' style='background:" + couleur + "'></span>" +
@@ -294,7 +294,7 @@
                 "<span class='cg-liste-solde" + (negatif ? " text-danger" : "") + "'>" + Echapper(l.solde_txt) + "</span>" +
                 "<span>" + impact + "</span></summary>" +
                 "<div class='cg-liste-detail'>" + (droits ?
-                    "<table class='table table-sm mb-0 cg-table-droits'><thead><tr><th>Origine</th><th class='text-right'>Valeur</th><th>Motif</th><th>Saisi le</th>" + (modifiable ? "<th><span class='sr-only'>Actions</span></th>" : "") + "</tr></thead><tbody>" + droits + "</tbody></table>" :
+                    "<table class='table table-sm mb-0 cg-table-droits'><thead><tr><th>Origine</th><th class='text-end'>Valeur</th><th>Motif</th><th>Saisi le</th>" + (modifiable ? "<th><span class='visually-hidden'>Actions</span></th>" : "") + "</tr></thead><tbody>" + droits + "</tbody></table>" :
                     "<p class='text-muted small mb-0'>Aucun droit attribué sur cette période.</p>") +
                     (l.attente ? "<p class='small mb-0 mt-1'>Solde après validation des demandes en attente : <strong class='" + (l.previsionnel < 0 ? "text-danger" : "") + "'>" + Echapper(l.previsionnel_txt) + "</strong></p>" : "") +
                 "</div></details>";
@@ -428,10 +428,10 @@
                 " vers " + Echapper(data.periode_suivante) + (data.lignes.length ? " · total " + Echapper(data.total_txt) : "") +
                 (ignores.length ? "<span class='text-muted'> · ignorés : " + ignores.join(", ") + "</span>" : "") + "</div>";
             if (data.lignes.length) {
-                html += "<div class='cg-rp-liste'><table class='table table-sm mb-0'><thead><tr><th>Collaborateur</th><th class='text-right'>Solde " + Echapper(data.periode_source) + "</th><th class='text-right'>Reporté</th></tr></thead><tbody>" +
+                html += "<div class='cg-rp-liste'><table class='table table-sm mb-0'><thead><tr><th>Collaborateur</th><th class='text-end'>Solde " + Echapper(data.periode_source) + "</th><th class='text-end'>Reporté</th></tr></thead><tbody>" +
                     data.lignes.map(function(l) {
-                        return "<tr><td>" + Echapper(l.collaborateur) + "</td><td class='text-right'>" + Echapper(l.solde_txt) + "</td><td class='text-right'><strong>" + Echapper(l.valeur_txt) + "</strong>" +
-                            (l.plafonne ? " <span class='badge badge-warning' title='Valeur limitée par le plafond'>plafonné</span>" : "") + "</td></tr>";
+                        return "<tr><td>" + Echapper(l.collaborateur) + "</td><td class='text-end'>" + Echapper(l.solde_txt) + "</td><td class='text-end'><strong>" + Echapper(l.valeur_txt) + "</strong>" +
+                            (l.plafonne ? " <span class='badge text-bg-warning' title='Valeur limitée par le plafond'>plafonné</span>" : "") + "</td></tr>";
                     }).join("") + "</tbody></table></div>";
             }
             $apercu.html(html);

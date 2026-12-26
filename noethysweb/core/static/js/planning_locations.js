@@ -454,7 +454,7 @@ function creation(idproduit, d, e, x, y) {
     pose(enteteFiche("Nouvelle location", H(p.nom)) + `<div class="corps"><div><b>${F(d, FORMAT_FICHE)} ${hm(d)}</b> → <b>${F(e, FORMAT_FICHE)} ${hm(e)}</b><br><span id="lo_c_dispo" aria-live="polite">&nbsp;</span></div>
         <div><label for="lo_c_famille">Famille</label><select id="lo_c_famille"><option></option></select></div>
         ${p.q > 1 ? `<div><label for="lo_c_quantite">Quantité</label><input class="form-control" id="lo_c_quantite" type="number" min="1" max="${p.q}" value="1"></div>` : ""}
-        <div><label for="lo_c_tarif">Prestation</label><select class="form-control" id="lo_c_tarif"><option value="">Sans prestation</option></select></div></div>
+        <div><label for="lo_c_tarif">Prestation</label><select class="form-select" id="lo_c_tarif"><option value="">Sans prestation</option></select></div></div>
         <footer><button type="button" class="pl-btn pl-btn-primaire pl-btn-sm" id="lo_c_valider" disabled><i class="fa fa-check" aria-hidden="true"></i> Enregistrer</button><button type="button" class="pl-btn pl-btn-sm" id="lo_c_options" title="Option, récurrence, observations, questionnaire...">Formulaire complet</button></footer>`, x, y, p.c, "Nouvelle location");
     const actuelle = fiche, valeurs = () => ({produit: idproduit, date_debut: isoHeure(d), date_fin: isoHeure(e), quantite: $("#lo_c_quantite").val() || 1});
     selectFamille($("#lo_c_famille"), $(fiche), false);

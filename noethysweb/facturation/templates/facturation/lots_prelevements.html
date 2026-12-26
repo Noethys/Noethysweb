@@ -17,7 +17,7 @@
                     <div class="buttonHolder">
                         <a class="btn btn-danger" href="{% url 'lots_prelevements_liste' %}"><i class='fa fa-times margin-r-5'></i>Fermer</a>
                         <div class="btn-group">
-                            <button type="button" class="btn btn-default" data-toggle="dropdown"><i class='fa fa-plus margin-r-5'></i>Ajouter des prélèvements</button>
+                            <button type="button" class="btn btn-default" data-bs-toggle="dropdown"><i class='fa fa-plus margin-r-5'></i>Ajouter des prélèvements</button>
                             <div class="dropdown-menu">
                                 <a class="dropdown-item" href="{% url 'lots_prelevements_ajouter_piece' idlot=lot.pk %}">Ajouter des factures</a>
                                 <a class="dropdown-item" href="{% url 'lots_prelevements_ajouter_piece_manuelle' idlot=lot.pk %}">Ajouter un prélèvement manuel</a>
@@ -27,7 +27,7 @@
                         <button class="btn btn-default" id="bouton_adresses"><i class='fa fa-search margin-r-5'></i>Vérifier les adresses</button>
                         <button class="btn btn-default" id="bouton_exporter"><i class='fa fa-bolt margin-r-5'></i>Générer le fichier d'export</button>
                         <div class="btn-group">
-                            <button type="button" class="btn btn-default dropdown-toggle" data-toggle="dropdown" title="Imprimer un document PDF"><i class='fa fa-print margin-r-5'></i>Imprimer</button>
+                            <button type="button" class="btn btn-default dropdown-toggle" data-bs-toggle="dropdown" title="Imprimer un document PDF"><i class='fa fa-print margin-r-5'></i>Imprimer</button>
                             <div class="dropdown-menu">
                                 <h6 class="dropdown-header">Documents du lot</h6>
                                 <a class="dropdown-item" href="#" onclick="impression_pdf('liste'); return false;"><i class="fa fa-fw fa-list-alt margin-r-5"></i>Liste des prélèvements</a>
@@ -35,8 +35,8 @@
                                 <a class="dropdown-item" href="#" onclick="impression_pdf('recap_activites'); return false;"><i class="fa fa-fw fa-pie-chart margin-r-5"></i>Récapitulatif par activité</a>
                                 <div class="dropdown-divider"></div>
                                 <h6 class="dropdown-header">Bordereaux de remise</h6>
-                                <a class="dropdown-item" href="#" onclick="impression_pdf('bordereau_banque'); return false;"><i class="fa fa-fw fa-university margin-r-5"></i>Bordereau de remise à la banque{% if lot.modele.format == "prive" %} <span class="badge badge-info">Secteur privé</span>{% endif %}</a>
-                                <a class="dropdown-item" href="#" onclick="impression_pdf('bordereau_public'); return false;"><i class="fa fa-fw fa-institution margin-r-5"></i>Bordereau de remise au comptable public{% if lot.modele.format == "public_dft" %} <span class="badge badge-info">Secteur public</span>{% endif %}</a>
+                                <a class="dropdown-item" href="#" onclick="impression_pdf('bordereau_banque'); return false;"><i class="fa fa-fw fa-university margin-r-5"></i>Bordereau de remise à la banque{% if lot.modele.format == "prive" %} <span class="badge text-bg-info">Secteur privé</span>{% endif %}</a>
+                                <a class="dropdown-item" href="#" onclick="impression_pdf('bordereau_public'); return false;"><i class="fa fa-fw fa-institution margin-r-5"></i>Bordereau de remise au comptable public{% if lot.modele.format == "public_dft" %} <span class="badge text-bg-info">Secteur public</span>{% endif %}</a>
                                 <div class="dropdown-divider"></div>
                                 <h6 class="dropdown-header">Familles</h6>
                                 <a class="dropdown-item" href="#" onclick="impression_pdf('avis_familles'); return false;"><i class="fa fa-fw fa-envelope-o margin-r-5"></i>Avis de prélèvement aux familles</a>
@@ -45,7 +45,7 @@
                     </div>
 
                     <div class="alert alert-warning alert-dismissible mt-3">
-                        <button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-hidden="true"></button>
                         <h5><i class="icon fa fa-exclamation-triangle"></i> Nouvelle norme SEPA</h5>
                         Pensez à saisir l'adresse détaillée du créancier (pour les structures privées : Menu paramétrage > Comptes bancaires.
                         Pour les structures publiques : Menu paramétrage > Perceptions). Avant de générer le fichier SEPA, il est conseillé
@@ -54,7 +54,7 @@
 
                     {# Paramètres du lot #}
                     <div class="card bg-light d-flex flex-fill mb-0 mt-3">
-                        <div class="card-body pt-0 p-3">
+                        <div class="card-body p-3">
                             <div class="row">
                                 <div class="col-6">
                                     <h2 class="lead"><b>{{ lot.nom }}</b></h2>
@@ -65,13 +65,13 @@
                                     {% endif %}
                                 </div>
                                 <div class="col-3">
-                                    <ul class="ml-4 mb-0 fa-ul text-muted">
+                                    <ul class="ms-4 mb-0 fa-ul text-muted">
                                         <li class="small"><span><i class="fa fa-xs fa-tag"></i></span> Modèle : {{ lot.modele.nom }}</li>
                                         <li class="small"><span><i class="fa fa-xs fa-gear"></i></span> Format : {{ lot.modele.get_format_display }}</li>
                                     </ul>
                                 </div>
                                 <div class="col-3">
-                                    <ul class="ml-4 mb-0 fa-ul text-muted">
+                                    <ul class="ms-4 mb-0 fa-ul text-muted">
                                         <li class="small"><span><i class="fa fa-xs fa-calendar-times-o"></i></span> Date : {{ lot.date }}</li>
                                         <li class="small"><span><i class="fa fa-xs fa-tag"></i></span> Motif : {{ lot.motif }}</li>
                                     </ul>

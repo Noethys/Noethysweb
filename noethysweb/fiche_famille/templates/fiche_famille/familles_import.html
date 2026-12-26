@@ -37,7 +37,7 @@
                     {% csrf_token %}
                     <div class="form-group">
                         <label for="id_fichier">Fichier d'export Noethysweb (.7z)</label>
-                        <input type="file" name="fichier" id="id_fichier" class="form-control-file" accept=".7z" required>
+                        <input type="file" name="fichier" id="id_fichier" class="form-control nw-fichier" accept=".7z" required>
                     </div>
                     <div class="form-group">
                         <label for="id_mot_de_passe">Mot de passe</label>
@@ -83,10 +83,10 @@
                                         <td>{{ famille.membres }}</td>
                                         <td>{{ famille.ville }}</td>
                                         <td>
-                                            {% if famille.etat == "nouvelle" %}<span class="badge badge-success">Nouvelle</span>
-                                            {% elif famille.etat == "doublons" %}<span class="badge badge-warning">{{ famille.nbre_doublons }} doublon{{ famille.nbre_doublons|pluralize }}</span>
-                                            {% elif famille.etat == "presente" %}<span class="badge badge-warning">Déjà présente</span>
-                                            {% else %}<span class="badge badge-secondary">Sans membre</span>{% endif %}
+                                            {% if famille.etat == "nouvelle" %}<span class="badge text-bg-success">Nouvelle</span>
+                                            {% elif famille.etat == "doublons" %}<span class="badge text-bg-warning">{{ famille.nbre_doublons }} doublon{{ famille.nbre_doublons|pluralize }}</span>
+                                            {% elif famille.etat == "presente" %}<span class="badge text-bg-warning">Déjà présente</span>
+                                            {% else %}<span class="badge text-bg-secondary">Sans membre</span>{% endif %}
                                         </td>
                                     </tr>
                                 {% endfor %}
@@ -108,7 +108,7 @@
                                         <td>{{ doublon.date_naiss }}</td>
                                         <td>{% if doublon.idfamille_cible %}<a href="{% url 'famille_resume' idfamille=doublon.idfamille_cible %}" target="_blank">Famille n° {{ doublon.idfamille_cible }}</a>{% else %}Sans famille{% endif %}</td>
                                         <td>
-                                            <select name="doublon_{{ doublon.id }}" class="form-control form-control-sm">
+                                            <select name="doublon_{{ doublon.id }}" class="form-select form-select-sm">
                                                 <option value="ignorer">Ignorer</option>
                                                 <option value="creer">Créer quand même</option>
                                             </select>
@@ -130,7 +130,7 @@
                                         <td>{{ ligne.modele }}</td>
                                         <td>{{ ligne.label }}</td>
                                         <td>
-                                            <select name="{{ ligne.champ }}" id="{{ ligne.champ }}" class="form-control form-control-sm select_ref" data-parents="{{ ligne.parents|join:',' }}">
+                                            <select name="{{ ligne.champ }}" id="{{ ligne.champ }}" class="form-select form-select-sm select_ref" data-parents="{{ ligne.parents|join:',' }}">
                                                 <option value="creer" {% if ligne.defaut == "creer" %}selected{% endif %}>Créer « {{ ligne.label }} »</option>
                                                 <option value="ignorer" {% if ligne.defaut == "ignorer" %}selected{% endif %}>Ignorer</option>
                                                 {% if ligne.choix %}

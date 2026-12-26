@@ -77,7 +77,7 @@
         <div class="row">
             {% for colonne in colonnes_disponibles %}
                 <div class="col-6 pb-2">
-                    <button type="button" class="btn btn-default btn-block bouton_choix_type_ligne" data-valeur="{{ colonne }}">
+                    <button type="button" class="btn btn-default d-block w-100 bouton_choix_type_ligne" data-valeur="{{ colonne }}">
                         <div class="row">
                             {% for largeur in colonne %}
                                 <div class="col-{{ largeur }} icon_colonne">{{ largeur }}</div>
@@ -89,7 +89,7 @@
         </div>
     {% endblock %}
     {% block modal_footer %}
-        <button type="button" class="btn btn-danger" data-dismiss="modal"><i class='fa fa-ban margin-r-5'></i>Annuler</button>
+        <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class='fa fa-ban margin-r-5'></i>Annuler</button>
     {% endblock %}
 {% endembed %}
 

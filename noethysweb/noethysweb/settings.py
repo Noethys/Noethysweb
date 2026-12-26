@@ -114,9 +114,8 @@ INSTALLED_APPS = [
     'django_cleanup.apps.CleanupConfig',
 ]
 
-# Ajout de crispy_bootstrap4 si version de crispy forms > 2
+# Ajout de crispy_bootstrap5 si version de crispy forms > 2
 if int(crispy_forms.__version__.split(".")[0]) >= 2:
-    INSTALLED_APPS.append("crispy_bootstrap4")
     INSTALLED_APPS.append("crispy_bootstrap5")
 
 # Liste des plugins
@@ -231,11 +230,11 @@ STORAGE_PHOTO = "django.core.files.storage.FileSystemStorage"
 STORAGE_PIECE_COLLABORATEUR = "django.core.files.storage.FileSystemStorage"
 
 # Crispy forms
-CRISPY_ALLOWED_TEMPLATE_PACKS = "bootstrap4"
-CRISPY_TEMPLATE_PACK = 'bootstrap4'
+CRISPY_ALLOWED_TEMPLATE_PACKS = "bootstrap5"
+CRISPY_TEMPLATE_PACK = 'bootstrap5'
 
 # Summernote
-SUMMERNOTE_THEME = 'bs4'
+SUMMERNOTE_THEME = 'bs5'
 # Sécurité : l'envoi d'images par l'éditeur est réservé aux utilisateurs connectés (sinon n'importe qui peut déposer des fichiers sur le serveur)
 SUMMERNOTE_CONFIG = {"attachment_require_authentication": True}
 

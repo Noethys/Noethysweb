@@ -18,10 +18,10 @@
     <div class="d-flex flex-wrap justify-content-between align-items-end mb-1">
         <label for="formule_texte_{{ id }}" class="mb-0">Formule</label>
         <div>
-            <button type="button" class="btn btn-xs btn-outline-success" id="formule_bouton_tester_{{ id }}" data-toggle="modal" data-target="#formule_modal_test_{{ id }}">
+            <button type="button" class="btn btn-xs btn-outline-success" id="formule_bouton_tester_{{ id }}" data-bs-toggle="modal" data-bs-target="#formule_modal_test_{{ id }}">
                 <i class="fa fa-flask" aria-hidden="true"></i> Tester la formule
             </button>
-            <button type="button" class="btn btn-xs btn-outline-info ml-1" id="formule_bouton_exemples_{{ id }}" data-toggle="modal" data-target="#formule_modal_exemples_{{ id }}">
+            <button type="button" class="btn btn-xs btn-outline-info ms-1" id="formule_bouton_exemples_{{ id }}" data-bs-toggle="modal" data-bs-target="#formule_modal_exemples_{{ id }}">
                 <i class="fa fa-lightbulb-o" aria-hidden="true"></i> Exemples de formules
             </button>
         </div>
@@ -54,11 +54,11 @@
 
 {# mx-0 + colonnes sans padding externe : une .row classique déborde du conteneur overflow:auto du widget (barre de défilement horizontale) #}
 <div class="row mx-0">
-    <div class="col-md-3 form-group px-0 pr-md-2">
+    <div class="col-md-3 form-group px-0 pe-md-2">
         <label for="formule_montant_min_{{ id }}" class="mb-1">Montant plancher</label>
         <input type="text" inputmode="decimal" id="formule_montant_min_{{ id }}" class="form-control form-control-sm" placeholder="Aucun">
     </div>
-    <div class="col-md-3 form-group px-0 pr-md-2">
+    <div class="col-md-3 form-group px-0 pe-md-2">
         <label for="formule_montant_max_{{ id }}" class="mb-1">Montant plafond</label>
         <input type="text" inputmode="decimal" id="formule_montant_max_{{ id }}" class="form-control form-control-sm" placeholder="Aucun">
     </div>
@@ -75,7 +75,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h4 class="modal-title" id="formule_modal_test_titre_{{ id }}"><i class="fa fa-flask" aria-hidden="true"></i> Tester la formule</h4>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Fermer"><span aria-hidden="true">&times;</span></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
             </div>
             <div class="modal-body">
                 <div class="small text-muted mb-1">Formule testée</div>
@@ -107,14 +107,14 @@
                     </div>
                     <div class="col-6 col-md-4 form-group mb-2">
                         <label for="formule_test_JOUR_SEMAINE_{{ id }}" class="mb-0 small">Jour</label>
-                        <select id="formule_test_JOUR_SEMAINE_{{ id }}" data-variable="JOUR_SEMAINE" class="form-control form-control-sm">
+                        <select id="formule_test_JOUR_SEMAINE_{{ id }}" data-variable="JOUR_SEMAINE" class="form-select form-select-sm">
                             <option value="1">Lundi</option><option value="2">Mardi</option><option value="3" selected>Mercredi</option><option value="4">Jeudi</option>
                             <option value="5">Vendredi</option><option value="6">Samedi</option><option value="7">Dimanche</option>
                         </select>
                     </div>
                     <div class="col-6 col-md-4 form-group mb-2">
                         <label for="formule_test_MOIS_{{ id }}" class="mb-0 small">Mois</label>
-                        <select id="formule_test_MOIS_{{ id }}" data-variable="MOIS" class="form-control form-control-sm">
+                        <select id="formule_test_MOIS_{{ id }}" data-variable="MOIS" class="form-select form-select-sm">
                             <option value="1">Janvier</option><option value="2">Février</option><option value="3">Mars</option><option value="4">Avril</option>
                             <option value="5">Mai</option><option value="6">Juin</option><option value="7" selected>Juillet</option><option value="8">Août</option>
                             <option value="9">Septembre</option><option value="10">Octobre</option><option value="11">Novembre</option><option value="12">Décembre</option>
@@ -122,22 +122,22 @@
                     </div>
                     <div class="col-6 col-md-4 form-group mb-2">
                         <label for="formule_test_VACANCES_{{ id }}" class="mb-0 small">Période</label>
-                        <select id="formule_test_VACANCES_{{ id }}" data-variable="VACANCES" class="form-control form-control-sm">
+                        <select id="formule_test_VACANCES_{{ id }}" data-variable="VACANCES" class="form-select form-select-sm">
                             <option value="1" selected>Vacances</option><option value="0">Hors vacances</option>
                         </select>
                     </div>
                     <div id="formule_questions_{{ id }}" class="col-12 row mx-0 px-0"></div>
                 </div>
                 <div class="formule-resultat-zone mt-2">
-                    <span class="text-muted mr-2">Montant calculé</span>
+                    <span class="text-muted me-2">Montant calculé</span>
                     <span id="formule_resultat_{{ id }}" aria-live="polite">–</span>
-                    <small id="formule_resultat_detail_{{ id }}" class="text-muted ml-2"></small>
+                    <small id="formule_resultat_detail_{{ id }}" class="text-muted ms-2"></small>
                     <div id="formule_resultat_erreur_{{ id }}" class="text-danger small mt-1" style="display: none;"></div>
                 </div>
             </div>
             <div class="modal-footer justify-content-between">
                 <small class="text-muted">Le montant se recalcule à chaque modification. La durée est calculée à partir des heures de début et de fin.</small>
-                <button type="button" class="btn btn-default btn-sm" data-dismiss="modal">Fermer</button>
+                <button type="button" class="btn btn-default btn-sm" data-bs-dismiss="modal">Fermer</button>
             </div>
         </div>
     </div>
@@ -149,10 +149,10 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h4 class="modal-title" id="formule_modal_titre_{{ id }}"><i class="fa fa-lightbulb-o" aria-hidden="true"></i> Exemples de formules</h4>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Fermer"><span aria-hidden="true">&times;</span></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
             </div>
             <div class="px-3 pt-3 pb-2 border-bottom">
-                    <label for="formule_recherche_{{ id }}" class="sr-only">Rechercher un exemple</label>
+                    <label for="formule_recherche_{{ id }}" class="visually-hidden">Rechercher un exemple</label>
                     <input type="search" id="formule_recherche_{{ id }}" class="form-control form-control-sm mb-2" placeholder="Rechercher : vacances, fratrie, durée, arrondi...">
                     <div role="group" aria-label="Filtrer par thème">
                         <button type="button" class="btn btn-xs btn-outline-primary formule-theme active mb-1" data-theme="" aria-pressed="true">Tous</button>
@@ -162,7 +162,7 @@
                     </div>
                     <div id="formule_confirmation_{{ id }}" class="alert alert-warning py-2 px-3 mt-2 mb-0 small" role="alert" style="display: none;">
                         La formule actuelle sera remplacée.
-                        <button type="button" class="btn btn-xs btn-warning ml-2" id="formule_confirmer_{{ id }}">Remplacer</button>
+                        <button type="button" class="btn btn-xs btn-warning ms-2" id="formule_confirmer_{{ id }}">Remplacer</button>
                         <button type="button" class="btn btn-xs btn-default" id="formule_annuler_{{ id }}">Annuler</button>
                     </div>
             </div>
@@ -172,11 +172,11 @@
                         <div class="formule-exemple" data-theme="{{ theme }}" data-index="{{ forloop.counter0 }}">
                             <div class="d-flex justify-content-between align-items-start">
                                 <strong>{{ titre }}</strong>
-                                <span class="badge badge-light ml-2">{{ theme }}</span>
+                                <span class="badge text-bg-light ms-2">{{ theme }}</span>
                             </div>
                             <div class="small text-muted">{{ description }}</div>
                             <code class="formule-exemple-texte">{{ formule }}</code>
-                            <div class="text-right">
+                            <div class="text-end">
                                 <button type="button" class="btn btn-xs btn-default formule-copier"><i class="fa fa-copy" aria-hidden="true"></i> Copier</button>
                                 <button type="button" class="btn btn-xs btn-primary formule-utiliser">Utiliser cette formule</button>
                             </div>
@@ -187,7 +187,7 @@
             </div>
             <div class="modal-footer justify-content-between">
                 <small class="text-muted"><span id="formule_nbre_exemples_{{ id }}"></span> — pensez à adapter les montants et les seuils à votre structure.</small>
-                <button type="button" class="btn btn-default btn-sm" data-dismiss="modal">Fermer</button>
+                <button type="button" class="btn btn-default btn-sm" data-bs-dismiss="modal">Fermer</button>
             </div>
         </div>
     </div>
@@ -252,7 +252,7 @@
         var icones = {succes: "fa-check text-success", erreur: "fa-exclamation-circle text-danger", attente: "fa-spinner fa-spin text-muted"};
         var $statut = $("#formule_statut_" + id).empty();
         $("<i>", {"class": "fa " + icones[type], "aria-hidden": "true"}).appendTo($statut);
-        $("<span>", {"class": type === "erreur" ? "text-danger ml-1" : "ml-1"}).text(texte).appendTo($statut);
+        $("<span>", {"class": type === "erreur" ? "text-danger ms-1" : "ms-1"}).text(texte).appendTo($statut);
         $texte.toggleClass("is-invalid", type === "erreur");
     }
 

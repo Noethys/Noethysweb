@@ -104,7 +104,7 @@ def Layout_editeur(categorie=None):
         Div(
             Div(
                 Field('nom', wrapper_class="modele-nom", placeholder="Nom du modèle", title="Cliquez pour renommer le modèle", aria_label="Nom du modèle"),
-                HTML("""<label for="id_nom" class="modele-nom-crayon" title="Renommer le modèle"><i class="fa fa-pencil" aria-hidden="true"></i><span class="sr-only">Renommer le modèle</span></label>"""),
+                HTML("""<label for="id_nom" class="modele-nom-crayon" title="Renommer le modèle"><i class="fa fa-pencil" aria-hidden="true"></i><span class="visually-hidden">Renommer le modèle</span></label>"""),
                 css_class="modele-nom-zone",
             ),
             # Les boutons Enregistrer / Annuler sont dans la barre d'outils de l'éditeur (attribut form="modeles_documents_form")
@@ -113,7 +113,7 @@ def Layout_editeur(categorie=None):
         Div(
             # Format et dimensions (la liste des formats n'est pas envoyée : elle remplit seulement largeur et hauteur)
             Div(
-                HTML("""<select id="modele_format" class="custom-select custom-select-sm" title="Format de la page" aria-label="Format de la page">
+                HTML("""<select id="modele_format" class="form-select nw-fleche form-select-sm" title="Format de la page" aria-label="Format de la page">
                             <option value="A3">A3</option><option value="A4">A4</option><option value="A5">A5</option><option value="A6">A6</option>
                             <option value="">Personnalisé</option></select>"""),
                 Field('largeur', wrapper_class="modele-dimension", css_class="form-control-sm", title="Largeur (mm)", aria_label="Largeur en mm"),
@@ -127,12 +127,12 @@ def Layout_editeur(categorie=None):
             Div(
                 Div(
                     HTML("""<i class="fa fa-clone modele-picto" title="Calque de fond" aria-hidden="true"></i>"""),
-                    Field('fond', css_class="custom-select-sm", title="Calque de fond", aria_label="Calque de fond"),
+                    Field('fond', css_class="form-select-sm", title="Calque de fond", aria_label="Calque de fond"),
                     css_class="modele-paire",
                 ),
                 Div(
                     HTML("""<i class="fa fa-sitemap modele-picto" title="Structure associée" aria-hidden="true"></i>"""),
-                    Field('structure', css_class="custom-select-sm", title="Structure associée", aria_label="Structure associée"),
+                    Field('structure', css_class="form-select-sm", title="Structure associée", aria_label="Structure associée"),
                     css_class="modele-paire",
                 ),
                 css_class="modele-ligne modele-ligne-listes",

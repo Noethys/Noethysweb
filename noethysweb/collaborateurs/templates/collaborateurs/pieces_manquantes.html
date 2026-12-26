@@ -29,11 +29,11 @@
                 <div class="card-header with-border">
                     <h3 class="card-title"><i class="fa fa-gear margin-r-5"></i> Paramètres</h3>
                     <div class="card-tools">
-                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Réduire"><i class="fa fa-minus"></i></button>
+                        <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse" title="Réduire"><i data-lte-icon="expand" class="fa fa-plus"></i><i data-lte-icon="collapse" class="fa fa-minus"></i></button>
                     </div>
                 </div>
                 <div class="card-body">
-                    <button type="submit" form="form_parametres" class="btn btn-primary btn-block mb-3" title="Actualiser les résultats"><i class="fa fa-refresh margin-r-5"></i> Actualiser les résultats</button>
+                    <button type="submit" form="form_parametres" class="btn btn-primary d-block w-100 mb-3" title="Actualiser les résultats"><i class="fa fa-refresh margin-r-5"></i> Actualiser les résultats</button>
                     {% crispy form_parametres %}
                 </div>
             </div>
@@ -46,7 +46,7 @@
                 <div class="card-header with-border">
                     <h3 class="card-title"><i class="fa fa-caret-square-o-right margin-r-5"></i> Résultats</h3>
                     <div class="card-tools">
-                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Réduire"><i class="fa fa-minus"></i></button>
+                        <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse" title="Réduire"><i data-lte-icon="expand" class="fa fa-plus"></i><i data-lte-icon="collapse" class="fa fa-minus"></i></button>
                     </div>
                 </div>
                 <div class="card-body">
@@ -57,14 +57,14 @@
                         {# Boutons de commandes #}
                         <div class="pm_barre">
                             <button type="button" class="btn btn-primary" id="pm_envoyer" {% if not resultats.lignes %}disabled{% endif %} title="Préparer un email de rappel pour les collaborateurs cochés"><i class="fa fa-send-o margin-r-5"></i>Envoyer des rappels par email</button>
-                            <input type="search" class="form-control pm_recherche ml-auto" id="pm_recherche" placeholder="Rechercher..." aria-label="Rechercher un collaborateur ou une pièce">
+                            <input type="search" class="form-control pm_recherche ms-auto" id="pm_recherche" placeholder="Rechercher..." aria-label="Rechercher un collaborateur ou une pièce">
                         </div>
 
                         {# Compteurs #}
                         <div class="pm_compteurs" aria-label="Synthèse">
-                            <span class="badge badge-light">{{ resultats.lignes|length }} collaborateur{{ resultats.lignes|length|pluralize }} concerné{{ resultats.lignes|length|pluralize }} sur {{ resultats.nbre_collaborateurs }}</span>
+                            <span class="badge text-bg-light">{{ resultats.lignes|length }} collaborateur{{ resultats.lignes|length|pluralize }} concerné{{ resultats.lignes|length|pluralize }} sur {{ resultats.nbre_collaborateurs }}</span>
                             {% for total in resultats.totaux %}
-                                {% if total.nbre %}<span class="badge badge-{{ total.classe }}">{{ total.label }} : {{ total.nbre }}</span>{% endif %}
+                                {% if total.nbre %}<span class="badge text-bg-{{ total.classe }}">{{ total.label }} : {{ total.nbre }}</span>{% endif %}
                             {% endfor %}
                         </div>
 
@@ -77,7 +77,7 @@
                                             <th>Collaborateur</th>
                                             <th>Poste</th>
                                             <th>Pièces</th>
-                                            <th class="text-right">Actions</th>
+                                            <th class="text-end">Actions</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -90,9 +90,9 @@
                                                 </td>
                                                 <td>{{ ligne.poste }}</td>
                                                 <td class="pm_pieces">
-                                                    {% for piece in ligne.pieces %}<span class="badge badge-{{ piece.classe }}" title="{{ piece.label_etat|capfirst }}">{{ piece.texte }}</span>{% endfor %}
+                                                    {% for piece in ligne.pieces %}<span class="badge text-bg-{{ piece.classe }}" title="{{ piece.label_etat|capfirst }}">{{ piece.texte }}</span>{% endfor %}
                                                 </td>
-                                                <td class="text-right text-nowrap">
+                                                <td class="text-end text-nowrap">
                                                     <a class="btn btn-default btn-xs" href="{% url 'collaborateur_pieces_liste' idcollaborateur=ligne.collaborateur.pk %}" title="Ouvrir les pièces de ce collaborateur"><i class="fa fa-file-text-o"></i></a>
                                                 </td>
                                             </tr>

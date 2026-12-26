@@ -11,9 +11,9 @@
                 {% block box_titre %}{{ box_titre }}{% endblock %}
                 {% block box_introduction %}{{ box_introduction|safe }}{% endblock %}
                 {% block box_contenu %}
-                    <div class="custom-control custom-checkbox custom-control-inline">
-                        <input type="checkbox" class="custom-control-input" id="id_check_attente" {% if afficher_renseignements_attente %}checked{% endif %}>
-                        <label class="custom-control-label" for="id_check_attente">Afficher uniquement les modifications en attente de lecture ou de validation</label>
+                    <div class="form-check form-check-inline">
+                        <input type="checkbox" class="form-check-input" id="id_check_attente" {% if afficher_renseignements_attente %}checked{% endif %}>
+                        <label class="form-check-label" for="id_check_attente">Afficher uniquement les modifications en attente de lecture ou de validation</label>
                     </div>
                     {% embed 'core/crud/liste.html' %}
                     {% endembed %}

@@ -46,7 +46,7 @@ function nw_label_court(titre) {
 
 function nw_lien_simple(element) {
     // Lien navigable sans script : reproduit en vrai lien dans le menu (clic molette, ctrl+clic...)
-    if (element.tagName !== "A" || element.hasAttribute("onclick") || element.hasAttribute("data-toggle") || element.hasAttribute("download")) {return null};
+    if (element.tagName !== "A" || element.hasAttribute("onclick") || element.hasAttribute("data-bs-toggle") || element.hasAttribute("download")) {return null};
     var href = element.getAttribute("href");
     if (!href || href.charAt(0) === "#") {return null};
     try {
@@ -784,7 +784,7 @@ function nw_placer_chargement(api) {
     var $parent = $(indicateur).offsetParent();
     var bas_entete = $(entete).offset().top + $(entete).outerHeight();
     var flottant = document.querySelector(".dtfh-floatingparenthead");
-    var haut_visible = $(window).scrollTop() + ($(".main-header").outerHeight() || 0) + (flottant ? $(flottant).outerHeight() : 0);
+    var haut_visible = $(window).scrollTop() + ($(".app-header").outerHeight() || 0) + (flottant ? $(flottant).outerHeight() : 0);
     var bas_corps = $(corps).offset().top + $(corps).outerHeight();
     var position = Math.max(bas_entete, haut_visible) + 10;
     position = Math.min(position, Math.max(bas_entete + 10, bas_corps - 40));

@@ -62,13 +62,13 @@
         {% block box_outils %}
             <a type="button" class="btn btn-tool" title="Ajouter une demande d'achat" href="{% url 'achats_demandes_ajouter' %}"><i class="fa fa-plus-circle"></i></a>
             <button id="id_parametres_suivi_achats" class="btn btn-tool" title="Ajuster les paramètres"><i class="fa fa-gear"></i></button>
-            <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Réduire" aria-label="Diminuer"><i class="fa fa-minus"></i></button>
+            <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse" title="Réduire" aria-label="Diminuer"><i data-lte-icon="expand" class="fa fa-plus"></i><i data-lte-icon="collapse" class="fa fa-minus"></i></button>
         {% endblock %}
         {% block card_body_classe %}p-0{% endblock %}
         {% block box_contenu %}
                 <tbody>
 
-                    <ul class="products-list product-list-in-card pl-2 pr-2">
+                    <ul class="products-list product-list-in-card ps-2 pe-2">
                         {% for demande in demandes_achats %}
                             <li class="item">
                                 <div class="product-img">
@@ -80,7 +80,7 @@
                                 </div>
                                 <div class="product-info">
                                     <a href="{% url 'achats_demandes_modifier' pk=demande.pk %}" class="product-title">{{ demande.libelle }}
-                                    <span class="badge {% if demande.etat == 0 %}badge-danger{% elif demande.etat == 100 %}badge-success{% else %}badge-warning{% endif %} float-right">{{ demande.etat }} %</span></a>
+                                    <span class="badge {% if demande.etat == 0 %}text-bg-danger{% elif demande.etat == 100 %}text-bg-success{% else %}text-bg-warning{% endif %} float-end">{{ demande.etat }} %</span></a>
                                     <span class="product-description">Pour {{ demande.collaborateur.Get_nom }}</span>
                                     <span class="product-description {% if demande.Get_delai_restant <= 3 %}text-danger{% endif %}">
                                         {% if demande.Get_delai_restant <= 3 %}<i class="fa fa-exclamation-triangle"></i>{% endif %}

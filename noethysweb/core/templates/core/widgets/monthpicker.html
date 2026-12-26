@@ -34,13 +34,9 @@ $(function () {
 </script>
 
 <div class="input-group date">
-    <div class="input-group-prepend">
         <span class="input-group-text"><i class="fa {% if icon %}{{ icon }}{% else %}fa-calendar{% endif %}" aria-hidden="true"></i></span>
-    </div>
     <input type="text" class="{{ class }}" data-date-format="{{ format }}" name="{{ name }}" id="{{ id }}" value="{{ value|date:djformat }}" />
-    <div class="input-group-append">
         <button id="datepicker_moins" class="btn btn-default" type="button"><i class="fa fa-chevron-left"></i></button>
         <button id="datepicker_plus" class="btn btn-default" type="button"><i class="fa fa-chevron-right"></i></button>
-    </div>
 </div>
 

@@ -27,15 +27,15 @@
                 <div class="card-header with-border">
                     <h3 class="card-title"><i class="fa fa-gear margin-r-5"></i> Paramètres</h3>
                     <div class="card-tools">
-                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Réduire"><i class="fa fa-minus"></i></button>
+                        <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse" title="Réduire"><i data-lte-icon="expand" class="fa fa-plus"></i><i data-lte-icon="collapse" class="fa fa-minus"></i></button>
                     </div>
                 </div>
                 <div class="card-body">
                     <form method="get" id="form_parametres">
-                        <button type="submit" class="btn btn-primary btn-block mb-3" title="Actualiser les résultats"><i class="fa fa-refresh margin-r-5"></i> Actualiser les résultats</button>
+                        <button type="submit" class="btn btn-primary d-block w-100 mb-3" title="Actualiser les résultats"><i class="fa fa-refresh margin-r-5"></i> Actualiser les résultats</button>
                         <div class="form-group">
                             <label for="id_activite">Activité</label>
-                            <select class="form-control" name="activite" id="id_activite">
+                            <select class="form-select" name="activite" id="id_activite">
                                 <option value="0">Toutes les activités</option>
                                 {% for activite in activites %}
                                     <option value="{{ activite.pk }}" {% if activite.pk == idactivite %}selected{% endif %}>{{ activite.nom }}</option>
@@ -54,7 +54,7 @@
                 <div class="card-header with-border">
                     <h3 class="card-title"><i class="fa fa-caret-square-o-right margin-r-5"></i> Résultats</h3>
                     <div class="card-tools">
-                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Réduire"><i class="fa fa-minus"></i></button>
+                        <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse" title="Réduire"><i data-lte-icon="expand" class="fa fa-plus"></i><i data-lte-icon="collapse" class="fa fa-minus"></i></button>
                     </div>
                 </div>
                 <div class="card-body">
@@ -69,14 +69,14 @@
                             <button type="button" class="btn btn-default" id="rp_prolonger" title="Prolonger l'échéance des lignes cochées"><i class="fa fa-calendar-plus-o margin-r-5"></i>Prolonger la sélection</button>
                             <button type="button" class="btn btn-default" id="rp_rappel" title="Envoyer un email de rappel aux familles cochées"><i class="fa fa-send-o margin-r-5"></i>Envoyer un rappel</button>
                             <button type="button" class="btn btn-default" id="rp_ventiler" title="Ventiler automatiquement les règlements non ventilés des familles cochées et confirmer les réservations réglées"><i class="fa fa-random margin-r-5"></i>Ventiler automatiquement</button>
-                            <input type="search" class="form-control rp_recherche ml-auto" id="rp_recherche" placeholder="Rechercher..." aria-label="Rechercher une famille ou une activité">
+                            <input type="search" class="form-control rp_recherche ms-auto" id="rp_recherche" placeholder="Rechercher..." aria-label="Rechercher une famille ou une activité">
                         </div>
 
                         {# Compteurs #}
                         <div class="rp_compteurs" aria-label="Synthèse">
-                            <span class="badge badge-danger">Expirent cette nuit : {{ resultats.aujourdhui.nbre }} famille{{ resultats.aujourdhui.nbre|pluralize }} · {{ resultats.aujourdhui.montant }}</span>
-                            <span class="badge badge-warning">Échéance sous 3 jours : {{ resultats.bientot.nbre }} famille{{ resultats.bientot.nbre|pluralize }} · {{ resultats.bientot.montant }}</span>
-                            <span class="badge badge-light">Total en attente : {{ resultats.total.nbre }} famille{{ resultats.total.nbre|pluralize }} · {{ resultats.total.montant }}</span>
+                            <span class="badge text-bg-danger">Expirent cette nuit : {{ resultats.aujourdhui.nbre }} famille{{ resultats.aujourdhui.nbre|pluralize }} · {{ resultats.aujourdhui.montant }}</span>
+                            <span class="badge text-bg-warning">Échéance sous 3 jours : {{ resultats.bientot.nbre }} famille{{ resultats.bientot.nbre|pluralize }} · {{ resultats.bientot.montant }}</span>
+                            <span class="badge text-bg-light">Total en attente : {{ resultats.total.nbre }} famille{{ resultats.total.nbre|pluralize }} · {{ resultats.total.montant }}</span>
                         </div>
 
                         {% if resultats.lignes %}
@@ -88,10 +88,10 @@
                                             <th>Famille</th>
                                             <th>Activité</th>
                                             <th class="text-center">Consos</th>
-                                            <th class="text-right">Montant</th>
+                                            <th class="text-end">Montant</th>
                                             <th>Crédit</th>
                                             <th>Échéance</th>
-                                            <th class="text-right">Actions</th>
+                                            <th class="text-end">Actions</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -104,13 +104,13 @@
                                                 </td>
                                                 <td>{{ ligne.activite.nom }}</td>
                                                 <td class="text-center"><span title="{{ ligne.detail|striptags }}">{{ ligne.nbre_conso }}</span></td>
-                                                <td class="text-right text-nowrap">{{ ligne.montant|floatformat:2 }} €</td>
-                                                <td>{% if ligne.credit %}<span class="badge badge-success" title="Règlements de la famille non ventilés">{{ ligne.credit|floatformat:2 }} € non ventilé</span>{% else %}<span class="text-muted">—</span>{% endif %}</td>
-                                                <td><span class="badge badge-{{ ligne.classe_echeance }}">{{ ligne.label_echeance }}</span></td>
-                                                <td class="text-right text-nowrap">
+                                                <td class="text-end text-nowrap">{{ ligne.montant|floatformat:2 }} €</td>
+                                                <td>{% if ligne.credit %}<span class="badge text-bg-success" title="Règlements de la famille non ventilés">{{ ligne.credit|floatformat:2 }} € non ventilé</span>{% else %}<span class="text-muted">—</span>{% endif %}</td>
+                                                <td><span class="badge text-bg-{{ ligne.classe_echeance }}">{{ ligne.label_echeance }}</span></td>
+                                                <td class="text-end text-nowrap">
                                                     <div class="btn-group">
-                                                        <button type="button" class="btn btn-default btn-xs dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Ouvrir</button>
-                                                        <div class="dropdown-menu dropdown-menu-right">
+                                                        <button type="button" class="btn btn-default btn-xs dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Ouvrir</button>
+                                                        <div class="dropdown-menu dropdown-menu-end">
                                                             <a class="dropdown-item" href="{% url 'famille_resume' idfamille=ligne.famille.pk %}" target="_blank"><i class="fa fa-users fa-fw margin-r-5"></i>Fiche famille</a>
                                                             <a class="dropdown-item" href="{% url 'famille_consommations' idfamille=ligne.famille.pk %}" target="_blank"><i class="fa fa-calendar fa-fw margin-r-5"></i>Grille des consommations</a>
                                                             <a class="dropdown-item" href="{% url 'famille_reglements_ajouter' idfamille=ligne.famille.pk %}" target="_blank"><i class="fa fa-money fa-fw margin-r-5"></i>Saisir un règlement</a>
@@ -146,12 +146,12 @@
                 <label for="rp_nbre_jours">Prolonger de</label>
                 <div class="input-group" style="max-width: 180px;">
                     <input type="number" class="form-control" id="rp_nbre_jours" value="3" min="1" max="60">
-                    <div class="input-group-append"><span class="input-group-text">jours</span></div>
+                    <span class="input-group-text">jours</span>
                 </div>
                 <small class="form-text text-muted">L'échéance de chaque réservation reste plafonnée à la veille de la consommation.</small>
             </div>
             <div class="form-group">
-                <div class="form-check">
+                <div class="form-check nw-natif">
                     <input class="form-check-input" type="checkbox" id="rp_notifier" checked aria-describedby="rp_notifier_aide">
                     <label class="form-check-label" for="rp_notifier">Informer la famille par email</label>
                 </div>
@@ -159,7 +159,7 @@
             </div>
             <div class="form-group" id="rp_bloc_modele_prolongation">
                 <label for="rp_idmodele_prolongation">Modèle d'email</label>
-                <select class="form-control" id="rp_idmodele_prolongation">
+                <select class="form-select" id="rp_idmodele_prolongation">
                     {% for modele in modeles_prolongation %}
                         <option value="{{ modele.pk }}" {% if modele.defaut %}selected{% endif %}>{{ modele.nom }}{% if modele.defaut %} (par défaut){% endif %}</option>
                     {% endfor %}
@@ -167,7 +167,7 @@
             </div>
             <div class="modal-footer pb-0 px-0 mt-3">
                 <button type="button" class="btn btn-primary" id="rp_valider_prolonger"><i class="fa fa-check margin-r-5"></i>Valider</button>
-                <button type="button" class="btn btn-danger" data-dismiss="modal"><i class="fa fa-ban margin-r-5"></i>Annuler</button>
+                <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class="fa fa-ban margin-r-5"></i>Annuler</button>
             </div>
         {% endblock %}
     {% endembed %}
@@ -180,7 +180,7 @@
             <p id="rp_rappel_intro"></p>
             <div class="form-group">
                 <label for="rp_idmodele">Modèle d'email</label>
-                <select class="form-control" id="rp_idmodele">
+                <select class="form-select" id="rp_idmodele">
                     {% for modele in modeles_rappel %}
                         <option value="{{ modele.pk }}" {% if modele.defaut %}selected{% endif %}>{{ modele.nom }}{% if modele.defaut %} (par défaut){% endif %}</option>
                     {% endfor %}
@@ -189,7 +189,7 @@
             </div>
             <div class="modal-footer pb-0 px-0 mt-3">
                 <button type="button" class="btn btn-primary" id="rp_valider_rappel"><i class="fa fa-send-o margin-r-5"></i>Envoyer</button>
-                <button type="button" class="btn btn-danger" data-dismiss="modal"><i class="fa fa-ban margin-r-5"></i>Annuler</button>
+                <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class="fa fa-ban margin-r-5"></i>Annuler</button>
             </div>
         {% endblock %}
     {% endembed %}

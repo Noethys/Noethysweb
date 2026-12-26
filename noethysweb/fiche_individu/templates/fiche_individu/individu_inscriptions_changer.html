@@ -72,7 +72,7 @@
                         </div>
                         <div class="cif_cadre">
                             <label class="cif_label" for="cif_valeur">{{ infos_mode.nouveau }}</label>
-                            <select class="form-control" id="cif_valeur">
+                            <select class="form-select" id="cif_valeur">
                                 {% if choix|length > 1 %}<option value="">----------</option>{% endif %}
                                 {% for item in choix %}<option value="{{ item.id }}">{{ item.nom }}</option>{% endfor %}
                             </select>

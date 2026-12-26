@@ -20,20 +20,20 @@
                                 {% if unite.imposer_saisie_valeur and unite.type == "Horaire" %}
                                     {% if not unite.heure_debut_fixe %}
                                         <div class="input-group input-group-sm">
-                                            <div class="input-group-prepend"><span class="input-group-text">Début</span></div>
+                                            <span class="input-group-text">Début</span>
                                             <input name="unite_{{ num_semaine }}_{{ unite.pk }}_{{ num_jour }}_debut" type="time" value="{{ unite.heure_debut }}" class="form-control" aria-label="Heure de début : {{ label_jour }} – {{ unite.nom }}{% if num_semaine %} (semaine {{ num_semaine }}){% endif %}" disabled/>
                                         </div>
                                     {% endif %}
                                     {% if not unite.heure_fin_fixe %}
                                         <div class="input-group input-group-sm">
-                                            <div class="input-group-prepend"><span class="input-group-text">Fin</span></div>
+                                            <span class="input-group-text">Fin</span>
                                             <input name="unite_{{ num_semaine }}_{{ unite.pk }}_{{ num_jour }}_fin" type="time" value="{{ unite.heure_fin }}" class="form-control" aria-label="Heure de fin : {{ label_jour }} – {{ unite.nom }}{% if num_semaine %} (semaine {{ num_semaine }}){% endif %}" disabled/>
                                         </div>
                                     {% endif %}
                                 {% endif %}
                                 {% if unite.imposer_saisie_valeur and unite.type == "Quantite" %}
                                     <div class="input-group input-group-sm">
-                                        <div class="input-group-prepend"><span class="input-group-text">Quantité</span></div>
+                                        <span class="input-group-text">Quantité</span>
                                         <input type="number" name="unite_{{ num_semaine }}_{{ unite.pk }}_{{ num_jour }}_quantite" value="1" min="1" class="numberinput form-control" disabled/>
                                     </div>
                                 {% endif %}

@@ -268,7 +268,7 @@ class Liste(Page, crud.Liste):
 
         def Get_changement_mdp(self, instance, *args, **kwargs):
             if instance.utilisateur and instance.utilisateur.force_reset_password:
-                return "<span class='badge badge-warning' title='La famille devra choisir un nouveau mot de passe à sa prochaine visite sur le portail'><i class='fa fa-lock margin-r-5'></i>En attente</span>"
+                return "<span class='badge text-bg-warning' title='La famille devra choisir un nouveau mot de passe à sa prochaine visite sur le portail'><i class='fa fa-lock margin-r-5'></i>En attente</span>"
             return ""
 
         def Get_internet_identifiant(self, instance, *args, **kwargs):

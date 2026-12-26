@@ -7,7 +7,7 @@
     <style>
         /* Catégories d'évènements : deux colonnes */
         .statistiques_categories > div {columns: 2; column-gap: 12px}
-        .statistiques_categories .form-check {break-inside: avoid; padding-top: 2px; padding-bottom: 2px}
+        .statistiques_categories .nw-natif.form-check {break-inside: avoid; padding-top: 2px; padding-bottom: 2px}
         .statistiques_categories input[type=checkbox] {accent-color: var(--couleur-principale, #3c8dbc)}
 
         /* Indicateurs clés */
@@ -78,11 +78,11 @@
                 <div class="card-header with-border">
                     <h3 class="card-title"><i class="fa fa-gear margin-r-5"></i> Paramètres</h3>
                     <div class="card-tools">
-                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Réduire"><i class="fa fa-minus"></i></button>
+                        <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse" title="Réduire"><i data-lte-icon="expand" class="fa fa-plus"></i><i data-lte-icon="collapse" class="fa fa-minus"></i></button>
                     </div>
                 </div>
                 <div class="card-body">
-                    <button type="submit" form="form_statistiques_evenements" class="btn btn-primary btn-block" title="Actualiser les résultats"><i class="fa fa-refresh margin-r-5"></i> Actualiser</button>
+                    <button type="submit" form="form_statistiques_evenements" class="btn btn-primary d-block w-100" title="Actualiser les résultats"><i class="fa fa-refresh margin-r-5"></i> Actualiser</button>
                     {% if data.nbre_evenements %}
                         <div class="d-flex mt-2" style="gap: 6px;">
                             <button type="button" class="btn btn-default btn-sm flex-fill" id="bouton_excel" title="Exporter les statistiques au format Excel"><i class="fa fa-file-excel-o margin-r-5"></i> Excel</button>

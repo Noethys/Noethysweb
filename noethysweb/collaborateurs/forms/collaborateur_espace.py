@@ -54,9 +54,9 @@ class Formulaire(FormulaireBase, ModelForm):
             commandes = Commandes(annuler_url="{% url 'collaborateur_espace' idcollaborateur=idcollaborateur %}", ajouter=False, autres_commandes=autres_commandes)
 
         if collaborateur.utilisateur and not collaborateur.utilisateur.has_usable_password():
-            etat_mdp = "<span class='badge badge-danger'><i class='fa fa-ban margin-r-5'></i>Invalidé</span> Le collaborateur doit utiliser la fonction « Mot de passe oublié » du portail."
+            etat_mdp = "<span class='badge text-bg-danger'><i class='fa fa-ban margin-r-5'></i>Invalidé</span> Le collaborateur doit utiliser la fonction « Mot de passe oublié » du portail."
         elif collaborateur.utilisateur and collaborateur.utilisateur.force_reset_password:
-            etat_mdp = "<span class='badge badge-warning'><i class='fa fa-lock margin-r-5'></i>En attente</span> Le collaborateur devra choisir un nouveau mot de passe lors de sa prochaine visite."
+            etat_mdp = "<span class='badge text-bg-warning'><i class='fa fa-lock margin-r-5'></i>En attente</span> Le collaborateur devra choisir un nouveau mot de passe lors de sa prochaine visite."
         else:
             etat_mdp = "Aucun changement demandé"
         derniere_connexion = collaborateur.utilisateur.last_login.strftime("le %d/%m/%Y à %Hh%M") if collaborateur.utilisateur and collaborateur.utilisateur.last_login else "Jamais connecté"

@@ -11,7 +11,7 @@
             <div class="modal-content">
                 <div class="modal-header bg-lightblue">
                     <h5 class="modal-title" id="ct_modal_modele_titre"><strong>Appliquer le modèle de planning ?</strong></h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Fermer la fenêtre"><span aria-hidden="true">&times;</span></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer la fenêtre"></button>
                 </div>
                 <div class="modal-body">
                     <div class="ct-recap">
@@ -22,7 +22,7 @@
                     </div>
                     {% if not contrat.date_fin %}
                         <div class="form-group">
-                            <label for="ct_mod_fin" class="font-weight-bold mb-1">Appliquer jusqu'au <span class="text-danger">*</span></label>
+                            <label for="ct_mod_fin" class="fw-bold mb-1">Appliquer jusqu'au <span class="text-danger">*</span></label>
                             <div class="ct-fin">
                                 <input type="date" id="ct_mod_fin" class="form-control" min="{{ contrat.date_debut|date:'Y-m-d' }}" aria-describedby="ct_mod_fin_aide">
                                 <button type="button" class="btn btn-default btn-sm" data-fin="{{ contrat_modele.fin_annee|date:'Y-m-d' }}">Fin d'année</button>
@@ -32,16 +32,16 @@
                         </div>
                     {% endif %}
                     <div class="mb-2" role="radiogroup" aria-labelledby="ct_mod_conflit_titre">
-                        <div class="font-weight-bold mb-1" id="ct_mod_conflit_titre">Si des évènements existent déjà sur ces dates</div>
-                        <div class="custom-control custom-radio"><input type="radio" class="custom-control-input" id="ct_mod_ignorer" name="ct_mod_conflit" value="ignorer" checked>
-                            <label class="custom-control-label" for="ct_mod_ignorer">Conserver l'existant (les créneaux en chevauchement ne sont pas créés)</label></div>
-                        <div class="custom-control custom-radio"><input type="radio" class="custom-control-input" id="ct_mod_remplacer" name="ct_mod_conflit" value="remplacer">
-                            <label class="custom-control-label" for="ct_mod_remplacer">Remplacer les évènements existants</label></div>
+                        <div class="fw-bold mb-1" id="ct_mod_conflit_titre">Si des évènements existent déjà sur ces dates</div>
+                        <div class="form-check"><input type="radio" class="form-check-input" id="ct_mod_ignorer" name="ct_mod_conflit" value="ignorer" checked>
+                            <label class="form-check-label" for="ct_mod_ignorer">Conserver l'existant (les créneaux en chevauchement ne sont pas créés)</label></div>
+                        <div class="form-check"><input type="radio" class="form-check-input" id="ct_mod_remplacer" name="ct_mod_conflit" value="remplacer">
+                            <label class="form-check-label" for="ct_mod_remplacer">Remplacer les évènements existants</label></div>
                     </div>
                     <div class="ct-apercu" id="ct_mod_apercu" aria-live="polite"></div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-default" data-dismiss="modal">Plus tard</button>
+                    <button type="button" class="btn btn-default" data-bs-dismiss="modal">Plus tard</button>
                     <button type="button" class="btn btn-primary" id="ct_mod_appliquer"><i class="fa fa-check margin-r-5"></i>Appliquer le modèle</button>
                 </div>
             </div>

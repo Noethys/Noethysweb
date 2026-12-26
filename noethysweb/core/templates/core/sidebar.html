@@ -29,12 +29,7 @@
 		white-space: normal;
         display: block;
 	}
-    .sidebar-collapse > .organisateur > .info {
-          animation-name: fadeOut;
-          animation-fill-mode: both;
-          visibility: hidden;
-        }
-    .sidebar-collapse .organisateur .info{
+    .sidebar-collapse .organisateur .info {
         display: none;
     }
     .brand-text {
@@ -42,18 +37,8 @@
         display: block;
         {#font-size: 1.4rem;#}
         {#line-height: 0.5;#}
-        margin-left: 10px;
-        transition: width .3s ease-in-out;
         white-space: nowrap;
         letter-spacing: 3px;
-    }
-    .sidebar-no-expand .brand-link .brand-image {
-        margin-left: 2.9rem;
-        transition: width .3s ease-in-out;
-    }
-    .sidebar-collapse .brand-link .brand-image {
-        margin-left: .95rem;
-        transition: width .3s ease-in-out;
     }
 
 
@@ -62,21 +47,20 @@
 
 </style>
 
-{% get_item_defaut options_interface "sidebar-no-expand" True as sidebar_no_expand %}
 {% get_item_defaut options_interface "menu-clair" False as menu_clair %}
 
-<aside class="main-sidebar main-sidebar-custom {% if menu_clair %}sidebar-light-lightblue{% else %}sidebar-dark-lightblue{% endif %}
-    {% if sidebar_no_expand %}sidebar-no-expand{% endif %}
-">
+<aside class="app-sidebar" data-bs-theme="{% if menu_clair %}light{% else %}dark{% endif %}" aria-label="Menu latéral">
 
     <!-- Logo -->
-    <a href="{% url 'accueil' %}" class="brand-link navbar-lightblue">
+    <div class="sidebar-brand navbar-lightblue">
+    <a href="{% url 'accueil' %}" class="brand-link">
       <img src="{% static "images/logo_blanc.png" %}" alt="Logo Noethys" class="brand-image" style="opacity: .4">
-      <span class="brand-text font-weight-light" style="opacity: .6">Noethysweb</span>
+      <span class="brand-text fw-light" style="opacity: .6">Noethysweb</span>
     </a>
+    </div>
 
     <!-- sidebar: style can be found in sidebar.less -->
-    <div class="sidebar">
+    <div class="sidebar-wrapper">
 
         <!-- Logo de l'organisateur -->
         <div class="organisateur">
@@ -95,7 +79,7 @@
         {% if request.user.structures.all %}
             <div class="form-inline">
                 <div class="input-group mt-2">
-                    <select class="select form-control form-control-sidebar" id="selection_structure" title="Sélection de la structure">
+                    <select class="select form-select form-control-sidebar" id="selection_structure" title="Sélection de la structure">
                         {% for structure in request.user.structures.all %}
                             <option value="{{ structure.pk }}" {% if structure == request.user.structure_actuelle %}selected{% endif %}>{{ structure.nom }}</option>
                         {% endfor %}
@@ -111,18 +95,16 @@
                 {% csrf_token %}
                 <div class="input-group">
                     <input class="form-control form-control-sidebar" id="champ-recherche2" name="champ_recherche" title="Rechercher une commande, un individu, une famille, un payeur..." type="search" placeholder="Rechercher..." aria-label="Rechercher...">
-                    <div class="input-group-append">
                         <button class="btn btn-sidebar">
                             <i class="fa fa-search fa-fw"></i>
                         </button>
-                    </div>
                 </div>
             </form>
         </div>
 
         {# Menu Principal #}
-        <nav class="mt-2">
-            <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
+        <nav class="mt-2" id="navigation" aria-label="Menu principal">
+            <ul class="nav nav-pills sidebar-menu flex-column">
                 <li class="nav-header">{{ menu_principal.titre|upper }}</li>
                 {% for child in menu_principal.GetChildren %}
                     {% if child.toujours_afficher or child.HasChildren %}

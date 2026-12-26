@@ -89,7 +89,7 @@
         <div class="pc-outils">
             <div class="pc-recherche-ligne">
                 <div class="pc-recherche">
-                    <label for="pc_recherche" class="sr-only">Rechercher un individu</label>
+                    <label for="pc_recherche" class="visually-hidden">Rechercher un individu</label>
                     <i class="fa fa-search" aria-hidden="true"></i>
                     <input type="search" id="pc_recherche" placeholder="Rechercher un individu..." autocomplete="off">
                     {# Croix d'effacement : affichée dès qu'un texte est saisi #}
@@ -191,7 +191,7 @@
                         <h2 class="modal-title" id="pc_fiche_titre"></h2>
                         <p id="pc_fiche_infos"></p>
                     </div>
-                    <button type="button" class="pc-bouton-icone" data-dismiss="modal" aria-label="Fermer la fiche">
+                    <button type="button" class="pc-bouton-icone" data-bs-dismiss="modal" aria-label="Fermer la fiche">
                         <i class="fa fa-times" aria-hidden="true"></i>
                     </button>
                 </div>
@@ -204,7 +204,7 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-primary btn-block pc-fiche-fermer" data-dismiss="modal">Terminé</button>
+                    <button type="button" class="btn btn-primary d-block w-100 pc-fiche-fermer" data-bs-dismiss="modal">Terminé</button>
                 </div>
             </div>
         </div>
@@ -216,26 +216,26 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <h2 class="modal-title pc-lot-modal-titre" id="pc_lot_confirmation_titre">Pointage par lot</h2>
-                    <button type="button" class="pc-bouton-icone" data-dismiss="modal" aria-label="Fermer">
+                    <button type="button" class="pc-bouton-icone" data-bs-dismiss="modal" aria-label="Fermer">
                         <i class="fa fa-times" aria-hidden="true"></i>
                     </button>
                 </div>
                 <div class="modal-body" id="pc_lot_confirmation_corps"></div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-success" id="pc_lot_confirmer"><i class="fa fa-check margin-r-5" aria-hidden="true"></i><span id="pc_lot_confirmer_texte">Pointer</span></button>
-                    <button type="button" class="btn btn-danger" data-dismiss="modal"><i class="fa fa-ban margin-r-5" aria-hidden="true"></i>Annuler</button>
+                    <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class="fa fa-ban margin-r-5" aria-hidden="true"></i>Annuler</button>
                 </div>
             </div>
         </div>
     </div>
 
     {# Recherche vocale : installation du modèle #}
-    <div class="modal fade pc-fiche pc-lot-confirmation" id="modal_pc_modele_vocal" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="pc_modele_vocal_titre" data-backdrop="static">
+    <div class="modal fade pc-fiche pc-lot-confirmation" id="modal_pc_modele_vocal" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="pc_modele_vocal_titre" data-bs-backdrop="static">
         <div class="modal-dialog" role="document">
             <div class="modal-content">
                 <div class="modal-header">
                     <h2 class="modal-title pc-lot-modal-titre" id="pc_modele_vocal_titre">Recherche vocale</h2>
-                    <button type="button" class="pc-bouton-icone" data-dismiss="modal" aria-label="Fermer" id="pc_modele_vocal_fermer_x">
+                    <button type="button" class="pc-bouton-icone" data-bs-dismiss="modal" aria-label="Fermer" id="pc_modele_vocal_fermer_x">
                         <i class="fa fa-times" aria-hidden="true"></i>
                     </button>
                 </div>
@@ -263,7 +263,7 @@
                     {% if recherche_vocale.peut_installer %}
                         <button type="button" class="btn btn-success" id="pc_modele_vocal_installer"><i class="fa fa-download margin-r-5" aria-hidden="true"></i>Installer</button>
                     {% endif %}
-                    <button type="button" class="btn btn-danger" data-dismiss="modal" id="pc_modele_vocal_annuler"><i class="fa fa-ban margin-r-5" aria-hidden="true"></i>{% if recherche_vocale.peut_installer %}Annuler{% else %}Fermer{% endif %}</button>
+                    <button type="button" class="btn btn-danger" data-bs-dismiss="modal" id="pc_modele_vocal_annuler"><i class="fa fa-ban margin-r-5" aria-hidden="true"></i>{% if recherche_vocale.peut_installer %}Annuler{% else %}Fermer{% endif %}</button>
                 </div>
             </div>
         </div>
@@ -275,20 +275,20 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <h2 class="modal-title pc-lot-modal-titre" id="pc_lot_compte_rendu_titre">Pointage par lot</h2>
-                    <button type="button" class="pc-bouton-icone" data-dismiss="modal" aria-label="Fermer">
+                    <button type="button" class="pc-bouton-icone" data-bs-dismiss="modal" aria-label="Fermer">
                         <i class="fa fa-times" aria-hidden="true"></i>
                     </button>
                 </div>
                 <div class="modal-body" id="pc_lot_compte_rendu_corps"></div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-danger" data-dismiss="modal"><i class="fa fa-close margin-r-5" aria-hidden="true"></i>Fermer</button>
+                    <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class="fa fa-close margin-r-5" aria-hidden="true"></i>Fermer</button>
                 </div>
             </div>
         </div>
     </div>
 
     {# Prise de photo de l'individu (appui sur l'avatar) #}
-    <div class="modal fade pc-photo" id="modal_pc_photo" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="pc_photo_titre" data-backdrop="static">
+    <div class="modal fade pc-photo" id="modal_pc_photo" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="pc_photo_titre" data-bs-backdrop="static">
         <div class="modal-dialog modal-dialog-centered" role="document">
             <div class="modal-content">
                 <div class="modal-header">
@@ -327,7 +327,7 @@
                 <div class="modal-footer">
                     <button type="button" class="btn btn-default pc-photo-reprendre" id="pc_photo_reprendre" hidden><i class="fa fa-undo margin-r-5" aria-hidden="true"></i>Reprendre</button>
                     <button type="button" class="btn btn-success" id="pc_photo_enregistrer" hidden><i class="fa fa-check margin-r-5" aria-hidden="true"></i>Enregistrer</button>
-                    <button type="button" class="btn btn-danger" data-dismiss="modal"><i class="fa fa-ban margin-r-5" aria-hidden="true"></i>Annuler</button>
+                    <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class="fa fa-ban margin-r-5" aria-hidden="true"></i>Annuler</button>
                 </div>
             </div>
         </div>
@@ -345,7 +345,7 @@
         {% endblock %}
         {% block modal_footer %}
             <button type="submit" class="btn btn-primary" name="type_submit" form="form-maj" value="MAJ" title="Appliquer les paramètres sélectionnés"><i class="fa fa-check margin-r-5"></i>Appliquer</button>
-            <button type="button" class="btn btn-danger" data-dismiss="modal"><i class='fa fa-ban margin-r-5'></i>Annuler</button>
+            <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class='fa fa-ban margin-r-5'></i>Annuler</button>
         {% endblock %}
     {% endembed %}
 
@@ -360,7 +360,7 @@
             </div>
         {% endblock %}
         {% block modal_footer %}
-            <button type="button" class="btn btn-danger" data-dismiss="modal"><i class='fa fa-close margin-r-5'></i>Fermer</button>
+            <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class='fa fa-close margin-r-5'></i>Fermer</button>
         {% endblock %}
     {% endembed %}
 

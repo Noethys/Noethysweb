@@ -14,7 +14,7 @@
                     </div>
                 </td>
                 <td>
-                    <select name="ctrl_type_{{ unite.pk }}" data-idunite="{{ unite.pk }}" class="select form-control" title="Sélectionnez le type de calcul à appliquer">
+                    <select name="ctrl_type_{{ unite.pk }}" data-idunite="{{ unite.pk }}" class="select form-select" title="Sélectionnez le type de calcul à appliquer">
                         <option value="0" selected>Nombre d'unités consommées</option>
                         <option value="1">Temps réél de présence</option>
                         <option value="2">Temps facturé paramétré dans le tarif</option>
@@ -32,7 +32,7 @@
                     </div>
                 </td>
                 <td>
-                    <select name="ctrl_arrondi_{{ unite.pk }}" class="select form-control" title="Sélectionnez un arrondi à appliquer à chaque consommation">
+                    <select name="ctrl_arrondi_{{ unite.pk }}" class="select form-select" title="Sélectionnez un arrondi à appliquer à chaque consommation">
                         <option value="" selected>Aucun</option>
                         <option value="duree;5">Durée : 5 min. sup.</option>
                         <option value="duree;10">Durée : 10 min. sup.</option>

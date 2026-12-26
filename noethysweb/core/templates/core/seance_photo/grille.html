@@ -11,11 +11,11 @@
             <i class="fa fa-play margin-r-5" aria-hidden="true"></i>Démarrer la séance photo (<span id="sp_nbre_seance">{{ personnes|length }}</span>)
         </button>
         <div class="sp-recherche">
-            <label for="sp_recherche" class="sr-only">Rechercher</label>
+            <label for="sp_recherche" class="visually-hidden">Rechercher</label>
             <input type="search" class="form-control" id="sp_recherche" placeholder="Rechercher..." autocomplete="off">
         </div>
         <p class="sp-compteurs" aria-live="polite">
-            <span class="badge badge-light">{{ personnes|length }} {{ seance_libelle }}{{ personnes|length|pluralize }}</span>
+            <span class="badge text-bg-light">{{ personnes|length }} {{ seance_libelle }}{{ personnes|length|pluralize }}</span>
             <span class="badge sp-badge-sans-photo" id="sp_compteur_sans_photo">{{ nbre_sans_photo }} sans photo</span>
         </p>
     </div>

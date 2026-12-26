@@ -20,14 +20,14 @@
                         <a class="btn btn-default" href="{% url 'lots_pes_modifier' pk=lot.pk %}"><i class="fa fa-pencil margin-r-5"></i>Modifier les paramètres</a>
                         <button class="btn btn-default" id="bouton_exporter"><i class='fa fa-bolt margin-r-5'></i>Générer le fichier d'export</button>
                         <div class="btn-group">
-                            <button type="button" class="btn btn-default dropdown-toggle" data-toggle="dropdown" title="Imprimer un document PDF"><i class='fa fa-print margin-r-5'></i>Imprimer</button>
+                            <button type="button" class="btn btn-default dropdown-toggle" data-bs-toggle="dropdown" title="Imprimer un document PDF"><i class='fa fa-print margin-r-5'></i>Imprimer</button>
                             <div class="dropdown-menu">
                                 <h6 class="dropdown-header">Documents de l'export</h6>
                                 <a class="dropdown-item" href="#" onclick="impression_pdf('liste'); return false;"><i class="fa fa-fw fa-list-alt margin-r-5"></i>Liste détaillée des pièces</a>
                                 <a class="dropdown-item" href="#" onclick="impression_pdf('recap_imputations'); return false;"><i class="fa fa-fw fa-pie-chart margin-r-5"></i>Récapitulatif par imputation</a>
                                 <div class="dropdown-divider"></div>
                                 <h6 class="dropdown-header">Pour l'ordonnateur et le comptable</h6>
-                                <a class="dropdown-item" href="#" onclick="impression_pdf('bordereau_titres'); return false;"><i class="fa fa-fw fa-certificate margin-r-5"></i>Bordereau des titres de recettes <span class="badge badge-info">À signer</span></a>
+                                <a class="dropdown-item" href="#" onclick="impression_pdf('bordereau_titres'); return false;"><i class="fa fa-fw fa-certificate margin-r-5"></i>Bordereau des titres de recettes <span class="badge text-bg-info">À signer</span></a>
                                 <a class="dropdown-item" href="#" onclick="impression_pdf('etat_prelevements'); return false;"><i class="fa fa-fw fa-credit-card margin-r-5"></i>État des prélèvements</a>
                                 <div class="dropdown-divider"></div>
                                 <h6 class="dropdown-header">Avant l'envoi</h6>
@@ -38,7 +38,7 @@
 
                     {# Paramètres du lot #}
                     <div class="card bg-light d-flex flex-fill mb-0 mt-3">
-                        <div class="card-body pt-0 p-3">
+                        <div class="card-body p-3">
                             <div class="row">
                                 <div class="col-6">
                                     <h2 class="lead"><b>{{ lot.nom }}</b></h2>
@@ -49,14 +49,14 @@
                                     {% endif %}
                                 </div>
                                 <div class="col-3">
-                                    <ul class="ml-4 mb-0 fa-ul text-muted">
+                                    <ul class="ms-4 mb-0 fa-ul text-muted">
                                         <li class="small"><span><i class="fa fa-xs fa-calendar"></i></span> Période : {{ lot.get_mois_display }} {{ lot.exercice }}</li>
                                         <li class="small"><span><i class="fa fa-xs fa-tag"></i></span> Modèle : {{ lot.modele.nom }}</li>
                                         <li class="small"><span><i class="fa fa-xs fa-gear"></i></span> Format : {{ lot.modele.get_format_display }}</li>
                                     </ul>
                                 </div>
                                 <div class="col-3">
-                                    <ul class="ml-4 mb-0 fa-ul text-muted">
+                                    <ul class="ms-4 mb-0 fa-ul text-muted">
                                         <li class="small"><span><i class="fa fa-xs fa-calendar-times-o"></i></span> Emission : {{ lot.date_emission }}</li>
                                         <li class="small"><span><i class="fa fa-xs fa-calendar-times-o"></i></span> Prélèvement : {{ lot.date_prelevement }}</li>
                                         <li class="small"><span><i class="fa fa-xs fa-calendar-times-o"></i></span> Envoi : {{ lot.date_envoi }}</li>

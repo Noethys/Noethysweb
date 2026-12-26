@@ -21,7 +21,7 @@ def Refus_ajax(cle="erreur", html=False):
             <div class='text-red'><i class='fa fa-lock margin-r-5'></i>%s.</div>
             <div class="buttonHolder">
                 <div class="modal-footer" style="padding-bottom:0px;padding-right:0px;padding-left:0px;">
-                    <button type="button" class="btn btn-danger" data-dismiss="modal"><i class='fa fa-times margin-r-5'></i>Fermer</button>
+                    <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class='fa fa-times margin-r-5'></i>Fermer</button>
                 </div>
             </div>
         """ % MESSAGE_REFUS

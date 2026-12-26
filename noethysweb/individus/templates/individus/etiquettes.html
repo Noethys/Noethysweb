@@ -49,7 +49,7 @@
 
                     <div class="nw-etiq-bloc" style="flex: 1 1 260px; min-width: 220px;">
                         <label class="nw-etiq-label" for="{{ form_parametres.modele.id_for_label }}">Modèle
-                            <a href="{% url 'modeles_documents_liste' categorie=categorie %}" class="font-weight-normal ml-2" title="Créer ou modifier les modèles de documents">Gérer les modèles</a>
+                            <a href="{% url 'modeles_documents_liste' categorie=categorie %}" class="fw-normal ms-2" title="Créer ou modifier les modèles de documents">Gérer les modèles</a>
                         </label>
                         {{ form_parametres.modele }}
                     </div>
@@ -62,14 +62,14 @@
                     <div class="nw-etiq-bloc">
                         <label class="nw-etiq-label" for="{{ form_parametres.nbre_copies.id_for_label }}">Copies</label>
                         <div class="input-group">
-                            <div class="input-group-prepend"><button class="btn btn-default" type="button" onclick="changer_copies(-1)" aria-label="Une copie de moins">−</button></div>
+                            <button class="btn btn-default" type="button" onclick="changer_copies(-1)" aria-label="Une copie de moins">−</button>
                             {{ form_parametres.nbre_copies }}
-                            <div class="input-group-append"><button class="btn btn-default" type="button" onclick="changer_copies(1)" aria-label="Une copie de plus">+</button></div>
+                            <button class="btn btn-default" type="button" onclick="changer_copies(1)" aria-label="Une copie de plus">+</button>
                         </div>
                     </div>
 
                     <div class="nw-etiq-bloc">
-                        <button class="btn btn-default" type="button" data-toggle="collapse" data-target="#reglages_planche" aria-expanded="false" aria-controls="reglages_planche">
+                        <button class="btn btn-default" type="button" data-bs-toggle="collapse" data-bs-target="#reglages_planche" aria-expanded="false" aria-controls="reglages_planche">
                             <i class="fa fa-sliders margin-r-5"></i>Réglages
                         </button>
                     </div>
@@ -86,7 +86,7 @@
                                         <label class="nw-etiq-label" for="{{ champ.id_for_label }}">{{ champ.label }}</label>
                                         <div class="input-group input-group-sm">
                                             {{ champ }}
-                                            <div class="input-group-append"><span class="input-group-text">mm</span></div>
+                                            <span class="input-group-text">mm</span>
                                         </div>
                                     </div>
                                 {% endfor %}
@@ -95,9 +95,9 @@
                         </div>
                         <div class="col-lg-4 pt-lg-3">
                             {% for champ in champs_options %}
-                                <div class="custom-control custom-switch mb-2">
+                                <div class="form-check form-switch mb-2">
                                     {{ champ }}
-                                    <label class="custom-control-label font-weight-normal" for="{{ champ.id_for_label }}">{{ champ.label }}</label>
+                                    <label class="form-check-label fw-normal" for="{{ champ.id_for_label }}">{{ champ.label }}</label>
                                 </div>
                             {% endfor %}
                         </div>
@@ -116,7 +116,7 @@
                     <h3 class="card-title"><i class="fa fa-th margin-r-5"></i> Aperçu de la planche</h3>
                 </div>
                 <div class="card-body">
-                    <button class="btn btn-primary btn-block mb-2" id="bouton_generer" onclick="impression_pdf()"><i class="fa fa-file-pdf-o margin-r-5"></i>Générer le PDF</button>
+                    <button class="btn btn-primary d-block w-100 mb-2" id="bouton_generer" onclick="impression_pdf()"><i class="fa fa-file-pdf-o margin-r-5"></i>Générer le PDF</button>
                     <div class="mb-3">
                         <div id="apercu_resume"></div>
                         <div class="small text-muted" id="apercu_pages"></div>
@@ -127,7 +127,7 @@
                     <p class="small text-muted mt-2 mb-2"><span id="apercu_texte"></span> Planche entamée ? Cliquez sur la case où doit commencer l'impression.</p>
                     <div id="apercu_legende" class="small text-muted">
                         <span class="nw-carre" style="background: #cfe2ff; border: 1px solid #3c8dbc;"></span>À imprimer
-                        <span class="nw-carre ml-2" style="background: repeating-linear-gradient(45deg,#ced4da 0 2px,#f1f3f5 2px 4px); border: 1px solid #adb5bd;"></span>Déjà utilisée
+                        <span class="nw-carre ms-2" style="background: repeating-linear-gradient(45deg,#ced4da 0 2px,#f1f3f5 2px 4px); border: 1px solid #adb5bd;"></span>Déjà utilisée
                     </div>
                 </div>
             </div>
@@ -171,7 +171,7 @@
                 $(this).prop("readonly", !personnalise);
             });
             $("#info_gabarit").toggle(!personnalise);
-            $("#id_centrer").closest(".custom-control").toggle(!gabarit.etiquette);
+            $("#id_centrer").closest(".form-check").toggle(!gabarit.etiquette);
             if (personnalise) {$("#reglages_planche").collapse("show")};
         }
 

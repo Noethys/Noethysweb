@@ -65,7 +65,7 @@ $(function () {
     /* Description : nombre de caractères */
     const description = $("#activites_evenements_form #id_description");
     if (description.length) {
-        const compteur = $('<small class="form-text text-muted float-right ml-3"></small>').insertAfter(description);
+        const compteur = $('<small class="form-text text-muted float-end ms-3"></small>').insertAfter(description);
         const maj = () => compteur.text(description.val().length + " / 400");
         description.on("input", maj);
         maj();

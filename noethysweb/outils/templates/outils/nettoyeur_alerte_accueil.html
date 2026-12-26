@@ -78,7 +78,7 @@
             <li class="nettoyeur-pastille" title="{{ item.titre }} : {{ item.valeur }}">
                 <i class="fa {{ item.icone }}" aria-hidden="true"></i>
                 <span>{{ item.label }}</span>
-                <strong>{{ item.nbre_texte }}</strong>{% if item.octets_texte %}<span class="sr-only"> ({{ item.octets_texte }})</span>{% endif %}
+                <strong>{{ item.nbre_texte }}</strong>{% if item.octets_texte %}<span class="visually-hidden"> ({{ item.octets_texte }})</span>{% endif %}
             </li>
         {% endfor %}
     </ul>

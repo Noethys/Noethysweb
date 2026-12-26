@@ -128,8 +128,8 @@ class Formulaire(FormulaireBase, forms.Form):
             Fieldset("Format du fichier",
                 HTML("""<div class="form-group row"><label class="col-form-label col-md-3" for="preset_export">Partir d'un préréglage</label>
                         <div class="col-md-9"><div class="input-group">
-                        <select class="form-control" id="preset_export" aria-describedby="aide_preset_export"></select>
-                        <div class="input-group-append"><button type="button" class="btn btn-default" onclick="appliquer_preset()"><i class="fa fa-magic margin-r-5"></i>Appliquer</button></div>
+                        <select class="form-select" id="preset_export" aria-describedby="aide_preset_export"></select>
+                        <button type="button" class="btn btn-default" onclick="appliquer_preset()"><i class="fa fa-magic margin-r-5"></i>Appliquer</button>
                         </div><small id="aide_preset_export" class="form-text text-muted">Remplace le format et les colonnes. Les comptes et journaux ne sont pas modifiés.</small></div></div>"""),
                 Field("type_fichier"),
                 Field("separateur"),

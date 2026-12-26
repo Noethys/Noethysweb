@@ -46,7 +46,7 @@
 
 <div class="pc_champ">
     <div class="dropdown">
-        <button type="button" class="pc_declencheur" id="{{ id }}_declencheur" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-label="Profil de configuration">
+        <button type="button" class="pc_declencheur" id="{{ id }}_declencheur" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-label="Profil de configuration">
             <i class="fa fa-floppy-o text-muted" aria-hidden="true"></i>
             {% if not masquer_libelle %}<span class="pc_prefixe">Profil :</span>{% endif %}
             <span class="pc_nom" id="{{ id }}_nom"></span>
@@ -87,15 +87,15 @@
         </div>
         <div class="form-group" id="{{ id }}_zone_structure" style="display: none;">
             <label for="{{ id }}_saisie_structure">Structure</label>
-            <select class="form-control" id="{{ id }}_saisie_structure"></select>
+            <select class="form-select" id="{{ id }}_saisie_structure"></select>
         </div>
-        <div class="form-check mb-3">
+        <div class="form-check mb-3 nw-natif">
             <input type="checkbox" class="form-check-input" id="{{ id }}_saisie_defaut">
             <label class="form-check-label" for="{{ id }}_saisie_defaut">Charger ce profil par défaut à l'ouverture de la page <small class="text-muted">(pour vous uniquement)</small></label>
         </div>
         <div class="modal-footer px-0 pb-0">
             <button type="button" class="btn btn-primary" id="{{ id }}_bouton_valider"><i class="fa fa-check margin-r-5"></i>Enregistrer</button>
-            <button type="button" class="btn btn-danger" data-dismiss="modal"><i class="fa fa-ban margin-r-5"></i>Annuler</button>
+            <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class="fa fa-ban margin-r-5"></i>Annuler</button>
         </div>
     {% endblock %}
 {% endembed %}
@@ -109,7 +109,7 @@
         <div class="alert alert-warning py-2" id="{{ id }}_alerte_partage" style="display: none;"></div>
         <div class="modal-footer px-0 pb-0">
             <button type="button" class="btn btn-danger" id="{{ id }}_bouton_supprimer"><i class="fa fa-trash margin-r-5"></i>Supprimer</button>
-            <button type="button" class="btn btn-default" data-dismiss="modal">Annuler</button>
+            <button type="button" class="btn btn-default" data-bs-dismiss="modal">Annuler</button>
         </div>
     {% endblock %}
 {% endembed %}

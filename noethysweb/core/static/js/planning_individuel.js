@@ -823,7 +823,7 @@
         var texte = $("<div>").html(html).text().trim();
         var icone = /fa-spin/.test(html) ? "fa-refresh fa-spin" : (/fa-check/.test(html) ? "fa-check-circle" : "fa-lock");
         $i.prop("hidden", !texte).attr({title: texte, "data-etat": /fa-spin/.test(html) ? "encours" : (/fa-check/.test(html) ? "ok" : "info")})
-          .html(texte ? "<i class='fa " + icone + "' aria-hidden='true'></i><span class='sr-only'>" + Echapper(texte) + "</span>" : "");
+          .html(texte ? "<i class='fa " + icone + "' aria-hidden='true'></i><span class='visually-hidden'>" + Echapper(texte) + "</span>" : "");
     }
 
     function Ajuster_hauteur() {
@@ -1276,8 +1276,8 @@
             var n = i + 1;
             return "<div class='pi-per-ligne pi-per-plage'>" +
                 "<span class='pi-per-plage-nom'><span class='pi-per-pastille' aria-hidden='true'></span>Plage " + n + "</span>" +
-                "<div><label for='pi_per_debut_" + n + "' class='sr-only'>Début de la plage " + n + "</label><input type='time' id='pi_per_debut_" + n + "' class='form-control pi-per-debut' step='300' value='" + Echapper(plage[0] || "") + "'></div>" +
-                "<div><label for='pi_per_fin_" + n + "' class='sr-only'>Fin de la plage " + n + "</label><input type='time' id='pi_per_fin_" + n + "' class='form-control pi-per-fin' step='300' value='" + Echapper(plage[1] || "") + "'></div>" +
+                "<div><label for='pi_per_debut_" + n + "' class='visually-hidden'>Début de la plage " + n + "</label><input type='time' id='pi_per_debut_" + n + "' class='form-control pi-per-debut' step='300' value='" + Echapper(plage[0] || "") + "'></div>" +
+                "<div><label for='pi_per_fin_" + n + "' class='visually-hidden'>Fin de la plage " + n + "</label><input type='time' id='pi_per_fin_" + n + "' class='form-control pi-per-fin' step='300' value='" + Echapper(plage[1] || "") + "'></div>" +
                 "<span class='pi-per-duree'></span>" +
                 "<button type='button' class='btn pi-per-retirer' aria-label='Retirer la plage " + n + "' title='Retirer la plage'" + (plages.length === 1 ? " disabled" : "") + "><i class='fa fa-trash' aria-hidden='true'></i></button>" +
                 "<div class='invalid-feedback pi-per-erreur'></div>" +

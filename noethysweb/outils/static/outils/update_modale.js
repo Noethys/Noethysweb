@@ -140,7 +140,7 @@
     afficherEtape(0);
     afficherPourcentage(0);
 
-    $modal.modal({ backdrop: "static", keyboard: false });
+    new bootstrap.Modal($modal[0], { backdrop: "static", keyboard: false }).show();
     $(".modal-backdrop").last().addClass("maj-backdrop");
 
     // Avertit si l'utilisateur tente de quitter la page pendant l'opération

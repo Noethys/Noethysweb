@@ -82,13 +82,13 @@ def Get_detail_demande(request):
         .liste-consommations .btn {
             background-color: #ededed;
         }
-        .liste-consommations .reservation.active {
+        .liste-consommations .btn-check:checked + .reservation {
             background-color: #FF9E1E;
         }
-        .liste-consommations .attente.active {
+        .liste-consommations .btn-check:checked + .attente {
             background-color: #abcbff;
         }
-        .liste-consommations .refus.active {
+        .liste-consommations .btn-check:checked + .refus {
             background-color: #ff1904;
         }
     </style>
@@ -107,16 +107,13 @@ def Get_detail_demande(request):
                     {% if not conso.place_dispo %}<span class="badge bg-danger">Complet</span>{% endif %}
                 </td>
                 <td>
-                    <div class="btn-group btn-group-toggle" data-toggle="buttons">
-                        <label class="btn reservation {% if conso.place_dispo %}active{% endif %}" title="Accepter">
-                            <input type="radio" name="{{ conso.code }}" data-decision="reservation" autocomplete="off" {% if conso.place_dispo %}checked{% endif %}><i class="fa fa-check"></i>
-                        </label>
-                        <label class="btn attente {% if not conso.place_dispo %}active{% endif %}" title="Mettre en attente">
-                            <input type="radio" name="{{ conso.code }}" data-decision="attente" autocomplete="off" {% if not conso.place_dispo %}checked{% endif %}><i class="fa fa-hourglass-2"></i>
-                        </label>
-                        <label class="btn refus" title="Refuser">
-                            <input type="radio" name="{{ conso.code }}" data-decision="refus" autocomplete="off"><i class="fa fa-remove"></i>
-                        </label>
+                    <div class="btn-group">
+                        <input type="radio" class="btn-check" name="{{ conso.code }}" id="{{ conso.code }}_reservation" data-decision="reservation" autocomplete="off" {% if conso.place_dispo %}checked{% endif %}>
+                        <label class="btn reservation" for="{{ conso.code }}_reservation" title="Accepter"><i class="fa fa-check"></i></label>
+                        <input type="radio" class="btn-check" name="{{ conso.code }}" id="{{ conso.code }}_attente" data-decision="attente" autocomplete="off" {% if not conso.place_dispo %}checked{% endif %}>
+                        <label class="btn attente" for="{{ conso.code }}_attente" title="Mettre en attente"><i class="fa fa-hourglass-2"></i></label>
+                        <input type="radio" class="btn-check" name="{{ conso.code }}" id="{{ conso.code }}_refus" data-decision="refus" autocomplete="off">
+                        <label class="btn refus" for="{{ conso.code }}_refus" title="Refuser"><i class="fa fa-remove"></i></label>
                     </div>
                 </td>
             </tr>

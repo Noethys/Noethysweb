@@ -61,12 +61,12 @@
         {% block box_titre %}<i class="fa fa-calendar-check-o margin-r-5"></i> Suivi du pointage{% endblock %}
         {% block box_outils %}
             <button id="id_parametres_suivi_pointage" class="btn btn-tool" title="Ajuster les paramètres"><i class="fa fa-gear"></i></button>
-            <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Réduire" aria-label="Diminuer"><i class="fa fa-minus"></i></button>
+            <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse" title="Réduire" aria-label="Diminuer"><i data-lte-icon="expand" class="fa fa-plus"></i><i data-lte-icon="collapse" class="fa fa-minus"></i></button>
         {% endblock %}
         {% block card_body_classe %}p-0{% endblock %}
         {% block box_contenu %}
                 <tbody>
-                    <ul class="products-list product-list-in-card pl-2 pr-2">
+                    <ul class="products-list product-list-in-card ps-2 pe-2">
                         {% for date, detail in dict_pointage.items %}
                             <li class="item">
                                 <div class="product-img">
@@ -77,7 +77,7 @@
                                     </time>
                                 </div>
                                 <div class="product-info">
-                                    <span class="badge badge-danger"><i class="fa fa-exclamation-triangle margin-r-5"></i>{{ detail.nbre_total }} consommation{{ detail.nbre_total|pluralize }} non pointée{{ detail.nbre_total|pluralize }}</span>
+                                    <span class="badge text-bg-danger"><i class="fa fa-exclamation-triangle margin-r-5"></i>{{ detail.nbre_total }} consommation{{ detail.nbre_total|pluralize }} non pointée{{ detail.nbre_total|pluralize }}</span>
                                     {% for item_activite in detail.activites %}
                                         <span class="product-description">
                                             <a href="{% url 'gestionnaire_conso' date=date idactivite=item_activite.activite__pk %}" title="Afficher dans le gestionnaire des consommations">

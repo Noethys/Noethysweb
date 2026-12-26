@@ -71,7 +71,7 @@
                         </div>
                         <div id="pl_collabs_manuel" hidden>
                             <p class="pl-collabs-aide">Liste fixe : les nouveaux collaborateurs ne sont pas ajoutés automatiquement.</p>
-                            <label for="pl_collabs_ajout" class="sr-only">Ajouter un collaborateur ou un groupe</label>
+                            <label for="pl_collabs_ajout" class="visually-hidden">Ajouter un collaborateur ou un groupe</label>
                             <select id="pl_collabs_ajout" style="width: 100%;"></select>
                         </div>
                         <ul id="pl_collabs_liste" class="pl-collabs-liste"></ul>
@@ -97,15 +97,15 @@
                             <div id="pl_filtre_cats" class="pl-filtre-cats"></div>
                         </fieldset>
                         <label for="pl_filtre_aff" class="pl-label">Affectation</label>
-                        <select id="pl_filtre_aff" class="form-control form-control-sm"></select>
+                        <select id="pl_filtre_aff" class="form-select form-select-sm"></select>
                         <label for="pl_filtre_qualif" class="pl-label">Qualification des collaborateurs</label>
-                        <select id="pl_filtre_qualif" class="form-control form-control-sm"></select>
+                        <select id="pl_filtre_qualif" class="form-select form-select-sm"></select>
                         <div class="pl-filtre-vides">
                             <label class="pl-switch"><input type="checkbox" id="pl_filtre_vides"><span class="pl-switch-piste" aria-hidden="true"></span>Masquer les lignes sans évènement</label>
                             <p class="pl-filtre-vides-info" id="pl_filtre_vides_info" aria-live="polite" hidden></p>
-                            <div class="custom-control custom-checkbox pl-filtre-vides-option" id="pl_filtre_jours_vides_bloc" hidden>
-                                <input type="checkbox" class="custom-control-input" id="pl_filtre_jours_vides">
-                                <label class="custom-control-label" for="pl_filtre_jours_vides">Masquer aussi les jours sans évènement</label>
+                            <div class="form-check pl-filtre-vides-option" id="pl_filtre_jours_vides_bloc" hidden>
+                                <input type="checkbox" class="form-check-input" id="pl_filtre_jours_vides">
+                                <label class="form-check-label" for="pl_filtre_jours_vides">Masquer aussi les jours sans évènement</label>
                             </div>
                         </div>
                     </div>
@@ -185,7 +185,7 @@
                         </div>
                         <button type="button" class="pl-btn pl-btn-sm pl-btn-icone" id="pl_zoom_plus" aria-label="Resserrer la plage horaire" title="Resserrer la plage horaire"><i class="fa fa-search-plus" aria-hidden="true"></i></button>
                     </div>
-                    <label class="pl-inline" title="Pas de déplacement et de redimensionnement"><i class="fa fa-magnet" aria-hidden="true"></i><span class="sr-only">Pas de déplacement</span>
+                    <label class="pl-inline" title="Pas de déplacement et de redimensionnement"><i class="fa fa-magnet" aria-hidden="true"></i><span class="visually-hidden">Pas de déplacement</span>
                         <select id="pl_pas" class="pl-select">
                             <option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">1 h</option>
                         </select>
@@ -268,14 +268,14 @@
         <div class="modal-content">
             <div class="modal-header bg-lightblue">
                 <h5 class="modal-title" id="pl_modal_anomalies_titre"><strong>Alertes réglementaires</strong></h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Fermer la fenêtre"><span aria-hidden="true">&times;</span></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer la fenêtre"></button>
             </div>
             <div class="modal-body">
                 <p class="pl-muted pl-petit">Règles des profils réglementaires (Paramétrage &gt; Collaborateurs). Ces alertes ne bloquent pas l'enregistrement. Cliquez sur une alerte pour afficher les évènements concernés.</p>
                 <div id="pl_anomalies_liste" class="pl-anom-liste"></div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-danger" data-dismiss="modal"><i class="fa fa-times margin-r-5"></i>Fermer</button>
+                <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class="fa fa-times margin-r-5"></i>Fermer</button>
             </div>
         </div>
     </div>
@@ -286,17 +286,17 @@
         <div class="modal-content">
             <div class="modal-header bg-lightblue">
                 <h5 class="modal-title" id="pl_modal_lot_titre"><strong>Modifier par lot</strong></h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Fermer la fenêtre"><span aria-hidden="true">&times;</span></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer la fenêtre"></button>
             </div>
             <div class="modal-body">
                 <p id="pl_lot_intro"></p>
-                <div class="form-group"><label for="pl_lot_cat">Catégorie</label><select id="pl_lot_cat" class="form-control"></select></div>
-                <div class="form-group"><label for="pl_lot_aff">Affectation</label><select id="pl_lot_aff" class="form-control"></select></div>
+                <div class="form-group"><label for="pl_lot_cat">Catégorie</label><select id="pl_lot_cat" class="form-select"></select></div>
+                <div class="form-group"><label for="pl_lot_aff">Affectation</label><select id="pl_lot_aff" class="form-select"></select></div>
                 <div class="form-group">
-                    <div class="custom-control custom-checkbox"><input type="checkbox" class="custom-control-input" id="pl_lot_titre_coche"><label class="custom-control-label" for="pl_lot_titre_coche">Remplacer le titre par :</label></div>
-                    <label for="pl_lot_titre" class="sr-only">Nouveau titre</label><input type="text" id="pl_lot_titre" class="form-control mt-1" maxlength="200" disabled>
+                    <div class="form-check"><input type="checkbox" class="form-check-input" id="pl_lot_titre_coche"><label class="form-check-label" for="pl_lot_titre_coche">Remplacer le titre par :</label></div>
+                    <label for="pl_lot_titre" class="visually-hidden">Nouveau titre</label><input type="text" id="pl_lot_titre" class="form-control mt-1" maxlength="200" disabled>
                 </div>
-                <div class="form-row">
+                <div class="row gx-2">
                     <div class="form-group col-6"><label for="pl_lot_decalage">Décaler de (minutes)</label><input type="number" id="pl_lot_decalage" class="form-control" step="5" value="0"></div>
                     <div class="form-group col-6"><label for="pl_lot_duree">Modifier la durée de (minutes)</label><input type="number" id="pl_lot_duree" class="form-control" step="5" value="0"></div>
                 </div>
@@ -304,7 +304,7 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-primary" id="pl_lot_valider"><i class="fa fa-check margin-r-5"></i>Appliquer</button>
-                <button type="button" class="btn btn-danger" data-dismiss="modal"><i class="fa fa-times margin-r-5"></i>Annuler</button>
+                <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class="fa fa-times margin-r-5"></i>Annuler</button>
             </div>
         </div>
     </div>
@@ -315,14 +315,14 @@
         <div class="modal-content">
             <div class="modal-header bg-lightblue">
                 <h5 class="modal-title" id="pl_modal_dupliquer_titre"><strong>Dupliquer</strong></h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Fermer la fenêtre"><span aria-hidden="true">&times;</span></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer la fenêtre"></button>
             </div>
             <div class="modal-body">
                 <p id="pl_dup_intro"></p>
                 <div id="pl_dup_dates_div">
                     <div class="pl-label">Vers les dates</div>
                     <div id="pl_dup_dates" class="pl-grille-coches"></div>
-                    <div class="form-inline mt-2"><label for="pl_dup_date_autre" class="mr-2">Autre date</label><input type="date" id="pl_dup_date_autre" class="form-control form-control-sm mr-2"><button type="button" class="btn btn-default btn-sm" id="pl_dup_date_ajouter"><i class="fa fa-plus"></i> Ajouter</button></div>
+                    <div class="form-inline mt-2"><label for="pl_dup_date_autre" class="me-2">Autre date</label><input type="date" id="pl_dup_date_autre" class="form-control form-control-sm me-2"><button type="button" class="btn btn-default btn-sm" id="pl_dup_date_ajouter"><i class="fa fa-plus"></i> Ajouter</button></div>
                 </div>
                 <div id="pl_dup_collabs_div">
                     <div class="pl-label">Vers les collaborateurs</div>
@@ -332,7 +332,7 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-primary" id="pl_dup_valider"><i class="fa fa-clone margin-r-5"></i>Dupliquer</button>
-                <button type="button" class="btn btn-danger" data-dismiss="modal"><i class="fa fa-times margin-r-5"></i>Annuler</button>
+                <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class="fa fa-times margin-r-5"></i>Annuler</button>
             </div>
         </div>
     </div>
@@ -346,7 +346,7 @@
                     <h5 class="modal-title" id="pl_modal_lot_serveur_titre"><span id="pl_ls_titre"></span></h5>
                     <p class="pl-evt-soustitre" id="pl_ls_intro"></p>
                 </div>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Fermer la fenêtre"><span aria-hidden="true">&times;</span></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer la fenêtre"></button>
             </div>
             <div class="modal-body pl-evt-corps">
                 <div class="form-group" id="pl_ls_modele_div" role="group" aria-labelledby="pl_ls_titre_modeles">
@@ -357,24 +357,24 @@
                     <span class="pi-per-rubrique" id="pl_ls_titre_frise"><i class="fa fa-calendar" aria-hidden="true"></i>Correspondance des semaines</span>
                     <div id="pl_ls_frise" aria-live="polite" hidden></div>
                 </div>
-                <div id="pl_ls_copie_div" class="form-row">
+                <div id="pl_ls_copie_div" class="row gx-2">
                     <div class="form-group col-md-4"><label for="pl_ls_source_debut"><i class="fa fa-calendar" aria-hidden="true"></i>Copier du</label><input type="date" id="pl_ls_source_debut" class="form-control"></div>
                     <div class="form-group col-md-4"><label for="pl_ls_source_fin">au</label><input type="date" id="pl_ls_source_fin" class="form-control"></div>
                     <div class="form-group col-md-4"><label for="pl_ls_destination"><i class="fa fa-share" aria-hidden="true"></i>Vers la période commençant le</label><input type="date" id="pl_ls_destination" class="form-control"></div>
                 </div>
-                <div class="form-row">
+                <div class="row gx-2">
                     <div class="form-group col-md-6" id="pl_ls_dates_div">
                         <label for="pl_ls_dates"><i class="fa fa-calendar-o" aria-hidden="true"></i>Dates</label>
-                        <select id="pl_ls_dates" class="form-control"></select>
+                        <select id="pl_ls_dates" class="form-select"></select>
                         <div class="pl-ls-periode" id="pl_ls_periode_div" hidden>
-                            <label for="pl_ls_periode_debut" class="sr-only">Début de la période</label><input type="date" id="pl_ls_periode_debut" class="form-control">
+                            <label for="pl_ls_periode_debut" class="visually-hidden">Début de la période</label><input type="date" id="pl_ls_periode_debut" class="form-control">
                             <span aria-hidden="true">→</span>
-                            <label for="pl_ls_periode_fin" class="sr-only">Fin de la période</label><input type="date" id="pl_ls_periode_fin" class="form-control">
+                            <label for="pl_ls_periode_fin" class="visually-hidden">Fin de la période</label><input type="date" id="pl_ls_periode_fin" class="form-control">
                         </div>
                     </div>
                     <div class="form-group col-md-6" id="pl_ls_collabs_div">
                         <label for="pl_ls_collabs"><i class="fa fa-users" aria-hidden="true"></i>Collaborateurs</label>
-                        <select id="pl_ls_collabs" class="form-control"></select>
+                        <select id="pl_ls_collabs" class="form-select"></select>
                     </div>
                     <div class="col-12"><div id="pl_ls_collabs_choix" class="pl-grille-coches pl-ls-choix" role="group" aria-label="Collaborateurs concernés" hidden></div></div>
                 </div>
@@ -384,9 +384,9 @@
                     <div>
                         <p class="pi-per-conflit-titre"><strong id="pl_ls_conflit_titre"></strong> <span id="pl_ls_conflit_detail"></span></p>
                         <div class="pi-per-conflit-choix">
-                            <div class="custom-control custom-radio"><input type="radio" class="custom-control-input" name="pl_ls_conflit" value="ignorer" id="pl_ls_conflit_ignorer"><label class="custom-control-label" for="pl_ls_conflit_ignorer">Les conserver <span class="pi-per-conflit-detail">(rien n'est écrasé)</span></label></div>
-                            <div class="custom-control custom-radio"><input type="radio" class="custom-control-input" name="pl_ls_conflit" value="remplacer" id="pl_ls_conflit_remplacer"><label class="custom-control-label" for="pl_ls_conflit_remplacer">Remplacer ceux en conflit</label></div>
-                            <div class="custom-control custom-radio"><input type="radio" class="custom-control-input" name="pl_ls_conflit" value="effacer" id="pl_ls_conflit_effacer"><label class="custom-control-label" for="pl_ls_conflit_effacer">Tout effacer avant</label></div>
+                            <div class="form-check"><input type="radio" class="form-check-input" name="pl_ls_conflit" value="ignorer" id="pl_ls_conflit_ignorer"><label class="form-check-label" for="pl_ls_conflit_ignorer">Les conserver <span class="pi-per-conflit-detail">(rien n'est écrasé)</span></label></div>
+                            <div class="form-check"><input type="radio" class="form-check-input" name="pl_ls_conflit" value="remplacer" id="pl_ls_conflit_remplacer"><label class="form-check-label" for="pl_ls_conflit_remplacer">Remplacer ceux en conflit</label></div>
+                            <div class="form-check"><input type="radio" class="form-check-input" name="pl_ls_conflit" value="effacer" id="pl_ls_conflit_effacer"><label class="form-check-label" for="pl_ls_conflit_effacer">Tout effacer avant</label></div>
                         </div>
                     </div>
                 </fieldset>
@@ -395,7 +395,7 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-primary" id="pl_ls_valider"><i class="fa fa-check margin-r-5" aria-hidden="true"></i><span id="pl_ls_valider_texte">Appliquer</span></button>
-                <button type="button" class="btn btn-danger" data-dismiss="modal"><i class="fa fa-times margin-r-5" aria-hidden="true"></i>Annuler</button>
+                <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class="fa fa-times margin-r-5" aria-hidden="true"></i>Annuler</button>
             </div>
         </div>
     </div>
@@ -406,22 +406,22 @@
         <div class="modal-content">
             <div class="modal-header bg-lightblue">
                 <h5 class="modal-title" id="pl_modal_note_titre"><strong>Note</strong></h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Fermer la fenêtre"><span aria-hidden="true">&times;</span></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer la fenêtre"></button>
             </div>
             <div class="modal-body">
-                <p class="font-weight-bold mb-2" id="pl_note_date"></p>
+                <p class="fw-bold mb-2" id="pl_note_date"></p>
                 <div class="form-group">
                     <label for="pl_note_aff">Concerne</label>
-                    <select id="pl_note_aff" class="form-control"></select>
+                    <select id="pl_note_aff" class="form-select"></select>
                 </div>
                 <label for="pl_note_texte">Note</label>
                 <textarea id="pl_note_texte" class="form-control" rows="5" maxlength="5000" placeholder="Consignes, sortie prévue, remarques..."></textarea>
                 <div class="pl-alerte mt-3" id="pl_note_autres" hidden></div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-outline-danger mr-auto" id="pl_note_supprimer"><i class="fa fa-trash margin-r-5"></i>Supprimer</button>
+                <button type="button" class="btn btn-outline-danger me-auto" id="pl_note_supprimer"><i class="fa fa-trash margin-r-5"></i>Supprimer</button>
                 <button type="button" class="btn btn-primary" id="pl_note_valider"><i class="fa fa-check margin-r-5"></i>Enregistrer</button>
-                <button type="button" class="btn btn-danger" data-dismiss="modal"><i class="fa fa-times margin-r-5"></i>Annuler</button>
+                <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class="fa fa-times margin-r-5"></i>Annuler</button>
             </div>
         </div>
     </div>
@@ -432,7 +432,7 @@
         <div class="modal-content">
             <div class="modal-header bg-lightblue">
                 <h5 class="modal-title" id="pl_modal_email_titre"><strong>Envoyer un email aux collaborateurs</strong></h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Fermer la fenêtre"><span aria-hidden="true">&times;</span></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer la fenêtre"></button>
             </div>
             <div class="modal-body">
                 <p>Choisissez les destinataires, puis rédigez votre message dans l'éditeur d'emails : il pourra être relu avant l'envoi. <span id="pl_email_periode"></span></p>
@@ -456,27 +456,27 @@
                 <div class="pl-email-liste" id="pl_email_liste" role="group" aria-label="Collaborateurs destinataires"></div>
                 <div class="pl-label">Options</div>
                 <div class="form-inline mb-2">
-                    <label for="pl_email_priorite" class="mr-2 font-weight-normal">Adresse utilisée :</label>
-                    <select id="pl_email_priorite" class="form-control form-control-sm">
+                    <label for="pl_email_priorite" class="me-2 fw-normal">Adresse utilisée :</label>
+                    <select id="pl_email_priorite" class="form-select form-select-sm">
                         <option value="pro">Professionnelle en priorité, sinon personnelle</option>
                         <option value="perso">Personnelle en priorité, sinon professionnelle</option>
                         <option value="pro_seul">Professionnelle uniquement</option>
                     </select>
                 </div>
-                <div class="custom-control custom-checkbox"><input type="checkbox" class="custom-control-input" id="pl_email_joindre"><label class="custom-control-label" for="pl_email_joindre">Joindre à chacun son planning individuel de la période (PDF)</label></div>
+                <div class="form-check"><input type="checkbox" class="form-check-input" id="pl_email_joindre"><label class="form-check-label" for="pl_email_joindre">Joindre à chacun son planning individuel de la période (PDF)</label></div>
                 <div class="pl-diff-pieces pl-email-pieces" id="pl_email_pieces_bloc" hidden>
-                    <div class="custom-control custom-checkbox"><input type="checkbox" class="custom-control-input" id="pl_email_pieces"><label class="custom-control-label" for="pl_email_pieces">Insérer les pièces manquantes du dossier</label></div>
+                    <div class="form-check"><input type="checkbox" class="form-check-input" id="pl_email_pieces"><label class="form-check-label" for="pl_email_pieces">Insérer les pièces manquantes du dossier</label></div>
                     <div class="pl-diff-pieces-detail">
-                        <div class="custom-control custom-checkbox"><input type="checkbox" class="custom-control-input" id="pl_email_pieces_expir"><label class="custom-control-label" for="pl_email_pieces_expir">Inclure celles qui expirent dans les</label></div>
+                        <div class="form-check"><input type="checkbox" class="form-check-input" id="pl_email_pieces_expir"><label class="form-check-label" for="pl_email_pieces_expir">Inclure celles qui expirent dans les</label></div>
                         <select id="pl_email_pieces_delai" class="pl-select" aria-label="Délai d'expiration des pièces"><option value="30">30 jours</option><option value="60">60 jours</option><option value="90">90 jours</option></select>
                     </div>
                     <p class="pl-muted pl-petit mb-0" id="pl_email_pieces_aide">Un encadré « Pièces à fournir » sous le titre de chaque planning.</p>
                 </div>
             </div>
             <div class="modal-footer">
-                <span class="pl-muted pl-petit mr-auto" id="pl_email_sans"></span>
+                <span class="pl-muted pl-petit me-auto" id="pl_email_sans"></span>
                 <button type="button" class="btn btn-primary" id="pl_email_valider"></button>
-                <button type="button" class="btn btn-danger" data-dismiss="modal"><i class="fa fa-times margin-r-5"></i>Annuler</button>
+                <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class="fa fa-times margin-r-5"></i>Annuler</button>
             </div>
         </div>
     </div>
@@ -488,7 +488,7 @@
         <div class="modal-content">
             <div class="modal-header bg-olive">
                 <h5 class="modal-title" id="pl_modal_sms_titre"><strong>Envoyer un SMS aux collaborateurs</strong></h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Fermer la fenêtre"><span aria-hidden="true">&times;</span></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer la fenêtre"></button>
             </div>
             <div class="modal-body">
                 <p>Choisissez les destinataires, puis rédigez votre message dans l'éditeur de SMS : il pourra être relu avant l'envoi. <span id="pl_sms_periode"></span></p>
@@ -513,8 +513,8 @@
                 <div class="pl-email-liste" id="pl_sms_liste" role="group" aria-label="Collaborateurs destinataires"></div>
                 <div class="pl-label">Options</div>
                 <div class="form-inline mb-2">
-                    <label for="pl_sms_priorite" class="mr-2 font-weight-normal">Numéro utilisé :</label>
-                    <select id="pl_sms_priorite" class="form-control form-control-sm">
+                    <label for="pl_sms_priorite" class="me-2 fw-normal">Numéro utilisé :</label>
+                    <select id="pl_sms_priorite" class="form-select form-select-sm">
                         <option value="perso">Portable personnel en priorité, sinon portable pro</option>
                         <option value="pro">Portable pro en priorité, sinon portable personnel</option>
                         <option value="perso_seul">Portable personnel uniquement</option>
@@ -522,9 +522,9 @@
                 </div>
             </div>
             <div class="modal-footer">
-                <span class="pl-muted pl-petit mr-auto" id="pl_sms_sans"></span>
+                <span class="pl-muted pl-petit me-auto" id="pl_sms_sans"></span>
                 <button type="button" class="btn btn-primary" id="pl_sms_valider"></button>
-                <button type="button" class="btn btn-danger" data-dismiss="modal"><i class="fa fa-times margin-r-5"></i>Annuler</button>
+                <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class="fa fa-times margin-r-5"></i>Annuler</button>
             </div>
         </div>
     </div>
@@ -536,7 +536,7 @@
         <div class="modal-content">
             <div class="modal-header bg-lightblue">
                 <h5 class="modal-title" id="pl_modal_diffusion_titre"><strong id="pl_diff_titre"></strong></h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Fermer la fenêtre"><span aria-hidden="true">&times;</span></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer la fenêtre"></button>
             </div>
             <div class="modal-body">
                 <p id="pl_diff_intro"></p>
@@ -560,14 +560,14 @@
                     </div>
                     <div id="pl_diff_options">
                         <div class="pl-label">Options</div>
-                        <div class="custom-control custom-checkbox" data-option="affs"><input type="checkbox" class="custom-control-input" id="pl_diff_affs" checked><label class="custom-control-label" for="pl_diff_affs">Afficher les affectations</label></div>
-                        <div class="custom-control custom-checkbox" data-option="realise"><input type="checkbox" class="custom-control-input" id="pl_diff_realise"><label class="custom-control-label" for="pl_diff_realise">Afficher les heures réalisées</label></div>
-                        <div class="custom-control custom-checkbox" data-option="notes"><input type="checkbox" class="custom-control-input" id="pl_diff_notes" checked><label class="custom-control-label" for="pl_diff_notes">Afficher les notes du jour</label></div>
-                        <div class="custom-control custom-checkbox" data-option="grouper"><input type="checkbox" class="custom-control-input" id="pl_diff_grouper"><label class="custom-control-label" for="pl_diff_grouper">Regrouper par affectation</label></div>
+                        <div class="form-check" data-option="affs"><input type="checkbox" class="form-check-input" id="pl_diff_affs" checked><label class="form-check-label" for="pl_diff_affs">Afficher les affectations</label></div>
+                        <div class="form-check" data-option="realise"><input type="checkbox" class="form-check-input" id="pl_diff_realise"><label class="form-check-label" for="pl_diff_realise">Afficher les heures réalisées</label></div>
+                        <div class="form-check" data-option="notes"><input type="checkbox" class="form-check-input" id="pl_diff_notes" checked><label class="form-check-label" for="pl_diff_notes">Afficher les notes du jour</label></div>
+                        <div class="form-check" data-option="grouper"><input type="checkbox" class="form-check-input" id="pl_diff_grouper"><label class="form-check-label" for="pl_diff_grouper">Regrouper par affectation</label></div>
                         <div class="pl-diff-pieces" data-option="pieces">
-                            <div class="custom-control custom-checkbox"><input type="checkbox" class="custom-control-input" id="pl_diff_pieces"><label class="custom-control-label" for="pl_diff_pieces">Insérer les pièces manquantes du dossier</label></div>
+                            <div class="form-check"><input type="checkbox" class="form-check-input" id="pl_diff_pieces"><label class="form-check-label" for="pl_diff_pieces">Insérer les pièces manquantes du dossier</label></div>
                             <div class="pl-diff-pieces-detail">
-                                <div class="custom-control custom-checkbox"><input type="checkbox" class="custom-control-input" id="pl_diff_pieces_expir"><label class="custom-control-label" for="pl_diff_pieces_expir">Inclure celles qui expirent dans les</label></div>
+                                <div class="form-check"><input type="checkbox" class="form-check-input" id="pl_diff_pieces_expir"><label class="form-check-label" for="pl_diff_pieces_expir">Inclure celles qui expirent dans les</label></div>
                                 <select id="pl_diff_pieces_delai" class="pl-select" aria-label="Délai d'expiration des pièces"><option value="30">30 jours</option><option value="60">60 jours</option><option value="90">90 jours</option></select>
                             </div>
                             <p class="pl-muted pl-petit mb-0" id="pl_diff_pieces_aide"></p>
@@ -579,7 +579,7 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-primary" id="pl_diff_valider"><i class="fa fa-check margin-r-5"></i>Valider</button>
-                <button type="button" class="btn btn-danger" data-dismiss="modal"><i class="fa fa-times margin-r-5"></i>Annuler</button>
+                <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class="fa fa-times margin-r-5"></i>Annuler</button>
             </div>
         </div>
     </div>
@@ -590,7 +590,7 @@
         <div class="modal-content">
             <div class="modal-header bg-lightblue">
                 <h5 class="modal-title" id="pl_modal_reglages_titre"><strong>Réglages d'affichage</strong></h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Fermer la fenêtre"><span aria-hidden="true">&times;</span></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer la fenêtre"></button>
             </div>
             <div class="modal-body pl-reglages">
                 <p class="pl-muted mb-2">Seuils d'adaptation du planning pour les longues périodes.</p>
@@ -621,7 +621,7 @@
                 </div>
             </div>
             <div class="modal-footer">
-                <div class="pl-reglage-portee mr-auto" id="pl_reglages_portee">
+                <div class="pl-reglage-portee me-auto" id="pl_reglages_portee">
                     <span class="pl-label">Enregistrer pour</span>
                     <div class="pl-seg" role="radiogroup" aria-label="Portée des réglages">
                         <button type="button" class="pl-seg-btn" data-portee="utilisateur" role="radio" aria-checked="true">Moi uniquement</button>
@@ -630,7 +630,7 @@
                 </div>
                 <button type="button" class="btn btn-default" id="pl_reglages_reinit" title="Rétablir les valeurs par défaut" aria-label="Rétablir les valeurs par défaut"><i class="fa fa-undo" aria-hidden="true"></i></button>
                 <button type="button" class="btn btn-primary" id="pl_reglages_valider"><i class="fa fa-check margin-r-5"></i>Appliquer</button>
-                <button type="button" class="btn btn-danger" data-dismiss="modal"><i class="fa fa-times margin-r-5"></i>Annuler</button>
+                <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class="fa fa-times margin-r-5"></i>Annuler</button>
             </div>
         </div>
     </div>

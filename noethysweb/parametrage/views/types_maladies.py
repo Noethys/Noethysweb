@@ -61,7 +61,7 @@ class Liste(Page, crud.Liste):
                     texte_date_naiss_min = " (à partir du %s)" % utils_dates.ConvertDateToFR(instance.vaccin_date_naiss_min)
                 else:
                     texte_date_naiss_min = ""
-                return "<small class='badge badge-success'>Oui%s</small>" % texte_date_naiss_min
+                return "<small class='badge text-bg-success'>Oui%s</small>" % texte_date_naiss_min
             return ""
 
 

@@ -729,8 +729,8 @@
     color: #868e96;
     text-align: center;
 }
-.modele-ligne select.custom-select-sm {
-    font-size: 12px;
+.modele-ligne select.form-select-sm {
+    font-size: 14px;
     padding-left: 4px;
 }
 .modele-ligne:last-of-type {
@@ -740,7 +740,7 @@
     font-size: 13px;
     color: #495057;
 }
-.modele-defaut .custom-control-label,
+.modele-defaut .form-check-label,
 .modele-defaut .form-check-label {
     padding-top: 1px;
 }

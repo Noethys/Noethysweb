@@ -22,18 +22,19 @@
 {% endblock %}
 
 
-<nav class="main-header navbar navbar-expand navbar-dark navbar-lightblue border-bottom-0">
+<nav class="app-header navbar navbar-expand navbar-dark navbar-lightblue border-bottom-0">
+    <div class="container-fluid">
 
         <!-- Sidebar toggle button-->
         <ul class="navbar-nav">
             <li class="nav-item">
-                <a class="nav-link sidebar-toggle" data-widget="pushmenu" href="#" role="button">
+                <a class="nav-link sidebar-toggle" data-lte-toggle="sidebar" title="Réduire ou agrandir le menu" aria-label="Réduire ou agrandir le menu" href="#" role="button">
                     <i class="fa fa-bars"></i>
                 </a>
             </li>
             <!-- Navbar Search -->
             <li class="nav-item">
-                <a class="nav-link" title="Rechercher" data-widget="navbar-search" href="#" role="button">
+                <a class="nav-link" title="Rechercher" id="bouton_recherche_ouvrir" href="#" role="button">
                     <i class="fa fa-search"></i>
                 </a>
                 <div class="navbar-search-block">
@@ -41,14 +42,12 @@
                         {% csrf_token %}
                         <div class="input-group input-group-sm">
                             <input id="champ-recherche1" type="text" title="Rechercher une commande, un individu, une famille, un payeur..." name="champ_recherche" class="form-control form-control-navbar champ-recherche" placeholder="Rechercher...">
-                            <div class="input-group-append">
                                 <button class="btn btn-navbar" type="submit">
                                     <i class="fa fa-search"></i>
                                 </button>
-                                <button class="btn btn-navbar" type="button" data-widget="navbar-search">
+                                <button class="btn btn-navbar" type="button" id="bouton_recherche_fermer" title="Fermer la recherche" aria-label="Fermer la recherche">
                                     <i class="fa fa-times"></i>
                                 </button>
-                            </div>
                         </div>
                     </form>
                 </div>
@@ -56,22 +55,20 @@
 
         {# Champ de recherche #}
 {% comment %}
-        <form id="form_recherche1" action="{% url 'rechercher' %}" method="GET" class="form-inline ml-3" role="search">
+        <form id="form_recherche1" action="{% url 'rechercher' %}" method="GET" class="form-inline ms-3" role="search">
             {% csrf_token %}
             <div class="input-group input-group-sm">
                 <input id="form-control form-control-navbar" type="text" title="Recherchez une commande, un individu, une famille, un payeur, une adresse..." name="champ_recherche" class="form-control form-control-navbar champ-recherche" placeholder="Rechercher...">
-                <div class="input-group-append">
                     <button class="btn btn-navbar" type="submit">
                         <i class="fa fa-search"></i>
                     </button>
-                </div>
             </div>
         </form>
 {% endcomment %}
 
             {# Historique des recherches #}
             <li class="nav-item dropdown">
-                <a href="#" class="nav-link" data-toggle="dropdown" title="Historique des recherches"><i class="fa fa-history"></i></a>
+                <a href="#" class="nav-link" data-bs-toggle="dropdown" title="Historique des recherches"><i class="fa fa-history"></i></a>
                 <ul class="dropdown-menu" role="menu">
                     {% for item in request.session.historique_recherche %}
                         <li class="dropdown-item"><a href="{{ item.url }}">{{ item.label }}</a></li>
@@ -85,7 +82,7 @@
 
             {# Actions rapides #}
             <li class="nav-item dropdown">
-                <a href="#" class="nav-link" data-toggle="dropdown" title="Actions rapides"><i class="fa fa-star-o"></i></a>
+                <a href="#" class="nav-link" data-bs-toggle="dropdown" title="Actions rapides"><i class="fa fa-star-o"></i></a>
                 <ul class="dropdown-menu" role="menu">
                     {% if perms.core.famille_liste %}
                         <h6 class="dropdown-header"><strong>Individus</strong></h6>
@@ -125,12 +122,12 @@
             {% if liste_messages_non_lus %}
                 <li class="nav-item dropdown" id="navbar_messages">
 
-                    <a class="nav-link" data-toggle="dropdown" href="#" title="Vous avez {{ liste_messages_non_lus|length }} message{{ liste_messages_non_lus|length|pluralize }}">
+                    <a class="nav-link" data-bs-toggle="dropdown" href="#" title="Vous avez {{ liste_messages_non_lus|length }} message{{ liste_messages_non_lus|length|pluralize }}">
                         <i class="fa fa-comments"></i>
-                        <span class="badge badge-danger navbar-badge">{{ liste_messages_non_lus|length }}</span>
+                        <span class="badge text-bg-danger navbar-badge">{{ liste_messages_non_lus|length }}</span>
                     </a>
 
-                    <div class="dropdown-menu dropdown-menu-xl dropdown-menu-left">
+                    <div class="dropdown-menu dropdown-menu-xl dropdown-menu-start">
                         <style>
                             #navbar_messages .fm-liste { max-height: 400px; overflow-y: auto; }
                             #navbar_messages .fm-item { white-space: normal; padding: .75rem 1rem; }
@@ -144,14 +141,14 @@
                         <div class="fm-liste">
                             {% for message in liste_messages_non_lus %}
                                 <a href="{% url 'messagerie_portail' idfamille=message.famille_id idstructure=message.structure_id %}" class="dropdown-item fm-item d-flex align-items-start" title="{{ message.texte|striptags }}">
-                                    <div class="fm-avatar bg-primary mr-3"><i class="fa fa-comment" aria-hidden="true"></i></div>
+                                    <div class="fm-avatar bg-primary me-3"><i class="fa fa-comment" aria-hidden="true"></i></div>
                                     <div class="flex-grow-1" style="min-width: 0;">
                                         <div class="d-flex justify-content-between align-items-baseline">
-                                            <strong class="text-truncate mr-2">{{ message.famille.nom }}</strong>
-                                            <span class="text-muted text-nowrap" style="font-size: 12px;"><i class="fa fa-clock-o mr-1"></i>{{ message.date_creation|timesince }}</span>
+                                            <strong class="text-truncate me-2">{{ message.famille.nom }}</strong>
+                                            <span class="text-muted text-nowrap" style="font-size: 12px;"><i class="fa fa-clock-o me-1"></i>{{ message.date_creation|timesince }}</span>
                                         </div>
                                         <div class="fm-texte text-muted small mt-1">{{ message.texte|striptags|truncatechars:160 }}</div>
-                                        <span class="badge border text-muted font-weight-normal mt-2"><i class="fa fa-home mr-1"></i>{{ message.structure }}</span>
+                                        <span class="badge border text-muted fw-normal mt-2"><i class="fa fa-home me-1"></i>{{ message.structure }}</span>
                                     </div>
                                 </a>
                                 {% if not forloop.last %}<div class="dropdown-divider m-0"></div>{% endif %}
@@ -172,7 +169,7 @@
                 <li class="nav-item dropdown">
                     <a class="nav-link" href="{% url 'liste_demandes' %}" title="Vous avez {{ nbre_demandes_attente_traitement }} demande{{ nbre_demandes_attente_traitement|pluralize }} de réservations à traiter">
                         <i class="fa fa-calendar-check-o"></i>
-                        <span class="badge badge-danger navbar-badge">{{ nbre_demandes_attente_traitement }}</span>
+                        <span class="badge text-bg-danger navbar-badge">{{ nbre_demandes_attente_traitement }}</span>
                     </a>
                 </li>
             {% endif %}
@@ -184,7 +181,7 @@
                     <li class="nav-item dropdown">
                         <a class="nav-link" href="{% url 'demandes_portail_liste' %}" title="Vous avez {{ nbre_renseignements_attente_validation }} renseignement{{ nbre_renseignements_attente_validation|pluralize }} à valider">
                             <i class="fa fa-thumbs-up"></i>
-                            <span class="badge badge-warning navbar-badge">{{ nbre_renseignements_attente_validation }}</span>
+                            <span class="badge text-bg-warning navbar-badge">{{ nbre_renseignements_attente_validation }}</span>
                         </a>
                     </li>
                 {% endif %}
@@ -194,7 +191,7 @@
                     <li class="nav-item dropdown">
                         <a class="nav-link" href="{% url 'demandes_portail_liste' %}" title="Vous avez {{ nbre_renseignements_attente_lecture }} renseignement{{ nbre_renseignements_attente_lecture|pluralize }} à lire">
                             <i class="fa fa-eye"></i>
-                            <span class="badge badge-warning navbar-badge">{{ nbre_renseignements_attente_lecture }}</span>
+                            <span class="badge text-bg-warning navbar-badge">{{ nbre_renseignements_attente_lecture }}</span>
                         </a>
                     </li>
                 {% endif %}
@@ -208,13 +205,13 @@
             /* Couleur brique : bouton blanc pour rester visible sur la barre rouge */
             body.couleur-brique .bouton-deconnexion, body.couleur-brique .bouton-deconnexion:hover { background-color: #ffffff; border-color: #ffffff; color: #b42318; }
         </style>
-        <ul class="navbar-nav ml-auto">
+        <ul class="navbar-nav ms-auto">
 
 {% comment %}
             <div class="nav-item form-group" style="margin-top: 5px;">
-                <div class="custom-control custom-switch">
-                    <input type="checkbox" class="custom-control-input" id="customSwitch1">
-                    <label class="custom-control-label" style="font-weight: 400;opacity: 0.5;" for="customSwitch1">Dark Mode</label>
+                <div class="form-check form-switch">
+                    <input type="checkbox" class="form-check-input" id="customSwitch1">
+                    <label class="form-check-label" style="font-weight: 400;opacity: 0.5;" for="customSwitch1">Dark Mode</label>
                 </div>
             </div>
 {% endcomment %}
@@ -222,10 +219,10 @@
 
             {# Utilisateur en cours #}
             <li class="dropdown user user-menu">
-                <a href="#" class="nav-link" data-toggle="dropdown">
+                <a href="#" class="nav-link" data-bs-toggle="dropdown">
                     <span class="d-none d-sm-inline">{% firstof request.user.get_full_name request.user request.user.get_short_name %}</span>
                 </a>
-                <ul class="dropdown-menu dropdown-menu-right">
+                <ul class="dropdown-menu dropdown-menu-end">
                     <li class="user-header">
                         <img src="{% static "images/user.png" %}" class="rounded-circle" alt="User Image">
                         <p>
@@ -237,7 +234,7 @@
 
                     <!-- Menu Footer-->
                     <li class="user-footer">
-                        <a href="{% url 'profil_utilisateur' %}" class="btn btn-default btn-block"><i class="fa fa-user margin-r-5" aria-hidden="true"></i>Mon profil</a>
+                        <a href="{% url 'profil_utilisateur' %}" class="btn btn-default d-block w-100"><i class="fa fa-user margin-r-5" aria-hidden="true"></i>Mon profil</a>
                     </li>
 
                 </ul>
@@ -254,7 +251,7 @@
 
             {# Panneau latéral #}
             <li class="nav-item">
-                <a class="nav-link" data-widget="control-sidebar" data-slide="true" href="#" role="button" title="Options d'affichage" aria-label="Options d'affichage">
+                <a class="nav-link" data-bs-toggle="offcanvas" href="#panneau_options" role="button" aria-controls="panneau_options" title="Options d'affichage" aria-label="Options d'affichage">
                     <i class="fa fa-sliders" aria-hidden="true"></i>
                 </a>
             </li>
@@ -265,14 +262,32 @@
                     {% csrf_token %}
                     <button class="btn btn-danger bouton-deconnexion" type="submit" title="Se déconnecter">
                         <i class="fa fa-power-off" aria-hidden="true"></i>
-                        <span class="sr-only">Se déconnecter</span>
+                        <span class="visually-hidden">Se déconnecter</span>
                     </button>
                 </form>
             </li>
 
 
         </ul>
-    </nav>
-</header>
+    </div>
+</nav>
+
+<script>
+    {# Champ de recherche de la barre supérieure #}
+    document.addEventListener("DOMContentLoaded", function () {
+        var bloc = document.querySelector(".navbar-search-block");
+        var ouvrir = document.getElementById("bouton_recherche_ouvrir");
+        document.addEventListener("click", function (event) {
+            if (event.target.closest("#bouton_recherche_ouvrir")) {
+                event.preventDefault();
+                bloc.classList.add("navbar-search-open");
+                document.getElementById("champ-recherche1").focus();
+            } else if (event.target.closest("#bouton_recherche_fermer")) {
+                bloc.classList.remove("navbar-search-open");
+                ouvrir.focus();
+            }
+        });
+    });
+</script>
 
 {% include 'reglements/regler_facture.html' %}

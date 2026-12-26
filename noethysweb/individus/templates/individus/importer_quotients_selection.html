@@ -12,7 +12,7 @@
 </div>
 
 <div class="btn-toolbar mb-2">
-    <div class="btn-group mr-2 btn-group-sm">
+    <div class="btn-group me-2 btn-group-sm">
         <button type="button" class="btn btn-default" onclick="tout_cocher()" ><i class="fa fa-check-square-o"></i> Tout cocher</button>
         <button type="button" class="btn btn-default" onclick="tout_cocher('valides')" ><i class="fa fa-check-square-o"></i> Cocher les lignes valides</button>
         <button type="button" class="btn btn-default" onclick="tout_cocher('invalides')" ><i class="fa fa-check-square-o"></i> Cocher les lignes non valides</button>
@@ -51,7 +51,7 @@
     </table>
 </div>
 
-<div class="ml-2 text-muted text-sm"><span id="nbre_selections"></span> sélections / <span id="nbre_familles"></span> familles affichées</div>
+<div class="ms-2 text-muted text-sm"><span id="nbre_selections"></span> sélections / <span id="nbre_familles"></span> familles affichées</div>
 
 {# Modal Form des paramètres des nouveaux quotients à enregistrer #}
 {% embed 'core/modal.html' %}
@@ -64,7 +64,7 @@
         <div class="buttonHolder">
             <div class="modal-footer" style="padding-bottom:0px;padding-right:0px;padding-left:0px;">
                 <button type="button" class="btn btn-primary" onclick="enregistrer()"><i class="fa fa-check margin-r-5"></i> Valider</button>
-                <button type="button" class="btn btn-danger" data-dismiss="modal"><i class='fa fa-ban margin-r-5'></i> Annuler</button>
+                <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class='fa fa-ban margin-r-5'></i> Annuler</button>
             </div>
         </div>
     {% endblock %}

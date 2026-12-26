@@ -15,7 +15,7 @@
         .dark-mode .ins-classe .nom {color: #e9ecef;}
         .ins-classe .eff {float: right; font-size: 12px; color: #6c757d;}
         .ins-classe .progress {height: 5px; margin-top: 6px;}
-        .ins-mini {font-size: 12px; color: #6c757d;}
+        .ins-mini, td.ins-mini, th.ins-mini {font-size: 12px; color: #6c757d;}
         .ins-synthese {display: flex; gap: 22px; align-items: center; flex-wrap: wrap; border: 1px solid #e3e7eb; border-radius: 8px; padding: 12px 16px; margin-bottom: 14px;}
         .ins-synthese .jauge {flex: 0 0 240px;}
         .ins-synthese .chiffre {font-size: 22px; font-weight: 700;}
@@ -67,19 +67,19 @@
                 <div class="card-header with-border">
                     <h3 class="card-title"><i class="fa fa-gear margin-r-5"></i> Paramètres</h3>
                     <div class="card-tools">
-                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Réduire"><i class="fa fa-minus"></i></button>
+                        <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse" title="Réduire"><i data-lte-icon="expand" class="fa fa-plus"></i><i data-lte-icon="collapse" class="fa fa-minus"></i></button>
                     </div>
                 </div>
                 <div class="card-body">
                     <div class="form-group">
                         <label for="ins_ecole">Ecole</label>
-                        <select id="ins_ecole" class="form-control">
+                        <select id="ins_ecole" class="form-select">
                             {% for ecole in ecoles %}<option value="{{ ecole.pk }}">{{ ecole.nom }}</option>{% empty %}<option value="">Aucune école</option>{% endfor %}
                         </select>
                     </div>
                     <div class="form-group" id="ins_bloc_periode">
                         <label for="ins_periode">Période</label>
-                        <select id="ins_periode" class="form-control"></select>
+                        <select id="ins_periode" class="form-select"></select>
                     </div>
                     <span class="ins-label">Classes</span>
                     <div id="ins_classes" class="ins-classes"><div class="ins-mini">Chargement...</div></div>
@@ -95,7 +95,7 @@
                 <div class="card-header with-border">
                     <h3 class="card-title"><i class="fa fa-caret-square-o-right margin-r-5"></i> {% if classe %}{{ classe.nom }}{% else %}Résultats{% endif %}</h3>
                     <div class="card-tools">
-                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Réduire"><i class="fa fa-minus"></i></button>
+                        <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse" title="Réduire"><i data-lte-icon="expand" class="fa fa-plus"></i><i data-lte-icon="collapse" class="fa fa-minus"></i></button>
                     </div>
                 </div>
                 <div class="card-body">
@@ -157,7 +157,7 @@
                     <div class="ins-barre">
                         {% if classe %}
                             <div class="btn-group">
-                                <button type="button" class="btn btn-default dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><i class="fa fa-print margin-r-5"></i> Editions</button>
+                                <button type="button" class="btn btn-default dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><i class="fa fa-print margin-r-5"></i> Editions</button>
                                 <div class="dropdown-menu">
                                     <a class="dropdown-item" href="#" onclick="ins_ouvrir_liste_classe(); return false;"><i class="fa fa-file-text-o margin-r-5"></i> Liste de classe (Excel, PDF)</a>
                                     <a class="dropdown-item" href="#" onclick="ins_ouvrir_croisee(); return false;"><i class="fa fa-th-list margin-r-5"></i> Liste croisée avec les activités</a>
@@ -185,20 +185,20 @@
         <div class="modal fade ins-modal" id="modal_sans_classe" tabindex="-1" role="dialog" aria-labelledby="titre_sans_classe">
             <div class="modal-dialog modal-xl" role="document"><div class="modal-content">
                 <div class="modal-header"><h5 class="modal-title" id="titre_sans_classe"><i class="fa fa-user-plus margin-r-5"></i> Enfants sans classe</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Fermer"><span aria-hidden="true">&times;</span></button></div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button></div>
                 <div class="modal-body">
                     <p>Enfants rattachés à une famille, sans aucune scolarité sur la période de la classe. Cochez ceux à inscrire dans la classe <b>{{ classe.nom }}</b>.</p>
-                    <div class="form-row mb-2">
+                    <div class="row gx-2 mb-2">
                         <div class="col-md-3"><label class="ins-mini mb-0" for="sc_annees">Années de naissance</label><input id="sc_annees" class="form-control form-control-sm" placeholder="Toutes (ex. : 2018, 2019)"></div>
-                        <div class="col-md-3"><label class="ins-mini mb-0" for="sc_ville">Commune de résidence</label><select id="sc_ville" class="form-control form-control-sm"><option value="">Toutes</option></select></div>
-                        <div class="col-md-4"><label class="ins-mini mb-0" for="sc_activite">Inscrit à une activité</label><select id="sc_activite" class="form-control form-control-sm"><option value="">Peu importe</option></select></div>
-                        <div class="col-md-2 d-flex align-items-end"><button type="button" class="btn btn-sm btn-default btn-block" onclick="ins_charger_sans_classe(false)"><i class="fa fa-refresh margin-r-5"></i> Actualiser</button></div>
+                        <div class="col-md-3"><label class="ins-mini mb-0" for="sc_ville">Commune de résidence</label><select id="sc_ville" class="form-select form-select-sm"><option value="">Toutes</option></select></div>
+                        <div class="col-md-4"><label class="ins-mini mb-0" for="sc_activite">Inscrit à une activité</label><select id="sc_activite" class="form-select form-select-sm"><option value="">Peu importe</option></select></div>
+                        <div class="col-md-2 d-flex align-items-end"><button type="button" class="btn btn-sm btn-default d-block w-100" onclick="ins_charger_sans_classe(false)"><i class="fa fa-refresh margin-r-5"></i> Actualiser</button></div>
                     </div>
                     <div id="sc_resultats"></div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-primary" id="sc_valider" onclick="ins_inscrire_sans_classe()"><i class="fa fa-check margin-r-5"></i> Inscrire les enfants cochés</button>
-                    <button type="button" class="btn btn-danger" data-dismiss="modal"><i class="fa fa-ban margin-r-5"></i> Annuler</button>
+                    <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class="fa fa-ban margin-r-5"></i> Annuler</button>
                 </div>
             </div></div>
         </div>
@@ -207,18 +207,18 @@
         <div class="modal fade ins-modal" id="modal_action_classe" tabindex="-1" role="dialog" aria-labelledby="titre_action_classe">
             <div class="modal-dialog" role="document"><div class="modal-content">
                 <div class="modal-header"><h5 class="modal-title" id="titre_action_classe"><i class="fa fa-exchange margin-r-5"></i> Changer de classe</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Fermer"><span aria-hidden="true">&times;</span></button></div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button></div>
                 <div class="modal-body">
                     <p class="ins-selection"></p>
-                    <div class="form-group"><label for="ac_destination">Classe de destination</label><select id="ac_destination" class="form-control"></select></div>
+                    <div class="form-group"><label for="ac_destination">Classe de destination</label><select id="ac_destination" class="form-select"></select></div>
                     <div class="form-group"><label for="id_date_changement">A partir du</label>{{ form.date_changement }}
                         <small class="form-text text-muted">L'étape actuelle se termine la veille et une nouvelle étape commence à cette date. Si la date est celle du début de l'étape, l'étape est simplement modifiée.</small></div>
-                    <div class="custom-control custom-checkbox mb-2"><input type="checkbox" class="custom-control-input" id="ac_conserver" checked><label class="custom-control-label" for="ac_conserver">Conserver le niveau de chaque élève (si la classe de destination le propose)</label></div>
+                    <div class="form-check mb-2"><input type="checkbox" class="form-check-input" id="ac_conserver" checked><label class="form-check-label" for="ac_conserver">Conserver le niveau de chaque élève (si la classe de destination le propose)</label></div>
                     <div id="ac_alerte"></div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-primary" onclick="ins_valider_action('classe')"><i class="fa fa-check margin-r-5"></i> Transférer</button>
-                    <button type="button" class="btn btn-danger" data-dismiss="modal"><i class="fa fa-ban margin-r-5"></i> Annuler</button>
+                    <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class="fa fa-ban margin-r-5"></i> Annuler</button>
                 </div>
             </div></div>
         </div>
@@ -227,15 +227,15 @@
         <div class="modal fade ins-modal" id="modal_action_niveau" tabindex="-1" role="dialog" aria-labelledby="titre_action_niveau">
             <div class="modal-dialog" role="document"><div class="modal-content">
                 <div class="modal-header"><h5 class="modal-title" id="titre_action_niveau"><i class="fa fa-level-up margin-r-5"></i> Changer de niveau</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Fermer"><span aria-hidden="true">&times;</span></button></div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button></div>
                 <div class="modal-body">
                     <p class="ins-selection"></p>
-                    <div class="form-group"><label for="an_niveau">Niveau</label><select id="an_niveau" class="form-control"></select>
+                    <div class="form-group"><label for="an_niveau">Niveau</label><select id="an_niveau" class="form-select"></select>
                         <small class="form-text text-muted">Seuls les niveaux de la classe sont proposés (tous les niveaux si la classe n'en a aucun).</small></div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-primary" onclick="ins_valider_action('niveau')"><i class="fa fa-check margin-r-5"></i> Appliquer</button>
-                    <button type="button" class="btn btn-danger" data-dismiss="modal"><i class="fa fa-ban margin-r-5"></i> Annuler</button>
+                    <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class="fa fa-ban margin-r-5"></i> Annuler</button>
                 </div>
             </div></div>
         </div>
@@ -244,7 +244,7 @@
         <div class="modal fade ins-modal" id="modal_action_cloture" tabindex="-1" role="dialog" aria-labelledby="titre_action_cloture">
             <div class="modal-dialog" role="document"><div class="modal-content">
                 <div class="modal-header"><h5 class="modal-title" id="titre_action_cloture"><i class="fa fa-calendar-times-o margin-r-5"></i> Clôturer la scolarité</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Fermer"><span aria-hidden="true">&times;</span></button></div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button></div>
                 <div class="modal-body">
                     <p class="ins-selection"></p>
                     <div class="form-group"><label for="id_date_cloture">Date de fin</label>{{ form.date_cloture }}</div>
@@ -255,7 +255,7 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-primary" onclick="ins_valider_action('cloture')"><i class="fa fa-check margin-r-5"></i> Clôturer</button>
-                    <button type="button" class="btn btn-danger" data-dismiss="modal"><i class="fa fa-ban margin-r-5"></i> Annuler</button>
+                    <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class="fa fa-ban margin-r-5"></i> Annuler</button>
                 </div>
             </div></div>
         </div>
@@ -264,23 +264,23 @@
         <div class="modal fade ins-modal" id="modal_liste_classe" tabindex="-1" role="dialog" aria-labelledby="titre_liste_classe">
             <div class="modal-dialog modal-lg" role="document"><div class="modal-content">
                 <div class="modal-header"><h5 class="modal-title" id="titre_liste_classe"><i class="fa fa-file-text-o margin-r-5"></i> Liste de classe - {{ classe.nom }}</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Fermer"><span aria-hidden="true">&times;</span></button></div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button></div>
                 <div class="modal-body">
-                    <div class="form-row">
+                    <div class="row gx-2">
                         <div class="col-md-4 form-group"><label for="lc_format">Format</label>
-                            <select id="lc_format" class="form-control"><option value="xlsx">Excel</option><option value="pdf">PDF</option></select></div>
+                            <select id="lc_format" class="form-select"><option value="xlsx">Excel</option><option value="pdf">PDF</option></select></div>
                         <div class="col-md-4 form-group"><label for="lc_tri">Tri</label>
-                            <select id="lc_tri" class="form-control"><option value="niveau">Niveau puis nom</option><option value="nom">Nom</option></select></div>
+                            <select id="lc_tri" class="form-select"><option value="niveau">Niveau puis nom</option><option value="nom">Nom</option></select></div>
                     </div>
                     <label>Colonnes</label>
                     <div class="row mb-2" id="lc_colonnes"></div>
-                    <div class="custom-control custom-checkbox"><input type="checkbox" class="custom-control-input" id="lc_par_niveau"><label class="custom-control-label" for="lc_par_niveau">Un onglet (Excel) ou une page (PDF) par niveau</label></div>
-                    <div class="custom-control custom-checkbox"><input type="checkbox" class="custom-control-input" id="lc_toutes"><label class="custom-control-label" for="lc_toutes">Toutes les classes de l'école sur la période (un onglet ou une page par classe)</label></div>
+                    <div class="form-check"><input type="checkbox" class="form-check-input" id="lc_par_niveau"><label class="form-check-label" for="lc_par_niveau">Un onglet (Excel) ou une page (PDF) par niveau</label></div>
+                    <div class="form-check"><input type="checkbox" class="form-check-input" id="lc_toutes"><label class="form-check-label" for="lc_toutes">Toutes les classes de l'école sur la période (un onglet ou une page par classe)</label></div>
                     <div class="ins-mini mt-3"><i class="fa fa-info-circle"></i> Les choix sont mémorisés pour la prochaine fois.{% if not perms.core.individu_medical %} Les informations personnelles ne sont proposées qu'aux utilisateurs autorisés à consulter le médical.{% endif %}</div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-primary" onclick="ins_generer_liste_classe()"><i class="fa fa-download margin-r-5"></i> Générer</button>
-                    <button type="button" class="btn btn-danger" data-dismiss="modal"><i class="fa fa-ban margin-r-5"></i> Annuler</button>
+                    <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class="fa fa-ban margin-r-5"></i> Annuler</button>
                 </div>
             </div></div>
         </div>
@@ -289,21 +289,21 @@
         <div class="modal fade ins-modal" id="modal_croisee" tabindex="-1" role="dialog" aria-labelledby="titre_croisee">
             <div class="modal-dialog modal-xl" role="document"><div class="modal-content">
                 <div class="modal-header"><h5 class="modal-title" id="titre_croisee"><i class="fa fa-th-list margin-r-5"></i> Liste croisée classe / activités - {{ classe.nom }}</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Fermer"><span aria-hidden="true">&times;</span></button></div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button></div>
                 <div class="modal-body">
-                    <div class="form-row mb-2">
+                    <div class="row gx-2 mb-2">
                         <div class="col-md-3"><label class="ins-mini mb-0" for="id_date_croisee">Date</label>{{ form.date_croisee }}</div>
                         <div class="col-md-5"><label class="ins-mini mb-0">Activités</label>
                             <div id="cr_activites" class="border rounded p-2" style="max-height: 110px; overflow-y: auto;"></div></div>
                         <div class="col-md-4"><label class="ins-mini mb-0" for="cr_mode">Afficher</label>
-                            <select id="cr_mode" class="form-control"><option value="consommations">Consommations réservées ou pointées du jour</option><option value="inscriptions">Inscriptions aux activités</option></select>
-                            <button type="button" class="btn btn-default btn-block mt-2" onclick="ins_charger_croisee()"><i class="fa fa-refresh margin-r-5"></i> Actualiser</button></div>
+                            <select id="cr_mode" class="form-select"><option value="consommations">Consommations réservées ou pointées du jour</option><option value="inscriptions">Inscriptions aux activités</option></select>
+                            <button type="button" class="btn btn-default d-block w-100 mt-2" onclick="ins_charger_croisee()"><i class="fa fa-refresh margin-r-5"></i> Actualiser</button></div>
                     </div>
                     <div id="cr_resultats"></div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-primary" onclick="ins_charger_croisee('pdf')"><i class="fa fa-print margin-r-5"></i> Imprimer en PDF</button>
-                    <button type="button" class="btn btn-danger" data-dismiss="modal"><i class="fa fa-times margin-r-5"></i> Fermer</button>
+                    <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class="fa fa-times margin-r-5"></i> Fermer</button>
                 </div>
             </div></div>
         </div>
@@ -312,12 +312,12 @@
         <div class="modal fade ins-modal" id="modal_trombinoscope" tabindex="-1" role="dialog" aria-labelledby="titre_trombinoscope">
             <div class="modal-dialog modal-xl" role="document"><div class="modal-content">
                 <div class="modal-header"><h5 class="modal-title" id="titre_trombinoscope"><i class="fa fa-camera margin-r-5"></i> Trombinoscope - {{ classe.nom }}</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Fermer"><span aria-hidden="true">&times;</span></button></div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button></div>
                 <div class="modal-body">
                     <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap">
                         <div id="tr_resume"></div>
                         <div>
-                            <div class="custom-control custom-checkbox d-inline-block mr-3"><input type="checkbox" class="custom-control-input" id="tr_par_niveau" onchange="ins_charger_trombinoscope()"><label class="custom-control-label" for="tr_par_niveau">Regrouper par niveau</label></div>
+                            <div class="form-check d-inline-block me-3"><input type="checkbox" class="form-check-input" id="tr_par_niveau" onchange="ins_charger_trombinoscope()"><label class="form-check-label" for="tr_par_niveau">Regrouper par niveau</label></div>
                             <a class="btn btn-sm btn-default" id="tr_seance" href="#" style="display: none;"><i class="fa fa-camera margin-r-5"></i> Séance photo</a>
                         </div>
                     </div>
@@ -325,7 +325,7 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-primary" onclick="ins_charger_trombinoscope('pdf')"><i class="fa fa-print margin-r-5"></i> Imprimer en PDF</button>
-                    <button type="button" class="btn btn-danger" data-dismiss="modal"><i class="fa fa-times margin-r-5"></i> Fermer</button>
+                    <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class="fa fa-times margin-r-5"></i> Fermer</button>
                 </div>
             </div></div>
         </div>

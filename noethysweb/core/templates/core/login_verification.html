@@ -49,7 +49,7 @@
         <input type="hidden" name="mode" value="{% if mode_secours %}secours{% endif %}">
 
         <div class="ligne">
-            <label for="id_code" class="sr-only">{% if mode_secours %}Code de secours{% else %}Code de vérification{% endif %}</label>
+            <label for="id_code" class="visually-hidden">{% if mode_secours %}Code de secours{% else %}Code de vérification{% endif %}</label>
             <input type="text" name="code" id="id_code" class="form-control code-verification" required autofocus
                    aria-describedby="aide_code"
                    {% if mode_secours %}
@@ -60,13 +60,13 @@
         </div>
 
         {% if duree_confiance %}
-            <div class="custom-control custom-checkbox ligne">
-                <input type="checkbox" class="custom-control-input" id="id_confiance" name="confiance">
-                <label class="custom-control-label" for="id_confiance">Faire confiance à cet appareil pendant {{ duree_confiance }} jours</label>
+            <div class="form-check ligne">
+                <input type="checkbox" class="form-check-input" id="id_confiance" name="confiance">
+                <label class="form-check-label" for="id_confiance">Faire confiance à cet appareil pendant {{ duree_confiance }} jours</label>
             </div>
         {% endif %}
 
-        <button type="submit" class="btn btn-block btn-primary login-btn mb-3" style="margin-top: 10px;">
+        <button type="submit" class="btn d-block w-100 btn-primary login-btn mb-3" style="margin-top: 10px;">
             <i class="fa fa-check" aria-hidden="true"></i> Valider
         </button>
     </form>

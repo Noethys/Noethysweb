@@ -35,11 +35,11 @@
                 <div class="card-header with-border">
                     <h3 class="card-title"><i class="fa fa-gear margin-r-5"></i> Paramètres</h3>
                     <div class="card-tools">
-                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Réduire"><i class="fa fa-minus"></i></button>
+                        <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse" title="Réduire"><i data-lte-icon="expand" class="fa fa-plus"></i><i data-lte-icon="collapse" class="fa fa-minus"></i></button>
                     </div>
                 </div>
                 <div class="card-body">
-                    <button type="submit" form="form_parametres" class="btn btn-primary btn-block mb-3" title="Calculer les éléments variables du mois"><i class="fa fa-refresh margin-r-5"></i> Calculer</button>
+                    <button type="submit" form="form_parametres" class="btn btn-primary d-block w-100 mb-3" title="Calculer les éléments variables du mois"><i class="fa fa-refresh margin-r-5"></i> Calculer</button>
                     {% crispy form_parametres %}
                 </div>
             </div>
@@ -52,7 +52,7 @@
                 <div class="card-header with-border">
                     <h3 class="card-title"><i class="fa fa-calculator margin-r-5"></i> Éléments variables de paie{% if resultats %} - {{ resultats.titre_mois }}{% endif %}</h3>
                     <div class="card-tools">
-                        <button type="button" class="btn btn-tool" data-card-widget="maximize" title="Agrandir"><i class="fa fa-expand"></i></button>
+                        <button type="button" class="btn btn-tool" data-lte-toggle="card-maximize" title="Agrandir"><i class="fa fa-expand"></i></button>
                     </div>
                 </div>
                 <div class="card-body">
@@ -68,7 +68,7 @@
 
                         <div class="vp_barre">
                             <button type="button" class="btn btn-primary" id="vp_excel" title="Exporter le détail au format Excel (variables, semaines, absences)"><i class="fa fa-file-excel-o margin-r-5"></i>Exporter vers Excel</button>
-                            {% if resultats.nbre_alertes %}<span class="vp_alerte ml-2"><i class="fa fa-exclamation-triangle margin-r-5"></i>{{ resultats.nbre_alertes }} collaborateur{{ resultats.nbre_alertes|pluralize }} avec des points à vérifier</span>{% endif %}
+                            {% if resultats.nbre_alertes %}<span class="vp_alerte ms-2"><i class="fa fa-exclamation-triangle margin-r-5"></i>{{ resultats.nbre_alertes }} collaborateur{{ resultats.nbre_alertes|pluralize }} avec des points à vérifier</span>{% endif %}
                         </div>
 
                         <div class="table-responsive">
@@ -102,7 +102,7 @@
                                 <tbody>
                                     {% for ligne in resultats.lignes %}
                                         <tr>
-                                            <td class="vp_nom"><a href="{% url 'collaborateur_planning' idcollaborateur=ligne.collaborateur.pk %}" title="Ouvrir le planning individuel">{{ ligne.collaborateur.Get_nom }}</a>{% if ligne.alertes %} <i class="fa fa-exclamation-triangle vp_alerte" data-toggle="tooltip" data-html="true" title="{{ ligne.alertes|join:'<br>' }}" aria-label="Points à vérifier : {{ ligne.alertes|join:', ' }}"></i>{% endif %}<span class="vp_poste">{{ ligne.poste }}{% if ligne.type_contrat %} · {{ ligne.type_contrat }}{% endif %}</span></td>
+                                            <td class="vp_nom"><a href="{% url 'collaborateur_planning' idcollaborateur=ligne.collaborateur.pk %}" title="Ouvrir le planning individuel">{{ ligne.collaborateur.Get_nom }}</a>{% if ligne.alertes %} <i class="fa fa-exclamation-triangle vp_alerte" data-bs-toggle="tooltip" data-html="true" title="{{ ligne.alertes|join:'<br>' }}" aria-label="Points à vérifier : {{ ligne.alertes|join:', ' }}"></i>{% endif %}<span class="vp_poste">{{ ligne.poste }}{% if ligne.type_contrat %} · {{ ligne.type_contrat }}{% endif %}</span></td>
                                             <td class="nombre">{% if ligne.heures_hebdo %}{{ ligne.heures_hebdo|floatformat:"-2" }} h{% endif %}</td>
                                             <td class="nombre vp_separateur">{{ ligne.jours_travailles|default:"" }}</td>
                                             <td class="nombre">{{ ligne.textes.travaille }}</td>
@@ -158,7 +158,7 @@
 
     <script>
         $(function() {
-            $(".vp_table [data-toggle='tooltip']").tooltip();
+            $(".vp_table [data-bs-toggle='tooltip']").tooltip();
             $("#vp_excel").on("click", function() {
                 var bouton = $(this).prop("disabled", true);
                 $.ajax({

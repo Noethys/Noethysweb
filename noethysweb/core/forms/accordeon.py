@@ -54,7 +54,7 @@ class Section(AccordionGroup):
             self.css_id = Slug_ascii(name)
 
     def get_template_name(self, template_pack):
-        # Gabarit indépendant du template pack (bootstrap4 ou bootstrap5)
+        # Gabarit indépendant du template pack crispy
         return self.template
 
 

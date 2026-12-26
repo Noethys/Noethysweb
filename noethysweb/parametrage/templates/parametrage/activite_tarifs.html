@@ -25,7 +25,7 @@
                     <div class="ta-commandes co-non-imprime">
                         {% if noms_tarifs %}
                             <div class="btn-group">
-                                <button type="button" class="btn btn-success dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><i class="fa fa-plus margin-r-5"></i> Ajouter un tarif </button>
+                                <button type="button" class="btn btn-success dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><i class="fa fa-plus margin-r-5"></i> Ajouter un tarif </button>
                                 <div class="dropdown-menu ta-menu-noms">
                                     {% for nom in noms_tarifs %}<a class="dropdown-item" href="{% url 'activites_tarifs_ajouter' idactivite=idactivite categorie=nom.pk %}">{{ nom.nom }}</a>{% endfor %}
                                 </div>
@@ -62,7 +62,7 @@
                     {% if noms_tarifs %}
                         <div class="ta-filtres co-non-imprime">
                             <input type="search" class="ta-recherche" id="ta_recherche" placeholder="Rechercher..." aria-label="Rechercher un tarif">
-                            <select class="custom-select" id="ta_categorie" aria-label="Filtrer par catégorie de tarif">
+                            <select class="form-select nw-fleche" id="ta_categorie" aria-label="Filtrer par catégorie de tarif">
                                 <option value="">Toutes les catégories</option>
                                 {% for categorie in categories %}<option value="{{ categorie.pk }}">{{ categorie.nom }}</option>{% endfor %}
                             </select>
@@ -110,9 +110,9 @@
                                 <small class="form-text text-muted" id="nom_tarif_aide">Le nom apparaît sur les prestations et les factures. Exemples : Journée avec repas, Atelier, Yoga - Saison 2026-27...</small>
                                 <small class="form-text text-muted" id="nom_tarif_renommage" hidden>Les prestations non facturées prendront le nouveau nom lors de leur prochain calcul. Les prestations facturées ne changent pas.</small>
                             </div>
-                            <div class="text-right">
+                            <div class="text-end">
                                 <button type="submit" class="btn btn-primary"><i class="fa fa-check margin-r-5"></i> Enregistrer</button>
-                                <button type="button" class="btn btn-danger" data-dismiss="modal"><i class="fa fa-ban margin-r-5"></i> Annuler</button>
+                                <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class="fa fa-ban margin-r-5"></i> Annuler</button>
                             </div>
                         </form>
                     {% endblock %}

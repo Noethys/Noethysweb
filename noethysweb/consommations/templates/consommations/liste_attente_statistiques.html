@@ -20,11 +20,11 @@
             <div class="card-header with-border">
                 <h3 class="card-title"><i class="fa fa-pie-chart margin-r-5"></i> Synthèse</h3>
                 <div class="card-tools">
-                    <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Réduire"><i class="fa fa-minus"></i></button>
+                    <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse" title="Réduire"><i data-lte-icon="expand" class="fa fa-plus"></i><i data-lte-icon="collapse" class="fa fa-minus"></i></button>
                 </div>
             </div>
             <div class="card-body p-2">
-                <div class="row no-gutters">
+                <div class="row g-0">
                     <div class="col-6 p-1"><div class="stat-bloc"><div class="stat-label">Individus</div><div class="stat-valeur">{{ statistiques.nbre_individus }}</div></div></div>
                     <div class="col-6 p-1"><div class="stat-bloc"><div class="stat-label">Familles</div><div class="stat-valeur">{{ statistiques.nbre_familles }}</div></div></div>
                     <div class="col-6 p-1"><div class="stat-bloc"><div class="stat-label">{% if statistiques.etat == "attente" %}Demandes{% else %}Refus{% endif %}</div><div class="stat-valeur">{{ statistiques.nbre_demandes }}</div></div></div>
@@ -46,7 +46,7 @@
             <div class="card-header with-border">
                 <h3 class="card-title"><i class="fa fa-hourglass-half margin-r-5"></i> Ancienneté des {% if statistiques.etat == "attente" %}demandes{% else %}refus{% endif %}</h3>
                 <div class="card-tools">
-                    <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Réduire"><i class="fa fa-minus"></i></button>
+                    <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse" title="Réduire"><i data-lte-icon="expand" class="fa fa-plus"></i><i data-lte-icon="collapse" class="fa fa-minus"></i></button>
                 </div>
             </div>
             <div class="card-body">
@@ -75,7 +75,7 @@
             <div class="card-header with-border">
                 <h3 class="card-title"><i class="fa fa-bar-chart margin-r-5"></i> Répartition par groupe</h3>
                 <div class="card-tools">
-                    <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Réduire"><i class="fa fa-minus"></i></button>
+                    <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse" title="Réduire"><i data-lte-icon="expand" class="fa fa-plus"></i><i data-lte-icon="collapse" class="fa fa-minus"></i></button>
                 </div>
             </div>
             <div class="card-body">
@@ -97,7 +97,7 @@
             <div class="card-header with-border">
                 <h3 class="card-title"><i class="fa fa-calendar margin-r-5"></i> Dates les plus demandées</h3>
                 <div class="card-tools">
-                    <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Réduire"><i class="fa fa-minus"></i></button>
+                    <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse" title="Réduire"><i data-lte-icon="expand" class="fa fa-plus"></i><i data-lte-icon="collapse" class="fa fa-minus"></i></button>
                 </div>
             </div>
             <div class="card-body p-0">
@@ -108,7 +108,7 @@
                             <span>
                                 <b>{{ date.nbre }}</b>
                                 {% if date.nbre_dispo and statistiques.etat == "attente" %}
-                                    <small class="badge badge-pill badge-success ml-1">{{ date.nbre_dispo }} dispo</small>
+                                    <small class="badge rounded-pill text-bg-success ms-1">{{ date.nbre_dispo }} dispo</small>
                                 {% endif %}
                             </span>
                         </li>

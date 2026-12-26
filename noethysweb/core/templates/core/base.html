@@ -1,6 +1,14 @@
 {% load static %}
+{% get_item_defaut options_interface "dark-mode" False as dark_mode %}
+{% get_item_defaut options_interface "masquer-sidebar" False as masquer_sidebar %}
+{% get_item_defaut options_interface "text-sm" True as text_sm %}
+{% get_item_defaut options_interface "tableaux-compacts" False as tableaux_compacts %}
+{% get_item_defaut options_interface "contraste-renforce" False as contraste_renforce %}
+{% get_item_defaut options_interface "couleur-principale" "bleu" as couleur_principale %}
+{% get_item_defaut options_interface "sidebar-no-expand" True as sidebar_no_expand %}
 <!DOCTYPE html>
-<html lang="fr">
+{# data-lte-color-mode="off" : le thème est géré par les options d'affichage de Noethysweb, pas par AdminLTE #}
+<html lang="fr" data-lte-color-mode="off" data-bs-theme="{% if dark_mode %}dark{% else %}light{% endif %}">
 <head>
 
     {% block meta %}
@@ -33,14 +41,8 @@
 
 </head>
 
-{% get_item_defaut options_interface "dark-mode" False as dark_mode %}
-{% get_item_defaut options_interface "masquer-sidebar" False as masquer_sidebar %}
-{% get_item_defaut options_interface "text-sm" True as text_sm %}
-{% get_item_defaut options_interface "tableaux-compacts" False as tableaux_compacts %}
-{% get_item_defaut options_interface "contraste-renforce" False as contraste_renforce %}
-{% get_item_defaut options_interface "couleur-principale" "bleu" as couleur_principale %}
-
-<body class="sidebar-mini sidebar-mini-xs accent-lightblue border-bottom-0 control-sidebar-push-slide layout-fixed
+<body class="layout-fixed sidebar-expand-lg sidebar-mini
+    {% if sidebar_no_expand %}sidebar-without-hover{% endif %}
     {% if text_sm %}text-sm{% endif %}
     {% if masquer_sidebar %}sidebar-collapse{% endif %}
     {% if dark_mode %}dark-mode{% endif %}
@@ -51,7 +53,12 @@
 >
 
 {% block body %}
-    <div class="wrapper">
+    <div class="skip-links">
+        <a href="#main" class="skip-link">Aller au contenu principal</a>
+        <a href="#navigation" class="skip-link">Aller au menu</a>
+    </div>
+
+    <div class="app-wrapper">
 
         {% block nav_header %}
             {% include 'core/header.html' %}
@@ -96,6 +103,23 @@
                 datatype: "json",
             });
         });
+
+        // Sous 992 px, AdminLTE 4 réduit le menu et ne le rouvre pas quand la fenêtre est agrandie : on rétablit le choix de l'utilisateur
+        var ecran_etroit = window.matchMedia("(max-width: 991.98px)");
+        var menu_reduit = {% if masquer_sidebar %}true{% else %}false{% endif %};
+        document.addEventListener("click", function (event) {
+            if (!ecran_etroit.matches && event.target.closest(".sidebar-toggle, #option_menu_reduit")) {
+                setTimeout(function () {menu_reduit = document.body.classList.contains("sidebar-collapse")}, 0);
+            }
+        });
+        function retablir_menu() {
+            if (!ecran_etroit.matches) {
+                document.body.classList.remove("sidebar-open");
+                document.body.classList.toggle("sidebar-collapse", menu_reduit);
+            }
+        }
+        ecran_etroit.addEventListener("change", function () {setTimeout(retablir_menu, 0)});
+        retablir_menu();
     });
 
 </script>

@@ -26,7 +26,7 @@
     <div class="row">
         <div class="col-md-3">
 
-            <a type='button' title="Retour à la fiche famille" class='btn btn-block btn-default' style="margin-bottom: 20px;background-color: #7B9A5C;color: #fff" href="{% url 'famille_resume' idfamille=idfamille %}">
+            <a type='button' title="Retour à la fiche famille" class='btn d-block w-100 btn-default' style="margin-bottom: 20px;background-color: #7B9A5C;color: #fff" href="{% url 'famille_resume' idfamille=idfamille %}">
                 <i class="fa fa-arrow-circle-o-left"></i> Retour à la fiche famille
             </a>
 
@@ -35,7 +35,7 @@
                 {# Photo, nom et âge de l'individu #}
                 <div class="widget-user-header avec-photo">
                     {% if individu.photo %}
-                        <a class="entete-photo photo-zoomable" href="#modal_photo_fiche" data-toggle="modal" title="Agrandir la photo" aria-label="Agrandir la photo">
+                        <a class="entete-photo photo-zoomable" href="#modal_photo_fiche" data-bs-toggle="modal" title="Agrandir la photo" aria-label="Agrandir la photo">
                             <img src="{{ individu.Get_photo }}" alt="Photo de {{ individu.prenom|default:'' }} {{ individu.nom }}">
                             <span class="loupe-overlay" aria-hidden="true"><i class="fa fa-search-plus"></i></span>
                         </a>

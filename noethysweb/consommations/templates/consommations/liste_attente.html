@@ -17,11 +17,11 @@
                 <div class="card-header with-border">
                     <h3 class="card-title"><i class="fa fa-gear margin-r-5"></i> Paramètres</h3>
                     <div class="card-tools">
-                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Réduire"><i class="fa fa-minus"></i></button>
+                        <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse" title="Réduire"><i data-lte-icon="expand" class="fa fa-plus"></i><i data-lte-icon="collapse" class="fa fa-minus"></i></button>
                     </div>
                 </div>
                 <div class="card-body">
-                    <button type="submit" form="form_parametres" class="btn btn-primary btn-block mb-3" name="type_submit" title="Actualiser les résultats"><i class="fa fa-refresh margin-r-5"></i> Actualiser les résultats</button>
+                    <button type="submit" form="form_parametres" class="btn btn-primary d-block w-100 mb-3" name="type_submit" title="Actualiser les résultats"><i class="fa fa-refresh margin-r-5"></i> Actualiser les résultats</button>
                     {% crispy form_parametres %}
                 </div>
             </div>
@@ -39,7 +39,7 @@
                 <div class="card-header with-border">
                     <h3 class="card-title"><i class="fa fa-caret-square-o-right margin-r-5"></i> Résultats</h3>
                     <div class="card-tools">
-                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Réduire"><i class="fa fa-minus"></i></button>
+                        <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse" title="Réduire"><i data-lte-icon="expand" class="fa fa-plus"></i><i data-lte-icon="collapse" class="fa fa-minus"></i></button>
                     </div>
                 </div>
                 <div class="card-body">
@@ -52,9 +52,9 @@
 
                     <!-- Boutons d'action -->
                     <div class="buttonHolder d-flex flex-wrap align-items-center mb-3">
-                        <button class="btn btn-primary mr-1 mb-1" id="bouton_attribution_automatique" title="L'application va réattribuer les places disponibles et envoyer des emails de notification aux familles concernées"><i class='fa fa-magic margin-r-5'></i>Attribuer les places disponibles</button>
-                        <button class="btn btn-default mr-1 mb-1" id="bouton_attribution_manuelle" title="L'application va réattribuer les places sélectionnées et envoyer des emails de notification aux familles concernées"><i class='fa fa-magic margin-r-5'></i>Attribuer les places cochées</button>
-                        <span id="la_nbre_selection" class="badge badge-primary ml-1 mb-1" style="display:none;"></span>
+                        <button class="btn btn-primary me-1 mb-1" id="bouton_attribution_automatique" title="L'application va réattribuer les places disponibles et envoyer des emails de notification aux familles concernées"><i class='fa fa-magic margin-r-5'></i>Attribuer les places disponibles</button>
+                        <button class="btn btn-default me-1 mb-1" id="bouton_attribution_manuelle" title="L'application va réattribuer les places sélectionnées et envoyer des emails de notification aux familles concernées"><i class='fa fa-magic margin-r-5'></i>Attribuer les places cochées</button>
+                        <span id="la_nbre_selection" class="badge text-bg-primary ms-1 mb-1" style="display:none;"></span>
                     </div>
 
                     <style>
@@ -191,7 +191,7 @@
                                 var unites = $.map((ligne.unites || "").split(" + "), function(unite) {
                                     return unite ? "<span class='la-unite'>" + echapper(unite) + "</span>" : null;
                                 }).join("");
-                                var badge = (ligne.place_dispo && etat === "attente") ? " <span class='badge badge-pill badge-success'>Place disponible</span>" : "";
+                                var badge = (ligne.place_dispo && etat === "attente") ? " <span class='badge rounded-pill text-bg-success'>Place disponible</span>" : "";
                                 var coche = selection[ligne._idx] ? "checked" : "";
                                 return "<div class='la-ligne" + (ligne.place_dispo && etat === "attente" ? " la-dispo" : "") + (selection[ligne._idx] ? " la-selection" : "") + "'>" +
                                     "<div><input type='checkbox' class='la-check' data-idx='" + ligne._idx + "' " + coche + " aria-label='Sélectionner " + echapper(ligne.nom_individu) + "'></div>" +

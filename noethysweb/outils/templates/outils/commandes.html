@@ -22,7 +22,7 @@
         position: relative;
     }
 
-    .total {
+    .total, td.total, th.total {
         background-color: #f8f8f8;
         text-align: right;
     }
@@ -116,7 +116,7 @@
 
                     {# Paramètres de la commande #}
                     <div class="card bg-light d-flex flex-fill mb-3 mt-3">
-                        <div class="card-body pt-0 p-3">
+                        <div class="card-body p-3">
                             <div class="row">
                                 <div class="col-7">
                                     <h2 class="lead"><b>{{ commande.nom }}</b></h2>
@@ -127,7 +127,7 @@
                                     {% endif %}
                                 </div>
                                 <div class="col-5">
-                                    <ul class="ml-4 mb-0 fa-ul text-muted">
+                                    <ul class="ms-4 mb-0 fa-ul text-muted">
                                         <li class="small"><span><i class="fa fa-xs fa-gear"></i></span> Modèle : {{ commande.modele.nom }}</li>
                                         <li class="small"><span><i class="fa fa-xs fa-cutlery"></i></span> Restaurateur : {{ commande.modele.restaurateur.nom }}</li>
                                         <li class="small"><span><i class="fa fa-xs fa-calendar"></i></span> Période : {{ commande.date_debut }} - {{ commande.date_fin }}</li>
@@ -141,7 +141,7 @@
                                     {% if version_precedente %}
                                         <a onclick="verification_dirty(url=url_version_precedente)" title="Consulter la version précédente"><i class="fa fa-chevron-circle-left"></i></a>
                                     {% endif %}
-                                    <span class="ml-2 mr-2">Version du {{ version.horodatage }}</span>
+                                    <span class="ms-2 me-2">Version du {{ version.horodatage }}</span>
                                     {% if version_suivante %}
                                         <a onclick="verification_dirty(url=url_version_suivante)" title="Consulter la version suivante"><i class="fa fa-chevron-circle-right"></i></a>
                                     {% endif %}

@@ -135,7 +135,7 @@
                     </div>
                     <div class="ald_champ">
                         <label class="ald_label" for="ald_categorie">Catégorie</label>
-                        <select class="form-control" id="ald_categorie"></select>
+                        <select class="form-select" id="ald_categorie"></select>
                     </div>
                 </div>
 
@@ -143,14 +143,14 @@
                     <span class="ald_label" id="ald_label_activites">Activités</span>
                     <div class="d-flex flex-wrap align-items-center mb-2" style="gap: 12px;">
                         <input type="search" class="form-control form-control-sm" id="ald_recherche_activites" placeholder="Rechercher une activité..." style="width: 240px;" aria-label="Rechercher une activité">
-                        <label class="mb-0 font-weight-normal"><input type="checkbox" id="ald_activites_terminees"> Afficher les activités terminées</label>
+                        <label class="mb-0 fw-normal"><input type="checkbox" id="ald_activites_terminees"> Afficher les activités terminées</label>
                     </div>
                     <div class="ald_cases ald_cases_defilement" id="ald_activites" role="group" aria-labelledby="ald_label_activites"></div>
                     <label class="ald_radio mt-2"><input type="checkbox" id="ald_sans_activite"> Inclure les prestations sans activité</label>
                 </div>
 
                 <div class="ald_section">
-                    <h5>Affiner <span class="font-weight-normal text-muted">(facultatif, cumulable)</span></h5>
+                    <h5>Affiner <span class="fw-normal text-muted">(facultatif, cumulable)</span></h5>
                     <div class="ald_affiner_ligne">
                         <label><input type="checkbox" class="ald_activer_filtre" data-filtre="label"> Le label de la prestation contient</label>
                         <div class="ald_bloc_filtre" data-filtre="label" style="display: none;">
@@ -237,10 +237,10 @@
                                 <th scope="col">Famille</th>
                                 <th scope="col">Individu</th>
                                 <th scope="col">Prestation</th>
-                                <th scope="col" class="text-right">Montant</th>
-                                <th scope="col" class="text-right">Déjà déduit</th>
-                                <th scope="col" class="text-right">Déduction</th>
-                                <th scope="col" class="text-right">Nouveau montant</th>
+                                <th scope="col" class="text-end">Montant</th>
+                                <th scope="col" class="text-end">Déjà déduit</th>
+                                <th scope="col" class="text-end">Déduction</th>
+                                <th scope="col" class="text-end">Nouveau montant</th>
                                 <th scope="col">Remarque</th>
                             </tr>
                         </thead>
@@ -248,7 +248,7 @@
                     </table>
                 </div>
                 <div class="ald_pagination">
-                    <span class="text-muted mr-auto" id="ald_info_pagination"></span>
+                    <span class="text-muted me-auto" id="ald_info_pagination"></span>
                     <div id="ald_boutons_pagination" class="btn-group btn-group-sm" role="group" aria-label="Pages"></div>
                 </div>
             </section>
@@ -272,7 +272,7 @@
             <div class="ald_jauges" id="ald_jauges" aria-live="polite"></div>
             <span class="ald_espace"></span>
             <button type="button" class="btn btn-default" id="ald_bouton_precedent" style="display: none;"><i class="fa fa-arrow-left margin-r-5" aria-hidden="true"></i>Précédent</button>
-            <button type="button" class="btn btn-primary" id="ald_bouton_suivant">Suivant : Déduction<i class="fa fa-arrow-right ml-2" aria-hidden="true"></i></button>
+            <button type="button" class="btn btn-primary" id="ald_bouton_suivant">Suivant : Déduction<i class="fa fa-arrow-right ms-2" aria-hidden="true"></i></button>
             <button type="button" class="btn btn-success" id="ald_bouton_enregistrer" style="display: none;"><i class="fa fa-check margin-r-5" aria-hidden="true"></i><span>Enregistrer les déductions</span></button>
         </div>
     </div>
@@ -351,7 +351,7 @@
                         .prop("disabled", numero === 5 || n > etat.etape_max).attr("aria-current", n === numero ? "step" : null);
                 });
                 $("#ald_bouton_precedent").toggle(numero > 1 && numero < 5);
-                $("#ald_bouton_suivant").toggle(numero < 4).html("Suivant : " + Echapper(TITRES_ETAPES[numero + 1] || "") + "<i class='fa fa-arrow-right ml-2' aria-hidden='true'></i>");
+                $("#ald_bouton_suivant").toggle(numero < 4).html("Suivant : " + Echapper(TITRES_ETAPES[numero + 1] || "") + "<i class='fa fa-arrow-right ms-2' aria-hidden='true'></i>");
                 $("#ald_bouton_enregistrer").toggle(numero === 4);
                 $("#ald_barre_bas").toggle(numero < 5);
                 $("#ald_jauges").toggle(numero === 3 || numero === 4);
@@ -660,7 +660,7 @@
                     return "<tr data-index='" + index + "' class='" + (ligne.coche ? "" : "decoche") + "'>" +
                         "<td><input type='checkbox' class='ald_coche' aria-label='Appliquer la déduction à " + Echapper(ligne.individu || ligne.famille) + " le " + Date_fr(ligne.date) + "'" + (ligne.coche ? " checked" : "") + "></td>" +
                         "<td>" + Date_fr(ligne.date) + "</td>" +
-                        "<td class='font-weight-bold'>" + Echapper(ligne.famille) + "</td>" +
+                        "<td class='fw-bold'>" + Echapper(ligne.famille) + "</td>" +
                         "<td>" + Echapper(ligne.individu) + "</td>" +
                         "<td>" + Echapper(ligne.label) + (ligne.activite ? "<div class='text-muted small'>" + Echapper(ligne.activite) + "</div>" : "") + "</td>" +
                         "<td class='montant'>" + Montant(ligne.montant) + "</td>" +
@@ -675,8 +675,8 @@
                 Dessiner_pagination(nbre_pages);
                 $("#ald_reinitialiser").toggle(etat.lignes.some(function (l) {return l.modifiee}));
                 var cochees = Get_lignes_cochees(), nbre_verifier = cochees.filter(function (l) {return Get_remarques(l).a_verifier}).length;
-                $("#ald_badges_apercu").html("<span class='ald_badge neutre font-weight-bold'>" + Pluriel(cochees.length, "prestation cochée", "prestations cochées") + "</span>" +
-                    (nbre_verifier ? "<span class='ald_badge alerte font-weight-bold'>" + nbre_verifier + " à vérifier</span>" : ""));
+                $("#ald_badges_apercu").html("<span class='ald_badge neutre fw-bold'>" + Pluriel(cochees.length, "prestation cochée", "prestations cochées") + "</span>" +
+                    (nbre_verifier ? "<span class='ald_badge alerte fw-bold'>" + nbre_verifier + " à vérifier</span>" : ""));
                 Dessiner_jauges();
             }
             function Dessiner_pagination(nbre_pages) {
@@ -759,13 +759,13 @@
                     "<div class='ald_kpi'><div class='libelle'>Prestations</div><div class='valeur'>" + t.nbre + "</div></div>" +
                     "<div class='ald_kpi'><div class='libelle'>Familles</div><div class='valeur'>" + t.nbre_familles + "</div></div>" +
                     "<div class='ald_kpi'><div class='libelle'>Total déduit</div><div class='valeur'>" + Montant(t.deduction) + "</div></div>" +
-                    "<div class='ald_kpi'><div class='libelle'>Montant après déduction</div><div class='valeur'>" + Montant(t.apres) + " <span class='font-weight-normal text-muted' style='font-size: 13px;'>au lieu de " + Montant(t.montant) + "</span></div></div></div>";
+                    "<div class='ald_kpi'><div class='libelle'>Montant après déduction</div><div class='valeur'>" + Montant(t.apres) + " <span class='fw-normal text-muted' style='font-size: 13px;'>au lieu de " + Montant(t.montant) + "</span></div></div></div>";
                 var alertes = [];
                 if (t.ventilations) {alertes.push((t.ventilations > 1 ? t.ventilations + " prestations sont déjà réglées : la ventilation de leurs règlements sera réduite" : "1 prestation est déjà réglée : la ventilation de son règlement sera réduite") + " et la somme libérée restera disponible sur le compte de la famille.")}
                 if (t.negatifs) {alertes.push(Pluriel(t.negatifs, "prestation aura", "prestations auront") + " un montant négatif.")}
                 if (t.modifiees) {alertes.push(Pluriel(t.modifiees, "déduction a été modifiée", "déductions ont été modifiées") + " à la main dans l'aperçu.")}
                 if (alertes.length) {
-                    html += "<div class='ald_avertissement'><b>À savoir</b><ul class='mb-0 pl-3'>" + alertes.map(function (a) {return "<li>" + Echapper(a) + "</li>"}).join("") + "</ul>" +
+                    html += "<div class='ald_avertissement'><b>À savoir</b><ul class='mb-0 ps-3'>" + alertes.map(function (a) {return "<li>" + Echapper(a) + "</li>"}).join("") + "</ul>" +
                             "<span>Vous pouvez <a href='#' class='ald_retour_apercu'>revenir à l'aperçu</a> pour ajuster la liste.</span></div>";
                 }
                 var activites = CONFIG.activites.filter(function (a) {return p.activites.indexOf(a.id) !== -1}).map(function (a) {return a.nom});
@@ -810,7 +810,7 @@
                         (data.ignorees.length ? "<div class='ald_kpi attention'><div class='valeur'>" + data.ignorees.length + "</div><div class='libelle'>prestations ignorées</div></div>" : "") + "</div>";
                 if (data.ignorees.length) {
                     html += "<h5 style='font-size: 15px; font-weight: 600;'>Prestations ignorées</h5><div class='table-responsive'><table class='table table-sm' style='max-width: 900px;'><tbody>" + data.ignorees.map(function (x) {
-                        return "<tr><td>" + Date_fr(x.date) + "</td><td class='font-weight-bold'>" + Echapper(x.nom || "") + "</td><td>" + Echapper(x.label || "") + "</td><td>" + Echapper(x.motif) + "</td></tr>";
+                        return "<tr><td>" + Date_fr(x.date) + "</td><td class='fw-bold'>" + Echapper(x.nom || "") + "</td><td>" + Echapper(x.label || "") + "</td><td>" + Echapper(x.motif) + "</td></tr>";
                     }).join("") + "</tbody></table></div>";
                 }
                 html += "<div class='d-flex flex-wrap align-items-center pt-3 border-top' style='gap: 10px;'>" +

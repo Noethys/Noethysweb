@@ -106,7 +106,7 @@ class Formulaire(FormulaireBase, forms.Form):
                     Div(
                         HTML("""<div class="card-header"><h3 class="card-title">Paramètres</h3></div>"""),
                         Div(
-                            HTML("""<button type="submit" form="form_parametres" class="btn btn-primary btn-block btn-lg" name="type_submit" data-infobulle title="Calcule le tableau avec les paramètres et les colonnes choisis"><i class="fa fa-refresh margin-r-5"></i>Actualiser les résultats</button>
+                            HTML("""<button type="submit" form="form_parametres" class="btn btn-primary d-block w-100 btn-lg" name="type_submit" data-infobulle title="Calcule le tableau avec les paramètres et les colonnes choisis"><i class="fa fa-refresh margin-r-5"></i>Actualiser les résultats</button>
                                     <div id="parametres_modifies" class="text-muted small text-center mt-1" style="display:none;">Les paramètres ont changé depuis le dernier calcul</div>
                                     <div class="mt-3"></div>"""),
                             Field("profil"),
@@ -210,10 +210,10 @@ EXTRA_HTML = """
     };
 
     // Infobulles : délégation pour couvrir aussi les éléments créés dynamiquement (pastilles, modale)
-    $(document).tooltip({selector: "[data-infobulle]", container: "body", trigger: "hover", boundary: "window"});
+    $(document).tooltip({selector: "[data-infobulle]", container: "body", trigger: "hover"});
 
     $(document).ready(function() {
-        $("#entete_section_filtres a > span").first().append(' <span id="badge_filtres" class="badge badge-primary ml-1"></span>');
+        $("#entete_section_filtres a > span").first().append(' <span id="badge_filtres" class="badge text-bg-primary ms-1"></span>');
         $("#id_filtre_villes, #id_filtre_caisses, #id_filtre_ecoles").on("change", maj_filtres);
         maj_filtres();
 
@@ -295,8 +295,8 @@ HTML_RESULTATS = """
         <div class="card-body">
 
             <div id="toolbar" class="form-inline">
-                <label for="id_regroupement" class="mr-2 text-muted">Regrouper par</label>
-                <select name="regroupement" id="id_regroupement" class="form-control form-control-sm mr-3" onchange="$('#form_parametres').append('<input type=hidden name=type_submit value=1>').submit();"
+                <label for="id_regroupement" class="me-2 text-muted">Regrouper par</label>
+                <select name="regroupement" id="id_regroupement" class="form-select form-select-sm me-3" onchange="$('#form_parametres').append('<input type=hidden name=type_submit value=1>').submit();"
                         data-infobulle title="Regroupe les lignes avec un sous-total par groupe (relance le calcul)">
                     {% for valeur, label in form_parametres.fields.regroupement.choices %}
                         <option value="{{ valeur }}" {% if form_parametres.regroupement.value == valeur %}selected{% endif %}>{{ label }}</option>

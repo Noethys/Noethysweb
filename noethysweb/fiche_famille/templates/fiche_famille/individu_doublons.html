@@ -22,7 +22,7 @@
                     </span>
                     <span class="doublons-actions">
                         {% if doublon.deja_membre %}
-                            <span class="badge badge-danger">Déjà membre de cette famille</span>
+                            <span class="badge text-bg-danger">Déjà membre de cette famille</span>
                         {% else %}
                             <button type="button" class="btn btn-xs btn-default bouton_rattacher_doublon" data-id="{{ doublon.individu.pk }}" data-label="{{ doublon.individu.Get_nom }} (ID{{ doublon.individu.pk }})">
                                 <i class="fa fa-link margin-r-5" aria-hidden="true"></i>Rattacher cet individu

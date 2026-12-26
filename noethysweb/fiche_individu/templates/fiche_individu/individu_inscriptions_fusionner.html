@@ -59,7 +59,7 @@
 
                 <div class="fif_cadre">
                     <label class="fif_label" for="fif_groupe">Groupe après fusion</label>
-                    <select class="form-control" id="fif_groupe">
+                    <select class="form-select" id="fif_groupe">
                         {% for groupe in groupes %}<option value="{{ groupe.pk }}" {% if groupe.pk == groupe_propose %}selected{% endif %}>{{ groupe.nom }}</option>{% endfor %}
                     </select>
                 </div>

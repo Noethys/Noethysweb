@@ -81,7 +81,7 @@ class Liste(Page, crud.Liste):
             return "<i class='fa fa-check text-success'></i>" if instance.defaut else ""
 
         def Get_actif(self, instance, *args, **kwargs):
-            return "<small class='badge badge-success'>Activée</small>" if instance.actif else "<small class='badge badge-danger'>Désactivée</small>"
+            return "<small class='badge text-bg-success'>Activée</small>" if instance.actif else "<small class='badge text-bg-danger'>Désactivée</small>"
 
 
 class Ajouter(Page, crud.Ajouter):

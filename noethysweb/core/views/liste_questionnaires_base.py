@@ -70,6 +70,6 @@ class Liste(crud.CustomListe):
 
     def Formate_reponse(self, reponse=None):
         if reponse and isinstance(reponse, str):
-            if reponse.lower() == "oui": return mark_safe("<small class='badge badge-pill badge-success'><i class='fa fa-check margin-r-5'></i>Oui</small>")
-            if reponse.lower() == "non": return mark_safe("<small class='badge badge-pill badge-danger'><i class='fa fa-remove margin-r-5'></i>Non</small>")
+            if reponse.lower() == "oui": return mark_safe("<small class='badge rounded-pill text-bg-success'><i class='fa fa-check margin-r-5'></i>Oui</small>")
+            if reponse.lower() == "non": return mark_safe("<small class='badge rounded-pill text-bg-danger'><i class='fa fa-remove margin-r-5'></i>Non</small>")
         return reponse

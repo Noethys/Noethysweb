@@ -78,8 +78,8 @@
     <div class="cen_titre">Colonnes <small id="cen_aide_{{ id }}">· glissez les pastilles pour modifier l'ordre</small></div>
     <div>
         <div class="btn-group">
-            <button type="button" class="btn btn-default btn-sm dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" data-infobulle title="Remplacer les colonnes par celles d'un modèle prêt à l'emploi"><i class="fa fa-magic margin-r-5"></i>Modèles</button>
-            <div class="dropdown-menu dropdown-menu-right" id="cen_menu_modeles_{{ id }}"></div>
+            <button type="button" class="btn btn-default btn-sm dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" data-infobulle title="Remplacer les colonnes par celles d'un modèle prêt à l'emploi"><i class="fa fa-magic margin-r-5"></i>Modèles</button>
+            <div class="dropdown-menu dropdown-menu-end" id="cen_menu_modeles_{{ id }}"></div>
         </div>
         <button type="button" class="btn btn-primary btn-sm" id="cen_ajouter_{{ id }}" data-infobulle title="Choisir des données dans le catalogue ou créer une colonne calculée"><i class="fa fa-plus margin-r-5"></i>Ajouter des colonnes</button>
     </div>
@@ -88,7 +88,7 @@
 <ul class="cen_liste" id="ul_{{ id }}"></ul>
 
 <div class="cen_vide" id="cen_vide_{{ id }}" style="display: none;">
-    <div class="font-weight-bold">Aucune colonne pour l'instant</div>
+    <div class="fw-bold">Aucune colonne pour l'instant</div>
     <div class="text-muted">Partez d'un modèle prêt à l'emploi : vous pourrez ensuite ajouter, retirer ou réordonner les colonnes.</div>
     <div class="cen_modeles" id="cen_modeles_{{ id }}"></div>
     <a href="#" id="cen_composer_{{ id }}">Ou composer mes colonnes moi-même</a>
@@ -114,7 +114,7 @@
             <span class="text-muted" id="cen_compteur_{{ id }}"></span>
             <div>
                 <button type="button" class="btn btn-primary" id="cen_valider_{{ id }}"><i class="fa fa-check margin-r-5"></i><span>Ajouter</span></button>
-                <button type="button" class="btn btn-danger" data-dismiss="modal"><i class="fa fa-ban margin-r-5"></i>Annuler</button>
+                <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class="fa fa-ban margin-r-5"></i>Annuler</button>
             </div>
         </div>
     {% endblock %}
@@ -333,7 +333,7 @@ $(function () {
         $("#cen_categories_{{ id }}").html(catalogue.map(function (categorie) {
             var nbre_coches = etat.selection.filter(function (item) {return champs[item.code].categorie === categorie.code}).length;
             return "<button type='button' data-categorie='" + categorie.code + "' class='" + (!recherche && categorie.code === etat.categorie ? "active" : "") + "'>" +
-                "<span>" + esc(categorie.label) + (nbre_coches ? " <span class='badge badge-primary'>" + nbre_coches + "</span>" : "") + "</span><span>" + categorie.champs.length + "</span></button>";
+                "<span>" + esc(categorie.label) + (nbre_coches ? " <span class='badge text-bg-primary'>" + nbre_coches + "</span>" : "") + "</span><span>" + categorie.champs.length + "</span></button>";
         }).join(""));
 
         // Champs
@@ -349,7 +349,7 @@ $(function () {
                 var coche = !!get_selection(champ.code);
                 html += "<label class='cen_champ" + (coche ? " coche" : "") + (etat.focus === champ.code ? " focus" : "") + "' data-code='" + esc(champ.code) + "'>" +
                     "<input type='" + (etat.index_modif === null ? "checkbox" : "radio") + "' name='cen_champ_{{ id }}' " + (coche ? "checked" : "") + ">" +
-                    "<span><span class='font-weight-bold'>" + esc(champ.label) + "</span>" + (champ.description ? "<span class='cen_champ_desc'>" + esc(champ.description) + "</span>" : "") + "</span></label>";
+                    "<span><span class='fw-bold'>" + esc(champ.label) + "</span>" + (champ.description ? "<span class='cen_champ_desc'>" + esc(champ.description) + "</span>" : "") + "</span></label>";
             });
         });
         $("#cen_champs_{{ id }}").html(html || "<div class='text-muted p-3'>Aucune donnée ne correspond à la recherche.</div>");
@@ -395,7 +395,7 @@ $(function () {
             if (item.code === "*heures_etat_global") {
                 html += "<div class='form-group'><label for='cen_profil_{{ id }}'>Profil de l'état global</label>";
                 if (profils_etat_global.length) {
-                    html += "<select class='form-control' id='cen_profil_{{ id }}'><option value=''>— Choisissez un profil —</option>" + profils_etat_global.map(function (profil) {
+                    html += "<select class='form-select' id='cen_profil_{{ id }}'><option value=''>— Choisissez un profil —</option>" + profils_etat_global.map(function (profil) {
                         return "<option value='" + profil.id + "'" + (item.profil === profil.id ? " selected" : "") + ">" + esc(profil.nom) + "</option>";
                     }).join("") + "</select><small class='form-text text-muted'>Les règles de calcul par unité de ce profil sont appliquées (temps réel, arrondis, plafonds, formules…).</small>";
                 } else {
@@ -433,7 +433,7 @@ $(function () {
             });
             html += "</div><small class='form-text text-muted'>Pour un taux ou une moyenne, préférez « Moyenne » ou « Aucun ».</small></div>";
         }
-        html += "<div class='cen_apercu'><div class='small text-muted'>Aperçu de l'en-tête</div><div class='font-weight-bold' id='cen_apercu_{{ id }}'></div></div>";
+        html += "<div class='cen_apercu'><div class='small text-muted'>Aperçu de l'en-tête</div><div class='fw-bold' id='cen_apercu_{{ id }}'></div></div>";
         nettoyer_infobulles("#cen_reglages_{{ id }}");
         $reglages.html(html);
         if (champ.calcul) {maj_erreur_formule(item)};

@@ -88,7 +88,7 @@
 .ta-evolution .ta-titre label {margin: 0 4px 0 0; font-weight: 700;}
 .ta-evolution .ta-titre small {margin: 0 6px; color: var(--co-discret);}
 .ta-evolution input[type=text] {display: inline-block; width: 92px; padding-right: 8px; background-image: none; text-align: right; font-weight: 600;}
-.ta-ecart {width: 90px; color: var(--co-discret);}
+.ta-ecart, td.ta-ecart, th.ta-ecart {width: 90px; color: var(--co-discret);}
 .ta-exclus {margin-top: 20px; font-size: 13px; color: var(--co-discret);}
 .ta-exclus ul {margin: 4px 0 0 0; padding-left: 20px;}
 

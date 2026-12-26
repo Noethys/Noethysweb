@@ -65,7 +65,7 @@
 
                     {# Paramètres du sondage #}
                     <div class="card bg-light d-flex flex-fill mt-3">
-                        <div class="card-body pt-0 p-3">
+                        <div class="card-body p-3">
                             <div class="row">
                                 <div class="col-7">
                                     <h2 class="lead"><b>{{ sondage.titre }}</b></h2>
@@ -319,7 +319,7 @@
 
         function creer_page(id_page, titre_page, questions) {
             var texte = "";
-            texte += "<div class='card ligne' id='page_" + id_page + "' data-idpage='" + id_page + "'><div class='card-header ligne_header'><i class='fa fa-arrows mr-1'></i><b> <span id='titre_page_" + id_page + "'>" + titre_page + "</span></b>";
+            texte += "<div class='card ligne' id='page_" + id_page + "' data-idpage='" + id_page + "'><div class='card-header ligne_header'><i class='fa fa-arrows me-1'></i><b> <span id='titre_page_" + id_page + "'>" + titre_page + "</span></b>";
             texte += "<div class='card-tools'>"
             texte += "<button type='button' data-idpage='" + id_page + "' class='btn btn-tool bouton-tool bouton_ajouter_question' title='Ajouter une question'><i class='fa fa-plus'></i></button>"
             texte += "<button type='button' data-idpage='" + id_page + "' class='btn btn-tool bouton-tool bouton_modifier_page' title='Modifier la page'><i class='fa fa-pencil'></i></button>"

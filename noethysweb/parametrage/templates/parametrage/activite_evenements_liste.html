@@ -28,7 +28,7 @@
                         {% endfor %}
                     </div>
                     {% for filtre in filtres_evenements %}
-                        <select name="{{ filtre.code }}" class="form-control" aria-label="{{ filtre.aide }}" onchange="$('#ev_filtres .active').click()">
+                        <select name="{{ filtre.code }}" class="form-select" aria-label="{{ filtre.aide }}" onchange="$('#ev_filtres .active').click()">
                             <option value="">{{ filtre.tous }}</option>
                             {% for objet in filtre.objets %}<option value="{{ objet.pk }}"{% if objet.pk == filtre.valeur %} selected{% endif %}>{{ objet.nom }}</option>{% endfor %}
                         </select>

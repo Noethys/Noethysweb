@@ -29,7 +29,7 @@ def Blocs_ouverture_fermeture(label, *champs, css_id=None):
     return Div(
         HTML("""<div class="col-md-2 col-form-label pr-label-groupe" id="%s_label" aria-hidden="true">%s</div>""" % (css_id, label)),
         Div(
-            Div(*[Field(champ, template="parametrage/widgets/champ_ouverture_fermeture.html") for champ in champs], css_class="form-row"),
+            Div(*[Field(champ, template="parametrage/widgets/champ_ouverture_fermeture.html") for champ in champs], css_class="row gx-2"),
             css_class="col-md-10",
         ),
         css_class="form-group row", id=css_id,

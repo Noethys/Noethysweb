@@ -130,8 +130,8 @@ class Formulaire(FormulaireBase, forms.Form):
                     HTML("""
                         <div class="btn-group margin-r-3">
                             <a type='button' class="btn btn-primary" onclick="generer_pdf()" title="Générer le PDF"><i class='fa fa-file-pdf-o margin-r-5'></i> Générer le PDF</a>
-                            <button type="button" class="btn btn-primary dropdown-toggle dropdown-icon" data-toggle="dropdown">
-                                <span class="sr-only">Ouvrir le menu</span>
+                            <button type="button" class="btn btn-primary dropdown-toggle dropdown-icon" data-bs-toggle="dropdown">
+                                <span class="visually-hidden">Ouvrir le menu</span>
                             </button>
                             <div class="dropdown-menu" role="menu">
                                 <a type='button' class="btn" onclick="generer_pdf(telechargement=true)" title="Télécharger le PDF"><i class='fa fa-download margin-r-5'></i> Télécharger le PDF</a>

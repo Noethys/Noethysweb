@@ -152,7 +152,7 @@ def Validation_form(form=None, request=None, idfamille=None, object=None, verbe_
                 if not form.cleaned_data.get("confirmer_facturees"):
                     form.helper.layout.insert(1, Fieldset("Confirmation requise",
                         HTML("""<div class="alert alert-warning">
-                            <i class="fa fa-exclamation-triangle mr-2"></i>Des prestations sont déjà facturées sur la période %s.
+                            <i class="fa fa-exclamation-triangle me-2"></i>Des prestations sont déjà facturées sur la période %s.
                             Elles ne seront pas modifiées : seules les prestations non facturées seront recalculées avec ce quotient.
                             Les factures déjà émises conserveront l'ancien calcul.
                         </div>""" % periode),

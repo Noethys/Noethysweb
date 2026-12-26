@@ -285,7 +285,7 @@
             </div>
         {% endblock %}
         {% block modal_footer %}
-            <button type="button" class="btn btn-danger" data-dismiss="modal"><i class='fa fa-ban margin-r-5'></i>Annuler</button>
+            <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class='fa fa-ban margin-r-5'></i>Annuler</button>
         {% endblock %}
     {% endembed %}
 
@@ -296,16 +296,16 @@
             {% block modal_titre %}Suggestions de recherche{% endblock %}
             {% block modal_body_classe %}p-0{% endblock %}
             {% block modal_body %}
-                <div class="btn-group-vertical btn-block">
+                <div class="btn-group-vertical w-100">
                     {% if data.options.afficher_classe == "oui" %}
                         {% for classe in data.liste_classes %}
-                            <button class="btn btn-default btn-block btn-flat suggestion" style="text-align: left;" data-suggestion="{{ classe.nom }}">{{ classe.ecole.nom|truncatechars:15 }} | {{ classe.nom }}</button>
+                            <button class="btn btn-default d-block w-100 btn-flat suggestion" style="text-align: left;" data-suggestion="{{ classe.nom }}">{{ classe.ecole.nom|truncatechars:15 }} | {{ classe.nom }}</button>
                         {% endfor %}
                     {% endif %}
                 </div>
             {% endblock %}
             {% block modal_footer %}
-                <button type="button" class="btn btn-danger" data-dismiss="modal"><i class='fa fa-close margin-r-5'></i>Fermer</button>
+                <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class='fa fa-close margin-r-5'></i>Fermer</button>
             {% endblock %}
         {% endembed %}
     {% endif %}

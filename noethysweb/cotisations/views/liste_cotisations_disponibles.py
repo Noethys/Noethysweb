@@ -80,7 +80,7 @@ class Liste(Page, crud.Liste):
                 couleur = "info"
             else:
                 couleur = "danger"
-            return """<span class='badge badge-%s'>%s</span>""" % (couleur, utils_texte.Formate_montant(solde))
+            return """<span class='badge text-bg-%s'>%s</span>""" % (couleur, utils_texte.Formate_montant(solde))
 
         def Get_actions_speciales(self, instance, *args, **kwargs):
             """ Inclut l'idindividu dans les boutons d'actions """

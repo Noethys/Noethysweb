@@ -208,12 +208,12 @@ class Liste(Page, crud.Liste):
 
         def Formate_etat(self, instance, **kwargs):
             if instance.validation_auto:
-                if instance.etat == "ATTENTE": return "<small class='badge badge-warning'>Non lu</small>"
-                if instance.etat == "VALIDE": return "<small class='badge badge-success'>Lu</small>"
+                if instance.etat == "ATTENTE": return "<small class='badge text-bg-warning'>Non lu</small>"
+                if instance.etat == "VALIDE": return "<small class='badge text-bg-success'>Lu</small>"
             else:
-                if instance.etat == "ATTENTE": return "<small class='badge badge-warning'>Attente</small>"
-                if instance.etat == "VALIDE": return "<small class='badge badge-success'>Validé</small>"
-                if instance.etat == "REFUS": return "<small class='badge badge-danger'>Refusé</small>"
+                if instance.etat == "ATTENTE": return "<small class='badge text-bg-warning'>Attente</small>"
+                if instance.etat == "VALIDE": return "<small class='badge text-bg-success'>Validé</small>"
+                if instance.etat == "REFUS": return "<small class='badge text-bg-danger'>Refusé</small>"
 
         def Formate_ancienne_valeur(self, instance, **kwargs):
             if not instance.ancienne_valeur:

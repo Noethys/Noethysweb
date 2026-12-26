@@ -1,13 +1,12 @@
 {% load static %}
 
 {% block styles %}
-{#<link rel="stylesheet" type="text/css" href="{% static 'lib/bootstrap3/css/bootstrap.min.css' %}">#}
 <link rel="stylesheet" type="text/css" href="{% static 'lib/font-awesome/css/font-awesome.min.css' %}">
-<link rel="stylesheet" type="text/css" href="{% static 'lib/adminlte3/css/adminlte.min.css' %}">
+<link rel="stylesheet" type="text/css" href="{% static 'lib/adminlte4/css/adminlte4.min.css' %}">
+<link rel="stylesheet" type="text/css" href="{% static 'lib/adminlte4/css/adminlte4-colors-v3.min.css' %}">
+<link rel="stylesheet" type="text/css" href="{% static 'css/noethysweb_adminlte4.css' %}">
 <link rel="stylesheet" type="text/css" href="{% static 'lib/conflicts/conflicts.css' %}">
 <link rel="stylesheet" type="text/css" href="{% static 'lib/toastr/toastr.min.css' %}" >
-{#<link rel="stylesheet" type="text/css" href="{% static 'lib/bootstrap4/css/custom.css' %}">#}
-{#<link rel="stylesheet" type="text/css" href="{% static 'lib/bootstrap4/css/custom3.min.css' %}">#}
 
 {{ form.media.css }}
 
@@ -64,7 +63,7 @@
     .dark-mode .zone-toujours-claire .table-hover tbody tr:hover { color: #1f2d3d; background-color: rgba(0, 0, 0, .075); }
 
     /* Menu clair : textes de l'organisateur lisibles sur fond blanc */
-    .sidebar-light-lightblue .organisateur > .info { color: #343a40; }
+    .app-sidebar[data-bs-theme="light"] .organisateur > .info { color: #343a40; }
 
     /* Tableaux compacts */
     body.tableaux-compacts .table td, body.tableaux-compacts .table th,
@@ -75,9 +74,9 @@
     body.contraste-renforce .text-muted, body.contraste-renforce small, body.contraste-renforce .help-block, body.contraste-renforce .form-text { color: #3d4349 !important; }
     body.contraste-renforce .card { box-shadow: 0 0 0 1px #6c757d; }
     body.contraste-renforce .table td, body.contraste-renforce .table th, body.contraste-renforce .table thead th { border-color: #8a939b; }
-    body.contraste-renforce .form-control, body.contraste-renforce .select2-container--default .select2-selection { border-color: #6c757d; }
+    body.contraste-renforce .form-control, body.contraste-renforce .select2-container--default .select2-selection, body.contraste-renforce .form-select { border-color: #6c757d; }
     body.contraste-renforce .form-control::placeholder { color: #5a6268; }
-    body.contraste-renforce .content-wrapper a:not(.btn):not(.nav-link):not(.dropdown-item):not(.page-link) { text-decoration: underline; }
+    body.contraste-renforce .app-main a:not(.btn):not(.nav-link):not(.dropdown-item):not(.page-link) { text-decoration: underline; }
     body.contraste-renforce.dark-mode { color: #ffffff; }
     body.contraste-renforce.dark-mode .text-muted, body.contraste-renforce.dark-mode small, body.contraste-renforce.dark-mode .help-block, body.contraste-renforce.dark-mode .form-text { color: #dee2e6 !important; }
     body.contraste-renforce.dark-mode .card { box-shadow: 0 0 0 1px #adb5bd; }
@@ -391,8 +390,8 @@
         font-size:.750rem;
     }
 
-    .custom-select {
-        font-size: .875rem !important;
+    .form-select {
+        font-size: .875rem;
     }
 
     {# Pour éviter que les dropdown soient cachés par la barre d'outils Summernote #}

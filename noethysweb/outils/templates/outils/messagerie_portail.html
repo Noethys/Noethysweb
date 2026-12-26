@@ -24,7 +24,7 @@
 
             {% embed 'core/box.html' with box_titre=True %}
                 {% block box_theme %}card-outline card-lightblue{% endblock %}
-                {% block box_titre %}Messages non lus{% if messagerie_liste_messages_non_lus %} <span class="badge badge-danger ml-1">{{ messagerie_liste_messages_non_lus|length }}</span>{% endif %}{% endblock %}
+                {% block box_titre %}Messages non lus{% if messagerie_liste_messages_non_lus %} <span class="badge text-bg-danger ms-1">{{ messagerie_liste_messages_non_lus|length }}</span>{% endif %}{% endblock %}
                 {% block card_body_classe %}p-0{% endblock %}
                 {% block box_contenu %}
 
@@ -33,14 +33,14 @@
                             <div class="list-group list-group-flush fm-liste">
                                 {% for message in messagerie_liste_messages_non_lus %}
                                     <a href="{% url 'messagerie_portail' idfamille=message.famille_id idstructure=message.structure_id %}" class="list-group-item list-group-item-action fm-item d-flex align-items-start{% if message.structure == structure and message.famille == famille %} fm-actif{% endif %}" title="{{ message.texte|striptags }}">
-                                        <div class="fm-avatar bg-primary mr-3"><i class="fa fa-comment" aria-hidden="true"></i></div>
+                                        <div class="fm-avatar bg-primary me-3"><i class="fa fa-comment" aria-hidden="true"></i></div>
                                         <div class="flex-grow-1" style="min-width: 0;">
                                             <div class="d-flex flex-wrap justify-content-between align-items-baseline">
-                                                <strong class="mr-2">{{ message.famille.nom }}</strong>
-                                                <span class="text-muted text-nowrap" style="font-size: 12px;"><i class="fa fa-clock-o mr-1"></i>{{ message.date_creation|timesince }}</span>
+                                                <strong class="me-2">{{ message.famille.nom }}</strong>
+                                                <span class="text-muted text-nowrap" style="font-size: 12px;"><i class="fa fa-clock-o me-1"></i>{{ message.date_creation|timesince }}</span>
                                             </div>
                                             <div class="fm-texte text-muted small mt-1">{{ message.texte|striptags|truncatechars:160 }}</div>
-                                            <span class="badge border text-muted font-weight-normal mt-2"><i class="fa fa-home mr-1"></i>{{ message.structure }}</span>
+                                            <span class="badge border text-muted fw-normal mt-2"><i class="fa fa-home me-1"></i>{{ message.structure }}</span>
                                         </div>
                                     </a>
                                 {% endfor %}
@@ -80,10 +80,10 @@
                                     {% if message.utilisateur %}
 
                                         {# Si c'est un message de l'administrateur #}
-                                        <div class="direct-chat-msg right">
+                                        <div class="direct-chat-msg end">
                                             <div class="direct-chat-infos clearfix">
-                                                <span class="direct-chat-name float-right">{% firstof message.utilisateur.get_full_name message.utilisateur message.utilisateur.get_short_name %}</span>
-                                                <span class="direct-chat-timestamp float-left">{{ message.date_creation|date:"l j F Y H:i" }}</span>
+                                                <span class="direct-chat-name float-end">{% firstof message.utilisateur.get_full_name message.utilisateur message.utilisateur.get_short_name %}</span>
+                                                <span class="direct-chat-timestamp float-start">{{ message.date_creation|date:"l j F Y H:i" }}</span>
                                             </div>
                                             <img class="direct-chat-img" src="{% static "images/user.png" %}">
                                             <div class="direct-chat-text">
@@ -96,14 +96,14 @@
                                         {# Si c'est un message de la famille #}
                                         <div class="direct-chat-msg">
                                             <div class="direct-chat-infos clearfix">
-                                                <span class="direct-chat-name float-left">{{ message.famille }}</span>
-                                                <span class="direct-chat-timestamp float-right">{{ message.date_creation|date:"l j F Y H:i" }}
-                                                    <span class="custom-switch custom-switch-off-danger custom-switch-on-success" title="Marquer comme lu">
-                                                        <input type="checkbox" class="custom-control-input case_switch" id="switch_{{ message.pk }}" data-idmessage="{{ message.pk }}" checked>
-                                                        <label class="custom-control-label" for="switch_{{ message.pk }}"></label>
+                                                <span class="direct-chat-name float-start">{{ message.famille }}</span>
+                                                <span class="direct-chat-timestamp float-end">{{ message.date_creation|date:"l j F Y H:i" }}
+                                                    <span class="form-switch" title="Marquer comme lu">
+                                                        <input type="checkbox" class="form-check-input case_switch" id="switch_{{ message.pk }}" data-idmessage="{{ message.pk }}" checked>
+                                                        <label class="form-check-label" for="switch_{{ message.pk }}"></label>
                                                     </span>
                                                 </span>
-                                                {% if not message.date_lecture %}<span class="badge bg-danger ml-md-2">Nouveau</span>{% endif %}
+                                                {% if not message.date_lecture %}<span class="badge bg-danger ms-md-2">Nouveau</span>{% endif %}
                                             </div>
                                             <img class="direct-chat-img" src="{% static "images/user.png" %}">
                                             <div class="direct-chat-text">

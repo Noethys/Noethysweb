@@ -165,21 +165,17 @@ class Formulaire(FormulaireBase, ModelForm):
 
 EXTRA_HTML = """
 <div class="input-group" style="margin-bottom: 10px;">
-    <div class="input-group-prepend">
         <span id="icone_statut_ventilation" class="input-group-text"><i class="fa fa-check-circle-o"></i></span>
-    </div>
     <input id="statut_ventilation" type="text" class="form-control" style="font-weight: bold;" readonly>
-    <select id="id_mode_regroupement" title="Mode de regroupement" class="custom-select" style="width: 100px;flex: 0.2;">
+    <select id="id_mode_regroupement" title="Mode de regroupement" class="form-select nw-fleche" style="width: 100px;flex: 0.2;">
         <option value='mois'>Mois</option>
         <option value='facture'>Facture</option>
         <option value='individu'>Individu</option>
         <option value='date'>Date</option>
     </select>
-    <span class="input-group-append">
         <button type="button" id="bouton_ventiler_auto" title='Ventiler automatiquement' class="btn btn-default input-group-text"><i class='fa fa-magic'></i></button>
         <button type="button" id="bouton_ventiler_tout" title='Tout ventiler' class="btn btn-default input-group-text"><i class='fa fa-check'></i></button>
         <button type="button" id="bouton_ventiler_rien" title='Tout déventiler' class="btn btn-default input-group-text"><i class='fa fa-remove'></i></button>
-    </span>
 </div>
 
 <div id="div_table_ventilation" style="height: 350px;margin-bottom: 20px;">

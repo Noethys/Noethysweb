@@ -25,7 +25,7 @@ class Formulaire(FormulaireBase, forms.Form):
             Row(
                 Column("periode", css_class="form-group col-md-6 mb-0"),
                 Column("frequence", css_class="form-group col-md-6 mb-0"),
-                css_class='form-row'
+                css_class='row gx-2'
             ),
         )
         self.Appliquer_version_bootstrap(5)

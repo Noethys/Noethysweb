@@ -146,7 +146,7 @@
                     <div class="ars_ligne_champs">
                         <div class="ars_champ" style="width: 420px;">
                             <label class="ars_label" for="ars_ecole">École</label>
-                            <select class="form-control" id="ars_ecole">
+                            <select class="form-select" id="ars_ecole">
                                 <option value="">----------</option>
                                 {% for ecole in ecoles %}<option value="{{ ecole.pk }}">{{ ecole.nom }}</option>{% endfor %}
                             </select>
@@ -154,7 +154,7 @@
                         </div>
                         <div class="ars_champ" id="ars_bloc_reference" style="display: none; width: 420px;">
                             <label class="ars_label" for="ars_reference">Année de référence</label>
-                            <select class="form-control" id="ars_reference"></select>
+                            <select class="form-select" id="ars_reference"></select>
                             <small class="form-text text-muted">Les élèves de cette année passeront dans la nouvelle année.</small>
                         </div>
                     </div>
@@ -192,13 +192,13 @@
                     <table class="table table-sm ars_table mb-2">
                         <thead>
                             <tr>
-                                <th scope="col" style="width: 34px;"><span class="sr-only">Créer</span></th>
+                                <th scope="col" style="width: 34px;"><span class="visually-hidden">Créer</span></th>
                                 <th scope="col">Classe</th>
                                 <th scope="col">Niveaux</th>
                                 <th scope="col">Effectif max.</th>
                                 <th scope="col">Reprise de</th>
                                 <th scope="col">Remarque</th>
-                                <th scope="col" style="width: 40px;"><span class="sr-only">Supprimer</span></th>
+                                <th scope="col" style="width: 40px;"><span class="visually-hidden">Supprimer</span></th>
                             </tr>
                         </thead>
                         <tbody id="ars_corps_classes"></tbody>
@@ -216,13 +216,13 @@
                 <p class="ars_intro">Le niveau suivant et la classe correspondante sont proposés. Corrigez les maintiens et les classes à plusieurs niveaux, puis décochez les élèves qui ne restent pas dans l'école.</p>
 
                 <div class="ars_barre_outils">
-                    <select class="form-control form-control-sm" id="ars_filtre_classe" style="width: auto;" aria-label="Filtrer par classe d'origine"></select>
+                    <select class="form-select form-select-sm" id="ars_filtre_classe" style="width: auto;" aria-label="Filtrer par classe d'origine"></select>
                     <input type="search" class="form-control form-control-sm" id="ars_recherche_3" style="width: 220px;" placeholder="Rechercher un élève..." aria-label="Rechercher un élève">
                     <label><input type="checkbox" id="ars_masquer_3"> Masquer les élèves non retenus</label>
                     <label><input type="checkbox" id="ars_a_verifier_3"> Seulement les lignes à vérifier</label>
                     <span class="flex-grow-1"></span>
                     <label for="ars_lot_classe_3">Mettre les élèves cochés affichés en</label>
-                    <select class="form-control form-control-sm ars_select_lot" id="ars_lot_classe_3" data-liste="eleves" style="width: auto;"></select>
+                    <select class="form-select form-select-sm ars_select_lot" id="ars_lot_classe_3" data-liste="eleves" style="width: auto;"></select>
                 </div>
                 <div class="ars_compteur" id="ars_compteur_3" aria-live="polite"></div>
                 <div class="table-responsive">
@@ -261,38 +261,38 @@
                     <div class="ars_ligne_champs align-items-end">
                         <div class="ars_champ ars_bloc_source" data-source="naissance">
                             <label class="ars_label" for="ars_annee_naiss">Nés en</label>
-                            <select class="form-control" id="ars_annee_naiss"></select>
+                            <select class="form-select" id="ars_annee_naiss"></select>
                         </div>
                         <div class="ars_champ ars_bloc_source" data-source="ecole" style="display: none; width: 320px;">
                             <label class="ars_label" for="ars_ecole_source">École d'origine</label>
-                            <select class="form-control" id="ars_ecole_source">
+                            <select class="form-select" id="ars_ecole_source">
                                 <option value="">----------</option>
                                 {% for ecole in ecoles %}<option value="{{ ecole.pk }}">{{ ecole.nom }}</option>{% endfor %}
                             </select>
                         </div>
                         <div class="ars_champ ars_bloc_source" data-source="ecole" style="display: none; width: 240px;">
                             <label class="ars_label" for="ars_niveau_source">Niveau des élèves</label>
-                            <select class="form-control" id="ars_niveau_source"></select>
+                            <select class="form-select" id="ars_niveau_source"></select>
                         </div>
                         <div class="ars_champ ars_bloc_source" data-source="activite" style="display: none; width: 360px;">
                             <label class="ars_label" for="ars_activite">Activité</label>
-                            <select class="form-control" id="ars_activite">
+                            <select class="form-select" id="ars_activite">
                                 <option value="">----------</option>
                                 {% for id, nom, active in activites %}<option value="{{ id }}">{{ nom }}{% if not active %} (terminée){% endif %}</option>{% endfor %}
                             </select>
                         </div>
                         <div class="ars_champ ars_bloc_source" data-source="liste" style="display: none; width: 420px;">
-                            <label class="ars_label" for="ars_liste_noms">Noms des élèves <span class="font-weight-normal text-muted">(un par ligne)</span></label>
+                            <label class="ars_label" for="ars_liste_noms">Noms des élèves <span class="fw-normal text-muted">(un par ligne)</span></label>
                             <textarea class="form-control" id="ars_liste_noms" rows="4" placeholder="DUPONT Léa&#10;MARTIN Hugo"></textarea>
                         </div>
                         <div class="ars_champ ars_bloc_source" data-source="naissance activite" style="width: 330px;">
-                            <label class="ars_label" for="ars_villes">Villes <span class="font-weight-normal text-muted">(facultatif)</span></label>
+                            <label class="ars_label" for="ars_villes">Villes <span class="fw-normal text-muted">(facultatif)</span></label>
                             <input type="text" class="form-control" id="ars_villes" list="ars_liste_villes" placeholder="Toutes (séparez-les par des virgules)" autocomplete="off">
                             <datalist id="ars_liste_villes"></datalist>
                         </div>
                         <div class="ars_champ">
                             <label class="ars_label" for="ars_niveau_nouveaux">Niveau à attribuer</label>
-                            <select class="form-control" id="ars_niveau_nouveaux"></select>
+                            <select class="form-select" id="ars_niveau_nouveaux"></select>
                         </div>
                         <div class="ars_champ" style="width: auto;">
                             <button type="button" class="btn btn-primary" id="ars_rechercher"><i class="fa fa-search margin-r-5" aria-hidden="true"></i>Ajouter à la liste</button>
@@ -310,7 +310,7 @@
                         <button type="button" class="btn btn-default btn-sm" id="ars_vider_nouveaux"><i class="fa fa-trash-o margin-r-5" aria-hidden="true"></i>Vider la liste</button>
                         <span class="flex-grow-1"></span>
                         <label for="ars_lot_classe_4">Mettre les élèves cochés affichés en</label>
-                        <select class="form-control form-control-sm ars_select_lot" id="ars_lot_classe_4" data-liste="nouveaux" style="width: auto;"></select>
+                        <select class="form-select form-select-sm ars_select_lot" id="ars_lot_classe_4" data-liste="nouveaux" style="width: auto;"></select>
                     </div>
                     <div class="ars_compteur" id="ars_compteur_4" aria-live="polite"></div>
                     <div class="table-responsive">
@@ -324,7 +324,7 @@
                                     <th scope="col"><button type="button" class="ars_tri" data-liste="nouveaux" data-cle="niveau"><span class="ars_entete_nouvelle_niveau">Niveau</span><i class="fa fa-sort" aria-hidden="true"></i></button></th>
                                     <th scope="col"><button type="button" class="ars_tri" data-liste="nouveaux" data-cle="classe"><span class="ars_entete_nouvelle_classe">Classe</span><i class="fa fa-sort" aria-hidden="true"></i></button></th>
                                     <th scope="col"><button type="button" class="ars_tri" data-liste="nouveaux" data-cle="remarque">Remarque<i class="fa fa-sort" aria-hidden="true"></i></button></th>
-                                    <th scope="col" style="width: 40px;"><span class="sr-only">Retirer</span></th>
+                                    <th scope="col" style="width: 40px;"><span class="visually-hidden">Retirer</span></th>
                                 </tr>
                             </thead>
                             <tbody id="ars_corps_4"></tbody>
@@ -352,7 +352,7 @@
             <div class="ars_jauges" id="ars_jauges" aria-live="polite"></div>
             <span class="ars_espace"></span>
             <button type="button" class="btn btn-default" id="ars_bouton_precedent" style="display: none;"><i class="fa fa-arrow-left margin-r-5" aria-hidden="true"></i>Précédent</button>
-            <button type="button" class="btn btn-primary" id="ars_bouton_suivant">Suivant<i class="fa fa-arrow-right ml-2" aria-hidden="true"></i></button>
+            <button type="button" class="btn btn-primary" id="ars_bouton_suivant">Suivant<i class="fa fa-arrow-right ms-2" aria-hidden="true"></i></button>
             <button type="button" class="btn btn-success" id="ars_bouton_enregistrer" style="display: none;"><i class="fa fa-check margin-r-5" aria-hidden="true"></i><span>Enregistrer la rentrée</span></button>
         </div>
     </div>
@@ -531,7 +531,7 @@
                         .prop("disabled", numero === 6 || n > etat.etape_max).attr("aria-current", n === numero ? "step" : null);
                 });
                 $("#ars_bouton_precedent").toggle(numero > 1 && numero < 6);
-                $("#ars_bouton_suivant").toggle(numero < 5).html("Suivant : " + Echapper(TITRES_ETAPES[numero + 1] || "") + "<i class='fa fa-arrow-right ml-2' aria-hidden='true'></i>");
+                $("#ars_bouton_suivant").toggle(numero < 5).html("Suivant : " + Echapper(TITRES_ETAPES[numero + 1] || "") + "<i class='fa fa-arrow-right ms-2' aria-hidden='true'></i>");
                 $("#ars_bouton_enregistrer").toggle(numero === 5);
                 $("#ars_barre_bas").toggle(numero < 6);
                 if (numero >= 2 && numero < 6) {etat.modifie = true}
@@ -647,7 +647,7 @@
                 var html = "";
                 etat.classes.forEach(function (c) {
                     var cle = Echapper(c.cle);
-                    var niveaux = "<div class='dropdown ars_niveaux'><button type='button' class='btn btn-default btn-sm dropdown-toggle' data-toggle='dropdown' aria-haspopup='true' aria-expanded='false' aria-label='Niveaux de la classe " + Echapper(c.nom) + "'>" + Echapper(Texte_niveaux(c.niveaux)) + "</button><div class='dropdown-menu'>";
+                    var niveaux = "<div class='dropdown ars_niveaux'><button type='button' class='btn btn-default btn-sm dropdown-toggle' data-bs-toggle='dropdown' aria-haspopup='true' aria-expanded='false' aria-label='Niveaux de la classe " + Echapper(c.nom) + "'>" + Echapper(Texte_niveaux(c.niveaux)) + "</button><div class='dropdown-menu'>";
                     CONFIG.niveaux.forEach(function (n) {
                         niveaux += "<label><input type='checkbox' class='ars_niveau_classe' data-cle='" + cle + "' value='" + n.id + "'" + (c.niveaux.indexOf(n.id) !== -1 ? " checked" : "") + "> " + Echapper(n.nom) + "</label>";
                     });
@@ -798,8 +798,8 @@
 
             function Html_ligne(l, liste) {
                 var id = l.individu, nom = Echapper(l.prenom + " " + l.nom);
-                var classe_select = "<select class='form-control ars_classe_ligne" + (l.coche && !l.classe ? " a_choisir" : "") + "' data-liste='" + liste + "' data-id='" + id + "' aria-label='Classe de " + nom + "'>" + Options_classes(l.classe) + "</select>";
-                var niveau_select = "<select class='form-control ars_niveau_ligne' data-liste='" + liste + "' data-id='" + id + "' aria-label='Niveau de " + nom + "'>" + Options_niveaux(l.niveau) + "</select>";
+                var classe_select = "<select class='form-select ars_classe_ligne" + (l.coche && !l.classe ? " a_choisir" : "") + "' data-liste='" + liste + "' data-id='" + id + "' aria-label='Classe de " + nom + "'>" + Options_classes(l.classe) + "</select>";
+                var niveau_select = "<select class='form-select ars_niveau_ligne' data-liste='" + liste + "' data-id='" + id + "' aria-label='Niveau de " + nom + "'>" + Options_niveaux(l.niveau) + "</select>";
                 var html = "<tr data-id='" + id + "' class='" + (l.bloque ? "bloque" : (l.coche ? "" : "decoche")) + "'>" +
                     "<td><input type='checkbox' class='ars_coche_ligne' data-liste='" + liste + "' data-id='" + id + "'" + (l.coche ? " checked" : "") + (l.bloque ? " disabled" : "") + " aria-label='Retenir " + nom + "'></td>" +
                     "<td><strong>" + Echapper(l.nom) + "</strong> " + Echapper(l.prenom) + "</td>";
@@ -850,7 +850,7 @@
                 // Pagination
                 var $pagination = $(liste === "eleves" ? "#ars_pagination_3" : "#ars_pagination_4").empty();
                 if (lignes.length) {
-                    $pagination.append("<span class='text-muted mr-auto' style='font-size: 14px;'>" + (debut + 1) + " – " + Math.min(debut + PAR_PAGE, lignes.length) + " sur " + lignes.length + "</span>");
+                    $pagination.append("<span class='text-muted me-auto' style='font-size: 14px;'>" + (debut + 1) + " – " + Math.min(debut + PAR_PAGE, lignes.length) + " sur " + lignes.length + "</span>");
                     if (nbre_pages > 1) {
                         var $groupe = $("<div class='btn-group btn-group-sm' role='group' aria-label='Pages'></div>");
                         for (var page = 1; page <= nbre_pages; page++) {
@@ -1210,8 +1210,8 @@
                 if (!ed || !data.idclasse_editions) {return ""}
                 var colonnes = ed.colonnes.map(function (colonne) {
                     var id = "ars_ed_col_" + colonne.code;
-                    return "<div class='custom-control custom-checkbox'><input type='checkbox' class='custom-control-input ars_ed_colonne' id='" + id + "' value='" + Echapper(colonne.code) + "'" +
-                        (ed.cochees.indexOf(colonne.code) !== -1 ? " checked" : "") + "><label class='custom-control-label' for='" + id + "'>" + Echapper(colonne.label) + "</label></div>";
+                    return "<div class='form-check'><input type='checkbox' class='form-check-input ars_ed_colonne' id='" + id + "' value='" + Echapper(colonne.code) + "'" +
+                        (ed.cochees.indexOf(colonne.code) !== -1 ? " checked" : "") + "><label class='form-check-label' for='" + id + "'>" + Echapper(colonne.label) + "</label></div>";
                 }).join("");
                 var liens = (data.classes || []).map(function (classe) {
                     return "<a href='" + Echapper(ed.url_liste + "/" + classe.id) + "'>" + Echapper(classe.nom) + "</a>";
@@ -1220,12 +1220,12 @@
                     "<div class='ars_edition'><span class='titre'>Listes de classe</span>" +
                     "<button type='button' class='btn btn-default btn-sm ars_ed_liste' data-format='xlsx'><i class='fa fa-file-excel-o margin-r-5' aria-hidden='true'></i>Excel</button>" +
                     "<button type='button' class='btn btn-default btn-sm ars_ed_liste' data-format='pdf'><i class='fa fa-file-pdf-o margin-r-5' aria-hidden='true'></i>PDF</button>" +
-                    "<div class='custom-control custom-checkbox'><input type='checkbox' class='custom-control-input' id='ars_ed_par_niveau'><label class='custom-control-label' for='ars_ed_par_niveau'>Séparer aussi par niveau</label></div>" +
+                    "<div class='form-check'><input type='checkbox' class='form-check-input' id='ars_ed_par_niveau'><label class='form-check-label' for='ars_ed_par_niveau'>Séparer aussi par niveau</label></div>" +
                     "<button type='button' class='btn btn-link btn-sm p-0' id='ars_ed_voir_colonnes' aria-expanded='false' aria-controls='ars_ed_colonnes'>Choisir les colonnes</button></div>" +
                     "<div class='ars_edition_colonnes' id='ars_ed_colonnes' style='display: none;'>" + colonnes + "</div>" +
                     "<div class='ars_edition'><span class='titre'>Trombinoscopes</span>" +
                     "<button type='button' class='btn btn-default btn-sm' id='ars_ed_trombi'><i class='fa fa-file-pdf-o margin-r-5' aria-hidden='true'></i>PDF</button>" +
-                    "<div class='custom-control custom-checkbox'><input type='checkbox' class='custom-control-input' id='ars_ed_trombi_niveau'><label class='custom-control-label' for='ars_ed_trombi_niveau'>Regrouper par niveau</label></div></div>" +
+                    "<div class='form-check'><input type='checkbox' class='form-check-input' id='ars_ed_trombi_niveau'><label class='form-check-label' for='ars_ed_trombi_niveau'>Regrouper par niveau</label></div></div>" +
                     (liens ? "<div class='ars_edition'><span class='titre'>Ouvrir une classe</span><div class='ars_classes_liens'>" + liens + "</div></div>" : "") +
                     "<div class='text-muted small mt-1'><i class='fa fa-info-circle' aria-hidden='true'></i> Une page (PDF) ou un onglet (Excel) par classe de l'école pour l'année " + Echapper(data.annee) + ". La liste croisée avec les activités reste disponible classe par classe dans Inscriptions scolaires.</div></div>";
             }

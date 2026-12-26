@@ -11,23 +11,23 @@
                     <h5 class="modal-title" id="{{ p }}_modal_evt_titre">Évènement</h5>
                     <p class="pl-evt-soustitre" id="{{ p }}_evt_soustitre"></p>
                 </div>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Fermer la fenêtre"><span aria-hidden="true">&times;</span></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer la fenêtre"></button>
             </div>
             <div class="modal-body pl-evt-corps">
                 {% csrf_token %}{# Jeton lu par le sélecteur de date pour charger les vacances et jours fériés #}
                 <div class="pl-alerte pl-alerte-info" id="{{ p }}_evt_lecture" hidden><i class="fa fa-lock" aria-hidden="true"></i> Vous pouvez consulter cet évènement mais pas le modifier.</div>
-                <div class="form-row">
+                <div class="row gx-2">
                     <div class="form-group col-md-6">
                         <label for="{{ p }}_evt_collab"><i class="fa fa-user" aria-hidden="true"></i>Collaborateur</label>
-                        <select id="{{ p }}_evt_collab" class="form-control"></select>
+                        <select id="{{ p }}_evt_collab" class="form-select"></select>
                     </div>
                     <div class="form-group col-md-6">
                         <label for="{{ p }}_evt_cat"><i class="fa fa-tag" aria-hidden="true"></i>Catégorie</label>
-                        <select id="{{ p }}_evt_cat" class="form-control"></select>
+                        <select id="{{ p }}_evt_cat" class="form-select"></select>
                     </div>
                     <div class="form-group col-12">
                         <label for="{{ p }}_evt_aff"><i class="fa fa-map-marker" aria-hidden="true"></i>Affectation</label>
-                        <select id="{{ p }}_evt_aff" class="form-control"></select>
+                        <select id="{{ p }}_evt_aff" class="form-select"></select>
                     </div>
                 </div>
 
@@ -39,8 +39,8 @@
                     <span class="pl-evt-duree" id="{{ p }}_evt_duree" aria-live="polite" hidden></span>
                 </div>
                 <div class="pl-evt-multi">
-                    <div class="custom-control custom-checkbox"><input type="checkbox" class="custom-control-input" id="{{ p }}_evt_multi"><label class="custom-control-label" for="{{ p }}_evt_multi">Se termine un autre jour</label></div>
-                    <div class="pl-evt-champ-date" id="{{ p }}_evt_date_fin_groupe" hidden><label for="{{ p }}_evt_date_fin" class="sr-only">Date de fin</label>{% with id_date_fin=p|add:"_evt_date_fin" %}{% include "core/widgets/datepicker.html" with id=id_date_fin name=id_date_fin class="form-control" format="dd/mm/yyyy" djformat="d/m/Y" value=None %}{% endwith %}</div>
+                    <div class="form-check"><input type="checkbox" class="form-check-input" id="{{ p }}_evt_multi"><label class="form-check-label" for="{{ p }}_evt_multi">Se termine un autre jour</label></div>
+                    <div class="pl-evt-champ-date" id="{{ p }}_evt_date_fin_groupe" hidden><label for="{{ p }}_evt_date_fin" class="visually-hidden">Date de fin</label>{% with id_date_fin=p|add:"_evt_date_fin" %}{% include "core/widgets/datepicker.html" with id=id_date_fin name=id_date_fin class="form-control" format="dd/mm/yyyy" djformat="d/m/Y" value=None %}{% endwith %}</div>
                 </div>
 
                 <div class="pl-evt-frise" id="{{ p }}_evt_frise" role="img" hidden></div>
@@ -68,9 +68,9 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-outline-danger" id="{{ p }}_evt_supprimer"><i class="fa fa-trash margin-r-5" aria-hidden="true"></i>Supprimer</button>
-                <button type="button" class="btn btn-default mr-auto" id="{{ p }}_evt_dupliquer"><i class="fa fa-clone margin-r-5" aria-hidden="true"></i>Dupliquer</button>
+                <button type="button" class="btn btn-default me-auto" id="{{ p }}_evt_dupliquer"><i class="fa fa-clone margin-r-5" aria-hidden="true"></i>Dupliquer</button>
                 <button type="button" class="btn btn-primary" id="{{ p }}_evt_enregistrer"><i class="fa fa-check margin-r-5" aria-hidden="true"></i>Enregistrer</button>
-                <button type="button" class="btn btn-danger" data-dismiss="modal"><i class="fa fa-times margin-r-5" aria-hidden="true"></i>Annuler</button>
+                <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class="fa fa-times margin-r-5" aria-hidden="true"></i>Annuler</button>
             </div>
         </div>
     </div>

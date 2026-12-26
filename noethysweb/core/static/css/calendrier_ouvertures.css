@@ -176,7 +176,7 @@ body.co-sans-defilement {overflow: hidden;}
 .co-info {background: var(--co-fond-doux); border-radius: 6px; padding: 10px 14px; margin: 18px 0 0 0; font-size: 13.5px;}
 .co-erreur {color: var(--co-texte-complet); font-weight: 700; margin: 16px 0 0 0;}
 .co-options {margin-top: 18px;}
-.co-options label, .co-periode .custom-control-label {font-weight: 400 !important;}
+.co-options label, .co-periode .form-check-label {font-weight: 400 !important;}
 
 /* Actions */
 .co-cartes {display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px;}
@@ -265,9 +265,9 @@ body.co-sans-defilement {overflow: hidden;}
     .co-titre-impression {display: block; font-size: 20px; font-weight: 700; margin: 0;}
     body.co-impression #toast-container {display: none !important;}
     body.co-impression .co-sans_capacite {border: 2px solid var(--co-complet); line-height: 21px;}
-    body.co-impression .main-sidebar, body.co-impression .main-header, body.co-impression .main-footer, body.co-impression .content-header, body.co-impression .co-non-imprime,
+    body.co-impression .app-sidebar, body.co-impression .app-header, body.co-impression .app-footer, body.co-impression .app-content-header, body.co-impression .co-non-imprime,
     body.co-impression #box_introduction, body.co-impression .co-popup {display: none !important;}
-    body.co-impression .content-wrapper {margin: 0 !important; background: #ffffff !important;}
+    body.co-impression .app-main {margin: 0 !important; background: #ffffff !important;}
     body.co-impression .row > .col-md-3 {display: none !important;}
     body.co-impression .row > .col-md-9 {flex: 0 0 100%; max-width: 100%;}
     body.co-impression .card {border: 0; box-shadow: none;}

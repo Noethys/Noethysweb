@@ -270,9 +270,9 @@ def Get_jours_indisponibles(date_debut=None, date_fin=None):
 def Formate_etat(location=None):
     """ Etat d'une location dans les listes """
     if location.etat == "ANNULEE":
-        return "<small class='badge badge-secondary'>Annulée</small>"
+        return "<small class='badge text-bg-secondary'>Annulée</small>"
     if location.Est_expiree():
-        return "<small class='badge badge-danger'>Option expirée</small>"
+        return "<small class='badge text-bg-danger'>Option expirée</small>"
     if location.etat == "OPTION":
-        return "<small class='badge badge-warning'>Option%s</small>" % (" jusqu'au %s" % location.option_limite.strftime("%d/%m/%Y") if location.option_limite else "")
-    return "<small class='badge badge-success'>Confirmée</small>"
+        return "<small class='badge text-bg-warning'>Option%s</small>" % (" jusqu'au %s" % location.option_limite.strftime("%d/%m/%Y") if location.option_limite else "")
+    return "<small class='badge text-bg-success'>Confirmée</small>"

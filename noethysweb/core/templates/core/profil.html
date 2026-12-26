@@ -72,8 +72,8 @@
                             <div>
                                 <div class="nom-profil">
                                     <h2>{% if u.last_name or u.first_name %}{{ u.last_name|upper }} {{ u.first_name }}{% else %}{{ u.username }}{% endif %}</h2>
-                                    {% if u.is_active %}<span class="badge badge-success">Compte actif</span>{% else %}<span class="badge badge-secondary">Compte inactif</span>{% endif %}
-                                    {% if u.is_superuser %}<span class="badge badge-dark">Administrateur</span>{% endif %}
+                                    {% if u.is_active %}<span class="badge text-bg-success">Compte actif</span>{% else %}<span class="badge text-bg-secondary">Compte inactif</span>{% endif %}
+                                    {% if u.is_superuser %}<span class="badge text-bg-dark">Administrateur</span>{% endif %}
                                 </div>
                                 <div class="sous-titre">Identifiant : {{ u.username }} · Utilisateur depuis le {{ u.date_joined|date:"j F Y" }}</div>
                             </div>

@@ -35,13 +35,13 @@
                         <div class="ta-parametres">
                             <div class="ta-param-date"><label for="id_date">À partir du</label>{{ form.date }}</div>
                             <div><label for="ta_mode">Évolution</label>
-                                <select class="custom-select" id="ta_mode"><option value="POURCENTAGE">En pourcentage</option><option value="MONTANT">En montant fixe</option></select>
+                                <select class="form-select nw-fleche" id="ta_mode"><option value="POURCENTAGE">En pourcentage</option><option value="MONTANT">En montant fixe</option></select>
                             </div>
                             <div><label for="ta_valeur">Valeur</label>
-                                <div class="input-group"><input type="text" inputmode="decimal" class="form-control" id="ta_valeur" value="0"><div class="input-group-append"><span class="input-group-text" id="ta_unite">%</span></div></div>
+                                <div class="input-group"><input type="text" inputmode="decimal" class="form-control" id="ta_valeur" value="0"><span class="input-group-text" id="ta_unite">%</span></div>
                             </div>
                             <div><label for="ta_arrondi">Arrondi</label>
-                                <select class="custom-select" id="ta_arrondi"><option value="0.01">Au centime</option><option value="0.05" selected>Aux 5 centimes</option><option value="0.1">Aux 10 centimes</option><option value="0.5">Aux 50 centimes</option></select>
+                                <select class="form-select nw-fleche" id="ta_arrondi"><option value="0.01">Au centime</option><option value="0.05" selected>Aux 5 centimes</option><option value="0.1">Aux 10 centimes</option><option value="0.5">Aux 50 centimes</option></select>
                             </div>
                             <p>Une valeur négative applique une baisse. Les montants à 0 ne changent pas. Les montants saisis au millième (0,035 € par exemple) sont arrondis au millième.</p>
                         </div>

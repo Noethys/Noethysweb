@@ -83,8 +83,8 @@ class Formulaire(FormulaireBase, ModelForm):
                     Div(
                         HTML("""
                         <span>Caisse : %s</span>
-                        <span class="ml-5">Allocataire : %s</span>
-                        <span class="ml-5">N° allocataire : %s</span>
+                        <span class="ms-5">Allocataire : %s</span>
+                        <span class="ms-5">N° allocataire : %s</span>
                         """ % (Echapper_crispy(famille.caisse.nom if famille.caisse else "Inconnue"), Echapper_crispy(famille.allocataire or "Inconnu"),
                                Echapper_crispy(famille.num_allocataire or "Inconnu"))),
                         css_class="alert alert-light text-center"
@@ -145,7 +145,7 @@ class Formulaire_saisie_api_particulier(FormulaireBase, ModelForm):
                 Field("date_debut", wrapper_class="col-md-4"),
                 Field("date_fin", wrapper_class="col-md-4"),
                 Field("type_quotient", wrapper_class="col-md-4"),
-                css_class="form-row",
+                css_class="row gx-2",
             ),
         )
 

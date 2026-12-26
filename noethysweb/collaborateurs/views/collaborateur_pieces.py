@@ -108,10 +108,10 @@ class Liste(Page, crud.Liste):
 
         def Get_statut(self, instance, **kwargs):
             if instance.statut == "ATTENTE":
-                return "<span class='badge badge-warning'>En cours de vérification</span><br><small>Transmise le %s</small>" % instance.date_depot.strftime("%d/%m/%Y") if instance.date_depot else "<span class='badge badge-warning'>En cours de vérification</span>"
+                return "<span class='badge text-bg-warning'>En cours de vérification</span><br><small>Transmise le %s</small>" % instance.date_depot.strftime("%d/%m/%Y") if instance.date_depot else "<span class='badge text-bg-warning'>En cours de vérification</span>"
             if instance.statut == "REFUSEE":
-                return "<span class='badge badge-secondary'>Refusée</span>"
-            return "<span class='badge badge-success'>Valide</span>"
+                return "<span class='badge text-bg-secondary'>Refusée</span>"
+            return "<span class='badge text-bg-success'>Valide</span>"
 
         def Get_actions_speciales(self, instance, *args, **kwargs):
             view = kwargs["view"]

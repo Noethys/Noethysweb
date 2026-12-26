@@ -45,7 +45,7 @@
     <div class="row">
         <div class="col-md-3">
 
-            <a type='button' title="Retour à la liste des collaborateurs" class='btn btn-block btn-primary' style="margin-bottom: 20px;" href="{% url 'collaborateur_liste' %}">
+            <a type='button' title="Retour à la liste des collaborateurs" class='btn d-block w-100 btn-primary' style="margin-bottom: 20px;" href="{% url 'collaborateur_liste' %}">
                 <i class="fa fa-arrow-circle-o-left"></i> Retour à la liste des collaborateurs
             </a>
 
@@ -54,7 +54,7 @@
                 {# Photo, nom et poste du collaborateur #}
                 <div class="widget-user-header avec-photo">
                     {% if collaborateur.photo %}
-                        <a class="entete-photo photo-zoomable" href="#modal_photo_fiche" data-toggle="modal" title="Agrandir la photo" aria-label="Agrandir la photo">
+                        <a class="entete-photo photo-zoomable" href="#modal_photo_fiche" data-bs-toggle="modal" title="Agrandir la photo" aria-label="Agrandir la photo">
                             <img src="{{ collaborateur.Get_photo }}" alt="Photo de {{ collaborateur.prenom|default:'' }} {{ collaborateur.nom }}">
                             <span class="loupe-overlay" aria-hidden="true"><i class="fa fa-search-plus"></i></span>
                         </a>

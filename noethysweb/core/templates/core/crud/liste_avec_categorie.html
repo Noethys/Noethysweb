@@ -13,10 +13,8 @@
             {# Sélection de la catégorie #}
             <p>
                 <div class="input-group">
-                    <div class="input-group-prepend">
                         <span class="input-group-text">{{ label_categorie }}</span>
-                    </div>
-                    <select id="choix_categorie" class="form-control">
+                    <select id="choix_categorie" class="form-select">
                         {% for code, label in liste_categories %}
                             <option {% if code == categorie %}selected{% endif %} value="{% if not code %}{% url url_liste %}{% else %}{% url url_liste categorie=code %}{% endif %}">{{ label }}</option>
                         {% endfor %}

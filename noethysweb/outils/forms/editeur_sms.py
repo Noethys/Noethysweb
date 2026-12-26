@@ -74,7 +74,7 @@ class Formulaire(FormulaireBase, ModelForm):
 EXTRA_HTML = """
 
 <div class="btn-group">
-    <a type='button' class='btn btn-default' style='margin-top: 2px;' dropdown-toggle' title="Charger un modèle" data-toggle="dropdown" href='#'><i class="fa fa-file-text-o margin-r-5"></i>Charger un modèle</a>
+    <a type='button' class='btn btn-default' style='margin-top: 2px;' dropdown-toggle' title="Charger un modèle" data-bs-toggle="dropdown" href='#'><i class="fa fa-file-text-o margin-r-5"></i>Charger un modèle</a>
     <ul class="dropdown-menu">
         {% for modele in modeles %}
             <li class="dropdown-item"><a tabindex="-1" href="#" class="modele_sms" data-idmodele="{{ modele.pk }}">{{ modele.nom }}{% if modele.defaut %} (Modèle par défaut){% endif %}</a></li>

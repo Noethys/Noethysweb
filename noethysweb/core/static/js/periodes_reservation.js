@@ -94,7 +94,7 @@ $(function () {
                 texte = `<span class="pr-dates-frise" style="${style};">${dates}</span>`;
             }
 
-            html += `<div class="pr-ligne">${nom}<span class="sr-only">${esc(titre_dates)}. ${esc(titre_visible)}.</span><div class="pr-piste" aria-hidden="true">${fond}`
+            html += `<div class="pr-ligne">${nom}<span class="visually-hidden">${esc(titre_dates)}. ${esc(titre_visible)}.</span><div class="pr-piste" aria-hidden="true">${fond}`
                 + (visibilite ? bloc(`pr-visible pr-visible-${code}`, visibilite[0], visibilite[1], titre_visible) : "")
                 + bloc(`pr-barre pr-barre-${code}`, p.debut, p.fin, titre_dates) + trait + texte + "</div></div>";
         });

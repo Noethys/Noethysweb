@@ -9,7 +9,7 @@
                    {% if unite_consentement %}aria-describedby="aide_{{ id }}"{% endif %}
             >
             <div>
-                <label for="{{ id }}" class="custom-control-label mb-0">
+                <label for="{{ id }}" class="form-check-label mb-0">
                     {% if unite_consentement %}
                         {% blocktrans %}J'ai lu et j'accepte les conditions décrites dans le document{% endblocktrans %} '{{ unite_consentement.type_consentement.nom }}'
                         <small>{% blocktrans %}(Document mis à jour le{% endblocktrans %} {{ unite_consentement.date_debut|date:'d/m/Y' }})</small>

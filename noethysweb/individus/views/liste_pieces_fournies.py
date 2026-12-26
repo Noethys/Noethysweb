@@ -114,10 +114,10 @@ class Liste(Page, crud.Liste):
 
         def Get_etat(self, instance, *args, **kwargs):
             if instance.date_fin and instance.date_fin < datetime.date.today():
-                return "<small class='badge badge-danger'>Expirée</small>"
+                return "<small class='badge text-bg-danger'>Expirée</small>"
             if instance.remplacee:
-                return "<small class='badge badge-warning'>Remplacée</small>"
-            return "<small class='badge badge-success'>En cours</small>"
+                return "<small class='badge text-bg-warning'>Remplacée</small>"
+            return "<small class='badge text-bg-success'>En cours</small>"
 
         def Get_actions_speciales(self, instance, *args, **kwargs):
             if not instance.famille_id:

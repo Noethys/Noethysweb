@@ -35,7 +35,7 @@
     <div id="mp_onglets" role="tablist" aria-label="Semaines du cycle" style="display: flex; gap: 4px; flex-wrap: wrap;"></div>
     <div class="mp-outils">
         <label for="mp_filtre" class="mb-0 small text-muted">Afficher</label>
-        <select id="mp_filtre" class="form-control form-control-sm" style="width: auto;">
+        <select id="mp_filtre" class="form-select form-select-sm" style="width: auto;">
             <option value="TOUTES">Toutes les périodes</option>
             <option value="SCOLAIRES">Une semaine scolaire</option>
             <option value="VACANCES">Une semaine de vacances</option>
@@ -66,7 +66,7 @@
         <div class="buttonHolder">
             <div class="modal-footer" style="padding-bottom:0px;padding-right:0px;padding-left:0px;">
                 <button type="button" class="btn btn-primary" onclick="valider_form_ligne()"><i class="fa fa-check margin-r-5"></i>Valider</button>
-                <button type="button" class="btn btn-danger" data-dismiss="modal"><i class='fa fa-ban margin-r-5'></i>Annuler</button>
+                <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class='fa fa-ban margin-r-5'></i>Annuler</button>
             </div>
         </div>
     {% endblock %}
@@ -308,7 +308,7 @@
                 // Bouton supprimer dans la fenêtre de modification
                 $("#modal_ligne .mp-supprimer").remove();
                 if (action === "modifier") {
-                    $("#modal_ligne .modal-footer").prepend("<button type='button' class='btn btn-default mr-auto mp-supprimer'><i class='fa fa-trash margin-r-5'></i>Supprimer</button>");
+                    $("#modal_ligne .modal-footer").prepend("<button type='button' class='btn btn-default me-auto mp-supprimer'><i class='fa fa-trash margin-r-5'></i>Supprimer</button>");
                     $("#modal_ligne .mp-supprimer").on("click", function() { $("#modal_ligne").modal("hide"); Supprimer_ligne(index); });
                 }
                 $("#modal_ligne").modal("show");

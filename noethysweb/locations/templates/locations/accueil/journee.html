@@ -13,7 +13,7 @@
                     {% for graduation in journee.graduations %}{% if not forloop.first %}<i style="left:{{ graduation.position }}%"></i>{% endif %}{% endfor %}
                     {% if journee.maintenant %}<div class="wl-maintenant" style="left:{{ journee.maintenant }}%"></div>{% endif %}
                     {% for barre in salle.barres %}
-                        {% if barre.location %}<a href="{{ url_planning }}#date={{ jour }}&amp;location={{ barre.location.pk }}" class="wl-barre {{ barre.statut }}" style="left:{{ barre.gauche }}%;width:{{ barre.largeur }}%;--i:{{ barre.couloir }}" title="{{ barre.texte }}&#10;{{ barre.horaires }}{% if barre.statut == 'option' %}&#10;Option à confirmer{% elif barre.statut == 'expiree' %}&#10;Option expirée{% endif %}">{{ barre.texte }}<span class="sr-only">, {{ salle.produit.nom }}, {{ barre.horaires }}</span></a>
+                        {% if barre.location %}<a href="{{ url_planning }}#date={{ jour }}&amp;location={{ barre.location.pk }}" class="wl-barre {{ barre.statut }}" style="left:{{ barre.gauche }}%;width:{{ barre.largeur }}%;--i:{{ barre.couloir }}" title="{{ barre.texte }}&#10;{{ barre.horaires }}{% if barre.statut == 'option' %}&#10;Option à confirmer{% elif barre.statut == 'expiree' %}&#10;Option expirée{% endif %}">{{ barre.texte }}<span class="visually-hidden">, {{ salle.produit.nom }}, {{ barre.horaires }}</span></a>
                         {% else %}<div class="wl-barre indisponible" style="left:{{ barre.gauche }}%;width:{{ barre.largeur }}%;--i:{{ barre.couloir }}" title="Indisponible : {{ barre.texte }}&#10;{{ barre.horaires }}">{{ barre.texte }}</div>{% endif %}
                     {% endfor %}
                 </div>
@@ -35,7 +35,7 @@
             <div class="wl-horaires"><strong>{{ ligne.horaires.debut }}</strong>{% if ligne.horaires.fin %} – {{ ligne.horaires.fin }}{% endif %}{% if ligne.horaires.dates %}<small>{{ ligne.horaires.dates }}</small>{% endif %}</div>
             <div class="wl-trait" style="background:{{ ligne.couleur }}"></div>
             <div class="wl-corps"><strong>{{ ligne.location.produit.nom }}</strong><small>{{ ligne.location.famille }}</small></div>
-            {% if ligne.statut == "encours" %}<span class="badge badge-success">En cours</span>{% elif ligne.statut == "option" %}<span class="badge badge-warning">Option</span>{% elif ligne.statut == "expiree" %}<span class="badge badge-danger">Option expirée</span>{% endif %}
+            {% if ligne.statut == "encours" %}<span class="badge text-bg-success">En cours</span>{% elif ligne.statut == "option" %}<span class="badge text-bg-warning">Option</span>{% elif ligne.statut == "expiree" %}<span class="badge text-bg-danger">Option expirée</span>{% endif %}
         </a>
     {% endif %}{% empty %}{% if not journee.indisponibilites %}<p class="wl-vide">Aucune location ce jour.</p>{% endif %}{% endfor %}
     {% for indisponibilite in journee.indisponibilites %}{% if not indisponibilite.quantite %}
@@ -47,7 +47,7 @@
     <div class="wl-rubrique">Matériel loué ce jour</div>
     <div class="wl-stocks">
         {% for stock in journee.stocks %}
-            <div><div class="d-flex justify-content-between small"><span class="text-truncate" title="{{ stock.produit.nom }}">{{ stock.produit.nom }}</span><span class="text-nowrap ml-2">{{ stock.quantite }} / {{ stock.produit.quantite }}</span></div><div class="progress" aria-hidden="true"><div class="progress-bar" style="width:{{ stock.taux }}%;background:{{ stock.couleur }}"></div></div></div>
+            <div><div class="d-flex justify-content-between small"><span class="text-truncate" title="{{ stock.produit.nom }}">{{ stock.produit.nom }}</span><span class="text-nowrap ms-2">{{ stock.quantite }} / {{ stock.produit.quantite }}</span></div><div class="progress" aria-hidden="true"><div class="progress-bar" style="width:{{ stock.taux }}%;background:{{ stock.couleur }}"></div></div></div>
         {% endfor %}
     </div>
 {% endif %}

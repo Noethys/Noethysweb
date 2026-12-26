@@ -14,12 +14,12 @@
             Factures impayées
         </h3>
         <div class="card-tools">
-            <button type="button" class="btn btn-tool" data-toggle="collapse" data-target="#fi_criteres" title="Critères de sélection">
+            <button type="button" class="btn btn-tool" data-bs-toggle="collapse" data-bs-target="#fi_criteres" title="Critères de sélection">
                 <i class="fa fa-filter"></i>
-                {% if factures_impayees_nb_criteres %}<span class="badge badge-info">{{ factures_impayees_nb_criteres }}</span>{% endif %}
+                {% if factures_impayees_nb_criteres %}<span class="badge text-bg-info">{{ factures_impayees_nb_criteres }}</span>{% endif %}
             </button>
-            <button type="button" class="btn btn-tool" data-card-widget="collapse">
-                <i class="fa fa-minus"></i>
+            <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse">
+                <i data-lte-icon="expand" class="fa fa-plus"></i><i data-lte-icon="collapse" class="fa fa-minus"></i>
             </button>
         </div>
     </div>
@@ -30,11 +30,11 @@
             <div class="row small">
                 <div class="col-md-4 mb-2">
                     <strong>Statut</strong>
-                    <div class="form-check"><input class="form-check-input fi-statut" type="checkbox" value="retard" id="fi_s1" {% if 'retard' in c.statuts %}checked{% endif %}><label class="form-check-label" for="fi_s1">En retard</label></div>
-                    <div class="form-check"><input class="form-check-input fi-statut" type="checkbox" value="echeance" id="fi_s2" {% if 'echeance' in c.statuts %}checked{% endif %}><label class="form-check-label" for="fi_s2">À échéance</label></div>
-                    <div class="form-check"><input class="form-check-input" type="checkbox" id="fi_partiel" {% if c.partiel %}checked{% endif %}><label class="form-check-label" for="fi_partiel">Inclure les partiellement réglées</label></div>
+                    <div class="form-check nw-natif"><input class="form-check-input fi-statut" type="checkbox" value="retard" id="fi_s1" {% if 'retard' in c.statuts %}checked{% endif %}><label class="form-check-label" for="fi_s1">En retard</label></div>
+                    <div class="form-check nw-natif"><input class="form-check-input fi-statut" type="checkbox" value="echeance" id="fi_s2" {% if 'echeance' in c.statuts %}checked{% endif %}><label class="form-check-label" for="fi_s2">À échéance</label></div>
+                    <div class="form-check nw-natif"><input class="form-check-input" type="checkbox" id="fi_partiel" {% if c.partiel %}checked{% endif %}><label class="form-check-label" for="fi_partiel">Inclure les partiellement réglées</label></div>
                     <label class="mb-0 mt-3" for="fi_tri"><strong>Trier par</strong></label>
-                    <select class="form-control form-control-sm" id="fi_tri">
+                    <select class="form-select form-select-sm" id="fi_tri">
                         <option value="echeance" {% if c.tri == 'echeance' %}selected{% endif %}>Échéance</option>
                         <option value="montant" {% if c.tri == 'montant' %}selected{% endif %}>Montant restant dû</option>
                         <option value="famille" {% if c.tri == 'famille' %}selected{% endif %}>Famille (A-Z)</option>
@@ -44,7 +44,7 @@
                     <strong>Groupes d'activités</strong>
                     <div class="border rounded bg-white px-2 py-1 mt-1" style="height: 140px; overflow-y: auto;">
                         {% for groupe in factures_impayees_groupes %}
-                        <div class="form-check"><input class="form-check-input fi-groupe" type="checkbox" value="{{ groupe.pk }}" id="fi_g{{ groupe.pk }}" {% if groupe.pk in c.groupes %}checked{% endif %}><label class="form-check-label" for="fi_g{{ groupe.pk }}">{{ groupe.nom }}</label></div>
+                        <div class="form-check nw-natif"><input class="form-check-input fi-groupe" type="checkbox" value="{{ groupe.pk }}" id="fi_g{{ groupe.pk }}" {% if groupe.pk in c.groupes %}checked{% endif %}><label class="form-check-label" for="fi_g{{ groupe.pk }}">{{ groupe.nom }}</label></div>
                         {% endfor %}
                     </div>
                     <div class="text-muted mt-1">Aucun coché = tous</div>
@@ -67,7 +67,7 @@
         {% endwith %}
 
         <div class="d-flex px-3 py-2 border-bottom">
-            <div class="mr-4"><span class="text-muted small">Factures</span><br><strong>{{ factures_impayees_nb }}</strong></div>
+            <div class="me-4"><span class="text-muted small">Factures</span><br><strong>{{ factures_impayees_nb }}</strong></div>
             <div><span class="text-muted small">Total restant dû</span><br><strong>{{ factures_impayees_total|floatformat:2 }} {{ SYMBOLE_MONNAIE }}</strong></div>
         </div>
 
@@ -75,7 +75,7 @@
         <div class="table-responsive fi-tableau" style="max-height: 420px; overflow: auto;">
             <table class="table table-sm table-hover mb-0" style="font-size: 13px;">
                 <thead>
-                    <tr><th>N°</th><th>Famille</th><th>Échéance</th><th>Statut</th><th class="text-right">Restant dû</th></tr>
+                    <tr><th>N°</th><th>Famille</th><th>Échéance</th><th>Statut</th><th class="text-end">Restant dû</th></tr>
                 </thead>
                 <tbody>
                     {% for ligne in factures_impayees_lignes %}
@@ -84,10 +84,10 @@
                         <td>{{ ligne.facture.famille.nom }}</td>
                         <td>{{ ligne.facture.date_echeance|date:"d/m/Y"|default:"-" }}</td>
                         <td>
-                            {% if ligne.jours_retard %}<span class="badge badge-danger">Retard {{ ligne.jours_retard }} j</span>{% else %}<span class="badge badge-warning">À échéance</span>{% endif %}
+                            {% if ligne.jours_retard %}<span class="badge text-bg-danger">Retard {{ ligne.jours_retard }} j</span>{% else %}<span class="badge text-bg-warning">À échéance</span>{% endif %}
                             {% if ligne.partiel %}<span class="small text-muted">partiel</span>{% endif %}
                         </td>
-                        <td class="text-right"><strong>{{ ligne.restant|floatformat:2 }} {{ SYMBOLE_MONNAIE }}</strong></td>
+                        <td class="text-end"><strong>{{ ligne.restant|floatformat:2 }} {{ SYMBOLE_MONNAIE }}</strong></td>
                     </tr>
                     {% endfor %}
                 </tbody>

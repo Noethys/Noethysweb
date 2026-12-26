@@ -20,16 +20,16 @@
             margin-right: 0 !important;
             padding-top: 2px;
         }
-        .notes-types .custom-control {
+        .notes-types .form-check {
             display: flex;
             margin-bottom: 6px;
         }
-        .notes-types .custom-control-label {
+        .notes-types .form-check-label {
             flex: 1;
             display: flex;
             justify-content: space-between;
         }
-        .notes-types .custom-control-label .text-muted {
+        .notes-types .form-check-label .text-muted {
             font-size: 13px;
         }
         .notes-annees a {
@@ -110,21 +110,21 @@
                         </div>
                         <fieldset class="notes-types form-group mb-0">
                             <legend>Type de changement</legend>
-                            <div class="custom-control custom-radio">
-                                <input type="radio" id="notes_type_tous" name="notes_type" value="" class="custom-control-input" checked>
-                                <label class="custom-control-label" for="notes_type_tous"><span>Tous</span><span class="text-muted">{{ nbre_changements }}</span></label>
+                            <div class="form-check">
+                                <input type="radio" id="notes_type_tous" name="notes_type" value="" class="form-check-input" checked>
+                                <label class="form-check-label" for="notes_type_tous"><span>Tous</span><span class="text-muted">{{ nbre_changements }}</span></label>
                             </div>
-                            <div class="custom-control custom-radio">
-                                <input type="radio" id="notes_type_nouveaute" name="notes_type" value="nouveaute" class="custom-control-input">
-                                <label class="custom-control-label" for="notes_type_nouveaute"><span>Nouveautés</span><span class="text-muted">{{ totaux.nouveaute }}</span></label>
+                            <div class="form-check">
+                                <input type="radio" id="notes_type_nouveaute" name="notes_type" value="nouveaute" class="form-check-input">
+                                <label class="form-check-label" for="notes_type_nouveaute"><span>Nouveautés</span><span class="text-muted">{{ totaux.nouveaute }}</span></label>
                             </div>
-                            <div class="custom-control custom-radio">
-                                <input type="radio" id="notes_type_amelioration" name="notes_type" value="amelioration" class="custom-control-input">
-                                <label class="custom-control-label" for="notes_type_amelioration"><span>Améliorations</span><span class="text-muted">{{ totaux.amelioration }}</span></label>
+                            <div class="form-check">
+                                <input type="radio" id="notes_type_amelioration" name="notes_type" value="amelioration" class="form-check-input">
+                                <label class="form-check-label" for="notes_type_amelioration"><span>Améliorations</span><span class="text-muted">{{ totaux.amelioration }}</span></label>
                             </div>
-                            <div class="custom-control custom-radio">
-                                <input type="radio" id="notes_type_correction" name="notes_type" value="correction" class="custom-control-input">
-                                <label class="custom-control-label" for="notes_type_correction"><span>Corrections</span><span class="text-muted">{{ totaux.correction }}</span></label>
+                            <div class="form-check">
+                                <input type="radio" id="notes_type_correction" name="notes_type" value="correction" class="form-check-input">
+                                <label class="form-check-label" for="notes_type_correction"><span>Corrections</span><span class="text-muted">{{ totaux.correction }}</span></label>
                             </div>
                         </fieldset>
                         <button type="button" id="notes_effacer" class="btn btn-link btn-sm p-0 mt-2"><i class="fa fa-undo margin-r-5" aria-hidden="true"></i>Effacer les filtres</button>
@@ -166,15 +166,15 @@
                                 <div class="notes-version">
                                     <div class="notes-version-titre">
                                         <strong>Version {{ dict_version.version }}</strong>
-                                        {% if dict_version.date %}<span class="text-muted small ml-2">{{ dict_version.date }}</span>{% endif %}
-                                        {% if forloop.first and forloop.parentloop.first %}<span class="badge badge-pill badge-success ml-2">Version installée</span>{% endif %}
+                                        {% if dict_version.date %}<span class="text-muted small ms-2">{{ dict_version.date }}</span>{% endif %}
+                                        {% if forloop.first and forloop.parentloop.first %}<span class="badge rounded-pill text-bg-success ms-2">Version installée</span>{% endif %}
                                     </div>
                                     {% for changement in dict_version.changements %}
                                         <div class="notes-changement" data-categorie="{{ changement.categorie }}">
-                                            {% if changement.categorie == "nouveaute" %}<span class="badge badge-primary">Nouveauté</span>
-                                            {% elif changement.categorie == "amelioration" %}<span class="badge badge-success">Amélioration</span>
-                                            {% elif changement.categorie == "correction" %}<span class="badge badge-warning">Correction</span>
-                                            {% else %}<span class="badge badge-secondary">Autre</span>{% endif %}
+                                            {% if changement.categorie == "nouveaute" %}<span class="badge text-bg-primary">Nouveauté</span>
+                                            {% elif changement.categorie == "amelioration" %}<span class="badge text-bg-success">Amélioration</span>
+                                            {% elif changement.categorie == "correction" %}<span class="badge text-bg-warning">Correction</span>
+                                            {% else %}<span class="badge text-bg-secondary">Autre</span>{% endif %}
                                             <span>{% if changement.module %}<strong>{{ changement.module }}</strong> : {% endif %}{{ changement.texte }}</span>
                                         </div>
                                     {% empty %}

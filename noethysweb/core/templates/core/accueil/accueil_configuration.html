@@ -14,7 +14,7 @@
                 <button class="btn btn-primary" name="action" value="enregistrer" form="form_lignes" title="Enregistrer" type="submit"><i class='fa fa-check margin-r-5'></i>Enregistrer</button>
                 <a class="btn btn-danger" href="{% url 'accueil' %}" title="Annuler"><i class="fa fa-ban margin-r-5"></i>Annuler</a>
                 {% if peut_creer_modele %}
-                    <button class="btn btn-default" type="button" data-toggle="modal" data-target="#modal_enregistrer_modele" title="Enregistrer la disposition actuelle comme modèle"><i class="fa fa-save margin-r-5"></i>Enregistrer comme modèle</button>
+                    <button class="btn btn-default" type="button" data-bs-toggle="modal" data-bs-target="#modal_enregistrer_modele" title="Enregistrer la disposition actuelle comme modèle"><i class="fa fa-save margin-r-5"></i>Enregistrer comme modèle</button>
                 {% endif %}
             </div>
 
@@ -22,8 +22,8 @@
             {% if modeles_possibles or modele_attribue %}
                 <div class="callout callout-info">
                     <div class="form-inline">
-                        <label for="choix_modele" class="mr-2"><i class="fa fa-th-large margin-r-5"></i>Partir d'un modèle</label>
-                        <select id="choix_modele" class="form-control form-control-sm mr-2" style="min-width: 250px;">
+                        <label for="choix_modele" class="me-2"><i class="fa fa-th-large margin-r-5"></i>Partir d'un modèle</label>
+                        <select id="choix_modele" class="form-select form-select-sm me-2" style="min-width: 250px;">
                             {% for modele in modeles_possibles %}
                                 <option value="{{ modele.pk }}" {% if modele.pk == modele_attribue.pk %}selected{% endif %}>{{ modele.nom }}</option>
                             {% endfor %}
@@ -33,9 +33,9 @@
                     <small class="text-muted d-block mt-2">
                         Le modèle remplace la disposition ci-dessous. Vous pouvez ensuite l'ajuster avant d'enregistrer.
                         {% if modele_attribue %}
-                            <span class="badge badge-info ml-1">Modèle attribué : {{ modele_attribue.nom }}</span>
+                            <span class="badge text-bg-info ms-1">Modèle attribué : {{ modele_attribue.nom }}</span>
                             {% if personnalisee %}
-                                <button class="btn btn-link btn-sm p-0 ml-2" name="action" value="revenir_modele" form="form_lignes" type="submit" title="Supprimer votre personnalisation et utiliser le modèle attribué"><i class="fa fa-undo margin-r-5"></i>Revenir au modèle attribué</button>
+                                <button class="btn btn-link btn-sm p-0 ms-2" name="action" value="revenir_modele" form="form_lignes" type="submit" title="Supprimer votre personnalisation et utiliser le modèle attribué"><i class="fa fa-undo margin-r-5"></i>Revenir au modèle attribué</button>
                             {% endif %}
                         {% endif %}
                     </small>
@@ -61,7 +61,7 @@
                         </div>
                         <div class="form-group">
                             <label for="structure_modele">Structure</label>
-                            <select class="form-control" id="structure_modele" name="structure_modele" form="form_lignes">
+                            <select class="form-select" id="structure_modele" name="structure_modele" form="form_lignes">
                                 <option value="">---------</option>
                                 {% for structure in structures_possibles %}
                                     <option value="{{ structure.pk }}">{{ structure.nom }}</option>
@@ -72,7 +72,7 @@
                     {% endblock %}
                     {% block modal_footer %}
                         <button class="btn btn-primary" name="action" value="creer_modele" form="form_lignes" type="submit" onclick="return verifier_nom_modele()"><i class='fa fa-check margin-r-5'></i>Enregistrer</button>
-                        <button type="button" class="btn btn-danger" data-dismiss="modal"><i class='fa fa-ban margin-r-5'></i>Annuler</button>
+                        <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class='fa fa-ban margin-r-5'></i>Annuler</button>
                     {% endblock %}
                 {% endembed %}
             {% endif %}

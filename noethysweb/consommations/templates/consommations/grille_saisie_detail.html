@@ -50,7 +50,7 @@
             {# Groupe : boutons de choix, synchronisés avec la liste (lue par le script de validation) #}
             <fieldset class="sd-section{% if data.liste_groupes|length < 2 %} sd-masque{% endif %}">
                 <legend class="sd-legende">Groupe</legend>
-                <select class="form-control sd-masque" id="saisie_detail_groupe" tabindex="-1" aria-hidden="true">
+                <select class="form-select sd-masque" id="saisie_detail_groupe" tabindex="-1" aria-hidden="true">
                     {% for groupe in data.liste_groupes %}
                         <option value="{{ groupe.pk }}" selected>{{ groupe.nom }}</option>
                     {% endfor %}

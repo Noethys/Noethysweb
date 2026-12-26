@@ -78,10 +78,10 @@
                                         {% if message.utilisateur %}
 
                                             {# Si c'est un message de l'administrateur #}
-                                            <div class="direct-chat-msg right">
+                                            <div class="direct-chat-msg end">
                                                 <div class="direct-chat-infos clearfix">
-                                                    <span class="direct-chat-name float-right">{% firstof message.utilisateur.get_full_name message.utilisateur message.utilisateur.get_short_name %}</span>
-                                                    <span class="direct-chat-timestamp float-left">{{ message.date_creation|date:"l j F Y H:i" }}</span>
+                                                    <span class="direct-chat-name float-end">{% firstof message.utilisateur.get_full_name message.utilisateur message.utilisateur.get_short_name %}</span>
+                                                    <span class="direct-chat-timestamp float-start">{{ message.date_creation|date:"l j F Y H:i" }}</span>
                                                 </div>
                                                 <img class="direct-chat-img" src="{% static "images/user.png" %}">
                                                 <div class="direct-chat-text">
@@ -94,14 +94,14 @@
                                             {# Si c'est un message de la famille #}
                                             <div class="direct-chat-msg">
                                                 <div class="direct-chat-infos clearfix">
-                                                    <span class="direct-chat-name float-left">{{ message.famille }}</span>
-                                                    <span class="direct-chat-timestamp float-right">{{ message.date_creation|date:"l j F Y H:i" }}
-                                                        <span class="custom-switch custom-switch-off-danger custom-switch-on-success" title="Marquer comme lu">
-                                                            <input type="checkbox" class="custom-control-input case_switch" id="switch_{{ message.pk }}" data-idmessage="{{ message.pk }}" checked>
-                                                            <label class="custom-control-label" for="switch_{{ message.pk }}"></label>
+                                                    <span class="direct-chat-name float-start">{{ message.famille }}</span>
+                                                    <span class="direct-chat-timestamp float-end">{{ message.date_creation|date:"l j F Y H:i" }}
+                                                        <span class="form-switch" title="Marquer comme lu">
+                                                            <input type="checkbox" class="form-check-input case_switch" id="switch_{{ message.pk }}" data-idmessage="{{ message.pk }}" checked>
+                                                            <label class="form-check-label" for="switch_{{ message.pk }}"></label>
                                                         </span>
                                                     </span>
-                                                    {% if not message.date_lecture %}<span class="badge bg-danger ml-md-2">Nouveau</span>{% endif %}
+                                                    {% if not message.date_lecture %}<span class="badge bg-danger ms-md-2">Nouveau</span>{% endif %}
                                                 </div>
                                                 <img class="direct-chat-img" src="{% static "images/user.png" %}">
                                                 <div class="direct-chat-text">

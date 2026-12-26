@@ -70,7 +70,7 @@
                                     {% for unite in structure.unites %}
                                         <td data-pour="OUVRIR FERMER">
                                             <label class="co-bascule">
-                                                <input type="checkbox" class="sr-only" name="cases" value="{{ groupe.pk }}_{{ unite.pk }}" data-groupe="{{ groupe.pk }}" data-unite="{{ unite.pk }}" aria-label="{{ groupe.nom }}, {{ unite.nom }}">
+                                                <input type="checkbox" class="visually-hidden" name="cases" value="{{ groupe.pk }}_{{ unite.pk }}" data-groupe="{{ groupe.pk }}" data-unite="{{ unite.pk }}" aria-label="{{ groupe.nom }}, {{ unite.nom }}">
                                                 <span aria-hidden="true"></span>
                                             </label>
                                         </td>
@@ -101,13 +101,13 @@
                 <p class="co-info" data-pour="FERMER"><i class="fa fa-info-circle margin-r-5" aria-hidden="true"></i> Les unités utilisées par des consommations ou des événements resteront ouvertes.</p>
 
                 <div class="co-options" data-pour="CAPACITES">
-                    <div class="custom-control custom-checkbox">
-                        <input type="checkbox" class="custom-control-input" id="lot_dates_ouvertes" name="dates_ouvertes" checked>
-                        <label class="custom-control-label" for="lot_dates_ouvertes">Uniquement sur les dates ouvertes</label>
+                    <div class="form-check">
+                        <input type="checkbox" class="form-check-input" id="lot_dates_ouvertes" name="dates_ouvertes" checked>
+                        <label class="form-check-label" for="lot_dates_ouvertes">Uniquement sur les dates ouvertes</label>
                     </div>
-                    <div class="custom-control custom-checkbox">
-                        <input type="checkbox" class="custom-control-input" id="lot_vider" name="vider_capacites">
-                        <label class="custom-control-label" for="lot_vider">Supprimer les capacités des cases laissées vides (places illimitées)</label>
+                    <div class="form-check">
+                        <input type="checkbox" class="form-check-input" id="lot_vider" name="vider_capacites">
+                        <label class="form-check-label" for="lot_vider">Supprimer les capacités des cases laissées vides (places illimitées)</label>
                     </div>
                 </div>
 
@@ -141,7 +141,7 @@
                                     <button type="button" data-jours="{{ nom }}" title="Sélectionner ou désélectionner tous les jours">{{ titre }}</button>
                                     {% for code, label in jours_semaine %}
                                         <label class="co-jour-bascule">
-                                            <input type="checkbox" class="sr-only" name="{{ nom }}" value="{{ code }}" {% if code < "5" %}checked{% endif %} aria-label="{{ titre }}, jour {{ forloop.counter }}">
+                                            <input type="checkbox" class="visually-hidden" name="{{ nom }}" value="{{ code }}" {% if code < "5" %}checked{% endif %} aria-label="{{ titre }}, jour {{ forloop.counter }}">
                                             <span aria-hidden="true">{{ label }}</span>
                                         </label>
                                     {% endfor %}
@@ -150,13 +150,13 @@
                         </div>
                         <div class="co-bloc">
                             <label for="id_frequence_type">Fréquence</label>
-                            <select class="custom-select" name="frequence_type" id="id_frequence_type">
+                            <select class="form-select nw-fleche" name="frequence_type" id="id_frequence_type">
                                 {% for code, label in form_lot.fields.frequence_type.choices %}<option value="{{ code }}">{{ label }}</option>{% endfor %}
                             </select>
                         </div>
-                        <div class="custom-control custom-checkbox">
-                            <input type="checkbox" class="custom-control-input" id="lot_inclure_feries" name="inclure_feries">
-                            <label class="custom-control-label" for="lot_inclure_feries">Inclure les jours fériés</label>
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="lot_inclure_feries" name="inclure_feries">
+                            <label class="form-check-label" for="lot_inclure_feries">Inclure les jours fériés</label>
                         </div>
                     </div>
 
@@ -170,7 +170,7 @@
                 <button type="button" class="btn btn-default" id="lot_precedent"><i class="fa fa-chevron-left margin-r-5"></i> Précédent</button>
                 <button type="submit" class="btn btn-primary" id="lot_suivant">Suivant <i class="fa fa-chevron-right"></i></button>
                 <button type="button" class="btn btn-primary" id="lot_appliquer" disabled><i class="fa fa-check margin-r-5"></i> <span>Appliquer</span></button>
-                <button type="button" class="btn btn-danger" data-dismiss="modal"><i class="fa fa-ban margin-r-5"></i> Annuler</button>
+                <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class="fa fa-ban margin-r-5"></i> Annuler</button>
             </div>
         </form>
     {% endblock %}

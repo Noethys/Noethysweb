@@ -28,8 +28,8 @@
                 {% if individu.medecin %}
                     
                     {% if perms.core.individu_medical_modifier %}
-                        <div class="float-right">
-                            <a type='button' class='btn btn-default btn-sm' data-toggle="modal" data-target="#modal_selection_medecin" title="Sélectionner un médecin"><i class="fa fa-pencil"></i></a>
+                        <div class="float-end">
+                            <a type='button' class='btn btn-default btn-sm' data-bs-toggle="modal" data-bs-target="#modal_selection_medecin" title="Sélectionner un médecin"><i class="fa fa-pencil"></i></a>
                             <a type='button' class='btn btn-default btn-sm' href="#" onclick="SupprimerMedecin();" title="Désélectionner le médecin actuel"><i class="fa fa-trash"></i></a>
                         </div>
                     {% endif %}
@@ -53,7 +53,7 @@
                     </div>
                 {% else %}
                     <div class="btn-group">
-                        <a class="btn btn-success" data-toggle="modal" data-target="#modal_selection_medecin"><i class="fa fa-plus"></i> Ajouter</a>
+                        <a class="btn btn-success" data-bs-toggle="modal" data-bs-target="#modal_selection_medecin"><i class="fa fa-plus"></i> Ajouter</a>
                     </div>
                 {% endif %}
             {% endblock box_contenu %}

@@ -12,11 +12,11 @@
             padding: 2px 10px;
             border: 1px solid #e5e5e5;
         }
-        .liste_types_cotisations .form-check {
+        .liste_types_cotisations .nw-natif.form-check {
             padding: 4px 0 4px 22px;
             border-bottom: 1px solid #f1f3f5;
         }
-        .liste_types_cotisations .form-check:last-child {border-bottom: 0}
+        .liste_types_cotisations .nw-natif.form-check:last-child {border-bottom: 0}
         .liste_types_cotisations input[type=checkbox] {accent-color: var(--couleur-principale, #3c8dbc)}
 
         /* Indicateurs clés */
@@ -67,7 +67,7 @@
         .dark-mode .statistiques_kpi .valeur, .dark-mode .statistiques_suivi .nombre {color: #ffffff}
         .dark-mode .statistiques_barre {background: #454d55}
         .dark-mode .table_unites tr.total td {background: #3f474e}
-        .dark-mode .statistiques_suivi li, .dark-mode .liste_types_cotisations .form-check {border-color: rgba(255, 255, 255, .07)}
+        .dark-mode .statistiques_suivi li, .dark-mode .liste_types_cotisations .nw-natif.form-check {border-color: rgba(255, 255, 255, .07)}
     </style>
 {% endblock styles %}
 
@@ -86,12 +86,12 @@
                 <div class="card-header with-border">
                     <h3 class="card-title"><i class="fa fa-gear margin-r-5"></i> Paramètres</h3>
                     <div class="card-tools">
-                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Réduire"><i class="fa fa-minus"></i></button>
+                        <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse" title="Réduire"><i data-lte-icon="expand" class="fa fa-plus"></i><i data-lte-icon="collapse" class="fa fa-minus"></i></button>
                     </div>
                 </div>
                 <div class="card-body">
                     <div class="mb-2">
-                        <button type="submit" form="form_statistiques_cotisations" class="btn btn-primary btn-block" title="Actualiser les résultats"><i class="fa fa-refresh margin-r-5"></i> Actualiser</button>
+                        <button type="submit" form="form_statistiques_cotisations" class="btn btn-primary d-block w-100" title="Actualiser les résultats"><i class="fa fa-refresh margin-r-5"></i> Actualiser</button>
                         {% if data.nbre_cotisations %}
                             <div class="d-flex mt-2" style="gap: 6px;">
                                 <button type="button" class="btn btn-default btn-sm flex-fill" id="bouton_excel" title="Exporter les statistiques au format Excel"><i class="fa fa-file-excel-o margin-r-5"></i> Excel</button>
@@ -194,7 +194,7 @@
                         <div class="card">
                             <div class="card-header">
                                 <h3 class="card-title">Âge des adhérents individuels</h3>
-                                {% if data.age_moyen is not None %}<div class="card-tools"><span class="badge badge-light">Âge moyen : {{ data.age_moyen }} ans</span></div>{% endif %}
+                                {% if data.age_moyen is not None %}<div class="card-tools"><span class="badge text-bg-light">Âge moyen : {{ data.age_moyen }} ans</span></div>{% endif %}
                             </div>
                             <div class="card-body">
                                 {% if data.nbre_individus %}
@@ -210,7 +210,7 @@
                         <div class="card">
                             <div class="card-header">
                                 <h3 class="card-title">Communes de résidence</h3>
-                                <div class="card-tools"><span class="badge badge-light">{{ data.nbre_communes }} commune{{ data.nbre_communes|pluralize }}</span></div>
+                                <div class="card-tools"><span class="badge text-bg-light">{{ data.nbre_communes }} commune{{ data.nbre_communes|pluralize }}</span></div>
                             </div>
                             <div class="card-body">
                                 <div class="statistiques_graphe"><canvas id="graphique_communes" role="img" aria-label="Communes de résidence des adhérents"></canvas></div>

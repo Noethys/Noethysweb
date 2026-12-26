@@ -123,7 +123,7 @@ class Resultat:
                 {% if data.quotient_familial.valeur is not None %}
                     <button type="button" class="btn btn-primary" onclick="enregistrer_quotient()"><i class="fa fa-check margin-r-5"></i> Enregistrer ce quotient</button>
                 {% endif %}
-                <button type="button" class="btn btn-danger" data-dismiss="modal"><i class='fa fa-ban margin-r-5'></i> Annuler</button>
+                <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class='fa fa-ban margin-r-5'></i> Annuler</button>
             </div>
         </div>
         """
@@ -303,7 +303,7 @@ class Api_particulier:
         </ul>
         <div class="buttonHolder">
             <div class="modal-footer" style="padding-bottom:0px;padding-right:0px;padding-left:0px;">
-                <button type="button" class="btn btn-danger" data-dismiss="modal"><i class='fa fa-ban margin-r-5'></i> Fermer</button>
+                <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class='fa fa-ban margin-r-5'></i> Fermer</button>
             </div>
         </div>
         """

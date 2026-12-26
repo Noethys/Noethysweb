@@ -15,7 +15,7 @@
             enregistrement.focus = document.activeElement;
         }
         $("#pt_voile, #pt_barre_attente").prop("hidden", !bloquer);
-        $(".wrapper").each(function () {
+        $(".app-wrapper").each(function () {
             this.inert = bloquer;
             this.setAttribute("aria-busy", bloquer ? "true" : "false");
         });

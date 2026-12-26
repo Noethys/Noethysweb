@@ -157,8 +157,8 @@ function ins_charger_classes() {
             var actif = classe.id === ins_config.idclasse;
             var texte_effectif = classe.effectif_max ? classe.effectif + " / " + classe.effectif_max : classe.effectif + " élève" + (classe.effectif > 1 ? "s" : "");
             var couleur = "bg-success", classe_texte = "";
-            if (classe.effectif_max && classe.effectif > classe.effectif_max) {couleur = "bg-danger"; classe_texte = "text-danger font-weight-bold"}
-            else if (classe.effectif_max && classe.effectif === classe.effectif_max) {couleur = "bg-warning"; classe_texte = "text-warning font-weight-bold"}
+            if (classe.effectif_max && classe.effectif > classe.effectif_max) {couleur = "bg-danger"; classe_texte = "text-danger fw-bold"}
+            else if (classe.effectif_max && classe.effectif === classe.effectif_max) {couleur = "bg-warning"; classe_texte = "text-warning fw-bold"}
             html += "<a class='ins-classe" + (actif ? " active" : "") + "' href='" + ins_config.url_liste + "/" + classe.id + "'" + (actif ? " aria-current='page'" : "") + ">";
             html += "<span class='eff " + classe_texte + "'>" + texte_effectif + "</span><span class='nom'>" + ins_echapper(classe.nom) + "</span>";
             if (classe.effectif_max) {
@@ -197,7 +197,7 @@ function ins_rechercher() {
             if (r.etat === "libre") {
                 html += "<div class='etat'><span class='ins-pill vert'>Sans classe</span>";
                 if (niveaux.length > 1) {
-                    html += " <select class='form-control form-control-sm d-inline-block ins-niveau-rapide' style='width: 90px' aria-label='Niveau'>" + ins_options_niveaux(niveaux, r.niveau) + "</select>";
+                    html += " <select class='form-select form-select-sm d-inline-block ins-niveau-rapide' style='width: 90px' aria-label='Niveau'>" + ins_options_niveaux(niveaux, r.niveau) + "</select>";
                 }
                 html += " <button type='button' class='btn btn-sm btn-success' onclick='ins_ajouter_rapide(this, " + r.id + ", " + (r.niveau || "null") + ")'><i class='fa fa-plus'></i> " + (niveaux.length > 1 ? "Ajouter" : ins_echapper(r.niveau_label || "Ajouter")) + "</button></div>";
             } else if (r.etat === "autre") {
@@ -291,7 +291,7 @@ function ins_charger_sans_classe(premiere_fois) {
             html += "<tr data-individu='" + ligne.individu + "'><td><input type='checkbox' class='sc-coche' aria-label='Cocher " + ins_echapper(ligne.nom + " " + ligne.prenom) + "'></td>";
             html += "<td><b>" + ins_echapper(ligne.nom) + "</b> " + ins_echapper(ligne.prenom) + "</td><td>" + ins_echapper(ligne.date_naiss) + "</td><td>" + ins_echapper(ligne.ville) + "</td>";
             html += "<td class='ins-mini'>" + ins_echapper(ligne.precedente || "Aucune") + "</td>";
-            html += "<td><select class='form-control form-control-sm sc-niveau' style='width: 90px' aria-label='Niveau'>" + ins_options_niveaux(data.niveaux, ligne.niveau) + "</select></td></tr>";
+            html += "<td><select class='form-select form-select-sm sc-niveau' style='width: 90px' aria-label='Niveau'>" + ins_options_niveaux(data.niveaux, ligne.niveau) + "</select></td></tr>";
         });
         html += "</tbody></table></div><div class='ins-mini' id='sc_resume'></div><div id='sc_alerte'></div>";
         $("#sc_resultats").html(html);
@@ -416,8 +416,8 @@ function ins_ouvrir_liste_classe() {
     var cochees = (memo.colonnes && memo.colonnes.length) ? memo.colonnes : ins_config.colonnes_defaut;
     var html = "";
     $.each(ins_config.colonnes, function (index, colonne) {
-        html += "<div class='col-md-4'><div class='custom-control custom-checkbox'><input type='checkbox' class='custom-control-input lc-colonne' id='lc_col_" + colonne.code + "' value='" + colonne.code + "'" + (cochees.indexOf(colonne.code) !== -1 ? " checked" : "") + ">";
-        html += "<label class='custom-control-label' for='lc_col_" + colonne.code + "'>" + ins_echapper(colonne.label) + "</label></div></div>";
+        html += "<div class='col-md-4'><div class='form-check'><input type='checkbox' class='form-check-input lc-colonne' id='lc_col_" + colonne.code + "' value='" + colonne.code + "'" + (cochees.indexOf(colonne.code) !== -1 ? " checked" : "") + ">";
+        html += "<label class='form-check-label' for='lc_col_" + colonne.code + "'>" + ins_echapper(colonne.label) + "</label></div></div>";
     });
     $("#lc_colonnes").html(html);
     if (memo.format) {$("#lc_format").val(memo.format)}
@@ -454,8 +454,8 @@ function ins_ouvrir_croisee() {
         var html = "";
         $.each(ins_config.activites, function (index, activite) {
             if (!activite.active && cochees.indexOf(activite.id) === -1) {return}
-            html += "<div class='custom-control custom-checkbox'><input type='checkbox' class='custom-control-input cr-activite' id='cr_act_" + activite.id + "' value='" + activite.id + "'" + (cochees.indexOf(activite.id) !== -1 ? " checked" : "") + ">";
-            html += "<label class='custom-control-label' for='cr_act_" + activite.id + "'>" + ins_echapper(activite.nom) + "</label></div>";
+            html += "<div class='form-check'><input type='checkbox' class='form-check-input cr-activite' id='cr_act_" + activite.id + "' value='" + activite.id + "'" + (cochees.indexOf(activite.id) !== -1 ? " checked" : "") + ">";
+            html += "<label class='form-check-label' for='cr_act_" + activite.id + "'>" + ins_echapper(activite.nom) + "</label></div>";
         });
         $("#cr_activites").html(html || "<span class='ins-mini'>Aucune activité en cours</span>");
         if (memo.mode) {$("#cr_mode").val(memo.mode)}
@@ -493,7 +493,7 @@ function ins_charger_croisee(sortie) {
             if (data.infos_autorisees) {html += "<td class='ins-mini'>" + ins_echapper(ligne.infos) + "</td>"}
             html += "</tr>";
         });
-        html += "<tr class='font-weight-bold'><td>Total</td><td></td>";
+        html += "<tr class='fw-bold'><td>Total</td><td></td>";
         $.each(data.totaux, function (index, total) {html += "<td class='text-center'>" + total + "</td>"});
         html += "<td></td>" + (data.infos_autorisees ? "<td></td>" : "") + "</tr></tbody></table></div>";
         if (!data.colonnes.length) {
@@ -559,8 +559,8 @@ function ap_charger_classes() {
         var html = "";
         $.each(data.classes, function (index, classe) {
             if (classe.id === ins_config.idclasse) {return}
-            html += "<div class='custom-control custom-checkbox'><input type='checkbox' class='custom-control-input ap-classe' id='ap_cl_" + classe.id + "' value='" + classe.id + "'>";
-            html += "<label class='custom-control-label' for='ap_cl_" + classe.id + "'>" + ins_echapper(classe.nom) + " <span class='ins-mini'>(" + classe.effectif + ")</span></label></div>";
+            html += "<div class='form-check'><input type='checkbox' class='form-check-input ap-classe' id='ap_cl_" + classe.id + "' value='" + classe.id + "'>";
+            html += "<label class='form-check-label' for='ap_cl_" + classe.id + "'>" + ins_echapper(classe.nom) + " <span class='ins-mini'>(" + classe.effectif + ")</span></label></div>";
         });
         $("#ap_classes").html(html || "<span class='ins-mini'>Aucune autre classe sur cette période</span>");
         $(".ap-classe").on("change", ap_charger_eleves);
@@ -587,7 +587,7 @@ function ap_charger_eleves() {
             html += "<tr data-individu='" + ligne.individu + "'" + (ok ? "" : " class='text-muted'") + "><td><input type='checkbox' class='ap-coche'" + (ok ? " checked" : " disabled") + " aria-label='Cocher " + ins_echapper(ligne.nom + " " + ligne.prenom) + "'></td>";
             html += "<td><b>" + ins_echapper(ligne.nom) + "</b> " + ins_echapper(ligne.prenom) + "</td><td>" + ins_echapper(ligne.classe_origine) + "</td><td>" + ins_echapper(ligne.niveau_origine) + "</td>";
             html += "<td><i class='fa fa-arrow-right text-muted' aria-hidden='true'></i></td>";
-            html += "<td><select class='form-control form-control-sm ap-niveau' style='width: 90px'" + (ok ? "" : " disabled") + " aria-label='Nouveau niveau'>" + ins_options_niveaux(ins_config.niveaux, ligne.niveau) + "</select></td>";
+            html += "<td><select class='form-select form-select-sm ap-niveau' style='width: 90px'" + (ok ? "" : " disabled") + " aria-label='Nouveau niveau'>" + ins_options_niveaux(ins_config.niveaux, ligne.niveau) + "</select></td>";
             html += "<td>" + (ok ? "<span class='ins-pill vert'>OK</span>" : "<span class='ins-pill rouge'><i class='fa fa-ban'></i> " + ins_echapper(ligne.deja) + "</span>") + "</td></tr>";
         });
         html += "</tbody></table>";

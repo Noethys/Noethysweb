@@ -29,12 +29,10 @@
     <div class="form-group input-group has-validation">
 
         {# Image du captcha — alt vide car le contenu est fourni par le champ texte et le bouton audio #}
-        <div class="input-group-prepend">
             <span class="input-group-text captcha-wrapper" style="padding: 1px 4px 1px 4px;"
                   role="img" aria-label="{% trans 'Image de sécurité captcha' %}">
                 <img src="{{ image }}" alt="" class="captcha-img" aria-hidden="true" data-a11y-keep>
             </span>
-        </div>
 
         {# Champ de saisie généré par Django (multiwidget : champ caché + champ texte) #}
         {% include "django/forms/widgets/multiwidget.html" %}
@@ -42,7 +40,6 @@
         {# Bouton audio — visible uniquement si la librairie génère un fichier audio #}
         {% if audio %}
 
-            <div class="input-group-append">
 
                 <a href="{{ audio }}"
                    class="input-group-text"
@@ -53,7 +50,6 @@
                     <i class="fa fa-fw fa-volume-up" aria-hidden="true"></i>
                 </a>
 
-            </div>
         {% endif %}
 
     </div>
