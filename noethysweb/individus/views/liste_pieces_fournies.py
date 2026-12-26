@@ -56,10 +56,9 @@ class Page(crud.Page):
 
 def Get_condition_remplacees():
     """ Condition Q correspondant aux pièces remplacées par au moins une pièce plus récente de même type pour le même individu ou la même famille """
-    plus_recente = Piece.objects.filter(type_piece_id=OuterRef("type_piece_id"), date_debut__gt=OuterRef("date_debut")).filter(
-        Q(individu_id=OuterRef("individu_id")) | Q(famille_id=OuterRef("famille_id"))
-    )
-    return Exists(plus_recente)
+    plus_recente = Piece.objects.filter(type_piece_id=OuterRef("type_piece_id"), date_debut__gt=OuterRef("date_debut"))
+    # Optimisation : deux EXISTS au lieu d'un OU, qui empêche d'utiliser les index
+    return Q(Exists(plus_recente.filter(individu_id=OuterRef("individu_id")))) | Q(Exists(plus_recente.filter(famille_id=OuterRef("famille_id"))))
 
 
 def Get_condition_purge(purger_perimees=False, date_perimees=None, purger_remplacees=False):

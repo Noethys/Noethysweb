@@ -30,7 +30,7 @@ class Liste(Page, crud.Liste):
     model = TypeCotisation
 
     def get_queryset(self):
-        return TypeCotisation.objects.filter(self.Get_filtres("Q"), self.Get_condition_structure()).annotate(nbre_cotisations=Count("cotisation")).annotate(nbre_activites=Count("activite_types_cotisations", distinct=True))
+        return TypeCotisation.objects.filter(self.Get_filtres("Q"), self.Get_condition_structure()).annotate(nbre_cotisations=Count("cotisation", distinct=True)).annotate(nbre_activites=Count("activite_types_cotisations", distinct=True))
 
     def get_context_data(self, **kwargs):
         context = super(Liste, self).get_context_data(**kwargs)

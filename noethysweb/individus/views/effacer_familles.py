@@ -10,12 +10,18 @@ from django.urls import reverse_lazy, reverse
 from django.http import JsonResponse
 from django.utils.html import escape
 from django.contrib import messages
-from django.db.models import Max, Sum
+from django.db.models import Max, Sum, OuterRef, Subquery
 from core.views.mydatatableview import MyDatatable, columns, helpers
 from core.views import crud
-from core.models import Famille, Prestation, Reglement, Rattachement
+from core.models import Famille, Prestation, Reglement, Rattachement, Facture, Historique
 from core.utils import utils_texte
 from individus.utils import utils_anonymisation
+
+
+def Get_derniere_date(modele=None, champ=""):
+    """ Date la plus récente des objets d'une famille.
+    Une sous-requête par modèle : Max() sur plusieurs relations dans la même requête croiserait toutes leurs lignes entre elles. """
+    return Subquery(modele.objects.filter(famille=OuterRef("pk")).order_by().values("famille").annotate(derniere=Max(champ)).values("derniere"))
 
 
 def Effacer(request):
@@ -28,7 +34,7 @@ def Effacer(request):
 
     # Vérifications
     liste_anomalies = []
-    for famille in Famille.objects.filter(pk__in=coches).annotate(derniere_prestation=Max("prestation__date"), derniere_facture=Max("facture__date_edition")):
+    for famille in Famille.objects.filter(pk__in=coches).annotate(derniere_prestation=Get_derniere_date(Prestation, "date"), derniere_facture=Get_derniere_date(Facture, "date_edition")):
         if famille not in liste_anomalies and famille.derniere_prestation and (datetime.date.today() - famille.derniere_prestation).days < 60:
             liste_anomalies.append(famille)
         if famille not in liste_anomalies and famille.derniere_facture and (datetime.date.today() - famille.derniere_facture).days < 60:
@@ -56,7 +62,8 @@ class Liste(Page, crud.Liste):
     model = Famille
 
     def get_queryset(self):
-        return Famille.objects.filter(self.Get_filtres("Q")).exclude(utils_anonymisation.Conditions_familles_anonymes()).annotate(derniere_action=Max("historique__horodatage"), derniere_prestation=Max("prestation__date"))
+        return Famille.objects.annotate(derniere_action=Get_derniere_date(Historique, "horodatage"), derniere_prestation=Get_derniere_date(Prestation, "date"))\
+            .filter(self.Get_filtres("Q")).exclude(utils_anonymisation.Conditions_familles_anonymes())
 
     def get_context_data(self, **kwargs):
         context = super(Liste, self).get_context_data(**kwargs)
@@ -89,7 +96,7 @@ class Liste(Page, crud.Liste):
         def Get_rattachements(self, instance, *args, **kwargs):
             if not hasattr(self, "dict_rattachements"):
                 self.dict_rattachements = {}
-                for rattachement in Rattachement.objects.select_related("individu").all().order_by("categorie"):
+                for rattachement in Rattachement.objects.select_related("individu").only("famille_id", "categorie", "individu__nom", "individu__prenom").order_by("categorie"):
                     self.dict_rattachements.setdefault(rattachement.famille_id, [])
                     self.dict_rattachements[rattachement.famille_id].append(rattachement.individu)
             return escape(", ".join([individu.Get_nom() for individu in self.dict_rattachements.get(instance.pk, [])]))

@@ -2561,6 +2561,7 @@ class Prestation(models.Model):
         indexes = [
             models.Index(fields=["date"], name="presta_date_idx"),
             models.Index(fields=["forfait_date_fin", "forfait_date_debut"], name="presta_forfait_idx"),
+            models.Index(fields=["famille", "montant"], name="presta_famille_montant_idx"),
         ]
 
     def __str__(self):
@@ -2620,6 +2621,7 @@ class Consommation(models.Model):
             models.Index(fields=["activite", "date"], name="conso_activite_date_idx"),
             models.Index(fields=["groupe", "date"], name="conso_groupe_date_idx"),
             models.Index(fields=["etat", "activite", "date_saisie"], name="conso_etat_act_saisie_idx"),
+            models.Index(fields=["date_saisie"], name="conso_date_saisie_idx"),
         ]
 
     def __str__(self):
@@ -3105,6 +3107,9 @@ class Ventilation(models.Model):
         db_table = 'ventilation'
         verbose_name = "Ventilation"
         verbose_name_plural = "Ventilations"
+        indexes = [
+            models.Index(fields=["famille", "montant"], name="ventil_famille_montant_idx"),
+        ]
 
     def __str__(self):
         return "Ventilation ID%d" % self.idventilation if self.idventilation else "Nouveau"

@@ -8,10 +8,10 @@ logger = logging.getLogger(__name__)
 from django.urls import reverse_lazy, reverse
 from django.http import JsonResponse
 from django.contrib import messages
-from django.db.models import Max
+from django.db.models import Max, OuterRef, Subquery
 from core.views.mydatatableview import MyDatatable, columns, helpers
 from core.views import crud
-from core.models import Famille, Mail, Utilisateur, Destinataire, ModeleEmail
+from core.models import Famille, Mail, Utilisateur, Destinataire, ModeleEmail, Historique
 from fiche_famille.utils import utils_internet
 from core.utils import utils_mdp_impose
 from individus.utils import utils_anonymisation
@@ -232,7 +232,8 @@ class Liste(Page, crud.Liste):
     model = Famille
 
     def get_queryset(self):
-        return Famille.objects.select_related("utilisateur").annotate(derniere_action=Max("historique__horodatage")).filter(self.Get_filtres("Q")).exclude(utils_anonymisation.Conditions_familles_anonymes())
+        derniere_action = Historique.objects.filter(famille=OuterRef("pk")).order_by().values("famille").annotate(derniere=Max("horodatage")).values("derniere")
+        return Famille.objects.select_related("utilisateur").annotate(derniere_action=Subquery(derniere_action)).filter(self.Get_filtres("Q")).exclude(utils_anonymisation.Conditions_familles_anonymes())
 
     def get_context_data(self, **kwargs):
         context = super(Liste, self).get_context_data(**kwargs)

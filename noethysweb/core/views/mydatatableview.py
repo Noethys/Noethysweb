@@ -3,6 +3,7 @@
 #  Distribué sous licence GNU GPL.
 
 import json
+from django.db.models import QuerySet
 from django.utils.html import format_html, conditional_escape
 from django.utils.safestring import mark_safe
 from django.urls import reverse_lazy, reverse
@@ -93,6 +94,25 @@ class MyDatatable(Datatable):
     def Get_noms_colonnes_declarees(self):
         """ Noms des colonnes de la liste """
         return set(getattr(type(self), "base_columns", {}).keys())
+
+    def sort(self, queryset):
+        """ Ajoute l'ID en dernier critère de tri : sans lui, l'ordre des lignes à égalité (même date...) n'est pas fixe
+            et une ligne peut apparaître sur deux pages de la liste ou sur aucune. """
+        resultats = super(MyDatatable, self).sort(queryset)
+        if isinstance(resultats, QuerySet):
+            resultats = resultats.order_by(*resultats.query.order_by, "pk")
+        return resultats
+
+    def _get_current_page(self):
+        """ Optimisation : recherche d'abord les ID des lignes de la page, puis charge uniquement ces lignes.
+            La requête d'origine applique un DISTINCT sur toutes les colonnes et toutes les tables jointes, ce qui oblige
+            la base à construire la liste entière pour n'afficher qu'une page. """
+        if self.config["page_length"] == -1 or not isinstance(self._records, QuerySet) or not isinstance(self.object_list, QuerySet):
+            return super(MyDatatable, self)._get_current_page()
+        debut = self.config["start_offset"]
+        liste_pk = list(self._records.select_related(None).prefetch_related(None).values_list("pk", flat=True)[debut:debut + self.config["page_length"]])
+        lignes = {ligne.pk: ligne for ligne in self.object_list.filter(pk__in=liste_pk)}
+        return [lignes[pk] for pk in liste_pk if pk in lignes]
 
     def get_record_data(self, obj):
         """ Echappe les valeurs brutes des colonnes (champs du modèle) pour éviter l'injection de code HTML.

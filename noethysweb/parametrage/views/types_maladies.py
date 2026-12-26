@@ -31,7 +31,7 @@ class Liste(Page, crud.Liste):
     model = TypeMaladie
 
     def get_queryset(self):
-        return TypeMaladie.objects.filter(self.Get_filtres("Q")).annotate(nbre_individus=Count('individu_maladies')).annotate(nbre_vaccins=Count('vaccin_maladies'))
+        return TypeMaladie.objects.filter(self.Get_filtres("Q")).annotate(nbre_individus=Count('individu_maladies', distinct=True)).annotate(nbre_vaccins=Count('vaccin_maladies', distinct=True))
 
     def get_context_data(self, **kwargs):
         context = super(Liste, self).get_context_data(**kwargs)
