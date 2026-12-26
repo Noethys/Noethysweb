@@ -14,6 +14,8 @@ from django.conf import settings
 from outils.utils.nettoyeur.base import Formate_taille, Formate_nombre
 
 DUREE_MASQUAGE_MOIS = 1
+# Le calcul est fait chaque nuit par la tâche planifiée. Au-delà de ce délai, elle n'est pas passée : le calcul est fait à l'affichage de l'accueil
+DUREE_VALIDITE_HEURES = 36
 CATEGORIE_PARAMETRES = "nettoyeur"
 NOM_PARAMETRE_ALERTE = "alerte_accueil"
 FORMAT_HORODATAGE = "%Y-%m-%d %H:%M:%S"
@@ -84,6 +86,15 @@ def Calculer():
     }
 
 
+def Actualiser():
+    """ Calcule et enregistre l'alerte pour toute l'instance (lancé chaque nuit par la tâche planifiée Vider_rep_temp) """
+    if settings.MODE_DEMO:
+        return None
+    alerte = Calculer()
+    Enregistrer(alerte)
+    return alerte
+
+
 def Get_alerte(request=None, forcer=False):
     """ Renvoie le contenu de l'encart ou None s'il ne doit pas être affiché """
     if not request or not request.user.is_superuser or settings.MODE_DEMO:
@@ -99,11 +110,10 @@ def Get_alerte(request=None, forcer=False):
         except ValueError:
             pass
 
-    # Calcul une fois par jour pour toute l'instance
+    # Résultat calculé chaque nuit par la tâche planifiée (ou ici si elle n'est pas passée ou si l'alerte a été réinitialisée)
     alerte = Lire()
-    if not alerte or alerte["date_calcul"].date() < datetime.date.today():
-        alerte = Calculer()
-        Enregistrer(alerte)
+    if not alerte or alerte["date_calcul"] < datetime.datetime.now() - datetime.timedelta(hours=DUREE_VALIDITE_HEURES):
+        alerte = Actualiser()
 
     if not alerte["items"]:
         return None

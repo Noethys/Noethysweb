@@ -44,6 +44,7 @@ def Vider_rep_temp():
     Purge_auto_historique()
     Maj_soldes_factures()
     Traiter_reservations_a_payer()
+    Calculer_alerte_nettoyeur()
     # Nettoyer répertoire desk dans storage
     from outils.utils import utils_export_desk
     desk = utils_export_desk.Desk()
@@ -56,6 +57,14 @@ def Traiter_reservations_a_payer():
         utils_reservations_a_payer.Traitement_nuit()
     except Exception as err:
         logger.exception("Erreur pendant le traitement des réservations à payer : %s" % err)
+
+def Calculer_alerte_nettoyeur():
+    logger.debug("%s : Calcul de l'alerte du nettoyeur..." % datetime.datetime.now())
+    try:
+        from outils.utils.nettoyeur import utils_alerte
+        utils_alerte.Actualiser()
+    except Exception as err:
+        logger.exception("Erreur pendant le calcul de l'alerte du nettoyeur : %s" % err)
 
 def Corriger_anomalies():
     logger.debug("%s : Lancement de la correction automatique des anomalies..." % datetime.datetime.now())

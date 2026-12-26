@@ -2558,6 +2558,10 @@ class Prestation(models.Model):
         db_table = 'prestations'
         verbose_name = "prestation"
         verbose_name_plural = "prestations"
+        indexes = [
+            models.Index(fields=["date"], name="presta_date_idx"),
+            models.Index(fields=["forfait_date_fin", "forfait_date_debut"], name="presta_forfait_idx"),
+        ]
 
     def __str__(self):
         return "Prestation ID%d : %s" % (self.idprestation, self.label)
@@ -2612,6 +2616,11 @@ class Consommation(models.Model):
         db_table = 'consommations'
         verbose_name = "consommation"
         verbose_name_plural = "consommations"
+        indexes = [
+            models.Index(fields=["activite", "date"], name="conso_activite_date_idx"),
+            models.Index(fields=["groupe", "date"], name="conso_groupe_date_idx"),
+            models.Index(fields=["etat", "activite", "date_saisie"], name="conso_etat_act_saisie_idx"),
+        ]
 
     def __str__(self):
         return "Consommation ID%d" % self.idconso if self.idconso else "Nouveau"
@@ -3189,6 +3198,10 @@ class Historique(models.Model):
         db_table = 'historique'
         verbose_name = "Historique"
         verbose_name_plural = "Historique"
+        indexes = [
+            models.Index(fields=["famille", "horodatage"], name="histo_famille_horo_idx"),
+            models.Index(fields=["individu", "horodatage"], name="histo_individu_horo_idx"),
+        ]
 
     def __str__(self):
         return "Historique ID%d" % self.idaction

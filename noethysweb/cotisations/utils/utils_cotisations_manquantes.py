@@ -4,9 +4,9 @@
 #  Distribué sous licence GNU GPL.
 
 import datetime
-from django.db.models import Q
+from django.db.models import Q, Exists, OuterRef
 from django.urls import reverse_lazy
-from core.models import Cotisation, Inscription
+from core.models import Cotisation, Inscription, Consommation
 from core.utils import utils_texte
 
 
@@ -96,7 +96,8 @@ def Get_liste_cotisations_manquantes(date_reference=None, activites=None, presen
     if activites:
         conditions &= Q(activite__in=activites) & (Q(activite__date_fin__isnull=True) | Q(activite__date_fin__gte=date_reference))
     if presents:
-        conditions &= Q(consommation__date__gte=presents[0], consommation__date__lte=presents[1])
+        # Optimisation : EXISTS évite de multiplier les lignes par le nombre de consommations
+        conditions &= Q(Exists(Consommation.objects.filter(inscription=OuterRef("pk"), date__gte=presents[0], date__lte=presents[1])))
     inscriptions = Inscription.objects.select_related('activite', 'individu', 'famille').prefetch_related('activite__cotisations').filter(conditions).distinct()
 
     # Importation des cotisations existantes

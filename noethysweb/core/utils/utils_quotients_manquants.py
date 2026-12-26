@@ -2,8 +2,9 @@
 #  Noethysweb, application de gestion multi-activités.
 #  Distribué sous licence GNU GPL.
 
-import json, datetime
+import json, datetime, hashlib
 from decimal import Decimal, InvalidOperation
+from django.core.cache import cache
 from django.http import JsonResponse
 from django.db.models import Q
 from core.models import Tarif, Quotient, Prestation, Famille, TypeQuotient, TypeGroupeActivite, Activite
@@ -14,6 +15,7 @@ ETATS = ("aucun", "type", "expire", "a_venir", "trou")
 LABELS_ETATS = {"aucun": "Aucun quotient", "type": "Pas du type attendu", "expire": "Quotient expiré", "a_venir": "Quotient à venir", "trou": "Période non couverte"}
 TRIS = ("famille", "montant", "nbre", "date")
 NB_MAX_LIGNES = 50
+DUREE_CACHE_PRESTATIONS = 15 * 60
 
 DEFAUT = {"jours_passes": 40, "jours_futurs": 0, "etats": list(ETATS), "groupes": [], "types": [], "montant_min": "0", "tri": "famille"}
 
@@ -66,6 +68,21 @@ def Get_groupes(request):
     return TypeGroupeActivite.objects.filter(structure__in=request.user.structures.all()).order_by("nom")
 
 
+def Get_prestations(tarifs, date_debut, date_fin):
+    """ Prestations de la période calculées avec ces tarifs : liste de (famille, date, montant, tarif, nom de l'activité).
+    Requête lourde conservée 15 minutes en cache. Les tarifs et les quotients sont toujours relus : un quotient saisi est donc
+    pris en compte immédiatement. """
+    if not tarifs:
+        return []
+    cle = "quotients_manquants_%s" % hashlib.md5(("%s;%s;%s" % (sorted(tarifs), date_debut, date_fin)).encode("utf8")).hexdigest()
+    prestations = cache.get(cle)
+    if prestations is None:
+        prestations = list(Prestation.objects.filter(tarif__in=list(tarifs), famille__isnull=False, date__gte=date_debut, date__lte=date_fin).values_list(
+            "famille_id", "date", "montant", "tarif_id", "activite__nom"))
+        cache.set(cle, prestations, DUREE_CACHE_PRESTATIONS)
+    return prestations
+
+
 def Get_lignes(request, c):
     """ Familles ayant des prestations calculées selon le QF à une date non couverte par un quotient du type attendu """
     today = datetime.date.today()
@@ -84,8 +101,8 @@ def Get_lignes(request, c):
         tarifs = tarifs.filter(Q(type_quotient__in=c["types"]) | Q(type_quotient__isnull=True))
 
     # Prestations de la période calculées avec ces tarifs
-    prestations = list(Prestation.objects.filter(tarif__in=tarifs.values_list("pk", flat=True), famille__isnull=False, date__gte=date_debut, date__lte=date_fin).values_list(
-        "famille_id", "date", "montant", "tarif__type_quotient_id", "activite__nom"))
+    types_tarifs = dict(tarifs.values_list("pk", "type_quotient_id"))
+    prestations = Get_prestations(types_tarifs, date_debut, date_fin)
     if not prestations:
         return []
 
@@ -96,7 +113,8 @@ def Get_lignes(request, c):
 
     # Une prestation est couverte si un quotient du type demandé par le tarif couvre sa date (même règle que le calcul des tarifs)
     manquants = {}
-    for idfamille, date, montant, idtype_requis, nom_activite in prestations:
+    for idfamille, date, montant, idtarif, nom_activite in prestations:
+        idtype_requis = types_tarifs[idtarif]
         if any(debut <= date <= fin and (not idtype_requis or idtype == idtype_requis) for debut, fin, idtype in quotients.get(idfamille, [])):
             continue
         dict_famille = manquants.setdefault(idfamille, {"dates": [], "total": Decimal(0), "activites": set(), "types": set()})
