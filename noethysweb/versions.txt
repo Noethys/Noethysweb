@@ -1,3 +1,46 @@
+Version 1.3.8.3 (27/12/2026) :
+
+Nouveautés
+- Individus > Assistant de rentrée scolaire : création des classes, passage des élèves et ajout des nouveaux élèves
+- Consommations > Importer des consommations : import de présences ou de réservations depuis un fichier Excel ou CSV
+- Paramétrage > Activités > Tarifs : évolution des tarifs en pourcentage ou en montant à partir d'une date, sans modifier les tarifs existants
+- Paramétrage > Activités > Portail > Réservations : délais de réservation et d'annulation différents pendant les vacances
+- Locations > Planning des locations : gestion des options à confirmer avant une date limite et des locations annulées
+- Locations > Planning des locations : périodes d'indisponibilité des produits (travaux, ménage, réparation...)
+- Page d'accueil : nouveau widget Locations avec le planning du jour et les options à confirmer
+- Listes : ajout de NON dans les formules avancées des filtres, ex. 1 ET NON (2 OU 3)
+
+Améliorations
+- Espace professionnels : passage de l'interface à Bootstrap 5 et AdminLTE 4
+- Optimisation de l'affichage des listes et de plusieurs requêtes lentes (quotients, pièces et adhésions manquants, comptes internet, effacement des familles...)
+- Outils > Nettoyeur : l'alerte de la page d'accueil est maintenant calculée la nuit par la tâche planifiée
+- Locations > Planning des locations : nouvelle présentation avec vues jour, semaine, mois et année, affichage par produit, calendrier ou liste, impression et export Excel
+- Locations > Saisie d'une location : nouveau formulaire avec disponibilité en direct et modification d'une série entière
+- Locations : une location facturée ne peut plus être déplacée
+- Individus > Inscriptions scolaires : nouvelle présentation avec effectifs des classes, ajout direct d'un élève, enfants sans classe et actions groupées
+- Individus > Inscriptions scolaires : édition des listes de classe, des listes croisées avec les activités et des trombinoscopes
+- Individus > Edition d'étiquettes et de badges : nouvelle présentation avec aperçu de la planche, formats de planches du commerce et choix de la première étiquette à imprimer
+- Individus > Importer des quotients depuis l'API Particulier : contrôle préalable des fiches incomplètes, choix du mois du quotient, types distincts pour la CAF et la MSA et clôture des quotients en cours
+- Paramétrage > Activités > Résumé : nouvelle présentation en tableau de bord avec les points à vérifier
+- Paramétrage > Activités > Calendrier : nouvelle présentation annuelle, grille de saisie compacte et assistant de saisie par lot
+- Paramétrage > Activités > Tarifs : nouvelle présentation avec vue d'ensemble des tarifs et signalement des conflits
+- Paramétrage > Activités > Portail > Périodes : nouvelle présentation avec frise et résumé de la période
+- Paramétrage > Activités > Événements : nouveau formulaire de saisie et modification par lot
+- Paramétrage > Activités : nouveaux formulaires de saisie des unités de consommation et de remplissage
+- Listes : libellés des filtres plus détaillés
+- Listes et éditions : les familles effacées sont masquées dans davantage de pages
+
+Corrections
+- Tarifs : la condition « Adhésions » est maintenant prise en compte dans le calcul
+- Tarifs : un quotient familial à décimales situé entre deux tranches est rattaché à la tranche inférieure
+- Tarifs : label personnalisé des prestations dans les forfaits
+- Forfaits datés : la période de validité du tarif est respectée lors de l'application automatique à l'inscription
+- Fiche famille > Règlements : doublons de ventilation en cas d'enregistrements simultanés
+- Consommations > Grille et Suivi des consommations : les unités de remplissage sont masquées en dehors de leurs dates d'utilisation
+- Consommations > Suivi des consommations : l'alerte des dernières places se déclenche dès que le seuil est atteint
+- Listes : une même ligne pouvait apparaître sur deux pages
+- Editions PDF : un texte mal formé ne bloque plus l'édition
+
 Version 1.3.8.2 (13/12/2026) :
 
 Corrections
