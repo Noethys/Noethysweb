@@ -136,7 +136,7 @@
                             {% if perms.core.inscriptions_changer_groupe and cartes_groupes %}<button type="button" class="btn btn-default btn-sm" id="ia_changer_groupe"><i class="fa fa-exchange margin-r-5"></i> Changer de groupe</button>{% endif %}
                             <button type="button" class="btn btn-default btn-sm" id="ia_changer_statut"><i class="fa fa-check margin-r-5"></i> Changer le statut</button>
                             {% if perms.core.editeur_emails %}<button type="button" class="btn btn-default btn-sm" id="ia_ecrire"><i class="fa fa-envelope-o margin-r-5"></i> Ecrire aux familles</button>{% endif %}
-                            <button type="button" class="btn btn-default btn-sm text-danger" onclick="supprimer_selections()"><i class="fa fa-trash-o margin-r-5"></i> Supprimer</button>
+                            <button type="button" class="btn btn-default btn-sm text-danger" id="ia_supprimer"><i class="fa fa-trash-o margin-r-5"></i> Supprimer</button>
                             <button type="button" class="btn btn-link btn-sm" id="ia_decocher">Tout décocher</button>
                         </div>
 
@@ -150,30 +150,7 @@
         </div>
     </div>
 
-    {% if activite %}
-        <!-- Changer le statut -->
-        <div class="modal fade" id="modal_statut" tabindex="-1" role="dialog" aria-labelledby="titre_statut">
-            <div class="modal-dialog" role="document"><div class="modal-content">
-                <div class="modal-header"><h5 class="modal-title" id="titre_statut"><strong>Changer le statut</strong></h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button></div>
-                <div class="modal-body">
-                    <p id="ia_statut_nbre"></p>
-                    <label for="ia_statut" class="form-label">Nouveau statut</label>
-                    <select id="ia_statut" class="form-select">
-                        <option value="ok">Inscription validée</option>
-                        <option value="attente">Inscription en attente</option>
-                        <option value="refus">Inscription refusée</option>
-                    </select>
-                    <p class="form-text" id="ia_statut_aide">Les forfaits datés automatiques sont appliqués lors de la validation, comme dans la fiche individuelle.</p>
-                    <div class="alert alert-warning mb-0" id="ia_statut_alerte" role="alert" hidden></div>
-                </div>
-                <div class="modal-footer justify-content-end">
-                    <button type="button" class="btn btn-primary" id="ia_statut_valider"><i class="fa fa-check margin-r-5"></i> <span>Valider</span></button>
-                    <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class="fa fa-ban margin-r-5"></i> Annuler</button>
-                </div>
-            </div></div>
-        </div>
-    {% endif %}
+    {% if activite %}{% include "individus/inscriptions_modal_statut.html" %}{% endif %}
 {% endblock contenu_page %}
 
 
@@ -184,6 +161,7 @@
         <script type="text/javascript" src="{% static 'lib/select2/js/select2.min.js' %}"></script>
         <script type="text/javascript" src="{% static 'lib/select2/js/i18n/fr.js' %}"></script>
     {% endif %}
+    <script type="text/javascript" src="{% static 'js/inscriptions_listes.js' %}"></script>
     <script>
         $(document).ready(function () {
 
@@ -218,89 +196,20 @@
                     $("#ia_aucune").prop("hidden", nbre > 0);
                 });
             {% else %}
-                // La liste est initialisée par mydatatableview.js, après ce script
-                var table = null;
-                $(document).one("init.dt", ".datatable", function () {
-                    table = $(this).DataTable();
-                    Preparer_exports();
-                    table.on("select.dt deselect.dt draw.dt", Maj_selection);
+                NwInscriptions.initialiser({
+                    url_statut: "{% url 'ajax_inscriptions_activite_changer_statut' %}",
+                    url_ecrire: "{% url 'ajax_inscriptions_activite_ecrire_familles' %}"
                 });
 
-                function Get_index(code) {return $(table.columns().header()).toArray().findIndex(function (th) {return th.getAttribute("data-code") === code})}
-                function Pluriel(nbre) {return nbre + " inscription" + (nbre > 1 ? "s sélectionnées" : " sélectionnée")}
-                function Erreur(data) {toastr.error((data.responseJSON && data.responseJSON.erreur) || "L'opération n'a pas pu être effectuée")}
-
-                // Exports et impressions : l'âge, la date de naissance et les coordonnées affichés dans les colonnes
-                // Individu et Responsables sont exportés dans leurs propres colonnes
-                var DETAILS = {date_naiss: "individu", age: "individu", tel_parents: "responsables", mail_parents: "responsables"};
-                function Colonne_exportee(index, data, th) {
-                    var code = th.getAttribute("data-code");
-                    if (code === "responsables") {return false}
-                    return table.column(index).visible() || (code in DETAILS && table.column(Get_index(DETAILS[code])).visible());
-                }
-                function Preparer_exports() {
-                    (table.settings()[0]._buttons || []).forEach(function (groupe) {
-                        groupe.inst.s.buttons.forEach(function (bouton) {
-                            if (bouton.conf.exportOptions) {bouton.conf.exportOptions.columns = Colonne_exportee}
-                        });
-                    });
-                }
-
-                // Barre d'actions
-                function Maj_selection() {
-                    var nbre = table.rows({selected: true}).count();
-                    $("#ia_selection").prop("hidden", !nbre);
-                    if (nbre) {$("#ia_nbre").text(Pluriel(nbre))} else {$("#checkbox_all").prop("checked", false)}
-                }
-                $("#ia_decocher").on("click", function () {table.rows().deselect()});
-
+                // Changement de groupe : les inscriptions cochées sont transmises à l'assistant
                 $("#ia_changer_groupe").on("click", function () {
-                    var index = Get_index("groupe"), groupes = [];
-                    table.rows({selected: true}).data().toArray().forEach(function (ligne) {
+                    var index = NwInscriptions.get_index("groupe"), groupes = [];
+                    NwInscriptions.table.rows({selected: true}).data().toArray().forEach(function (ligne) {
                         var nom = new DOMParser().parseFromString(ligne[index], "text/html").body.textContent;
                         if (groupes.indexOf(nom) === -1) {groupes.push(nom)}
                     });
-                    try {sessionStorage.setItem("cgl_preselection", JSON.stringify({activite: {{ activite.pk }}, groupes: groupes, inscriptions: get_coches()}))} catch (e) {}
+                    try {sessionStorage.setItem("cgl_preselection", JSON.stringify({activite: {{ activite.pk }}, groupes: groupes, inscriptions: NwInscriptions.get_ids()}))} catch (e) {}
                     window.location.href = "{% url 'inscriptions_changer_groupe' %}?activite={{ activite.pk }}&selection=1";
-                });
-
-                $("#ia_ecrire").on("click", function () {
-                    var $bouton = $(this).prop("disabled", true);
-                    $.ajax({type: "POST", url: "{% url 'ajax_inscriptions_activite_ecrire_familles' %}", data: {inscriptions: JSON.stringify(get_coches())}})
-                        .done(function (data) {window.location.href = data.url})
-                        .fail(function (data) {Erreur(data); $bouton.prop("disabled", false)});
-                });
-
-                // Changement de statut
-                var confirmation = false;
-                function Reinitialiser_statut() {
-                    confirmation = false;
-                    $("#ia_statut_alerte").prop("hidden", true);
-                    $("#ia_statut_valider span").text("Valider");
-                    $("#ia_statut_aide").toggle($("#ia_statut").val() === "ok");
-                }
-                $("#ia_statut").on("change", Reinitialiser_statut);
-                $("#ia_changer_statut").on("click", function () {
-                    Reinitialiser_statut();
-                    $("#ia_statut_nbre").text(Pluriel(get_coches().length));
-                    $("#modal_statut").modal("show");
-                });
-                $("#ia_statut_valider").on("click", function () {
-                    var $bouton = $(this).prop("disabled", true);
-                    $.ajax({type: "POST", url: "{% url 'ajax_inscriptions_activite_changer_statut' %}", data: {
-                        inscriptions: JSON.stringify(get_coches()), statut: $("#ia_statut").val(), confirmation: confirmation ? 1 : 0
-                    }}).done(function (data) {
-                        if (data.confirmation) {
-                            confirmation = true;
-                            var $liste = $("<ul class='mb-0'></ul>");
-                            data.details.forEach(function (texte) {$("<li></li>").text(texte).appendTo($liste)});
-                            $("#ia_statut_alerte").empty().append($("<b></b>").text(data.confirmation), $liste).prop("hidden", false);
-                            $("#ia_statut_valider span").text("Valider quand même");
-                            $bouton.prop("disabled", false);
-                        } else {
-                            window.location.href = window.location.pathname;
-                        }
-                    }).fail(function (data) {Erreur(data); $bouton.prop("disabled", false)});
                 });
             {% endif %}
         });

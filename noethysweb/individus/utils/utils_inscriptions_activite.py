@@ -3,7 +3,7 @@
 #  Noethysweb, application de gestion multi-activités.
 #  Distribué sous licence GNU GPL.
 
-""" Page "Liste des inscriptions à une activité" : effectifs, soldes et actions sur les inscriptions cochées """
+""" Pages "Liste des inscriptions" et "Liste des inscriptions à une activité" : effectifs, file d'attente, soldes et actions sur les inscriptions """
 
 import datetime, decimal, json, logging
 logger = logging.getLogger(__name__)
@@ -84,6 +84,31 @@ def Get_jauge(effectif={}, maxi=None):
     return jauge
 
 
+def Get_file_attente(activites=[]):
+    """ File d'attente des activités : {idinscription: (rang dans le groupe, place disponible)}. Les places restantes du groupe et de
+    l'activité sont attribuées dans l'ordre d'enregistrement des demandes. """
+    activites = {activite.pk: activite for activite in activites}
+    effectifs = Get_effectifs(list(activites))
+    places = {}
+    for groupe in Groupe.objects.filter(activite__in=list(activites)):
+        occupees = effectifs.get((groupe.activite_id, groupe.pk), {}).get("encours", 0)
+        places[("groupe", groupe.pk)] = groupe.nbre_inscrits_max - occupees if groupe.nbre_inscrits_max else None
+    for activite in activites.values():
+        occupees = sum(effectif["encours"] for cle, effectif in effectifs.items() if cle[0] == activite.pk)
+        places[("activite", activite.pk)] = activite.nbre_inscrits_max - occupees if activite.nbre_inscrits_max else None
+    rangs, resultats = {}, {}
+    for idinscription, idactivite, idgroupe in Inscription.objects.filter(activite__in=list(activites), statut="attente").order_by("pk").values_list("pk", "activite_id", "groupe_id"):
+        rangs[idgroupe] = rangs.get(idgroupe, 0) + 1
+        cles = [("groupe", idgroupe), ("activite", idactivite)]
+        disponible = all(places.get(cle) is None or places[cle] > 0 for cle in cles)
+        if disponible:
+            for cle in cles:
+                if places.get(cle) is not None:
+                    places[cle] -= 1
+        resultats[idinscription] = (rangs[idgroupe], disponible)
+    return resultats
+
+
 def Get_max_activite(activite=None, groupes=[]):
     """ Nombre maximal d'inscrits de l'activité ou, à défaut, somme des groupes s'ils sont tous limités """
     if activite.nbre_inscrits_max:
@@ -116,11 +141,11 @@ def Get_soldes(idactivite=None):
     return resultats
 
 
-def Get_responsables(idactivite=None):
-    """ Responsables des enfants inscrits à l'activité : {(idfamille, idenfant): [(individu, numéro, type de téléphone)]}.
+def Get_responsables(familles=[]):
+    """ Responsables des enfants des familles : {(idfamille, idenfant): [(individu, numéro, type de téléphone)]}.
     Le numéro est le portable ou, à défaut, le téléphone du domicile puis le téléphone professionnel. """
     parents, enfants = {}, []
-    rattachements = Rattachement.objects.filter(categorie__in=(1, 2), famille__in=Inscription.objects.filter(activite_id=idactivite).values("famille_id"))
+    rattachements = Rattachement.objects.filter(categorie__in=(1, 2), famille__in=familles)
     for idfamille, idindividu in rattachements.filter(categorie=2).values_list("famille_id", "individu_id"):
         enfants.append((idfamille, idindividu))
     for rattachement in rattachements.filter(categorie=1, individu__isnull=False).select_related("individu").only(

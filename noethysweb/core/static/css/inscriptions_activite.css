@@ -92,3 +92,14 @@ a.ia-statut.active {background: rgba(var(--couleur-principale-rgb), .14); font-w
     .ia-synthese {gap: 12px 22px;}
     .ia-synthese > div:first-child {flex-basis: 100%;}
 }
+
+/* Liste des inscriptions */
+.ia-activite {display: block; font-weight: 600;}
+.ia-icone-attente {color: #e39a1c;}
+.ia-rang {display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 999px; background: var(--ia-bleu-fond); color: var(--ia-bleu-texte); font-size: 12.5px; font-weight: 600;}
+.ia-traitement {display: flex; justify-content: flex-end; gap: 4px; white-space: nowrap;}
+.ia-app table.datatable tr.dtrg-group > * {padding: 8px 10px !important; background: var(--ia-gris-fond) !important; color: var(--ia-texte); font-weight: 400; text-align: left;}
+.dark-mode .ia-app table.datatable tr.dtrg-group > * {background: #3f474e !important;}
+.ia-regroupement {display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 12px;}
+.ia-regroupement b {margin-right: 6px; font-weight: 600;}
+.ia-regroupement .ia-discret {font-weight: 400;}

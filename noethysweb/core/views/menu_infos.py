@@ -324,9 +324,7 @@ COMMANDES = {
     "importer_individus": ("upload", "a", "Créer des fiches depuis un fichier tableur."),
 
     # Inscriptions
-    "inscriptions_liste": ("list-alt", "l", "Consulter toutes les inscriptions aux activités."),
-    "liste_inscriptions_attente": ("hourglass-half", "l", "Valider ou refuser les demandes d'inscription."),
-    "liste_inscriptions_refus": ("ban", "l", "Retrouver les inscriptions refusées."),
+    "inscriptions_liste": ("list-alt", "l", "Consulter toutes les inscriptions, valider ou refuser celles en attente."),
     "inscriptions_activite_liste": ("cubes", "l", "Lister les inscrits d'une activité donnée."),
     "liste_familles_sans_inscriptions": ("user-o", "l", "Repérer les familles sans aucune inscription."),
     "imprimer_liste_inscrits": ("print", "e", "Éditer la liste des inscrits d'une activité."),

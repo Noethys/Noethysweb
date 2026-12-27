@@ -1,0 +1,124 @@
+{% extends "core/page.html" %}
+{% load static %}
+{% load embed %}
+
+{% block styles %}
+    <link rel="stylesheet" type="text/css" href="{% static 'lib/select2/css/select2.min.css' %}">
+    {{ block.super }}
+    <link rel="stylesheet" type="text/css" href="{% static 'css/inscriptions_activite.css' %}">
+{% endblock styles %}
+
+
+{% block contenu_page %}
+    {% csrf_token %}
+    <div class="row ia-app">
+        <div class="col-md-3">
+
+            <!-- Paramètres -->
+            <div class="card card-default">
+                <div class="card-header with-border">
+                    <h3 class="card-title"><i class="fa fa-gear margin-r-5"></i> Paramètres</h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse" title="Réduire"><i data-lte-icon="expand" class="fa fa-plus"></i><i data-lte-icon="collapse" class="fa fa-minus"></i></button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <label class="ia-label" for="ia_activites">Activités</label>
+                    <select id="ia_activites" class="form-select" multiple style="width: 100%;">
+                        {% if liste_groupes_activites %}
+                            <optgroup label="Groupes d'activités">
+                                {% for groupe in liste_groupes_activites %}<option value="g{{ groupe.pk }}" {% if groupe.pk in filtre.groupes_activites %}selected{% endif %}>{{ groupe.nom }}</option>{% endfor %}
+                            </optgroup>
+                        {% endif %}
+                        <optgroup label="Activités">
+                            {% for activite in liste_activites %}<option value="{{ activite.pk }}" {% if activite.pk in filtre.activites %}selected{% endif %}>{{ activite.nom }}</option>{% endfor %}
+                        </optgroup>
+                    </select>
+                    <div class="form-check nw-natif mt-2">
+                        <input type="checkbox" class="checkboxinput form-check-input" id="ia_terminees" {% if filtre.terminees %}checked{% endif %}>
+                        <label for="ia_terminees" class="form-check-label">Inclure les activités terminées</label>
+                    </div>
+
+                    <span class="ia-label" id="ia_titre_statuts">Statut</span>
+                    <nav aria-labelledby="ia_titre_statuts">
+                        {% for item in statuts %}
+                            <a class="ia-statut ia-statut-{{ item.code }} {% if item.active %}active{% endif %}" href="{{ item.url }}" title="{{ item.aide }}" {% if item.active %}aria-current="true"{% endif %}><i class="fa {{ item.icone }}" aria-hidden="true"></i> {{ item.label }} <b>{{ item.nbre }}</b></a>
+                        {% endfor %}
+                    </nav>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="col-md-9">
+
+            <div class="card card-default" data-nw-nom-elements="inscriptions">
+                <div class="card-header with-border">
+                    <h3 class="card-title"><i class="fa fa-caret-square-o-right margin-r-5"></i> {{ box_titre }}</h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse" title="Réduire"><i data-lte-icon="expand" class="fa fa-plus"></i><i data-lte-icon="collapse" class="fa fa-minus"></i></button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <p>{{ box_introduction }}</p>
+
+                    <!-- Actions sur les lignes cochées -->
+                    <div class="ia-selection" id="ia_selection" role="region" aria-label="Actions sur les inscriptions cochées" hidden>
+                        <b id="ia_nbre" aria-live="polite"></b>
+                        {% if statut == "attente" %}
+                            <button type="button" class="btn btn-default btn-sm" data-ia-statut="ok"><i class="fa fa-check text-success margin-r-5"></i> Valider</button>
+                            <button type="button" class="btn btn-default btn-sm" data-ia-statut="refus"><i class="fa fa-times text-danger margin-r-5"></i> Refuser</button>
+                        {% elif statut == "refus" %}
+                            <button type="button" class="btn btn-default btn-sm" data-ia-statut="attente"><i class="fa fa-hourglass-2 ia-icone-attente margin-r-5"></i> Remettre en attente</button>
+                            <button type="button" class="btn btn-default btn-sm" data-ia-statut="ok"><i class="fa fa-check text-success margin-r-5"></i> Valider</button>
+                        {% else %}
+                            <button type="button" class="btn btn-default btn-sm" id="ia_changer_statut"><i class="fa fa-check margin-r-5"></i> Changer le statut</button>
+                        {% endif %}
+                        {% if perms.core.editeur_emails %}<button type="button" class="btn btn-default btn-sm" id="ia_ecrire"><i class="fa fa-envelope-o margin-r-5"></i> Ecrire aux familles</button>{% endif %}
+                        <button type="button" class="btn btn-default btn-sm text-danger" id="ia_supprimer"><i class="fa fa-trash-o margin-r-5"></i> Supprimer</button>
+                        <button type="button" class="btn btn-link btn-sm" id="ia_decocher">Tout décocher</button>
+                    </div>
+
+                    {% embed 'core/crud/liste.html' %}
+                    {% endembed %}
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    {% include "individus/inscriptions_modal_statut.html" %}
+{% endblock contenu_page %}
+
+
+{% block scripts %}
+    {{ block.super }}
+    <script type="text/javascript" src="{% static 'js/inscriptions_listes.js' %}"></script>
+    <script>
+        $(document).ready(function () {
+            var $activites = $("#ia_activites"), ouvert = false, modifie = false;
+            $activites.select2({language: "fr", width: "100%", placeholder: "Toutes les activités", closeOnSelect: false});
+
+            function Actualiser() {
+                var codes = $activites.val() || [];
+                if ($("#ia_terminees").prop("checked")) {codes.push("t")}
+                window.location.href = "{{ url_filtre|escapejs }}".replace("xxx", codes.join("-") || "0");
+            }
+
+            // La page est actualisée à la fermeture de la liste, pour pouvoir choisir plusieurs activités
+            $activites.on("select2:open", function () {ouvert = true});
+            $activites.on("select2:close", function () {ouvert = false; if (modifie) {Actualiser()}});
+            $activites.on("change", function () {
+                modifie = true;
+                window.setTimeout(function () {if (!ouvert) {Actualiser()}}, 100);
+            });
+            $("#ia_terminees").on("change", Actualiser);
+
+            NwInscriptions.initialiser({
+                url_statut: "{% url 'ajax_inscriptions_activite_changer_statut' %}",
+                url_ecrire: "{% url 'ajax_inscriptions_activite_ecrire_familles' %}",
+                regroupement: {% if colonne_regroupement %}true{% else %}false{% endif %}
+            });
+        });
+    </script>
+{% endblock scripts %}

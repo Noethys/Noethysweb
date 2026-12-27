@@ -4,11 +4,12 @@
 #  Distribué sous licence GNU GPL.
 
 from django.urls import include, path
+from django.views.generic import RedirectView
 from core.views import toc
 from core.decorators import secure_ajax
-from individus.views import liste_pieces_manquantes, liste_pieces_fournies, liste_regimes_caisses, liste_codes_comptables, liste_inscriptions_attente, suivi_inscriptions, \
+from individus.views import liste_pieces_manquantes, liste_pieces_fournies, liste_regimes_caisses, liste_codes_comptables, suivi_inscriptions, \
                             importation_photos, liste_anniversaires, liste_quotients, etiquettes, etiquettes_familles, etiquettes_individus, \
-                            inscriptions_scolaires, scolarites, inscriptions_liste, inscriptions_impression, inscriptions_email, liste_comptes_internet, \
+                            inscriptions_scolaires, scolarites, inscriptions_liste, inscriptions_liste_attente, inscriptions_liste_refus, inscriptions_impression, inscriptions_email, liste_comptes_internet, \
                             individus_detaches_liste, liste_mandats, liste_questionnaires_familles, liste_questionnaires_individus, liste_contacts_urgence, \
                             liste_regimes_alimentaires, liste_maladies, liste_informations, individus_doublons_liste, liste_familles_sans_inscriptions, \
                             edition_contacts, edition_renseignements, edition_informations, liste_photos_manquantes, seance_photo, recherche_avancee, inscriptions_modifier, \
@@ -37,6 +38,9 @@ urlpatterns = [
 
     # Inscriptions
     path('individus/inscriptions', inscriptions_liste.Liste.as_view(), name='inscriptions_liste'),
+    path('individus/inscriptions/liste/attente/<str:filtre>', inscriptions_liste_attente.Liste.as_view(), name='inscriptions_liste_attente'),
+    path('individus/inscriptions/liste/refus/<str:filtre>', inscriptions_liste_refus.Liste.as_view(), name='inscriptions_liste_refus'),
+    path('individus/inscriptions/liste/<slug:statut>/<str:filtre>', inscriptions_liste.Liste.as_view(), name='inscriptions_liste'),
     path('individus/inscriptions/ajouter', inscriptions_liste.Ajouter.as_view(), name='inscriptions_ajouter'),
     path('individus/inscriptions/modifier/<int:pk>', inscriptions_liste.Modifier.as_view(), name='inscriptions_modifier'),
     path('individus/inscriptions/supprimer/<int:pk>', inscriptions_liste.Supprimer.as_view(), name='inscriptions_supprimer'),
@@ -45,8 +49,9 @@ urlpatterns = [
     path('individus/inscriptions_impression', inscriptions_impression.Liste.as_view(), name='inscriptions_impression'),
     path('individus/inscriptions_email', inscriptions_email.Liste.as_view(), name='inscriptions_email'),
     path('individus/imprimer_liste_inscrits', imprimer_liste_inscrits.View.as_view(), name='imprimer_liste_inscrits'),
-    path('individus/liste_inscriptions_attente', liste_inscriptions_attente.View.as_view(etat="attente"), name='liste_inscriptions_attente'),
-    path('individus/liste_inscriptions_refus', liste_inscriptions_attente.View.as_view(etat="refus"), name='liste_inscriptions_refus'),
+    # Anciennes pages intégrées à la liste des inscriptions
+    path('individus/liste_inscriptions_attente', RedirectView.as_view(pattern_name="inscriptions_liste_attente"), {"filtre": "0"}),
+    path('individus/liste_inscriptions_refus', RedirectView.as_view(pattern_name="inscriptions_liste_refus"), {"filtre": "0"}),
     path('individus/suivi_inscriptions', suivi_inscriptions.View.as_view(), name='suivi_inscriptions'),
     path('individus/liste_familles_sans_inscriptions', liste_familles_sans_inscriptions.Liste.as_view(), name='liste_familles_sans_inscriptions'),
 
@@ -225,8 +230,8 @@ urlpatterns = [
     path('individus/edition_renseignements/exporter_xlsx', secure_ajax(edition_renseignements.Exporter_xlsx, "edition_renseignements"), name='ajax_edition_renseignements_exporter_xlsx'),
     path('individus/edition_informations/generer_pdf', secure_ajax(edition_informations.Generer_pdf, "edition_informations"), name='ajax_edition_informations_generer_pdf'),
     path('individus/inscriptions_modifier', secure_ajax(inscriptions_modifier.Appliquer, "inscriptions_modifier"), name='ajax_inscriptions_modifier'),
-    path('individus/inscriptions_activite_changer_statut', secure_ajax(inscriptions_activite_liste.Changer_statut, "inscriptions_activite_liste"), name='ajax_inscriptions_activite_changer_statut'),
-    path('individus/inscriptions_activite_ecrire_familles', secure_ajax(inscriptions_activite_liste.Ecrire_familles, "inscriptions_activite_liste"), name='ajax_inscriptions_activite_ecrire_familles'),
+    path('individus/inscriptions_activite_changer_statut', secure_ajax(inscriptions_activite_liste.Changer_statut, ("inscriptions_activite_liste", "inscriptions_liste")), name='ajax_inscriptions_activite_changer_statut'),
+    path('individus/inscriptions_activite_ecrire_familles', secure_ajax(inscriptions_activite_liste.Ecrire_familles, ("inscriptions_activite_liste", "inscriptions_liste")), name='ajax_inscriptions_activite_ecrire_familles'),
     path('individus/liste_titulaires_helios/generer_tiers_solidaires', secure_ajax(liste_titulaires_helios.Generer_tiers_solidaires, "liste_titulaires_helios"), name='ajax_liste_titulaires_helios_generer_tiers_solidaires'),
     path('individus/effacer_familles_effacer', secure_ajax(effacer_familles.Effacer, "effacer_familles"), name='ajax_effacer_familles'),
     path('individus/inscriptions_changer_groupe/infos', secure_ajax(inscriptions_changer_groupe.Get_infos_activite), name='ajax_inscriptions_changer_groupe_infos'),

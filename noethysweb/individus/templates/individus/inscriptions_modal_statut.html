@@ -1,0 +1,24 @@
+<!-- Changer le statut -->
+<div class="modal fade" id="modal_statut" tabindex="-1" role="dialog" aria-labelledby="titre_statut">
+    <div class="modal-dialog" role="document"><div class="modal-content">
+        <div class="modal-header"><h5 class="modal-title" id="titre_statut"><strong>Changer le statut</strong></h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button></div>
+        <div class="modal-body">
+            <p id="ia_statut_nbre"></p>
+            <div id="ia_statut_choix">
+                <label for="ia_statut" class="form-label">Nouveau statut</label>
+                <select id="ia_statut" class="form-select">
+                    <option value="ok">Inscription validée</option>
+                    <option value="attente">Inscription en attente</option>
+                    <option value="refus">Inscription refusée</option>
+                </select>
+            </div>
+            <p class="form-text" id="ia_statut_aide">Les forfaits datés automatiques sont appliqués lors de la validation, comme dans la fiche individuelle.</p>
+            <div class="alert alert-warning mb-0" id="ia_statut_alerte" role="alert" hidden></div>
+        </div>
+        <div class="modal-footer justify-content-end">
+            <button type="button" class="btn btn-primary" id="ia_statut_valider"><i class="fa fa-check margin-r-5"></i> <span>Valider</span></button>
+            <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class="fa fa-ban margin-r-5"></i> Annuler</button>
+        </div>
+    </div></div>
+</div>

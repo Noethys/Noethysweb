@@ -8,14 +8,14 @@ from django.contrib import messages
 from django.http import JsonResponse
 from django.urls import reverse_lazy, reverse
 from django.db.models import Q
-from django.utils.html import format_html, format_html_join
-from django.utils.safestring import mark_safe
+from django.utils.html import format_html
 from core.views.mydatatableview import MyDatatable, columns, helpers
 from core.views import crud
 from core.models import Inscription, Activite, Cotisation, Groupe
-from core.utils import utils_texte, utils_dates
+from core.utils import utils_texte
 from fiche_individu.forms.individu_inscriptions import Formulaire
 from individus.utils import utils_inscriptions_activite as moteur
+from individus.views.inscriptions_colonnes import Colonnes_inscriptions
 
 CLE_SESSION = "inscriptions_activite_liste"
 
@@ -194,7 +194,7 @@ class Liste(Page, crud.Liste):
     def Get_afficher_obsoletes(self):
         return "A" in (self.kwargs.get("activite") or "")
 
-    class datatable_class(MyDatatable):
+    class datatable_class(Colonnes_inscriptions, MyDatatable):
         filtres = ["igenerique:individu", "fgenerique:famille", "idinscription", "date_debut", "date_fin", "activite__nom", "groupe__nom", "statut", "categorie_tarif__nom"]
         check = columns.CheckBoxSelectColumn(label="")
         actions = columns.TextColumn("Actions", sources=None, processor="Get_actions_speciales")
@@ -235,55 +235,6 @@ class Liste(Page, crud.Liste):
             }
             ordering = ["individu"]
 
-        def Get_date_naiss(self, instance, *args, **kwargs):
-            return utils_dates.ConvertDateToFR(instance.individu.date_naiss)
-
-        def Get_age(self, instance, *args, **kwargs):
-            return instance.individu.Get_age()
-
-        def Get_individu(self, instance, *args, **kwargs):
-            """ Nom avec la photo ou les initiales, l'âge et la date de naissance. Les compléments sont placés dans des attributs
-            affichés par la feuille de style : les exports et les impressions ne contiennent ainsi que le nom. """
-            individu = instance.individu
-            infos = []
-            if individu.date_naiss:
-                age = individu.Get_age()
-                infos = ["%d an%s" % (age, "s" if age > 1 else ""), utils_dates.ConvertDateToFR(individu.date_naiss)]
-            initiales = "".join(texte[0] for texte in (individu.nom, individu.prenom) if texte).upper()
-            style = format_html(" style=\"--ia-photo: url('{}')\"", individu.Get_photo()) if individu.photo else ""
-            return format_html("<span class='ia-individu ia-couleur-{}{}' data-initiales='{}' data-infos='{}'{}>{}</span>",
-                               individu.pk % 5, " ia-photo" if individu.photo else "", "" if individu.photo else initiales, " · ".join(infos) or "Âge inconnu", style, individu.Get_nom())
-
-        def Get_responsables(self, instance, *args, **kwargs):
-            """ Un responsable par ligne : prénom, téléphone et email """
-            lignes = []
-            for parent, numero, type_tel in self.Get_parents(instance):
-                if not numero:
-                    tel = mark_safe("<small class='ia-discret'>Aucun téléphone</small>")
-                elif type_tel == "portable":
-                    tel = numero
-                else:
-                    label, icone = moteur.TYPES_TEL[type_tel]
-                    tel = format_html("{} <i class='fa {} ia-discret' title='{}' aria-label='{}'></i>", numero, icone, label, label)
-                email = format_html("<a href='mailto:{0}' title='{0}' aria-label='Ecrire à {0}'><i class='fa fa-envelope-o' aria-hidden='true'></i></a>", parent.mail) if parent.mail else ""
-                lignes.append((parent.prenom or "", tel, email))
-            return format_html_join("", "<div class='ia-responsable'><span>{}</span> {} {}</div>", lignes)
-
-        def Get_parents(self, instance=None):
-            """ Responsables de l'enfant : [(individu, numéro, type de téléphone)] """
-            if not hasattr(self, "dict_responsables"):
-                self.dict_responsables = moteur.Get_responsables(instance.activite_id)
-            return [ligne for ligne in self.dict_responsables.get((instance.famille_id, instance.individu_id), []) if ligne[0].pk != instance.individu_id]
-
-        def Formate_statut(self, instance, *args, **kwargs):
-            if instance.statut == "attente":
-                return "<span class='ia-pastille ia-orange'><i class='fa fa-hourglass-2' aria-hidden='true'></i> En attente</span>"
-            if instance.statut == "refus":
-                return "<span class='ia-pastille ia-rouge'><i class='fa fa-times' aria-hidden='true'></i> Refusée</span>"
-            if moteur.Is_terminee(instance):
-                return format_html("<span class='ia-pastille ia-gris' title='Terminée le {}'><i class='fa fa-sign-out' aria-hidden='true'></i> Terminée</span>", utils_dates.ConvertDateToFR(instance.date_fin))
-            return "<span class='ia-pastille ia-vert'><i class='fa fa-check' aria-hidden='true'></i> Validée</span>"
-
         def Get_actions_speciales(self, instance, *args, **kwargs):
             view = kwargs["view"]
             html = [
@@ -292,27 +243,6 @@ class Liste(Page, crud.Liste):
                 self.Create_bouton(url=reverse("famille_resume", args=[instance.famille_id]), title="Ouvrir la fiche famille", icone="fa-users"),
             ]
             return self.Create_boutons_actions(html)
-
-        def Get_mail(self, instance, *args, **kwargs):
-            return self.Echapper(instance.individu.mail)
-
-        def Get_mobile(self, instance, *args, **kwargs):
-            return self.Echapper(instance.individu.tel_mobile)
-
-        def Get_ville_individu(self, instance, *args, **kwargs):
-            return self.Echapper(instance.individu.ville_resid)
-
-        def Get_ville_famille(self, instance, *args, **kwargs):
-            return self.Echapper(instance.famille.ville_resid)
-
-        def Get_tel_parents(self, instance, *args, **kwargs):
-            return self.Echapper(" | ".join(["%s : %s" % (parent.prenom, numero) for parent, numero, type_tel in self.Get_parents(instance) if numero]))
-
-        def Get_mail_parents(self, instance, *args, **kwargs):
-            return self.Echapper(self.Calc_mail_parents(idindividu=instance.individu_id, idfamille=instance.famille_id))
-
-        def Get_mail_famille(self, instance, *args, **kwargs):
-            return self.Echapper(instance.famille.mail)
 
         def Get_num_cotisation(self, instance, *args, **kwargs):
             # Importation initiale des cotisations
