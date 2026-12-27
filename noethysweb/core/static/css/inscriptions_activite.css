@@ -1,0 +1,94 @@
+/*  Copyright (c) 2019-2026 Ivan LUCAS.
+    Noethysweb, application de gestion multi-activités.
+    Distribué sous licence GNU GPL.
+    Liste des inscriptions à une activité */
+
+.ia-app {
+    --ia-bordure: #dee2e6; --ia-discret: #636b72; --ia-fond: #fff; --ia-texte: #343a40; --ia-piste: #e9ecef;
+    --ia-vert: #2e9e5b; --ia-orange: #e39a1c; --ia-rouge: #d0453a;
+    --ia-vert-fond: #e3f4ea; --ia-vert-texte: #1e6b3c; --ia-orange-fond: #fdf1dc; --ia-orange-texte: #855000;
+    --ia-rouge-fond: #fbe4e2; --ia-rouge-texte: #a2281d; --ia-gris-fond: #eceff1; --ia-gris-texte: #525c66; --ia-bleu-fond: #eef3f7; --ia-bleu-texte: #24425a;
+}
+.dark-mode .ia-app {
+    --ia-bordure: #56606a; --ia-discret: #b3bac1; --ia-fond: #343a40; --ia-texte: #e9ecef; --ia-piste: #4b545c;
+    --ia-vert-fond: #1f4a30; --ia-vert-texte: #b5e6c8; --ia-orange-fond: #55400f; --ia-orange-texte: #ffd98f;
+    --ia-rouge-fond: #5e2723; --ia-rouge-texte: #ffc4be; --ia-gris-fond: #4b545c; --ia-gris-texte: #dde2e6; --ia-bleu-fond: #3a4a58; --ia-bleu-texte: #d3e3f0;
+}
+
+/* Cadre Paramètres */
+.ia-label {display: block; margin: 16px 0 6px; font-weight: 700;}
+.ia-label:first-child {margin-top: 0;}
+.ia-discret {font-size: 12.5px; color: var(--ia-discret);}
+a.ia-carte, a.ia-carte:hover {display: block; margin-bottom: 6px; padding: 8px 11px; border: 1px solid var(--ia-bordure); border-radius: 8px; background: var(--ia-fond); color: var(--ia-texte) !important; text-decoration: none;}
+a.ia-carte:hover, a.ia-carte:focus-visible {border-color: var(--couleur-principale);}
+a.ia-carte.active {border-color: var(--couleur-principale); box-shadow: 0 0 0 2px rgba(var(--couleur-principale-rgb), .25);}
+.ia-ligne {display: flex; justify-content: space-between; align-items: baseline; gap: 8px;}
+.ia-ligne b {font-weight: 600;}
+.ia-ligne > span:last-child {white-space: nowrap;}
+.ia-attente {font-size: 12.5px; color: var(--ia-orange-texte);}
+.ia-jauge {height: 5px; margin: 6px 0 5px; border-radius: 3px; background: var(--ia-piste); overflow: hidden;}
+.ia-jauge i {display: block; height: 100%; border-radius: 3px; background: var(--ia-vert);}
+.ia-jauge .presque {background: var(--ia-orange);}
+.ia-jauge .depassement {background: var(--ia-rouge);}
+a.ia-statut, a.ia-statut:hover {display: flex; align-items: center; gap: 9px; padding: 6px 9px; border-radius: 6px; color: var(--ia-texte) !important; text-decoration: none;}
+a.ia-statut:hover {background: rgba(var(--couleur-principale-rgb), .06);}
+a.ia-statut.active {background: rgba(var(--couleur-principale-rgb), .14); font-weight: 600;}
+.ia-statut i {width: 16px; text-align: center; color: var(--ia-discret);}
+.ia-statut-encours i {color: var(--ia-vert);}
+.ia-statut-attente i {color: var(--ia-orange);}
+.ia-statut-refus i {color: var(--ia-rouge);}
+.ia-statut b {margin-left: auto; font-weight: 600;}
+
+.ia-periode {display: block; opacity: .75;}
+.select2-container--default .select2-results > .select2-results__options {max-height: 380px;}
+
+/* Boutons et synthèse */
+.ia-boutons {display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px;}
+.ia-synthese {display: flex; flex-wrap: wrap; align-items: center; gap: 14px 34px; margin-bottom: 14px; padding: 12px 16px; border: 1px solid var(--ia-bordure); border-radius: 8px;}
+.ia-synthese > div:first-child {flex: 0 1 230px;}
+.ia-synthese .ia-jauge {height: 8px; margin-bottom: 0;}
+.ia-synthese .ia-discret {margin-bottom: 3px;}
+.ia-chiffre {font-size: 22px; font-weight: 700; line-height: 1.25;}
+.ia-pastille {display: inline-flex; align-items: center; gap: 5px; padding: 2px 10px; border-radius: 999px; background: var(--ia-bleu-fond); color: var(--ia-bleu-texte); font-size: 13px; font-weight: 600; white-space: nowrap;}
+.ia-vert {background: var(--ia-vert-fond); color: var(--ia-vert-texte);}
+.ia-orange {background: var(--ia-orange-fond); color: var(--ia-orange-texte);}
+.ia-rouge {background: var(--ia-rouge-fond); color: var(--ia-rouge-texte);}
+.ia-gris {background: var(--ia-gris-fond); color: var(--ia-gris-texte);}
+
+/* Actions sur les lignes cochées */
+.ia-selection {display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 12px; padding: 8px 12px; border: 1px solid rgba(var(--couleur-principale-rgb), .4); border-radius: 8px; background: rgba(var(--couleur-principale-rgb), .1);}
+.ia-selection[hidden] {display: none;}
+.ia-selection b {margin-right: 4px;}
+.ia-selection .btn-link {margin-left: auto; padding: 0 2px;}
+
+/* Liste */
+.ia-app table.datatable td {vertical-align: middle !important;}
+.ia-individu {display: grid; grid-template-columns: 36px auto; column-gap: 10px; align-items: center; min-width: 165px; font-weight: 600; line-height: 1.35; text-align: left;}
+.ia-individu::before {content: attr(data-initiales); grid-row: 1 / 3; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; background: #dcebf7 center / cover no-repeat; color: #235d86; font-size: 13px; font-weight: 700;}
+.ia-individu::after {content: attr(data-infos); grid-column: 2; font-size: 12.5px; font-weight: 400; color: var(--ia-discret);}
+.ia-individu.ia-couleur-1::before {background-color: #e0f2e6; color: #24663f;}
+.ia-individu.ia-couleur-2::before {background-color: #fdebd3; color: #87530d;}
+.ia-individu.ia-couleur-3::before {background-color: #ece4f6; color: #5d3f8c;}
+.ia-individu.ia-couleur-4::before {background-color: #fbe3e6; color: #96323f;}
+.ia-individu.ia-photo::before {background-image: var(--ia-photo);}
+.ia-responsable {white-space: nowrap; line-height: 1.5;}
+.ia-responsable span {display: inline-block; min-width: 68px; color: var(--ia-discret);}
+.ia-responsable a {margin-left: 4px;}
+.ia-debit, .ia-credit {font-weight: 600; white-space: nowrap;}
+.ia-debit {color: var(--ia-rouge-texte);}
+.ia-credit {color: var(--ia-vert-texte);}
+.ia-ajour {font-size: 0;}
+.ia-ajour::after {content: "À jour"; font-size: 12.5px; color: var(--ia-discret);}
+
+/* Choix de l'activité */
+.ia-recherche {max-width: 320px; margin-bottom: 14px; border-radius: 999px;}
+.ia-activites {display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px;}
+.ia-activites a.ia-carte {display: flex; flex-direction: column; margin: 0; padding: 13px 15px;}
+.ia-activites a.ia-carte[hidden] {display: none;}
+.ia-activites .ia-carte > b {font-size: 15px; font-weight: 600;}
+.ia-activites .ia-ligne {margin-top: auto; padding-top: 10px;}
+
+@media (max-width: 767.98px) {
+    .ia-synthese {gap: 12px 22px;}
+    .ia-synthese > div:first-child {flex-basis: 100%;}
+}

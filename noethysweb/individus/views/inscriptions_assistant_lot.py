@@ -119,7 +119,9 @@ class View(CustomView, TemplateView):
     def get_context_data(self, **kwargs):
         context = super(View, self).get_context_data(**kwargs)
         context["page_titre"] = moteur.LIBELLE_FONCTION
-        context["form_activite"] = Formulaire_activite(request=self.request)
+        # Activité présélectionnée (depuis la liste des inscriptions à une activité)
+        idactivite = moteur.Get_entier(self.request.GET.get("activite"))
+        context["form_activite"] = Formulaire_activite(request=self.request, initial={"activite": idactivite} if idactivite else {})
         activites = Activite.objects.filter(structure__in=self.request.user.structures.all()).order_by("-date_fin", "nom")
         context["activites_source"] = [(activite.pk, activite.nom, activite.Is_active()) for activite in activites]
         context["config"] = {

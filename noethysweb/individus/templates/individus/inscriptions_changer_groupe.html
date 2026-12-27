@@ -253,6 +253,13 @@
             var initialisation = true;
             var etat = {etape: 1, etape_max: 1, activite: null, apercu: null, cle_apercu: null, coches: {}, decisions: {}};
 
+            // Inscriptions cochées dans la liste des inscriptions à une activité (utilisées une seule fois)
+            var preselection = null;
+            try {
+                if (new URLSearchParams(window.location.search).get("selection")) {preselection = JSON.parse(sessionStorage.getItem("cgl_preselection"))}
+                sessionStorage.removeItem("cgl_preselection");
+            } catch (e) {}
+
             // ---------------------------------------- Outils ----------------------------------------
 
             function Echapper(texte) {
@@ -338,7 +345,7 @@
                         return;
                     }
                     $("#cgl_origines").html(a.groupes.map(function (g) {
-                        var coche = meme_activite ? origines.indexOf(g.id) !== -1 : false;
+                        var coche = meme_activite ? origines.indexOf(g.id) !== -1 : !!preselection && preselection.activite === a.id && preselection.groupes.indexOf(g.nom) !== -1;
                         return "<label><input type='checkbox' class='cgl_origine' value='" + g.id + "'" + (coche ? " checked" : "") + "> " + Echapper(g.nom) +
                                " <span class='cgl_pastille' title='Inscriptions non terminées au " + Date_fr($("#cgl_date").val()) + "'>" + g.a_modifier + "</span></label>";
                     }).join(""));
@@ -387,6 +394,9 @@
                     $("#cgl_entete_age").text("Âge au " + Date_fr(date));
                     $("#cgl_date_age").text(Date_fr(date));
                     $("#cgl_filtre").val("");
+                    if (preselection && preselection.activite === etat.activite.id) {
+                        data.lignes.forEach(function (l) {if (!l.blocage && preselection.inscriptions.indexOf(l.id) !== -1) {etat.coches[l.id] = true}});
+                    }
                     Dessiner_liste();
                 }).fail(Erreur_ajax);
             }

@@ -1,59 +1,308 @@
-{% extends "core/crud/liste_in_box.html" %}
-{% load crispy_forms_tags %}
+{% extends "core/page.html" %}
 {% load static %}
 {% load embed %}
 
+{% block styles %}
+    <link rel="stylesheet" type="text/css" href="{% static 'lib/select2/css/select2.min.css' %}">
+    {{ block.super }}
+    <link rel="stylesheet" type="text/css" href="{% static 'css/inscriptions_activite.css' %}">
+{% endblock styles %}
+
 
 {% block contenu_page %}
-    {% embed 'core/box.html' %}
-        {% block box_titre %}{{ box_titre }}{% endblock %}
-        {% block box_introduction %}{{ box_introduction|safe }}{% endblock %}
-        {% block box_contenu %}
+    {% csrf_token %}
+    <div class="row ia-app">
+        <div class="col-md-3">
 
-            <div class="input-group">
-                    <span class="input-group-text">Activité</span>
-                <select id="choix_activite" class="form-select">
-                    {% for code, label in liste_activites %}
-                        <option {% if code == activite %}selected{% endif %} value="{% if not code %}0{% else %}{{ code }}{% endif %}">{{ label }}</option>
-                    {% endfor %}
-                </select>
+            <!-- Paramètres -->
+            <div class="card card-default">
+                <div class="card-header with-border">
+                    <h3 class="card-title"><i class="fa fa-gear margin-r-5"></i> Paramètres</h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse" title="Réduire"><i data-lte-icon="expand" class="fa fa-plus"></i><i data-lte-icon="collapse" class="fa fa-minus"></i></button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <label class="ia-label" for="ia_activite">Activité</label>
+                    <select id="ia_activite" class="form-select" style="width: 100%;">
+                        <option value=""></option>
+                        {% for pk, nom, periode in liste_activites %}
+                            <option value="{{ pk }}" data-nom="{{ nom }}" data-periode="{{ periode }}" {% if pk == activite.pk %}selected{% endif %}>{{ nom }} - {{ periode }}</option>
+                        {% endfor %}
+                    </select>
+                    <div class="form-check nw-natif mt-2">
+                        <input type="checkbox" class="checkboxinput form-check-input" id="ia_obsoletes" {% if afficher_obsoletes %}checked{% endif %}>
+                        <label for="ia_obsoletes" class="form-check-label">Afficher les activités terminées</label>
+                    </div>
+
+                    {% if activite %}
+                        {% if cartes_groupes %}
+                            <span class="ia-label" id="ia_titre_groupes">Groupes</span>
+                            <nav aria-labelledby="ia_titre_groupes">
+                                {% for carte in cartes_groupes %}
+                                    <a class="ia-carte {% if carte.active %}active{% endif %}" href="{{ carte.url }}" {% if carte.active %}aria-current="true"{% endif %}>
+                                        <span class="ia-ligne"><b>{{ carte.nom }}</b><span>{{ carte.jauge.encours }}{% if carte.jauge.max %} / {{ carte.jauge.max }}{% endif %}</span></span>
+                                        {% if carte.jauge.max %}<div class="ia-jauge"><i class="{{ carte.jauge.couleur }}" style="width: {{ carte.jauge.taux }}%"></i></div>{% endif %}
+                                        <span class="ia-ligne ia-discret"><span>{{ carte.jauge.texte }}</span>{% if carte.jauge.attente %}<span class="ia-attente"><i class="fa fa-hourglass-2" aria-hidden="true"></i> {{ carte.jauge.attente }} en attente</span>{% endif %}</span>
+                                    </a>
+                                {% endfor %}
+                            </nav>
+                        {% endif %}
+
+                        <span class="ia-label" id="ia_titre_statuts">Statut</span>
+                        <nav aria-labelledby="ia_titre_statuts">
+                            {% for statut in statuts %}
+                                <a class="ia-statut ia-statut-{{ statut.code }} {% if statut.active %}active{% endif %}" href="{{ statut.url }}" title="{{ statut.aide }}" {% if statut.active %}aria-current="true"{% endif %}><i class="fa {{ statut.icone }}" aria-hidden="true"></i> {{ statut.label }} <b>{{ statut.nbre }}</b></a>
+                            {% endfor %}
+                        </nav>
+                    {% endif %}
+                </div>
             </div>
 
-            <div class="form-check text-end nw-natif">
-                <input type="checkbox" class="checkboxinput form-check-input" id="check_afficher_obsoletes" {% if afficher_obsoletes %}checked{% endif %}>
-                <label for="check_afficher_obsoletes" class="form-check-label">
-                    Afficher les activités obsolètes
-                </label>
+        </div>
+
+        <div class="col-md-9">
+
+            <div class="card card-default"{% if activite %} data-nw-nom-elements="inscriptions"{% endif %}>
+                <div class="card-header with-border">
+                    <h3 class="card-title"><i class="fa fa-caret-square-o-right margin-r-5"></i> {% if activite %}{{ activite.nom }}{% if groupe %} - {{ groupe.nom }}{% endif %}{% else %}Choisir une activité{% endif %}</h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse" title="Réduire"><i data-lte-icon="expand" class="fa fa-plus"></i><i data-lte-icon="collapse" class="fa fa-minus"></i></button>
+                    </div>
+                </div>
+                <div class="card-body">
+
+                    {% if not activite %}
+
+                        {% if resume_activites %}
+                            <p>Cliquez sur une activité pour afficher ses inscrits. Seules les activités associées à vos structures sont proposées.</p>
+                            <input type="search" class="form-control ia-recherche" id="ia_recherche" placeholder="Rechercher une activité…" aria-label="Rechercher une activité" autocomplete="off">
+                            <div class="ia-activites">
+                                {% for resume in resume_activites %}
+                                    <a class="ia-carte" href="{{ resume.url }}">
+                                        <b>{{ resume.activite.nom }}</b>
+                                        <span class="ia-discret">{{ resume.periode }}</span>
+                                        <span class="ia-ligne"><span><b>{{ resume.jauge.encours }}</b> {% if resume.jauge.max %}/ {{ resume.jauge.max }} places{% else %}inscrit{{ resume.jauge.encours|pluralize }}{% endif %}</span>{% if resume.jauge.attente %}<span class="ia-attente"><i class="fa fa-hourglass-2" aria-hidden="true"></i> {{ resume.jauge.attente }} en attente</span>{% endif %}</span>
+                                        {% if resume.jauge.max %}<div class="ia-jauge"><i class="{{ resume.jauge.couleur }}" style="width: {{ resume.jauge.taux }}%"></i></div>{% endif %}
+                                    </a>
+                                {% endfor %}
+                            </div>
+                            <p id="ia_aucune" class="ia-discret" role="status" hidden>Aucune activité ne correspond à votre recherche.</p>
+                        {% else %}
+                            <p class="mb-0">Aucune activité en cours n'est associée à vos structures. Cochez « Afficher les activités terminées » pour consulter les anciennes activités.</p>
+                        {% endif %}
+
+                    {% else %}
+
+                        <p>{{ box_introduction|safe }}</p>
+
+                        <!-- Boutons -->
+                        <div class="ia-boutons">
+                            {% if perms.core.inscriptions_assistant_lot %}<a class="btn btn-primary" href="{% url 'inscriptions_assistant_lot' %}?activite={{ activite.pk }}"><i class="fa fa-plus margin-r-5"></i> Inscrire des individus</a>{% endif %}
+                            {% if perms.core.inscriptions_changer_groupe and cartes_groupes %}<a class="btn btn-default" href="{% url 'inscriptions_changer_groupe' %}?activite={{ activite.pk }}"><i class="fa fa-exchange margin-r-5"></i> Changer de groupe</a>{% endif %}
+                            {% if perms.core.activites_liste %}<a class="btn btn-default" href="{% url 'activites_resume' idactivite=activite.pk %}"><i class="fa fa-gear margin-r-5"></i> Fiche de l'activité</a>{% endif %}
+                        </div>
+
+                        <!-- Synthèse -->
+                        <div class="ia-synthese">
+                            <div>
+                                <div class="ia-discret">Inscriptions en cours</div>
+                                <div><span class="ia-chiffre">{{ jauge.encours }}</span>{% if jauge.max %} <span class="ia-discret">/ {{ jauge.max }} places</span>{% endif %}</div>
+                                {% if jauge.max %}<div class="ia-jauge"><i class="{{ jauge.couleur }}" style="width: {{ jauge.taux }}%"></i></div>{% endif %}
+                            </div>
+                            {% if jauge.max %}
+                                <div>
+                                    <div class="ia-discret">Places disponibles</div>
+                                    <span class="ia-pastille {% if jauge.places > 0 %}ia-vert{% elif jauge.places == 0 %}ia-orange{% else %}ia-rouge{% endif %}">{{ jauge.texte }}</span>
+                                </div>
+                            {% endif %}
+                            <div>
+                                <div class="ia-discret">En attente</div>
+                                <span class="ia-pastille {% if jauge.attente %}ia-orange{% endif %}"><i class="fa fa-hourglass-2" aria-hidden="true"></i> {{ jauge.attente }}</span>
+                            </div>
+                            <div>
+                                <div class="ia-discret">Garçons / filles</div>
+                                <span class="ia-pastille">{{ synthese.M }} / {{ synthese.F }}</span>
+                            </div>
+                            <div>
+                                <div class="ia-discret">Soldes à régler</div>
+                                <span class="ia-pastille {% if synthese.nbre_soldes %}ia-rouge{% else %}ia-vert{% endif %}" title="Individus dont les prestations de cette activité ne sont pas entièrement réglées">{{ synthese.nbre_soldes }} individu{{ synthese.nbre_soldes|pluralize }}</span>
+                            </div>
+                        </div>
+
+                        <!-- Actions sur les lignes cochées -->
+                        <div class="ia-selection" id="ia_selection" role="region" aria-label="Actions sur les inscriptions cochées" hidden>
+                            <b id="ia_nbre" aria-live="polite"></b>
+                            {% if perms.core.inscriptions_changer_groupe and cartes_groupes %}<button type="button" class="btn btn-default btn-sm" id="ia_changer_groupe"><i class="fa fa-exchange margin-r-5"></i> Changer de groupe</button>{% endif %}
+                            <button type="button" class="btn btn-default btn-sm" id="ia_changer_statut"><i class="fa fa-check margin-r-5"></i> Changer le statut</button>
+                            {% if perms.core.editeur_emails %}<button type="button" class="btn btn-default btn-sm" id="ia_ecrire"><i class="fa fa-envelope-o margin-r-5"></i> Ecrire aux familles</button>{% endif %}
+                            <button type="button" class="btn btn-default btn-sm text-danger" onclick="supprimer_selections()"><i class="fa fa-trash-o margin-r-5"></i> Supprimer</button>
+                            <button type="button" class="btn btn-link btn-sm" id="ia_decocher">Tout décocher</button>
+                        </div>
+
+                        {% embed 'core/crud/liste.html' %}
+                        {% endembed %}
+
+                    {% endif %}
+                </div>
             </div>
 
-            <div class="input-group" {% if not activite %}style="display: none;"{% endif %}>
-                    <span class="input-group-text">Groupe</span>
-                <select id="choix_groupe" class="form-select">
-                    {% for code, label in liste_groupes %}
-                        <option {% if code == groupe %}selected{% endif %} value="{% if not code %}0{% else %}{{ code }}{% endif %}">{{ label }}</option>
-                    {% endfor %}
-                </select>
-            </div>
+        </div>
+    </div>
 
-            <script>
-                $(document).ready(function() {
-                    function reload_page() {
-                        var url = "{% url url_liste %}" + "/" + $("#choix_activite").val();
-                        var afficher_obsoletes = $("#check_afficher_obsoletes").prop("checked");
-                        if (afficher_obsoletes === true) {url += "A"};
-                        url += "/" + $("#choix_groupe").val();
-                        window.location.href = url;
-                    }
-                    $('#choix_activite').change(reload_page);
-                    $('#choix_groupe').change(reload_page);
-                    $('#check_afficher_obsoletes').change(reload_page);
-                });
-            </script>
-
-            {% embed 'core/crud/liste.html' %}
-            {% endembed %}
-
-        {% endblock box_contenu %}
-        {% block box_conclusion %}{{ box_conclusion }}{% endblock %}
-    {% endembed %}
+    {% if activite %}
+        <!-- Changer le statut -->
+        <div class="modal fade" id="modal_statut" tabindex="-1" role="dialog" aria-labelledby="titre_statut">
+            <div class="modal-dialog" role="document"><div class="modal-content">
+                <div class="modal-header"><h5 class="modal-title" id="titre_statut"><strong>Changer le statut</strong></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button></div>
+                <div class="modal-body">
+                    <p id="ia_statut_nbre"></p>
+                    <label for="ia_statut" class="form-label">Nouveau statut</label>
+                    <select id="ia_statut" class="form-select">
+                        <option value="ok">Inscription validée</option>
+                        <option value="attente">Inscription en attente</option>
+                        <option value="refus">Inscription refusée</option>
+                    </select>
+                    <p class="form-text" id="ia_statut_aide">Les forfaits datés automatiques sont appliqués lors de la validation, comme dans la fiche individuelle.</p>
+                    <div class="alert alert-warning mb-0" id="ia_statut_alerte" role="alert" hidden></div>
+                </div>
+                <div class="modal-footer justify-content-end">
+                    <button type="button" class="btn btn-primary" id="ia_statut_valider"><i class="fa fa-check margin-r-5"></i> <span>Valider</span></button>
+                    <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class="fa fa-ban margin-r-5"></i> Annuler</button>
+                </div>
+            </div></div>
+        </div>
+    {% endif %}
 {% endblock contenu_page %}
+
+
+{% block scripts %}
+    {{ block.super }}
+    {% if not activite %}
+        {# Déjà chargé par la liste lorsqu'une activité est sélectionnée #}
+        <script type="text/javascript" src="{% static 'lib/select2/js/select2.min.js' %}"></script>
+        <script type="text/javascript" src="{% static 'lib/select2/js/i18n/fr.js' %}"></script>
+    {% endif %}
+    <script>
+        $(document).ready(function () {
+
+            // Choix de l'activité : nom seul dans le champ, nom et période dans la liste (la recherche porte sur les deux)
+            $("#ia_activite").select2({
+                language: "fr",
+                width: "100%",
+                placeholder: "Sélectionnez une activité",
+                templateSelection: function (option) {return $(option.element).data("nom") || option.text},
+                templateResult: function (option) {
+                    if (!option.element) {return option.text}
+                    return $("<span></span>").append($("<span></span>").text($(option.element).data("nom")), $("<small class='ia-periode'></small>").text($(option.element).data("periode")));
+                }
+            });
+
+            // Changement d'activité : le groupe et le statut ne sont pas conservés
+            function Ouvrir_activite() {
+                window.location.href = "{% url 'inscriptions_activite_liste' %}/" + ($("#ia_activite").val() || 0) + ($("#ia_obsoletes").prop("checked") ? "A" : "");
+            }
+            $("#ia_activite, #ia_obsoletes").on("change", Ouvrir_activite);
+
+            {% if not activite %}
+                // Recherche d'une activité (sans tenir compte des accents)
+                function Normaliser(texte) {return texte.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()}
+                $("#ia_recherche").on("input", function () {
+                    var mots = Normaliser(this.value).split(/\s+/), nbre = 0;
+                    $(".ia-activites .ia-carte").each(function () {
+                        var nom = Normaliser($(this).children("b").text());
+                        this.hidden = !mots.every(function (mot) {return nom.indexOf(mot) !== -1});
+                        if (!this.hidden) {nbre++}
+                    });
+                    $("#ia_aucune").prop("hidden", nbre > 0);
+                });
+            {% else %}
+                // La liste est initialisée par mydatatableview.js, après ce script
+                var table = null;
+                $(document).one("init.dt", ".datatable", function () {
+                    table = $(this).DataTable();
+                    Preparer_exports();
+                    table.on("select.dt deselect.dt draw.dt", Maj_selection);
+                });
+
+                function Get_index(code) {return $(table.columns().header()).toArray().findIndex(function (th) {return th.getAttribute("data-code") === code})}
+                function Pluriel(nbre) {return nbre + " inscription" + (nbre > 1 ? "s sélectionnées" : " sélectionnée")}
+                function Erreur(data) {toastr.error((data.responseJSON && data.responseJSON.erreur) || "L'opération n'a pas pu être effectuée")}
+
+                // Exports et impressions : l'âge, la date de naissance et les coordonnées affichés dans les colonnes
+                // Individu et Responsables sont exportés dans leurs propres colonnes
+                var DETAILS = {date_naiss: "individu", age: "individu", tel_parents: "responsables", mail_parents: "responsables"};
+                function Colonne_exportee(index, data, th) {
+                    var code = th.getAttribute("data-code");
+                    if (code === "responsables") {return false}
+                    return table.column(index).visible() || (code in DETAILS && table.column(Get_index(DETAILS[code])).visible());
+                }
+                function Preparer_exports() {
+                    (table.settings()[0]._buttons || []).forEach(function (groupe) {
+                        groupe.inst.s.buttons.forEach(function (bouton) {
+                            if (bouton.conf.exportOptions) {bouton.conf.exportOptions.columns = Colonne_exportee}
+                        });
+                    });
+                }
+
+                // Barre d'actions
+                function Maj_selection() {
+                    var nbre = table.rows({selected: true}).count();
+                    $("#ia_selection").prop("hidden", !nbre);
+                    if (nbre) {$("#ia_nbre").text(Pluriel(nbre))} else {$("#checkbox_all").prop("checked", false)}
+                }
+                $("#ia_decocher").on("click", function () {table.rows().deselect()});
+
+                $("#ia_changer_groupe").on("click", function () {
+                    var index = Get_index("groupe"), groupes = [];
+                    table.rows({selected: true}).data().toArray().forEach(function (ligne) {
+                        var nom = new DOMParser().parseFromString(ligne[index], "text/html").body.textContent;
+                        if (groupes.indexOf(nom) === -1) {groupes.push(nom)}
+                    });
+                    try {sessionStorage.setItem("cgl_preselection", JSON.stringify({activite: {{ activite.pk }}, groupes: groupes, inscriptions: get_coches()}))} catch (e) {}
+                    window.location.href = "{% url 'inscriptions_changer_groupe' %}?activite={{ activite.pk }}&selection=1";
+                });
+
+                $("#ia_ecrire").on("click", function () {
+                    var $bouton = $(this).prop("disabled", true);
+                    $.ajax({type: "POST", url: "{% url 'ajax_inscriptions_activite_ecrire_familles' %}", data: {inscriptions: JSON.stringify(get_coches())}})
+                        .done(function (data) {window.location.href = data.url})
+                        .fail(function (data) {Erreur(data); $bouton.prop("disabled", false)});
+                });
+
+                // Changement de statut
+                var confirmation = false;
+                function Reinitialiser_statut() {
+                    confirmation = false;
+                    $("#ia_statut_alerte").prop("hidden", true);
+                    $("#ia_statut_valider span").text("Valider");
+                    $("#ia_statut_aide").toggle($("#ia_statut").val() === "ok");
+                }
+                $("#ia_statut").on("change", Reinitialiser_statut);
+                $("#ia_changer_statut").on("click", function () {
+                    Reinitialiser_statut();
+                    $("#ia_statut_nbre").text(Pluriel(get_coches().length));
+                    $("#modal_statut").modal("show");
+                });
+                $("#ia_statut_valider").on("click", function () {
+                    var $bouton = $(this).prop("disabled", true);
+                    $.ajax({type: "POST", url: "{% url 'ajax_inscriptions_activite_changer_statut' %}", data: {
+                        inscriptions: JSON.stringify(get_coches()), statut: $("#ia_statut").val(), confirmation: confirmation ? 1 : 0
+                    }}).done(function (data) {
+                        if (data.confirmation) {
+                            confirmation = true;
+                            var $liste = $("<ul class='mb-0'></ul>");
+                            data.details.forEach(function (texte) {$("<li></li>").text(texte).appendTo($liste)});
+                            $("#ia_statut_alerte").empty().append($("<b></b>").text(data.confirmation), $liste).prop("hidden", false);
+                            $("#ia_statut_valider span").text("Valider quand même");
+                            $bouton.prop("disabled", false);
+                        } else {
+                            window.location.href = window.location.pathname;
+                        }
+                    }).fail(function (data) {Erreur(data); $bouton.prop("disabled", false)});
+                });
+            {% endif %}
+        });
+    </script>
+{% endblock scripts %}

@@ -57,6 +57,7 @@ urlpatterns = [
     path('individus/inscriptions_activite/modifier/<str:activite>/<int:pk>', inscriptions_activite_liste.Modifier.as_view(), name='inscriptions_activite_modifier'),
     path('individus/inscriptions_activite/supprimer/<str:activite>/<int:pk>', inscriptions_activite_liste.Supprimer.as_view(), name='inscriptions_activite_supprimer'),
     path('individus/inscriptions_activite/supprimer_plusieurs/<str:activite>/<str:listepk>', inscriptions_activite_liste.Supprimer_plusieurs.as_view(), name='inscriptions_activite_supprimer_plusieurs'),
+    path('individus/inscriptions_activite/<str:activite>/<str:groupe>/<slug:statut>', inscriptions_activite_liste.Liste.as_view(), name='inscriptions_activite_liste'),
 
     path('individus/inscriptions_modifier/selection_activite', inscriptions_modifier.Selection_activite.as_view(), name='inscriptions_modifier'),
     path('individus/inscriptions_modifier/liste/<int:idactivite>', inscriptions_modifier.Liste.as_view(), name='inscriptions_modifier_liste'),
@@ -224,6 +225,8 @@ urlpatterns = [
     path('individus/edition_renseignements/exporter_xlsx', secure_ajax(edition_renseignements.Exporter_xlsx, "edition_renseignements"), name='ajax_edition_renseignements_exporter_xlsx'),
     path('individus/edition_informations/generer_pdf', secure_ajax(edition_informations.Generer_pdf, "edition_informations"), name='ajax_edition_informations_generer_pdf'),
     path('individus/inscriptions_modifier', secure_ajax(inscriptions_modifier.Appliquer, "inscriptions_modifier"), name='ajax_inscriptions_modifier'),
+    path('individus/inscriptions_activite_changer_statut', secure_ajax(inscriptions_activite_liste.Changer_statut, "inscriptions_activite_liste"), name='ajax_inscriptions_activite_changer_statut'),
+    path('individus/inscriptions_activite_ecrire_familles', secure_ajax(inscriptions_activite_liste.Ecrire_familles, "inscriptions_activite_liste"), name='ajax_inscriptions_activite_ecrire_familles'),
     path('individus/liste_titulaires_helios/generer_tiers_solidaires', secure_ajax(liste_titulaires_helios.Generer_tiers_solidaires, "liste_titulaires_helios"), name='ajax_liste_titulaires_helios_generer_tiers_solidaires'),
     path('individus/effacer_familles_effacer', secure_ajax(effacer_familles.Effacer, "effacer_familles"), name='ajax_effacer_familles'),
     path('individus/inscriptions_changer_groupe/infos', secure_ajax(inscriptions_changer_groupe.Get_infos_activite), name='ajax_inscriptions_changer_groupe_infos'),
