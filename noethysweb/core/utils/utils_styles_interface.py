@@ -11,6 +11,9 @@
 # Pour ajouter un style :
 #   1. Créer le fichier core/static/css/styles_interface/<code>.css (prendre moderne.css comme modèle)
 #   2. Ajouter une entrée dans la liste ci-dessous avec le même code
+#   3. Facultatif : ajouter une capture d'écran (1120 x 700) pour la fenêtre « Choisissez votre interface » dans
+#      core/static/images/styles_interface/<code>.webp, et <code>-menu.webp avec le menu ouvert si le style n'a pas de
+#      menu latéral. Sans capture, la fenêtre affiche la miniature du style.
 # Aucune migration ni modification des gabarits n'est nécessaire.
 #
 # Principe : _socle.css applique des variables CSS (--si-...) aux composants de Noethysweb. Un style se contente
@@ -19,7 +22,8 @@
 # Clés :
 #   code        : identifiant du style (lettres minuscules, sans accent), qui donne la classe CSS « style-<code> »
 #   label       : nom affiché dans les options d'affichage
-#   description : texte affiché en info-bulle
+#   description : texte affiché en info-bulle et dans la fenêtre « Choisissez votre interface » (55 caractères maximum environ,
+#                 pour tenir sur deux lignes)
 #   css         : False si le style n'a pas de fichier CSS (uniquement le style classique). Par défaut : True
 #   menu        : "lateral" (menu habituel), "haut" (bouton Menu dans la barre supérieure), "coulisses" (bouton Menu
 #                 qui écarte la page pour montrer le menu placé derrière) ou "aube" (bouton Menu qui fait descendre la page
@@ -49,21 +53,21 @@ STYLES = [
     {
         "code": "horizon",
         "label": "Horizon",
-        "description": "Sans menu latéral : toutes les commandes s'ouvrent avec le bouton Menu, en haut",
+        "description": "Bandeau de couleur, menu dans un bouton en haut",
         "menu": "haut",
         "miniature": {"page": "linear-gradient(color-mix(in srgb, var(--couleur-principale) 62%, #071521) 45%, #f3f3f1 45%)", "menu": "transparent", "barre": "transparent", "cadre": "#ffffff", "arrondi": "3px"},
     },
     {
         "code": "verre",
         "label": "Verre",
-        "description": "Panneaux translucides sur un fond coloré (thème sombre uniquement)",
+        "description": "Panneaux translucides sur un fond coloré (thème sombre)",
         "theme": "sombre",
         "miniature": {"page": "linear-gradient(135deg, #3f4fb0, #7a3a86 55%, #e58a62)", "menu": "rgba(30, 14, 48, .5)", "barre": "transparent", "cadre": "rgba(40, 18, 58, .5)", "arrondi": "5px"},
     },
     {
         "code": "aurore",
         "label": "Aurore",
-        "description": "Dégradé pastel, et un menu qui se lève au-dessus de la page (thème clair et couleurs du style)",
+        "description": "Dégradé pastel, menu au-dessus de la page (thème clair)",
         "menu": "aube",
         "theme": "clair",
         "palette": True,
@@ -72,7 +76,7 @@ STYLES = [
     {
         "code": "bonbon",
         "label": "Bonbon",
-        "description": "Couleurs pastel, et un menu caché derrière la page (thème clair et couleurs du style)",
+        "description": "Couleurs pastel, menu derrière la page (thème clair)",
         "menu": "coulisses",
         "theme": "clair",
         "palette": True,
@@ -86,7 +90,13 @@ VALEURS_DEFAUT = {"description": "", "css": True, "menu": "lateral", "menu_clair
 
 def Get_styles():
     """ Renvoie la liste des styles d'interface, complétés par les valeurs par défaut """
-    return [dict(VALEURS_DEFAUT, fichier_css="css/styles_interface/%s.css" % style["code"], **style) for style in STYLES]
+    styles = []
+    for style in STYLES:
+        style = dict(VALEURS_DEFAUT, fichier_css="css/styles_interface/%s.css" % style["code"], **style)
+        style["capture"] = "images/styles_interface/%s.webp" % style["code"]
+        style["capture_menu"] = "images/styles_interface/%s-menu.webp" % style["code"] if style["menu"] != "lateral" else None
+        styles.append(style)
+    return styles
 
 
 def Get_style(code=None):

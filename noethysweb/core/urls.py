@@ -4,7 +4,7 @@
 
 from django.urls import include, path
 from django.contrib.auth import views as auth_views
-from core.views import login, accueil, accueil_configuration, recherche, base, profil_configuration, profil_utilisateur, change_password_utilisateur, select_avec_commandes_advanced, menu_favoris, double_authentification
+from core.views import login, accueil, accueil_configuration, recherche, base, profil_configuration, profil_utilisateur, change_password_utilisateur, select_avec_commandes_advanced, menu_favoris, double_authentification, choix_interface
 from core.forms import filtre_liste
 from core.decorators import secure_ajax
 from core.utils import utils_graphique_individus, utils_factures_impayees, utils_quotients_manquants
@@ -34,6 +34,7 @@ urlpatterns = [
     path('core/modifier_mode_filtres', filtre_liste.Modifier_mode_filtres, name='ajax_modifier_mode_filtres'),
     path('core/memoriser_recherche', secure_ajax(recherche.Memoriser_recherche), name='ajax_memoriser_recherche'),
     path('core/memorise_option', secure_ajax(base.Memorise_option), name='ajax_memorise_option'),
+    path('core/choix_interface', secure_ajax(choix_interface.Enregistrer), name='ajax_choix_interface'),
     path('core/memorise_parametre', secure_ajax(base.Memorise_parametre), name='ajax_memorise_parametre'),
     path('core/memorise_tri_liste', secure_ajax(base.Memorise_tri_liste), name='ajax_memorise_tri_liste'),
     path('core/memorise_hiddens_columns', secure_ajax(base.Memorise_hidden_columns), name='ajax_memorise_hidden_columns'),

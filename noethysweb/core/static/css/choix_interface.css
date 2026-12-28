@@ -1,0 +1,88 @@
+/*  Fenêtre « Choisissez votre interface » (gabarit core/choix_interface.html).
+    Elle reprend les couleurs du style d'interface en cours (variables --si-... de styles_interface/_socle.css), ou des couleurs
+    neutres avec le style Classique, qui n'a pas ces variables. */
+
+#modal_choix_interface {
+    --ci-titre: var(--si-titre, #17222c);
+    --ci-texte: var(--si-texte, #3a4752);
+    --ci-discret: var(--si-discret, #5d6b77);
+    --ci-trait: var(--si-trait-fort, #d9e0e6);
+    --ci-survol: var(--si-creux, #f2f5f7);
+    --ci-accent: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 82%, #000000);
+}
+.dark-mode #modal_choix_interface {
+    --ci-titre: var(--si-titre, #ffffff);
+    --ci-texte: var(--si-texte, #dee2e6);
+    --ci-discret: var(--si-discret, #b6bec6);
+    --ci-trait: var(--si-trait-fort, #5a6268);
+    --ci-survol: var(--si-creux, #3f474e);
+    --ci-accent: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 50%, #ffffff);
+}
+
+#modal_choix_interface .modal-dialog { max-width: min(1080px, calc(100vw - 32px)); margin-left: auto; margin-right: auto; }
+#modal_choix_interface .modal-content { overflow: hidden; border-radius: 18px; color: var(--ci-texte); font-size: 14.5px; }
+
+/* En-tête */
+.choix-entete { display: flex; align-items: flex-start; gap: 20px; padding: 26px 30px 0; }
+.choix-entete > div { flex: 1; min-width: 0; }
+.choix-entete h2 { margin: 0; color: var(--ci-titre); font-size: 23px; font-weight: 600; line-height: 1.25; letter-spacing: -.01em; }
+.choix-entete p { margin: 6px 0 0; }
+.choix-entete .choix-fermer { flex: none; width: 38px; height: 38px; margin: -4px -8px 0 0; border: 0; border-radius: 50%; background: transparent; color: var(--ci-discret); font-size: 17px; }
+.choix-entete .choix-fermer:hover { background: var(--ci-survol); color: var(--ci-titre); }
+.choix-entete .choix-fermer:focus-visible { outline: 2px solid var(--ci-accent); }
+
+/* Liste des styles */
+#modal_choix_interface .choix-corps { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 22px; padding: 20px 30px 6px; }
+.choix-liste { display: flex; flex-direction: column; gap: 4px; }
+.choix-liste > div { position: relative; }
+.choix-liste label { position: relative; display: block; margin: 0; padding: 9px 13px 9px 47px; border: 1.5px solid transparent; border-radius: 12px; font-weight: 400; cursor: pointer; }
+.choix-liste label::before { content: ""; position: absolute; top: 11px; left: 14px; width: 19px; height: 19px; border: 1.5px solid var(--ci-discret); border-radius: 50%; }
+.choix-liste label:hover { background: var(--ci-survol); }
+.choix-liste input:checked + label { border-color: var(--ci-accent); background: color-mix(in srgb, var(--ci-accent) 9%, transparent); }
+.choix-liste input:checked + label::before { border: 6px solid var(--ci-accent); }
+.choix-liste input:focus-visible + label { outline: 2px solid var(--ci-accent); outline-offset: 2px; }
+.choix-liste .nom { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--ci-titre); font-size: 15px; font-weight: 600; }
+.choix-liste .description { display: block; color: var(--ci-discret); font-size: 12.8px; line-height: 1.38; }
+.choix-liste .actuelle { padding: 2px 8px; border-radius: 9px; background: var(--ci-survol); color: var(--ci-texte); font-size: 11.5px; font-weight: 600; }
+
+/* Aperçu */
+.choix-apercu { align-self: start; }
+.choix-apercu .ecran { position: relative; overflow: hidden; aspect-ratio: 16 / 10; border: 1px solid var(--ci-trait); border-radius: 12px; animation: choix-apercu .35s ease-out; }
+.choix-apercu .ecran[hidden], .choix-apercu .capture[hidden] { display: none !important; }
+.choix-apercu .capture { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: choix-apercu .35s ease-out; }
+@keyframes choix-apercu { from { opacity: 0; } }
+.choix-apercu .voir-menu { position: absolute; right: 12px; bottom: 12px; display: flex; align-items: center; gap: 9px; height: 36px; padding: 0 15px; border: 0; border-radius: 18px; background: #ffffff; color: #17222c; font-size: 13.5px; font-weight: 600; box-shadow: 0 2px 12px rgba(14, 22, 30, .3); }
+.choix-apercu .voir-menu:hover { background: #eef4f8; }
+.choix-apercu .voir-menu:focus-visible { outline: 2px solid #17222c; outline-offset: 2px; }
+/* Miniature agrandie, visible si le style n'a pas de capture d'écran */
+.choix-apercu .miniature, .choix-apercu .miniature span { position: absolute; }
+.choix-apercu .miniature { inset: 0; }
+.choix-apercu .miniature .barre { inset: 0 0 auto; height: 12%; }
+.choix-apercu .miniature .menu { inset: 0 auto 0 0; width: 20%; }
+.choix-apercu .miniature .cadre { top: 24%; bottom: 10%; left: 25%; width: 33%; }
+.choix-apercu .miniature .cadre + .cadre { left: 62%; }
+
+/* Pied */
+.choix-pied { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; padding: 14px 30px 22px; }
+.choix-pied .form-check { display: flex; align-items: center; gap: 10px; min-height: 0; margin: 0; padding: 0; }
+.choix-pied .form-check-input { flex: none; float: none; width: 20px; height: 20px; margin: 0; border-color: var(--ci-discret); }
+.choix-pied .form-check-input:not(:checked) { background-color: transparent !important; }
+.choix-pied .form-check-label { color: var(--ci-titre); font-weight: 500; }
+.choix-pied .btn { min-width: 150px; min-height: 42px; padding: 0 22px; font-weight: 600; }
+
+@media (max-width: 767.98px) {
+    #modal_choix_interface .choix-corps { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 16px 20px 4px; }
+    .choix-entete { padding: 20px 20px 0; }
+    .choix-entete h2 { font-size: 20px; }
+    .choix-apercu { order: -1; width: 100%; }
+    .choix-liste { display: grid; grid-template-columns: 1fr 1fr; }
+    .choix-liste label { padding-left: 43px; padding-right: 8px; }
+    .choix-liste :is(.description, .actuelle) { display: none; }
+    .choix-pied { padding: 12px 20px 18px; }
+}
+@media (max-width: 575.98px) {
+    .choix-pied .btn { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .choix-apercu :is(.ecran, .capture) { animation: none; }
+}

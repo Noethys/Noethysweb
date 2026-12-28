@@ -1,0 +1,160 @@
+{% load static %}
+
+{# Fenêtre « Choisissez votre interface » de la page d'accueil (core/views/choix_interface.py) #}
+
+<link rel="stylesheet" type="text/css" href="{% static 'css/choix_interface.css' %}">
+
+<div class="modal fade" id="modal_choix_interface" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="choix_interface_titre" aria-describedby="choix_interface_intro" data-bs-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+
+            <div class="choix-entete">
+                <div>
+                    <h2 id="choix_interface_titre">{% if choix_interface.rappel %}Votre interface vous convient-elle ?{% else %}Choisissez votre interface{% endif %}</h2>
+                    <p id="choix_interface_intro">
+                        {% if choix_interface.rappel %}Gardez l'interface actuelle ou choisissez-en une autre.
+                        {% else %}Noethysweb est disponible en plusieurs styles. Gardez l'interface actuelle ou choisissez-en une autre.{% endif %}
+                        Vous pourrez en changer à tout moment dans les options d'affichage <span class="text-nowrap">(<i class="fa fa-sliders" aria-hidden="true"></i> en haut à droite).</span>
+                    </p>
+                </div>
+                <button type="button" class="choix-fermer" data-bs-dismiss="modal" title="Plus tard" aria-label="Plus tard"><i class="fa fa-times" aria-hidden="true"></i></button>
+            </div>
+
+            <div class="modal-body choix-corps">
+                <div class="choix-liste" role="radiogroup" aria-labelledby="choix_interface_titre">
+                    {% for style in styles_interface %}
+                        <div>
+                            <input type="radio" class="visually-hidden" name="choix_interface" id="choix_interface_{{ style.code }}" value="{{ style.code }}" data-label="{{ style.label }}" autocomplete="off" {% if style.code == style_interface.code %}checked{% endif %}>
+                            <label for="choix_interface_{{ style.code }}">
+                                <span class="nom">{{ style.label }}{% if style.code == style_interface.code %}<span class="actuelle">Actuelle</span>{% endif %}</span>
+                                <span class="description">{{ style.description }}</span>
+                            </label>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <div class="choix-apercu">
+                    {% for style in styles_interface %}
+                        {# La miniature reste visible si le style n'a pas de capture d'écran #}
+                        <div class="ecran" data-style="{{ style.code }}" {% if style.code != style_interface.code %}hidden{% endif %}>
+                            <span class="miniature" aria-hidden="true" style="background: {{ style.miniature.page }};">
+                                <span class="barre" style="background: {{ style.miniature.barre }};"></span>
+                                <span class="menu" style="background: {{ style.miniature.menu }};"></span>
+                                <span class="cadre" style="background: {{ style.miniature.cadre }}; border-radius: {{ style.miniature.arrondi }};"></span>
+                                <span class="cadre" style="background: {{ style.miniature.cadre }}; border-radius: {{ style.miniature.arrondi }};"></span>
+                            </span>
+                            <img class="capture" alt="Aperçu de l'interface {{ style.label }}" data-src="{% static style.capture %}">
+                            {% if style.capture_menu %}
+                                <img class="capture capture-menu" alt="Aperçu de l'interface {{ style.label }} avec le menu ouvert" data-src="{% static style.capture_menu %}" hidden>
+                                <button type="button" class="voir-menu"><i class="fa fa-bars" aria-hidden="true"></i><span>Voir le menu ouvert</span></button>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="choix-pied">
+                <div class="form-check">
+                    <input type="checkbox" class="form-check-input" id="choix_interface_redemander" autocomplete="off">
+                    <label class="form-check-label" for="choix_interface_redemander">Me redemander dans une semaine</label>
+                </div>
+                <button type="button" class="btn btn-primary" id="choix_interface_valider"></button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function() {
+        var modale = document.getElementById("modal_choix_interface");
+        var style_actuel = "{{ style_interface.code }}";
+        var repondu = false;
+
+        function get_choix() {
+            return modale.querySelector("input[name=choix_interface]:checked");
+        }
+
+        {# Les captures ne sont téléchargées qu'une fois la fenêtre ouverte #}
+        function charger(image) {
+            if (!image || image.src) {return}
+            image.addEventListener("error", function () {
+                if (image.classList.contains("capture-menu")) {
+                    $(image).closest(".ecran").find(".voir-menu").remove();
+                }
+                image.remove();
+            });
+            image.src = image.dataset.src;
+        }
+
+        function montrer_menu(ecran, ouvert) {
+            var menu = ecran.querySelector(".capture-menu");
+            var bouton = ecran.querySelector(".voir-menu");
+            if (!menu || !bouton) {return}
+            menu.hidden = !ouvert;
+            bouton.querySelector("span").textContent = ouvert ? "Fermer le menu" : "Voir le menu ouvert";
+            bouton.querySelector("i").className = ouvert ? "fa fa-times" : "fa fa-bars";
+        }
+
+        function actualiser() {
+            var choix = get_choix();
+            modale.querySelectorAll(".ecran").forEach(function (ecran) {
+                ecran.hidden = ecran.dataset.style !== choix.value;
+                montrer_menu(ecran, false);
+                if (!ecran.hidden) {ecran.querySelectorAll(".capture").forEach(charger)}
+            });
+            $("#choix_interface_valider").text((choix.value === style_actuel ? "Garder " : "Choisir ") + choix.dataset.label);
+        }
+
+        function enregistrer(style) {
+            return $.ajax({
+                type: "POST",
+                url: "{% url 'ajax_choix_interface' %}",
+                data: {
+                    style: style,
+                    style_actuel: style_actuel,
+                    redemander: $("#choix_interface_redemander").prop("checked"),
+                    csrfmiddlewaretoken: "{{ csrf_token }}",
+                },
+                dataType: "json",
+            });
+        }
+
+        $(modale).on("change", "input[name=choix_interface]", actualiser);
+        $(modale).on("click", ".voir-menu", function () {
+            var ecran = this.closest(".ecran");
+            montrer_menu(ecran, ecran.querySelector(".capture-menu").hidden);
+        });
+
+        $("#choix_interface_valider").on("click", function () {
+            var bouton = this;
+            bouton.disabled = true;
+            enregistrer(get_choix().value).done(function (data) {
+                repondu = true;
+                if (data.recharger) {
+                    location.reload();
+                } else {
+                    bootstrap.Modal.getInstance(modale).hide();
+                    toastr.success(data.message);
+                }
+            }).fail(function () {
+                bouton.disabled = false;
+                toastr.error("Votre choix n'a pas pu être enregistré.");
+            });
+        });
+
+        {# Fermeture sans choisir : la question sera reposée plus tard #}
+        modale.addEventListener("hidden.bs.modal", function () {
+            if (repondu) {return}
+            enregistrer("").done(function (data) {toastr.info(data.message)});
+        });
+
+        modale.addEventListener("shown.bs.modal", function () {
+            get_choix().focus();
+            modale.querySelectorAll(".capture").forEach(charger);
+        });
+
+        actualiser();
+        bootstrap.Modal.getOrCreateInstance(modale).show();
+    });
+</script>

@@ -158,3 +158,12 @@
     </script>
 
 {% endblock scripts %}
+
+
+{% block extra_foot %}
+    {{ block.super }}
+    {# Choix du style d'interface, proposé une seule fois à chaque utilisateur #}
+    {% if choix_interface %}
+        {% include 'core/choix_interface.html' %}
+    {% endif %}
+{% endblock extra_foot %}

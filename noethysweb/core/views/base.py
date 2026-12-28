@@ -17,14 +17,16 @@ from core.utils import utils_parametres, utils_structures, utils_styles_interfac
 from noethysweb.version import GetVersion
 
 
-def Memorise_option(request):
-    """ Mémorise dans la DB et le cache une option d'interface pour l'utilisateur """
-    nom = request.POST.get("nom")
-    valeur = json.loads(request.POST.get("valeur"))
+def Enregistrer_option(request, nom=None, valeur=None):
+    """ Enregistre une option d'interface de l'utilisateur et la rend immédiatement effective """
     utils_parametres.Set(nom=nom, categorie="options_interface", utilisateur=request.user, valeur=valeur)
     cache.delete("options_interface_user%d" % request.user.pk)
     # Le cache peut être propre à chaque processus du serveur : ce jeton signale aux autres processus que leur copie est périmée
     request.session["jeton_options_interface"] = uuid.uuid4().hex
+
+def Memorise_option(request):
+    """ Mémorise dans la DB et le cache une option d'interface pour l'utilisateur """
+    Enregistrer_option(request, nom=request.POST.get("nom"), valeur=json.loads(request.POST.get("valeur")))
     return JsonResponse({"success": True})
 
 def Memorise_parametre(request):
@@ -187,6 +189,7 @@ class CustomView(LoginRequiredMixin, UserPassesTestMixin): #, PermissionRequired
                 "contraste-renforce": False,
                 "couleur-principale": "bleu",
                 "style-interface": utils_styles_interface.STYLE_DEFAUT,
+                "choix-interface": "",
                 "configuration_accueil": json.dumps(settings.CONFIG_ACCUEIL_DEFAUT),
                 "configuration_accueil_personnalisee": "",
                 "menu_favoris": "[]",

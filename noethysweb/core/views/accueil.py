@@ -8,6 +8,7 @@ logger = logging.getLogger(__name__)
 from django.views.generic import TemplateView
 from django.conf import settings
 from core.views.base import CustomView
+from core.views import choix_interface
 from outils.utils import utils_update
 from core.utils import utils_accueil
 
@@ -26,6 +27,9 @@ class Accueil(CustomView, TemplateView):
         context['alerte_update'] = None
         if self.request.user.has_perm("core.update"):
             context['alerte_update'] = utils_update.Get_alerte_accueil(request=self.request)
+
+        # Fenêtre « Choisissez votre interface » (une seule fois par utilisateur)
+        context['choix_interface'] = choix_interface.Get_contexte(request=self.request, options_interface=context["options_interface"])
 
         # Configuration accueil
         context['configuration_accueil'] = utils_accueil.Get_configuration_accueil(utilisateur=self.request.user, options_interface=context["options_interface"])
