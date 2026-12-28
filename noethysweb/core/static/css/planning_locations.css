@@ -158,14 +158,14 @@ button.lo-col:hover {background: var(--pl-survol);}
 .lo-calj.sem {grid-template-columns: 26px repeat(7, minmax(0,1fr));}
 .lo-nsem {font-size: 11px; font-weight: 600; color: var(--pl-muted); align-self: center; text-align: center;}
 .lo-calj .loue::after {content: ""; position: absolute; left: 50%; bottom: 3px; width: 4px; height: 4px; margin-left: -2px; border-radius: 2px; background: var(--pl-primaire);}
-.lo-calj .sel.loue::after, .lo-semc.choisie .loue::after {background: #fff;}
+.lo-calj .sel.loue::after, .lo-semc.choisie .loue::after {background: var(--si-opaque, #fff);}
 .lo-calj.sem .lo-semc:hover .pl-cal-jour {background: rgba(var(--pl-primaire-rgb), .22); border-radius: 0;}
 .lo-calj.sem .pl-cal-jour {border-radius: 0;}
 .lo-calj.sem .lo-semc .pl-cal-jour:nth-child(2) {border-radius: 8px 0 0 8px;}
 .lo-calj.sem .lo-semc .pl-cal-jour:last-child {border-radius: 0 8px 8px 0;}
 .lo-calj.sem .lo-semc.choisie .pl-cal-jour {background: var(--pl-primaire); color: #fff; opacity: 1;}
 .lo-semc.choisie .lo-nsem {color: var(--pl-primaire); font-weight: 700;}
-.lo-semc.choisie .ferie::before {background: #fff;}
+.lo-semc.choisie .ferie::before {background: var(--si-opaque, #fff);}
 .lo-semc.choisie .aujourdhui {box-shadow: inset 0 0 0 2px #fff;}
 .lo-legende {display: flex; gap: 14px; margin: 10px 0 0; font-size: 11px; color: var(--pl-muted);}
 .lo-legende span {display: inline-flex; align-items: center; gap: 5px;}
@@ -202,7 +202,7 @@ button.lo-col:hover {background: var(--pl-survol);}
 .lo-b.annulee {border-left-color: var(--pl-muted); background: var(--pl-fond-groupe); color: var(--pl-muted); opacity: .8;}
 .lo-b.annulee span, .lo-liste tr.annulee b {text-decoration: line-through;}
 .lo-b.indispo {border-left: 0; color: #4b5563; background: repeating-linear-gradient(135deg, #e3e7ec 0 7px, #f2f4f7 7px 14px); box-shadow: inset 0 0 0 1px #c5ccd5;}
-.lo-b.indispo em {background: #fff; color: #4b5563;}
+.lo-b.indispo em {background: var(--si-opaque, #fff); color: var(--si-texte, #4b5563);}
 .dark-mode .lo-b.indispo {color: #e5e7eb; background: repeating-linear-gradient(135deg, #4b545c 0 7px, #3f474e 7px 14px); box-shadow: inset 0 0 0 1px #6b757e;}
 .lo-b.option .fa, .lo-b.indispo .fa, .lo-b.annulee .fa {font-size: 11px;}
 .lo-hachures {fill: #aeb6c0; opacity: .55;}

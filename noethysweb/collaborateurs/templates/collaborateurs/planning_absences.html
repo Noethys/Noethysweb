@@ -8,24 +8,24 @@
         .pa_categories > div {columns: 1}
         .pa_barre {display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px}
         .pa_barre .pa_periode {font-weight: 600; margin: 0 6px}
-        .pa_legende {display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 10px 0 0 0; font-size: 12px; color: #6c757d}
+        .pa_legende {display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 10px 0 0 0; font-size: 12px; color: var(--si-discret, #6c757d)}
         .pa_legende span {display: inline-flex; align-items: center; gap: 5px}
         .pa_legende i {display: inline-block; width: 14px; height: 14px; border-radius: 2px; border: 1px solid rgba(0, 0, 0, .12)}
 
-        .pa_conteneur {overflow-x: auto; border: 1px solid #dee2e6; border-radius: .25rem}
+        .pa_conteneur {overflow-x: auto; border: 1px solid var(--si-trait, #dee2e6); border-radius: .25rem}
         .pa_table {border-collapse: separate; border-spacing: 0; font-size: 12px; width: 100%}
-        .pa_table th, .pa_table td {padding: 0; border-right: 1px solid #edf0f3; border-bottom: 1px solid #edf0f3; text-align: center; height: 26px; min-width: 24px}
-        .pa_table thead th {background: #f8f9fa; font-weight: 600; color: #495057; position: sticky; top: 0; z-index: 2}
+        .pa_table th, .pa_table td {padding: 0; border-right: 1px solid var(--si-trait, #edf0f3); border-bottom: 1px solid var(--si-trait, #edf0f3); text-align: center; height: 26px; min-width: 24px}
+        .pa_table thead th {background: var(--si-opaque-creux, #f8f9fa); font-weight: 600; color: var(--si-texte, #495057); position: sticky; top: 0; z-index: 2}
         .pa_table thead tr.pa_ligne_mois th {font-size: 12.5px; text-align: left; padding-left: 6px}
-        .pa_table thead .pa_initiale {display: block; font-size: 10px; font-weight: 400; color: #8a96a3; line-height: 1}
-        .pa_table .pa_nom {position: sticky; left: 0; z-index: 1; background: #ffffff; text-align: left; padding: 0 8px; min-width: 190px; max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis}
-        .pa_table thead .pa_nom {z-index: 3; background: #f8f9fa}
+        .pa_table thead .pa_initiale {display: block; font-size: 10px; font-weight: 400; color: var(--si-discret, #8a96a3); line-height: 1}
+        .pa_table .pa_nom {position: sticky; left: 0; z-index: 1; background: var(--si-opaque, #ffffff); text-align: left; padding: 0 8px; min-width: 190px; max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis}
+        .pa_table thead .pa_nom {z-index: 3; background: var(--si-opaque-creux, #f8f9fa)}
         .pa_table .pa_total {min-width: 46px; padding: 0 4px; font-weight: 600; white-space: nowrap}
-        .pa_table .pa_total small {display: block; font-weight: 400; color: #8a96a3; line-height: 1}
-        .pa_table .pa_debut_mois {border-left: 2px solid #adb5bd}
+        .pa_table .pa_total small {display: block; font-weight: 400; color: var(--si-discret, #8a96a3); line-height: 1}
+        .pa_table .pa_debut_mois {border-left: 2px solid var(--si-trait-fort, #adb5bd)}
 
         /* Jours */
-        .pa_table td.pa_we, .pa_table th.pa_we {background-color: #f1f3f5}
+        .pa_table td.pa_we, .pa_table th.pa_we {background-color: var(--si-opaque-creux, #f1f3f5)}
         .pa_table td.pa_vacances, .pa_table th.pa_vacances {background-color: #fff8d6}
         .pa_table td.pa_ferie, .pa_table th.pa_ferie {background-color: #e9e3f5}
         .pa_table td.pa_non_travaille {background-image: radial-gradient(#c3cad2 1px, transparent 1px); background-size: 5px 5px}
@@ -45,21 +45,21 @@
         .pa_table tr.pa_compteurs td {font-size: 11px; font-weight: 600; color: #495057; background-color: #fbfbfc}
         .pa_table tr.pa_compteurs td.pa_nom {font-weight: 400; color: #6c757d; background: #fbfbfc}
         .pa_table tr.pa_compteurs td.pa_eleve {color: #a8323e; background-color: #fdecee}
-        .pa_table tr.pa_total_general td {border-top: 2px solid #adb5bd}
+        .pa_table tr.pa_total_general td {border-top: 2px solid var(--si-trait-fort, #adb5bd)}
         .pa_table tbody tr.pa_ligne:hover td {background-color: rgba(60, 141, 188, .06)}
         .pa_table tbody tr.pa_ligne:hover td.pa_nom {background-color: #f2f7fb}
 
         /* Mode sombre */
-        .dark-mode .pa_conteneur {border-color: #4b545c}
-        .dark-mode .pa_table th, .dark-mode .pa_table td {border-color: #3f474e}
-        .dark-mode .pa_table thead th, .dark-mode .pa_table thead .pa_nom {background: #3f474e; color: #e9ecef}
-        .dark-mode .pa_table .pa_nom {background: #343a40}
-        .dark-mode .pa_table td.pa_we, .dark-mode .pa_table th.pa_we {background-color: #3a4047}
+        .dark-mode .pa_conteneur {border-color: var(--si-trait-fort, #4b545c)}
+        .dark-mode .pa_table th, .dark-mode .pa_table td {border-color: var(--si-trait-fort, #3f474e)}
+        .dark-mode .pa_table thead th, .dark-mode .pa_table thead .pa_nom {background: var(--si-opaque-creux, #3f474e); color: var(--si-texte, #e9ecef)}
+        .dark-mode .pa_table .pa_nom {background: var(--si-opaque, #343a40)}
+        .dark-mode .pa_table td.pa_we, .dark-mode .pa_table th.pa_we {background-color: var(--si-opaque-creux, #3a4047)}
         .dark-mode .pa_table td.pa_vacances, .dark-mode .pa_table th.pa_vacances {background-color: #4a4630}
         .dark-mode .pa_table td.pa_ferie, .dark-mode .pa_table th.pa_ferie {background-color: #453f55}
-        .dark-mode .pa_table td.pa_hors_contrat {background-color: #2b3035}
-        .dark-mode .pa_table tr.pa_titre_bloc td, .dark-mode .pa_table tr.pa_titre_bloc td.pa_nom {background: #454d55}
-        .dark-mode .pa_table tr.pa_compteurs td, .dark-mode .pa_table tr.pa_compteurs td.pa_nom {background-color: #2f353b; color: #ced4da}
+        .dark-mode .pa_table td.pa_hors_contrat {background-color: var(--si-opaque-creux, #2b3035)}
+        .dark-mode .pa_table tr.pa_titre_bloc td, .dark-mode .pa_table tr.pa_titre_bloc td.pa_nom {background: var(--si-opaque-creux, #454d55)}
+        .dark-mode .pa_table tr.pa_compteurs td, .dark-mode .pa_table tr.pa_compteurs td.pa_nom {background-color: var(--si-opaque-creux, #2f353b); color: var(--si-texte, #ced4da)}
         .dark-mode .pa_table tr.pa_compteurs td.pa_eleve {background-color: #5a2a30; color: #f1a1aa}
 
         /* Impression */
@@ -170,10 +170,10 @@
                             <div class="pa_legende" aria-label="Légende">
                                 {% for categorie in data.categories %}<span><i style="background: {{ categorie.couleur }};"></i>{{ categorie.nom }} ({{ categorie.abrege }})</span>{% endfor %}
                                 {% if data.afficher_attente %}<span><i style="background: repeating-linear-gradient(45deg, #6c757d 0 3px, transparent 3px 6px);"></i>Demande en attente</span>{% endif %}
-                                <span><i style="background: #f1f3f5;"></i>Week-end</span>
+                                <span><i style="background: var(--si-opaque-creux, #f1f3f5);"></i>Week-end</span>
                                 <span><i style="background: #e9e3f5;"></i>Jour férié</span>
                                 <span><i style="background: #fff8d6;"></i>Vacances scolaires</span>
-                                <span><i style="background-color: #ffffff; background-image: radial-gradient(#c3cad2 1px, transparent 1px); background-size: 5px 5px;"></i>Jour non travaillé (contrat)</span>
+                                <span><i style="background-color: var(--si-opaque, #ffffff); background-image: radial-gradient(#c3cad2 1px, transparent 1px); background-size: 5px 5px;"></i>Jour non travaillé (contrat)</span>
                                 <span><i style="background: #dfe3e8;"></i>Hors contrat</span>
                                 <span><i style="background: #fdecee;"></i>Plus d'un tiers du groupe absent</span>
                             </div>

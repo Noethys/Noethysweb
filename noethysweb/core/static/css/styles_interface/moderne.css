@@ -1,0 +1,82 @@
+/*  Style d'interface « Moderne » : cadres arrondis, ombres douces, menu en dégradé et icônes pastel.
+    Ce fichier sert de modèle pour créer un style (mode d'emploi : core/utils/utils_styles_interface.py).
+    Les variables disponibles sont décrites au début de _socle.css. */
+
+@font-face { font-family: "Inter Noethysweb"; font-weight: 100 900; font-display: swap; src: url("../../polices/inter/inter-latin-wght-normal.woff2") format("woff2"); }
+
+/* ------------------------------------------------ Variables ------------------------------------------------ */
+body.style-moderne {
+    --si-police: "Inter Noethysweb", "Segoe UI", sans-serif;
+    --si-arrondi: 16px;
+    --si-arrondi-petit: 10px;
+    --si-ombre: 0 1px 2px rgba(20, 35, 55, .04), 0 8px 24px rgba(20, 35, 55, .06);
+    --si-bordure-cadre: 0 solid transparent;
+
+    --si-page: color-mix(in srgb, var(--couleur-principale) 5%, #f6f8fb);
+    --si-creux: #f4f7fa;
+    --si-trait: #edf0f4;
+    --si-trait-fort: #dbe1e8;
+
+    --si-menu: linear-gradient(180deg, color-mix(in srgb, var(--couleur-principale) 38%, #0e1826), color-mix(in srgb, var(--couleur-principale) 20%, #0c1420));
+}
+
+/* Thème sombre */
+body.style-moderne.dark-mode {
+    --si-ombre: none;
+    --si-accent: color-mix(in srgb, var(--couleur-principale) 60%, #fff);
+    --si-page: #131a23;
+    --si-cadre: #1c2530;
+    --si-opaque: #1c2530;
+    --si-creux: #263140;
+    --si-trait: #2a3542;
+    --si-trait-fort: #3a4757;
+    --si-texte: #cdd6e0;
+    --si-titre: #f3f6f9;
+    --si-discret: #98a6b5;
+    --si-menu: #0f151d;
+    --si-rouge: #f08a9b;
+    --si-vert: #6fce9b;
+    --si-jaune: #e8b64c;
+    --si-cyan: #5cc4d3;
+    --si-bleu: #8fbde0;
+    --si-rose: #e39bb6;
+}
+
+/* Option « Menu clair » */
+body.style-moderne .app-sidebar[data-bs-theme="light"] {
+    --si-menu: #ffffff;
+    --si-menu-texte: #37424f;
+    --si-menu-discret: #667382;
+    --si-menu-survol: #f1f4f8;
+    --si-menu-actif: color-mix(in srgb, var(--couleur-principale) 12%, #fff);
+    --si-menu-actif-texte: var(--couleur-principale-fonce);
+    --si-menu-champ: #f4f7fa;
+    --si-menu-champ-bordure: #dbe1e8;
+}
+body.style-moderne .app-sidebar[data-bs-theme="light"] .brand-link > * { filter: brightness(0); }
+
+/* ------------------------------------------------ Règles particulières ------------------------------------------------ */
+/* Espacements */
+body.style-moderne .app-main .app-content-header { padding: 12px 1rem 14px; }
+body.style-moderne .app-content { padding: 0 1rem; }
+body.style-moderne .app-content > .container-fluid > .row { --bs-gutter-x: 20px; }
+body.style-moderne .card, body.style-moderne .info-box { margin-bottom: 20px; }
+body.style-moderne .card > .card-header { padding: 14px 20px; border-bottom-color: transparent; }
+body.style-moderne .card > .card-body:not(.p-0) { padding: 6px 20px 20px; }
+body.style-moderne .card > .card-body:not(.p-0):first-child { padding-top: 20px; }
+
+/* Menu latéral */
+body.style-moderne:not(.sidebar-collapse) .app-sidebar .sidebar-wrapper { padding: 0 12px; }
+body.style-moderne .app-sidebar .sidebar-menu .nav-link { margin-bottom: 2px; }
+
+/* Encarts de la page d'accueil */
+body.style-moderne .info-box { padding: 14px; }
+body.style-moderne .info-box-icon { align-self: center; width: 60px; height: 60px; border-radius: 14px; font-size: 1.6rem; }
+body.style-moderne .info-box-content { padding-left: 14px; }
+
+/* Bandeau coloré des fiches */
+body.style-moderne .card-chips .widget-user-header { padding: 18px; background: linear-gradient(135deg, var(--chips-bandeau), var(--chips-actif)) !important; }
+body.style-moderne .card-chips .widget-user-username { font-weight: 600; }
+body.style-moderne .card-chips .card-footer { margin-top: 0; padding: 14px !important; }
+body.style-moderne .card-chips .liste-chips a { padding: 8px 11px; }
+body.style-moderne .titre-page-icone { border-radius: 10px; }

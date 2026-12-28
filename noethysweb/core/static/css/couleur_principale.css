@@ -12,7 +12,7 @@ body {
     --couleur-principale-sombre: color-mix(in srgb, var(--couleur-principale) 60%, #fff);
 }
 /* Tous les liens (hors menus, boutons, onglets, badges et pagination) prennent la couleur principale */
-body a:not(.dropdown-item):not(.btn-app):not(.nav-link):not(.brand-link):not(.page-link):not(.badge):not(.btn) { color: var(--couleur-principale); }
+body a:not(.dropdown-item):not(.btn-app):not(.nav-link):not(.brand-link):not(.page-link):not(.badge):not(.btn) { color: var(--si-accent, var(--couleur-principale)); }
 body a:not(.dropdown-item):not(.btn-app):not(.nav-link):not(.brand-link):not(.page-link):not(.badge):not(.btn):hover { color: var(--couleur-principale-fonce); }
 body.dark-mode a:not(.dropdown-item):not(.btn-app):not(.nav-link):not(.brand-link):not(.page-link):not(.badge):not(.btn) { color: var(--couleur-principale-sombre); }
 body .skip-links .skip-link { color: #fff !important; }
@@ -97,7 +97,7 @@ body .skip-links .skip-link { color: #fff !important; }
 .bg-primary { background-color: var(--couleur-principale) !important; color: #fff !important; }
 .text-lightblue,
 .text-blue,
-.text-primary { color: var(--couleur-principale) !important; }
+.text-primary { color: var(--si-accent, var(--couleur-principale)) !important; }
 .border-lightblue,
 .border-primary { border-color: var(--couleur-principale) !important; }
 .text-bg-primary { background-color: var(--couleur-principale) !important; color: #fff !important; }

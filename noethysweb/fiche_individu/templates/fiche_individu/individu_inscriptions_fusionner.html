@@ -7,10 +7,10 @@
     <style>
         .fif_label {display: block; margin-bottom: 6px; font-weight: 600}
         .fif_pastilles {display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px}
-        .fif_pastille {display: inline-block; padding: 2px 9px; border-radius: 4px; background: #f1f3f5; color: #495057; font-size: 13px}
+        .fif_pastille {display: inline-block; padding: 2px 9px; border-radius: 4px; background: var(--si-opaque-creux, #f1f3f5); color: var(--si-texte, #495057); font-size: 13px}
         .fif_pastille.principale {background: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 12%, #fff); color: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 62%, #000); font-weight: 600}
-        .fif_liste {max-width: 720px; margin: 0 0 20px; padding: 0; list-style: none; border: 1px solid #dee2e6; border-radius: 6px}
-        .fif_liste li {padding: 8px 12px; border-top: 1px solid #dee2e6}
+        .fif_liste {max-width: 720px; margin: 0 0 20px; padding: 0; list-style: none; border: 1px solid var(--si-trait, #dee2e6); border-radius: 6px}
+        .fif_liste li {padding: 8px 12px; border-top: 1px solid var(--si-trait, #dee2e6)}
         .fif_liste li:first-child {border-top: none}
         .fif_liste label {display: flex; align-items: center; gap: 10px; margin: 0; font-weight: normal}
         .fif_liste li.courante {background: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 4%, #fff)}
@@ -24,9 +24,9 @@
         .fif_option {max-width: 720px; margin: 0; border: 2px solid var(--couleur-principale, #3c8dbc); background: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 4%, #fff); border-radius: 4px; padding: 10px 14px}
         .fif_option legend {font-size: 15px; font-weight: 600; width: auto; padding: 0 4px; margin: 0}
         .fif_avertissement {background: #fff3cd; border-radius: 4px; padding: 6px 8px; color: #6b4e00; font-size: 14px}
-        .dark-mode .fif_pastille {background: #3a4047; color: #ced4da}
-        .dark-mode .fif_pastille.principale, .dark-mode .fif_schema, .dark-mode .fif_cadre, .dark-mode .fif_option, .dark-mode .fif_liste li.courante {background: #2f3a43; color: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 55%, #fff)}
-        .dark-mode .fif_liste, .dark-mode .fif_liste li {border-color: #6c757d}
+        .dark-mode .fif_pastille {background: var(--si-opaque-creux, #3a4047); color: var(--si-texte, #ced4da)}
+        .dark-mode .fif_pastille.principale, .dark-mode .fif_schema, .dark-mode .fif_cadre, .dark-mode .fif_option, .dark-mode .fif_liste li.courante {background: var(--si-opaque-creux, #2f3a43); color: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 55%, #fff)}
+        .dark-mode .fif_liste, .dark-mode .fif_liste li {border-color: var(--si-trait-fort, #6c757d)}
         .dark-mode .fif_alerte, .dark-mode .fif_avertissement {background: #4d3d12; color: #ffe08a; border-color: #6b5518}
     </style>
 {% endblock styles %}
@@ -74,7 +74,7 @@
                     <div class="fif_alerte" id="fif_fermees" style="display: none;">
                         <b class="d-block mb-1" id="fif_fermees_titre"></b>
                         <span id="fif_fermees_texte"></span>
-                        <label class="d-flex mt-2 mb-0" style="gap: 8px; align-items: baseline; font-weight: normal; color: #212529;"><input type="checkbox" id="fif_supprimer_fermees"> <span id="fif_fermees_case"></span></label>
+                        <label class="d-flex mt-2 mb-0" style="gap: 8px; align-items: baseline; font-weight: normal; color: var(--si-texte, #212529);"><input type="checkbox" id="fif_supprimer_fermees"> <span id="fif_fermees_case"></span></label>
                     </div>
                     <fieldset class="fif_option" id="fif_bloc_prestations">
                         <legend>Prestations</legend>

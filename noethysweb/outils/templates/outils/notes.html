@@ -8,7 +8,7 @@
     <tbody>
         {% for note in notes %}
             <tr class="text-center" style="padding: 10px !important;">
-                <td style="width: 90px;color: #9c9c9c;padding: 6px !important;">{{ note.date_saisie|date:"d/m/Y" }}</td>
+                <td style="width: 90px;color: var(--si-discret, #9c9c9c);padding: 6px !important;">{{ note.date_saisie|date:"d/m/Y" }}</td>
                 <td style="text-align: left;padding: 6px !important;">
                     {% if note.priorite == "HAUTE" %}
                         <i class="fa fa-exclamation-triangle text-danger"></i>

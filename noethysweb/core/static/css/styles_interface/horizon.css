@@ -1,0 +1,132 @@
+/*  Style d'interface « Horizon » : pas de menu latéral, un bouton « Menu » dans la barre supérieure ouvre toutes les
+    commandes (gabarit core/menu_haut.html). Bandeau de couleur derrière le titre et onglets des fiches à l'horizontale.
+    Les variables disponibles sont décrites au début de _socle.css. */
+
+@font-face { font-family: "DM Sans Noethysweb"; font-weight: 100 1000; font-display: swap; src: url("../../polices/dm-sans/dm-sans-latin-wght-normal.woff2") format("woff2"); }
+
+/* ------------------------------------------------ Variables ------------------------------------------------ */
+body.style-horizon {
+    --si-police: "DM Sans Noethysweb", "Segoe UI", sans-serif;
+    --si-ombre: 0 0 0 1px rgba(20, 25, 30, .06), 0 1px 2px rgba(20, 25, 30, .05);
+    --si-bordure-cadre: 0 solid transparent;
+
+    --si-page: #f3f3f1;
+    --si-creux: #f5f5f3;
+    --si-trait: #e7e7e3;
+    --si-trait-fort: #d3d4cf;
+    --si-texte: #393d42;
+    --si-titre: #17191c;
+    --si-discret: #656a72;
+
+    --si-barre-texte: rgba(255, 255, 255, .92);
+    --si-barre-hauteur: 68px;
+
+    /* Propres à ce style */
+    --hz-bandeau: color-mix(in srgb, var(--couleur-principale) 62%, #071521);
+    --hz-chevauchement: 0px;                /* hauteur du bandeau sur laquelle déborde le premier cadre de la page */
+    --hz-espace: 18px;                      /* espace entre le bandeau et le contenu quand rien ne déborde */
+    --hz-marge: 24px;
+    --menu-haut-marge: var(--hz-marge);
+    --recherche-fond-mobile: var(--hz-bandeau);
+}
+
+/* Thème sombre */
+body.style-horizon.dark-mode {
+    --si-ombre: 0 0 0 1px #2b2f34;
+    --si-accent: color-mix(in srgb, var(--couleur-principale) 60%, #fff);
+    --si-page: #15171a;
+    --si-cadre: #1f2226;
+    --si-opaque: #1f2226;
+    --si-creux: #292d32;
+    --si-trait: #2e3237;
+    --si-trait-fort: #434950;
+    --si-texte: #ced2d7;
+    --si-titre: #f5f6f7;
+    --si-discret: #9ba2aa;
+    --si-rouge: #f08a9b;
+    --si-vert: #6fce9b;
+    --si-jaune: #e8b64c;
+    --si-cyan: #5cc4d3;
+    --si-bleu: #8fbde0;
+    --si-rose: #e39bb6;
+    --hz-bandeau: color-mix(in srgb, var(--couleur-principale) 34%, #0a1016);
+}
+
+/* ------------------------------------------------ Mise en page ------------------------------------------------ */
+body.style-horizon .app-wrapper { display: flex; flex-direction: column; }
+body.style-horizon .app-main { flex: 1; }
+body.style-horizon .app-header, body.style-horizon .app-main, body.style-horizon .app-footer { margin-left: 0; }
+body.style-horizon :is(.app-header, .app-content-header, .app-content) { padding-left: 0; padding-right: 0; }
+body.style-horizon :is(.app-header, .app-content-header, .app-content) > .container-fluid { padding-left: var(--hz-marge); padding-right: var(--hz-marge); }
+
+/* Bandeau de couleur : barre supérieure et titre. Le premier cadre de la page le chevauche, sauf si la page commence
+   par un texte, qui serait illisible sur le bandeau.
+   Le cadre « Rubriques associées » (card-solid), placé en bas des pages, n'est pas pris en compte. */
+body.style-horizon .app-header, body.style-horizon .app-main .app-content-header { background: var(--hz-bandeau) !important; }
+body.style-horizon .app-main .app-content-header { padding-top: 8px; padding-bottom: calc(18px + var(--hz-chevauchement)); }
+body.style-horizon .app-content { margin-top: calc(-1 * var(--hz-chevauchement)); padding-top: var(--hz-espace); }
+body.style-horizon:has(.app-content > .container-fluid :is(.card:not(.card-solid), .info-box, .pl-card, .alert)):not(:has(.app-content > .container-fluid > p)) { --hz-chevauchement: 38px; --hz-espace: 0px; }
+body.style-horizon .app-main .app-content-header h1 { color: #ffffff; font-size: 1.9rem; font-weight: 600; }
+body.style-horizon .app-main .app-content-header :is(.breadcrumb, .breadcrumb a, .breadcrumb-item) { color: rgba(255, 255, 255, .85) !important; }
+body.style-horizon .app-main .app-content-header .breadcrumb-item::before { color: rgba(255, 255, 255, .5); }
+
+/* Barre supérieure (au-dessus du voile du menu, en dessous des fenêtres) */
+body.style-horizon .app-header { position: relative; z-index: 1035; }
+
+/* ------------------------------------------------ Composants ------------------------------------------------ */
+body.style-horizon .card, body.style-horizon .info-box { margin-bottom: 18px; }
+body.style-horizon .card > .card-header { padding: 14px 18px; border-bottom-color: transparent; }
+body.style-horizon .card > .card-body:not(.p-0) { padding: 4px 18px 18px; }
+body.style-horizon .card > .card-body:not(.p-0):first-child { padding-top: 18px; }
+body.style-horizon .titre-page-icone { display: none; }
+
+/* Page d'accueil : les encarts tiennent sur une seule ligne */
+@media (min-width: 992px) {
+    body.style-horizon .col-md-6:has(> .info-box) { display: flex; flex-wrap: wrap; gap: 0 15px; }
+    body.style-horizon .col-md-6 > .info-box { flex: 1 1 0; flex-direction: column; align-items: flex-start; gap: 8px; padding: 16px 18px; }
+    body.style-horizon .col-md-6 > .info-box .info-box-icon { flex: none; width: 36px; height: 36px; border-radius: 50%; font-size: 1.05rem; }
+    body.style-horizon .col-md-6 > .info-box .info-box-content { flex: none; display: block; width: 100%; padding: 0; }
+}
+
+/* Fiches (famille, individu, collaborateur, activité) : nom dans le bandeau et onglets sur toute la largeur, puis cadre d'informations
+   à gauche et contenu à droite. La colonne col-md-3 est « dissoute » pour que ses éléments se placent dans la grille. */
+@media (min-width: 768px) {
+    body.style-horizon .row:has(> .col-md-3 > .card-chips) { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(0, 3.4fr); grid-template-rows: auto 1fr; gap: 0 18px; margin-left: 0; margin-right: 0; }
+    body.style-horizon .col-md-3:has(> .card-chips) { display: contents; }
+    body.style-horizon .col-md-3 > .card-chips { grid-area: 1 / 1 / 2 / -1; min-width: 0; }
+    body.style-horizon .col-md-3 > .card-informations { grid-area: 2 / 1; align-self: start; }
+    /* Date de création et identifiant l'un sous l'autre : la date s'affiche en entier */
+    body.style-horizon .col-md-3 > .card-informations .details-fiche-ligne { display: flex; flex-direction: column; }
+    body.style-horizon .col-md-3 > .card-informations .details-fiche-ligne > .detail-item { flex: none; width: 100%; }
+    body.style-horizon .col-md-3:has(> .card-chips) + .col-md-9 { grid-area: 2 / 2; width: auto; max-width: none; padding: 0; }
+    body.style-horizon .col-md-3:not(:has(> .card-informations)):has(> .card-chips) + .col-md-9 { grid-column: 1 / -1; }
+    /* Bouton de retour : dans le bandeau, à droite du nom */
+    body.style-horizon .col-md-3:has(> .card-chips) > .btn { grid-area: 1 / 1 / 2 / -1; justify-self: end; align-self: start; z-index: 1; width: auto !important; margin: 2px 0 0 !important; padding: 7px 18px; border: 1px solid rgba(255, 255, 255, .45); border-radius: 999px; background: rgba(255, 255, 255, .14) !important; color: #ffffff !important; }
+    body.style-horizon .col-md-3:has(> .card-chips) > .btn:hover { background: rgba(255, 255, 255, .26) !important; }
+    body.style-horizon .col-md-3:has(> .card-chips) > .btn ~ .card-chips .widget-user-header { padding-right: 270px; }
+    body.style-horizon:has(.col-md-3 > .card-chips) { --hz-chevauchement: 0px !important; }
+    body.style-horizon:has(.col-md-3 > .card-chips) .app-main .app-content-header { padding-top: 0; padding-bottom: 0; }
+    body.style-horizon:has(.col-md-3 > .card-chips) .app-content { padding-top: 0 !important; }
+    body.style-horizon:has(.col-md-3 > .card-chips) .app-main .app-content-header h1 { font-size: 15px; font-weight: 500; letter-spacing: 0; opacity: .85; }
+    body.style-horizon .col-md-3 > .card-chips { overflow: visible; background: transparent; box-shadow: none; }
+    /* Le bandeau se prolonge derrière le nom, sur toute la largeur de l'écran */
+    body.style-horizon .col-md-3 > .card-chips .widget-user-header { padding: 0 0 46px; background: var(--hz-bandeau) !important; box-shadow: 0 0 0 100vmax var(--hz-bandeau); clip-path: inset(0 -100vmax); }
+    body.style-horizon .col-md-3 > .card-chips .widget-user-username { margin: 0; font-size: 1.9rem; font-weight: 600; letter-spacing: -.02em; line-height: 1.15; }
+    body.style-horizon .col-md-3 > .card-chips .card-footer { position: relative; margin-top: -32px; padding: 8px !important; border-radius: var(--si-arrondi); background-color: var(--si-cadre) !important; box-shadow: var(--si-ombre); }
+    body.style-horizon .col-md-3 > .card-chips .liste-chips { justify-content: space-between; gap: 2px; }
+    body.style-horizon .col-md-3 > .card-chips .liste-chips .titre-categorie { display: none; }
+    body.style-horizon .col-md-3 > .card-chips .liste-chips a { flex: 1 0 auto; flex-direction: column; gap: 8px; padding: 11px 6px 9px; background-color: transparent; }
+    body.style-horizon .col-md-3 > .card-chips .liste-chips a i { width: auto; font-size: 18px; }
+    body.style-horizon .col-md-3 > .card-chips .liste-chips a:hover { background-color: var(--si-creux); filter: none; }
+    body.style-horizon .col-md-3 > .card-chips .liste-chips a.item_actif { background-color: color-mix(in srgb, var(--si-accent) 13%, transparent); color: var(--si-titre) !important; }
+    body.style-horizon .col-md-3 > .card-chips .liste-chips a.item_actif i { color: var(--si-accent); }
+}
+
+/* ------------------------------------------------ Petits écrans ------------------------------------------------ */
+@media (max-width: 767.98px) {
+    body.style-horizon { --hz-marge: 10px; }
+}
+@media (max-width: 575.98px) {
+    /* Toutes les icônes doivent tenir sur la largeur d'un téléphone */
+    body.style-horizon .app-header .navbar-nav > .nav-item > .nav-link { padding-left: 9px; padding-right: 9px; margin-left: 0; margin-right: 0; }
+}

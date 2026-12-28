@@ -101,7 +101,7 @@
                 <table id="tableau_{{ element.id }}" class="table table-bordered" style="width:100%; margin-bottom: 30px;">
                     {% if element.afficher_entetes_colonnes %}
                         <thead>
-                            <tr style="background-color: #f9f9f9;">
+                            <tr style="background-color: var(--si-opaque-creux, #f9f9f9);">
                                 {% for colonne in element.colonnes %}
                                     <th style="text-align: center;">{{ colonne }}</th>
                                 {% endfor %}

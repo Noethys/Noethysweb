@@ -1,0 +1,95 @@
+/*  Menu ouvert par le bouton « Menu » de la barre supérieure (gabarit core/menu_haut.html, script js/menu_haut.js).
+    Chargé pour les styles dont la clé menu vaut "haut", "coulisses" ou "aube" (core/utils/utils_styles_interface.py).
+    Contient aussi le champ de recherche, centré dans la barre supérieure et toujours visible sur grand écran.
+    Un style peut redéfinir les variables ci-dessous. */
+
+body.style-perso {
+    --menu-haut-marge: 24px;                            /* distance entre le menu et les bords de l'écran */
+    --menu-haut-duree: .55s;                            /* ouverture du menu (la fermeture est plus courte) */
+    --recherche-fond: rgba(255, 255, 255, .15);         /* champ de recherche : prévu ici pour une barre foncée */
+    --recherche-texte: var(--si-barre-texte);
+    --recherche-indication: rgba(255, 255, 255, .8);
+    --recherche-contour: transparent;
+    --recherche-contour-actif: #ffffff;
+    --recherche-fond-mobile: var(--si-accent);          /* petits écrans : bandeau ouvert par la loupe */
+}
+
+/* ------------------------------------------------ Champ de recherche ------------------------------------------------ */
+body.style-perso .app-header .container-fluid { flex-wrap: nowrap; }
+body.style-perso .app-header .navbar-nav:first-child { flex: 1; min-width: 0; }
+body.style-perso .app-header .navbar-search-block { background-color: var(--recherche-fond-mobile); }
+@media (min-width: 992px) {
+    /* Le champ est toujours visible : les boutons pour l'ouvrir et le fermer sont inutiles */
+    body.style-perso #bouton_recherche_ouvrir, body.style-perso #bouton_recherche_fermer { display: none; }
+    body.style-perso .app-header .nav-item:has(.navbar-search-block) { flex: 1; max-width: 480px; margin: 0 auto; }
+    body.style-perso .app-header .navbar-search-block { position: static; display: block; padding: 0 12px; background: transparent; }
+    body.style-perso .navbar-search-block :is(form, .input-group) { width: 100%; }
+    body.style-perso .navbar-search-block .input-group { overflow: hidden; height: 40px; border-radius: 999px; background: var(--recherche-fond); box-shadow: inset 0 0 0 1px var(--recherche-contour); }
+    body.style-perso .navbar-search-block .input-group :is(.form-control, .btn-navbar) { height: 40px; padding: 0 16px; border: 0 !important; box-shadow: none !important; background: transparent !important; color: var(--recherche-texte) !important; }
+    body.style-perso .navbar-search-block .input-group .form-control::placeholder { color: var(--recherche-indication) !important; }
+    body.style-perso .navbar-search-block .input-group:focus-within { outline: 2px solid var(--recherche-contour-actif); }
+}
+
+/* ------------------------------------------------ Menu ------------------------------------------------ */
+
+.menu-haut-marque { display: flex; align-items: center; gap: 9px; padding-right: 16px; color: #ffffff !important; font-size: 17px; font-weight: 600; white-space: nowrap; }
+.menu-haut-marque img { height: 28px; }
+.menu-haut-bouton { display: flex; align-items: center; gap: 10px; height: 42px; padding: 0 20px 0 17px; border: 0; border-radius: 999px; background: #ffffff; color: #17191c; font-size: 15px; font-weight: 650; }
+.menu-haut-bouton:hover { background: #eceeea; }
+.menu-haut-bouton:focus-visible { outline: 3px solid #ffffff; outline-offset: 2px; }
+.menu-haut-bouton i { width: 14px; color: var(--couleur-principale); }
+.menu-haut-organisateur { overflow: hidden; max-width: 220px; margin-left: 14px; color: rgba(255, 255, 255, .85); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+
+.menu-haut-voile { position: fixed; inset: 0; z-index: 1033; background: rgba(8, 14, 20, .45); }
+.menu-haut { position: absolute; top: calc(var(--si-barre-hauteur) + 2px); left: var(--menu-haut-marge); right: var(--menu-haut-marge); z-index: 1034; display: grid; grid-template-columns: 236px minmax(0, 1fr); max-width: 1360px; height: min(760px, calc(100vh - var(--si-barre-hauteur) - 14px)); overflow: hidden; border-radius: 16px; background: var(--si-opaque); color: var(--si-texte); box-shadow: 0 24px 70px rgba(5, 12, 20, .38); }
+.menu-haut[hidden], .menu-haut-voile[hidden], .menu-haut [hidden] { display: none !important; }
+.menu-haut-modules { overflow-y: auto; margin: 0; padding: 14px 12px; background: var(--si-creux); list-style: none; }
+.menu-haut-modules :is(a, button) { display: flex; align-items: center; gap: 13px; width: 100%; padding: 10px 14px; border: 0; border-radius: 9px; background: transparent; color: var(--si-texte) !important; font-size: 15px; text-align: left; }
+.menu-haut-modules :is(a, button):hover { background: var(--si-trait); }
+.menu-haut-modules i { width: 18px; color: var(--si-discret); font-size: 16px; text-align: center; }
+.menu-haut-modules [aria-selected="true"] { background: var(--couleur-principale) !important; color: #ffffff !important; font-weight: 600; }
+.menu-haut-modules [aria-selected="true"] i { color: #ffffff; }
+.menu-haut :is(a, button, input):focus-visible { outline: 2px solid var(--si-accent); outline-offset: 1px; }
+
+.menu-haut-contenu { overflow-y: auto; padding: 22px 28px; }
+.menu-haut-entete { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+.menu-haut-titre { flex: 1; margin: 0; color: var(--si-titre); font-size: 23px; font-weight: 600; letter-spacing: -.02em; }
+.menu-haut-filtre { display: flex; align-items: center; gap: 10px; width: 300px; height: 40px; padding: 0 16px; border: 1px solid var(--si-trait-fort); border-radius: 999px; color: var(--si-discret); }
+.menu-haut-filtre:focus-within { border-color: var(--si-accent); box-shadow: 0 0 0 3px rgba(var(--couleur-principale-rgb), .2); }
+.menu-haut-filtre input { flex: 1; min-width: 0; border: 0; outline: 0 !important; background: transparent; color: var(--si-titre); }
+.menu-haut-rubriques { columns: 3 230px; column-gap: 30px; }
+.menu-haut-rubrique { margin-bottom: 18px; break-inside: avoid; }
+.menu-haut-rubrique h3 { margin: 0 0 5px; color: var(--si-titre); font-size: 14px; font-weight: 650; }
+.menu-haut-rubrique a { display: block; margin-left: -8px; padding: 4px 8px; border-radius: 6px; color: var(--si-texte) !important; font-size: 13.5px; line-height: 1.35; }
+.menu-haut-rubrique a:hover { background: var(--si-creux); }
+.menu-haut-rubrique a[aria-current="page"] { color: var(--si-accent) !important; font-weight: 600; }
+.menu-haut-vide { padding: 30px 0; color: var(--si-discret); text-align: center; }
+
+/* Ouverture en tiroir : le menu descend de derrière la barre supérieure (qui doit donc rester au-dessus de lui), puis y remonte.
+   Fermé, il reste dans la page mais invisible, le temps de remonter. Les menus « Coulisses » et « Aube » ont leur propre animation. */
+body:has(.menu-tiroir) .app-header { position: relative; z-index: 1035; }
+.menu-haut.menu-tiroir { transition: transform var(--menu-haut-duree) cubic-bezier(.3, 1.12, .4, 1); }
+.menu-haut.menu-tiroir[hidden] { display: grid !important; visibility: hidden; transform: translateY(calc(-100% - 30px)); transition: transform calc(var(--menu-haut-duree) * .58) ease-in, visibility 0s calc(var(--menu-haut-duree) * .58); }
+.menu-haut-voile.voile-tiroir { transition: opacity var(--menu-haut-duree); }
+.menu-haut-voile.voile-tiroir[hidden] { display: block !important; visibility: hidden; opacity: 0; transition: opacity calc(var(--menu-haut-duree) * .58), visibility 0s calc(var(--menu-haut-duree) * .58); }
+body:not(:has(.menu-coulisses)) .menu-haut-bouton[aria-expanded="true"] i { animation: menu-haut-croix .4s cubic-bezier(.3, 1.35, .5, 1); }
+@keyframes menu-haut-croix { from { transform: rotate(-120deg) scale(.4); } }
+@media (prefers-reduced-motion: reduce) {
+    body.style-perso { --menu-haut-duree: 0s; }
+    .menu-haut-bouton i { animation: none !important; }
+}
+
+@media (max-width: 1199.98px) {
+    .menu-haut-organisateur, .menu-haut-marque span { display: none; }
+}
+@media (max-width: 767.98px) {
+    .menu-haut { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
+    .menu-haut-modules { display: flex; gap: 4px; overflow-x: auto; padding: 8px; }
+    .menu-haut-modules :is(a, button) { gap: 7px; padding: 8px 11px; font-size: 14px; white-space: nowrap; }
+    .menu-haut-contenu { padding: 14px 16px; }
+    .menu-haut-entete { flex-wrap: wrap; }
+    .menu-haut-filtre { width: 100%; }
+}
+@media (max-width: 575.98px) {
+    .menu-haut-marque { display: none; }
+}

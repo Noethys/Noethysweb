@@ -3,15 +3,15 @@
     .formule-chip { font-family: SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; margin: 0 4px 6px 0; }
     #formule_texte_{{ id }} { font-family: SFMono-Regular, Menlo, Consolas, monospace; font-size: 14px; line-height: 1.6; }
     #formule_resultat_{{ id }} { font-size: 1.6rem; font-weight: 500; }
-    .formule-exemple { border: 1px solid #dee2e6; border-radius: .25rem; padding: .6rem .75rem; margin-bottom: .5rem; }
-    .formule-exemple code { display: block; white-space: pre-wrap; word-break: break-word; background: #f4f6f9; color: #212529; border-radius: .2rem; padding: .35rem .5rem; margin: .4rem 0; }
+    .formule-exemple { border: 1px solid var(--si-trait, #dee2e6); border-radius: .25rem; padding: .6rem .75rem; margin-bottom: .5rem; }
+    .formule-exemple code { display: block; white-space: pre-wrap; word-break: break-word; background: var(--si-opaque-creux, #f4f6f9); color: var(--si-texte, #212529); border-radius: .2rem; padding: .35rem .5rem; margin: .4rem 0; }
     .formule-theme.active { color: #fff; }
     #formule_modal_exemples_{{ id }} .modal-body { max-height: 60vh; overflow-y: auto; }
-    .dark-mode .formule-exemple { border-color: #4b545c; }
-    .dark-mode .formule-exemple code { background: #343a40; color: #f8f9fa; }
-    .formule-recap { white-space: pre-wrap; word-break: break-word; background: #f4f6f9; color: #212529; border-radius: .25rem; padding: .5rem .75rem; font-size: 13px; max-height: 10rem; overflow-y: auto; }
-    .formule-resultat-zone { background: #f4f6f9; border-radius: .25rem; padding: .75rem 1rem; }
-    .dark-mode .formule-recap, .dark-mode .formule-resultat-zone { background: #343a40; color: #f8f9fa; }
+    .dark-mode .formule-exemple { border-color: var(--si-trait-fort, #4b545c); }
+    .dark-mode .formule-exemple code { background: var(--si-opaque, #343a40); color: var(--si-texte, #f8f9fa); }
+    .formule-recap { white-space: pre-wrap; word-break: break-word; background: var(--si-opaque-creux, #f4f6f9); color: var(--si-texte, #212529); border-radius: .25rem; padding: .5rem .75rem; font-size: 13px; max-height: 10rem; overflow-y: auto; }
+    .formule-resultat-zone { background: var(--si-opaque-creux, #f4f6f9); border-radius: .25rem; padding: .75rem 1rem; }
+    .dark-mode .formule-recap, .dark-mode .formule-resultat-zone { background: var(--si-opaque, #343a40); color: var(--si-texte, #f8f9fa); }
 </style>
 
 <div class="form-group mb-2">

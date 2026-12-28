@@ -9,9 +9,9 @@
 
         /* Étapes */
         .imc_etapes {display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none}
-        .imc_etapes button {display: flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1px solid #dee2e6; border-radius: 999px; background: #ffffff; color: #495057; font-size: 13.5px}
+        .imc_etapes button {display: flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1px solid var(--si-trait, #dee2e6); border-radius: 999px; background: var(--si-opaque, #ffffff); color: var(--si-texte, #495057); font-size: 13.5px}
         .imc_etapes button:disabled {cursor: default; opacity: .75}
-        .imc_etapes .numero {display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: #e9ecef; font-size: 12px; font-weight: 700}
+        .imc_etapes .numero {display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: var(--si-opaque-creux, #e9ecef); font-size: 12px; font-weight: 700}
         .imc_etapes button.active {border-color: var(--imc); background: var(--imc-clair); color: var(--imc-fonce); font-weight: 600}
         .imc_etapes button.active .numero {background: var(--imc); color: #ffffff}
         .imc_etapes button.valide .numero {background: #28a745; color: #ffffff}
@@ -19,20 +19,20 @@
         .imc_etape.active {display: block}
         .imc_etape h4 {margin-bottom: 4px; font-size: 17px; font-weight: 600}
         .imc_etape h5 {font-size: 15px; font-weight: 600}
-        .imc_intro {margin-bottom: 16px; color: #6c757d}
-        .imc_section {margin-top: 22px; padding-top: 16px; border-top: 1px solid #f1f3f5}
+        .imc_intro {margin-bottom: 16px; color: var(--si-discret, #6c757d)}
+        .imc_section {margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--si-trait, #f1f3f5)}
         .imc_label {display: block; margin-bottom: 6px; font-weight: 600}
         .imc_champ {max-width: 560px; margin-bottom: 18px}
         .imc_case {display: flex; align-items: baseline; gap: 8px; margin: 0; font-weight: normal}
         .imc_case input {flex-shrink: 0; position: relative; top: 1px}
         .imc_pastilles {display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px}
-        .imc_pastille {display: inline-block; padding: 2px 9px; border-radius: 4px; background: #f1f3f5; color: #495057; font-size: 13px}
+        .imc_pastille {display: inline-block; padding: 2px 9px; border-radius: 4px; background: var(--si-opaque-creux, #f1f3f5); color: var(--si-texte, #495057); font-size: 13px}
         .imc_cartes {display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 16px}
-        .imc_cartes button {text-align: left; border: 2px solid #dee2e6; background: #ffffff; border-radius: 6px; padding: 12px 14px; color: #212529}
+        .imc_cartes button {text-align: left; border: 2px solid var(--si-trait, #dee2e6); background: var(--si-opaque, #ffffff); border-radius: 6px; padding: 12px 14px; color: var(--si-texte, #212529)}
         .imc_cartes .titre {display: block; font-weight: 600; font-size: 15.5px}
-        .imc_cartes .description {display: block; font-size: 13.5px; color: #6c757d; margin-top: 2px}
+        .imc_cartes .description {display: block; font-size: 13.5px; color: var(--si-discret, #6c757d); margin-top: 2px}
         .imc_cartes button[aria-checked=true] {border-color: var(--imc); background: color-mix(in srgb, var(--imc) 6%, #fff)}
-        .imc_aide {background: #f8f9fa; border-radius: 4px; padding: 10px 14px; color: #495057; font-size: 14px}
+        .imc_aide {background: var(--si-opaque-creux, #f8f9fa); border-radius: 4px; padding: 10px 14px; color: var(--si-texte, #495057); font-size: 14px}
         .imc_avertissement {background: #fff3cd; border: 1px solid #ffe08a; border-radius: 4px; padding: 12px 14px; margin-bottom: 18px}
         .imc_compteur {display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 4px; background: var(--imc-clair); color: var(--imc-fonce)}
         .imc_compteur .valeur {font-size: 22px; font-weight: 700}
@@ -40,75 +40,75 @@
         .imc_compteur.erreur {background: #fdecea; color: #8a1c13}
 
         /* Fichier */
-        .imc_fichier {display: flex; align-items: center; gap: 14px; max-width: 720px; border: 1px solid #dee2e6; border-radius: 6px; padding: 12px 14px; margin-bottom: 18px}
+        .imc_fichier {display: flex; align-items: center; gap: 14px; max-width: 720px; border: 1px solid var(--si-trait, #dee2e6); border-radius: 6px; padding: 12px 14px; margin-bottom: 18px}
         .imc_fichier > i {font-size: 30px; color: #1d7a45}
         .imc_feuilles {display: grid; gap: 8px; max-width: 720px}
-        .imc_feuilles label {display: flex; gap: 10px; align-items: center; margin: 0; padding: 9px 12px; border: 1px solid #dee2e6; border-radius: 6px; font-weight: normal}
+        .imc_feuilles label {display: flex; gap: 10px; align-items: center; margin: 0; padding: 9px 12px; border: 1px solid var(--si-trait, #dee2e6); border-radius: 6px; font-weight: normal}
         .imc_feuilles label.coche {border-color: var(--imc); background: color-mix(in srgb, var(--imc) 6%, #fff)}
 
         /* Structure */
         .imc_structure {display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 26px; align-items: start}
         @media (max-width: 991px) {.imc_structure {grid-template-columns: minmax(0, 1fr)}}
-        .imc_groupe {border: 1px solid #dee2e6; border-radius: 6px; padding: 10px 12px 2px; margin-bottom: 12px}
+        .imc_groupe {border: 1px solid var(--si-trait, #dee2e6); border-radius: 6px; padding: 10px 12px 2px; margin-bottom: 12px}
         .imc_groupe > .titre {font-weight: 600; font-size: 14.5px; margin-bottom: 8px}
-        .imc_groupe label {font-weight: normal; margin-bottom: 3px; color: #495057}
+        .imc_groupe label {font-weight: normal; margin-bottom: 3px; color: var(--si-texte, #495057)}
         .imc_groupe .imc_champ {margin-bottom: 10px}
         .imc_colonnes {display: flex; gap: 12px}
         .imc_colonnes > * {flex: 1 1 0; min-width: 0}
         .imc_onglets {display: flex; flex-wrap: wrap; gap: 4px}
-        .imc_onglets button {padding: 4px 12px; border: 1px solid #dee2e6; border-bottom: 0; border-radius: 5px 5px 0 0; background: #f1f3f5; font-size: 13px; color: #6c757d}
-        .imc_onglets button[aria-selected=true] {background: #ffffff; color: #212529; font-weight: 600}
-        .imc_apercu {border: 1px solid #dee2e6; border-radius: 0 0 6px 6px; overflow: auto; max-height: 620px}
+        .imc_onglets button {padding: 4px 12px; border: 1px solid var(--si-trait, #dee2e6); border-bottom: 0; border-radius: 5px 5px 0 0; background: var(--si-opaque-creux, #f1f3f5); font-size: 13px; color: var(--si-discret, #6c757d)}
+        .imc_onglets button[aria-selected=true] {background: var(--si-opaque, #ffffff); color: var(--si-texte, #212529); font-weight: 600}
+        .imc_apercu {border: 1px solid var(--si-trait, #dee2e6); border-radius: 0 0 6px 6px; overflow: auto; max-height: 620px}
         .imc_apercu table {border-collapse: collapse; width: 100%; font-size: 12.5px}
-        .imc_apercu td, .imc_apercu th {border: 1px solid #e3e6e9; padding: 4px 5px; text-align: center; white-space: nowrap; max-width: 170px; overflow: hidden; text-overflow: ellipsis}
-        .imc_apercu th {background: #f1f3f5; color: #6c757d; font-weight: normal}
+        .imc_apercu td, .imc_apercu th {border: 1px solid var(--si-trait, #e3e6e9); padding: 4px 5px; text-align: center; white-space: nowrap; max-width: 170px; overflow: hidden; text-overflow: ellipsis}
+        .imc_apercu th {background: var(--si-opaque-creux, #f1f3f5); color: var(--si-discret, #6c757d); font-weight: normal}
         .imc_apercu td.zone_date, .imc_zone_date {background: #d6e9f8; color: #0b4a75; font-weight: 600}
         .imc_apercu td.zone_creneau, .imc_zone_creneau {background: #e4f0d9; color: #33591a; font-weight: 600}
         .imc_apercu td.zone_nom, .imc_zone_nom {background: #fdebd0; color: #6b4100; text-align: left}
-        .imc_apercu td.zone_hors {background: #f4f4f4; color: #6c757d}
+        .imc_apercu td.zone_hors {background: var(--si-opaque-creux, #f4f4f4); color: var(--si-discret, #6c757d)}
         .imc_apercu td.zone_ignore, .imc_zone_ignore {background: repeating-linear-gradient(45deg, #f4f4f4, #f4f4f4 6px, #eaeaea 6px, #eaeaea 12px); color: #6c757d; text-align: left}
-        .imc_legende {display: flex; flex-wrap: wrap; gap: 12px; font-size: 13px; color: #495057; margin: 12px 0}
+        .imc_legende {display: flex; flex-wrap: wrap; gap: 12px; font-size: 13px; color: var(--si-texte, #495057); margin: 12px 0}
         .imc_legende > span {display: inline-flex; gap: 6px; align-items: center}
         .imc_legende i {display: inline-block; width: 14px; height: 14px; border-radius: 3px; border: 1px solid rgba(0,0,0,.08)}
 
         /* Correspondances et individus */
         .imc_table td, .imc_table th {vertical-align: middle; font-size: 14px}
         .imc_table tr.decoche td:not(:first-child) {opacity: .5}
-        .imc_source {display: inline-block; padding: 2px 9px; border-radius: 4px; background: #f1f3f5; font-family: monospace; font-size: 13.5px; color: #212529}
+        .imc_source {display: inline-block; padding: 2px 9px; border-radius: 4px; background: var(--si-opaque-creux, #f1f3f5); font-family: monospace; font-size: 13.5px; color: var(--si-texte, #212529)}
         .imc_kpis {display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 18px}
-        .imc_kpi {background: #f8f9fa; color: #495057; border-radius: 4px; padding: 10px 12px}
+        .imc_kpi {background: var(--si-opaque-creux, #f8f9fa); color: var(--si-texte, #495057); border-radius: 4px; padding: 10px 12px}
         .imc_kpi .valeur {font-weight: 700; font-size: 22px}
         .imc_kpi .libelle {font-size: 13px}
         .imc_kpi.succes, .imc_badge.succes {background: #e8f6ec; color: #1b5e2b}
         .imc_kpi.attention, .imc_badge.attention {background: #fff3cd; color: #6b4e00}
         .imc_kpi.erreur, .imc_badge.erreur {background: #fdecea; color: #8a1c13}
-        .imc_badge {display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 12.5px; background: #e9ecef; color: #495057}
+        .imc_badge {display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 12.5px; background: var(--si-opaque-creux, #e9ecef); color: var(--si-texte, #495057)}
         .imc_outils {display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-bottom: 10px}
-        .imc_resultats button {display: block; width: 100%; text-align: left; border: 0; border-bottom: 1px solid #f1f3f5; background: transparent; padding: 6px 10px; color: inherit}
+        .imc_resultats button {display: block; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--si-trait, #f1f3f5); background: transparent; padding: 6px 10px; color: inherit}
         .imc_resultats button:hover, .imc_resultats button:focus {background: rgba(60, 141, 188, .12)}
 
         /* Simulation */
-        .imc_jour {border-left: 2px solid #dee2e6 !important}
+        .imc_jour {border-left: 2px solid var(--si-trait, #dee2e6) !important}
         .imc_code {display: inline-block; min-width: 26px; padding: 1px 5px; border-radius: 4px; font-size: 12.5px; font-weight: 600; text-align: center}
         .imc_code.creer {background: #d4f0dc; color: #1b5e2b}
         .imc_code.attente, .imc_code.reserve {background: #fff3cd; color: #6b4e00}
         .imc_code.modifier, .imc_code.supprimer {background: #dcecf8; color: #0b4a75}
-        .imc_code.inchange {background: #e9ecef; color: #495057}
+        .imc_code.inchange {background: var(--si-opaque-creux, #e9ecef); color: var(--si-texte, #495057)}
         .imc_code.erreur {background: #fdecea; color: #8a1c13}
-        .imc_progression {height: 14px; background: #e9ecef; border-radius: 7px; overflow: hidden; margin: 14px 0}
+        .imc_progression {height: 14px; background: var(--si-opaque-creux, #e9ecef); border-radius: 7px; overflow: hidden; margin: 14px 0}
         .imc_progression div {height: 14px; width: 0; background: var(--imc); transition: width .3s}
         .imc_succes {display: flex; gap: 16px; align-items: center; margin-bottom: 18px}
         .imc_succes i {font-size: 40px; color: #28a745}
-        .imc_barre_bas {position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 20px; background: #ffffff; border-top: 1px solid #dee2e6; box-shadow: 0 -2px 6px rgba(0,0,0,.06)}
+        .imc_barre_bas {position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 20px; background: var(--si-opaque, #ffffff); border-top: 1px solid var(--si-trait, #dee2e6); box-shadow: 0 -2px 6px rgba(0,0,0,.06)}
 
         .dark-mode #imc_assistant {--imc-clair: #2f3a43; --imc-fonce: color-mix(in srgb, var(--imc) 55%, #fff)}
-        .dark-mode .imc_etapes button, .dark-mode .imc_cartes button, .dark-mode .imc_barre_bas, .dark-mode .imc_onglets button[aria-selected=true] {background-color: #343a40; color: #e9ecef; border-color: #6c757d}
-        .dark-mode .imc_etapes button.active, .dark-mode .imc_cartes button[aria-checked=true], .dark-mode .imc_feuilles label.coche {background-color: #2f3a43; border-color: var(--imc)}
-        .dark-mode .imc_etapes .numero {background: #495057; color: #e9ecef}
-        .dark-mode .imc_cartes .description, .dark-mode .imc_groupe label, .dark-mode .imc_legende {color: #ced4da}
-        .dark-mode .imc_aide, .dark-mode .imc_pastille, .dark-mode .imc_source, .dark-mode .imc_kpi:not(.succes):not(.attention):not(.erreur), .dark-mode .imc_apercu th, .dark-mode .imc_onglets button, .dark-mode .imc_apercu td.zone_hors {background: #3a4047; color: #ced4da}
+        .dark-mode .imc_etapes button, .dark-mode .imc_cartes button, .dark-mode .imc_barre_bas, .dark-mode .imc_onglets button[aria-selected=true] {background-color: var(--si-opaque, #343a40); color: var(--si-texte, #e9ecef); border-color: var(--si-trait-fort, #6c757d)}
+        .dark-mode .imc_etapes button.active, .dark-mode .imc_cartes button[aria-checked=true], .dark-mode .imc_feuilles label.coche {background-color: var(--si-opaque-creux, #2f3a43); border-color: var(--imc)}
+        .dark-mode .imc_etapes .numero {background: var(--si-opaque-creux, #495057); color: var(--si-texte, #e9ecef)}
+        .dark-mode .imc_cartes .description, .dark-mode .imc_groupe label, .dark-mode .imc_legende {color: var(--si-texte, #ced4da)}
+        .dark-mode .imc_aide, .dark-mode .imc_pastille, .dark-mode .imc_source, .dark-mode .imc_kpi:not(.succes):not(.attention):not(.erreur), .dark-mode .imc_apercu th, .dark-mode .imc_onglets button, .dark-mode .imc_apercu td.zone_hors {background: var(--si-opaque-creux, #3a4047); color: var(--si-texte, #ced4da)}
         .dark-mode .imc_avertissement {background: #4d3d12; color: #ffe08a; border-color: #6b5518}
-        .dark-mode .imc_groupe, .dark-mode .imc_fichier, .dark-mode .imc_feuilles label, .dark-mode .imc_apercu, .dark-mode .imc_apercu td, .dark-mode .imc_apercu th, .dark-mode .imc_section, .dark-mode .imc_jour {border-color: #4b545c !important}
+        .dark-mode .imc_groupe, .dark-mode .imc_fichier, .dark-mode .imc_feuilles label, .dark-mode .imc_apercu, .dark-mode .imc_apercu td, .dark-mode .imc_apercu th, .dark-mode .imc_section, .dark-mode .imc_jour {border-color: var(--si-trait-fort, #4b545c) !important}
     </style>
 {% endblock styles %}
 

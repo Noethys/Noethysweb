@@ -7,17 +7,17 @@
     <style>
         /* Étapes */
         .atl_etapes {display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none}
-        .atl_etapes button {display: flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1px solid #dee2e6; border-radius: 999px; background: #ffffff; color: #495057; font-size: 13.5px}
+        .atl_etapes button {display: flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1px solid var(--si-trait, #dee2e6); border-radius: 999px; background: var(--si-opaque, #ffffff); color: var(--si-texte, #495057); font-size: 13.5px}
         .atl_etapes button:disabled {cursor: default; opacity: .75}
-        .atl_etapes button .numero {display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: #e9ecef; font-size: 12px; font-weight: 700}
+        .atl_etapes button .numero {display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: var(--si-opaque-creux, #e9ecef); font-size: 12px; font-weight: 700}
         .atl_etapes button.active {border-color: var(--couleur-principale, #3c8dbc); background: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 12%, #fff); color: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 62%, #000); font-weight: 600}
         .atl_etapes button.active .numero {background: var(--couleur-principale, #3c8dbc); color: #ffffff}
         .atl_etapes button.valide .numero {background: #28a745; color: #ffffff}
         .atl_etape {display: none}
         .atl_etape.active {display: block}
         .atl_etape h4 {margin-bottom: 4px; font-size: 17px; font-weight: 600}
-        .atl_etape .atl_intro {margin-bottom: 16px; color: #6c757d}
-        .atl_section {margin-top: 22px; padding-top: 16px; border-top: 1px solid #f1f3f5}
+        .atl_etape .atl_intro {margin-bottom: 16px; color: var(--si-discret, #6c757d)}
+        .atl_section {margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--si-trait, #f1f3f5)}
         .atl_section h5 {font-size: 15px; font-weight: 600}
         .atl_label {display: block; margin-bottom: 6px; font-weight: 600}
         .atl_champ {max-width: 560px; margin-bottom: 18px}
@@ -29,13 +29,13 @@
         .atl_cases {display: flex; flex-wrap: wrap; gap: 6px 18px}
         .atl_cases label {display: flex; align-items: center; gap: 6px; margin: 0; font-weight: normal}
         .atl_pastilles {display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px}
-        .atl_pastille {display: inline-block; padding: 2px 9px; border-radius: 4px; background: #f1f3f5; color: #495057; font-size: 13px}
+        .atl_pastille {display: inline-block; padding: 2px 9px; border-radius: 4px; background: var(--si-opaque-creux, #f1f3f5); color: var(--si-texte, #495057); font-size: 13px}
         .atl_cartes {display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 16px}
-        .atl_cartes button {text-align: left; border: 2px solid #dee2e6; background: #ffffff; border-radius: 6px; padding: 12px 14px; color: #212529; min-height: 72px}
+        .atl_cartes button {text-align: left; border: 2px solid var(--si-trait, #dee2e6); background: var(--si-opaque, #ffffff); border-radius: 6px; padding: 12px 14px; color: var(--si-texte, #212529); min-height: 72px}
         .atl_cartes button .titre {display: block; font-weight: 600; font-size: 15.5px}
-        .atl_cartes button .description {display: block; font-size: 13.5px; color: #6c757d; margin-top: 2px}
+        .atl_cartes button .description {display: block; font-size: 13.5px; color: var(--si-discret, #6c757d); margin-top: 2px}
         .atl_cartes button[aria-checked=true], .atl_cartes button[aria-selected=true] {border-color: var(--couleur-principale, #3c8dbc); background: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 6%, #fff)}
-        .atl_aide {background: #f8f9fa; border-radius: 4px; padding: 10px 14px; color: #495057; font-size: 14px}
+        .atl_aide {background: var(--si-opaque-creux, #f8f9fa); border-radius: 4px; padding: 10px 14px; color: var(--si-texte, #495057); font-size: 14px}
         .atl_compteur {display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 4px; background: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 12%, #fff); color: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 62%, #000)}
         .atl_compteur .valeur {font-size: 22px; font-weight: 700}
         .atl_compteur.erreur {background: #fdecea; color: #8a1c13}
@@ -48,25 +48,25 @@
         .atl_periode {display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 24px; align-items: start}
         @media (max-width: 991px) {.atl_periode {grid-template-columns: minmax(0, 1fr)}}
         .atl_periode .atl_ligne_champs .atl_champ {width: 170px}
-        .atl_apercu_dates {border: 1px solid #dee2e6; border-radius: 6px; background: #fcfdfe; padding: 14px 16px}
-        .atl_apercu_dates .entete_apercu {display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid #eef0f2}
+        .atl_apercu_dates {border: 1px solid var(--si-trait, #dee2e6); border-radius: 6px; background: #fcfdfe; padding: 14px 16px}
+        .atl_apercu_dates .entete_apercu {display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--si-trait, #eef0f2)}
         .atl_apercu_dates .entete_apercu .valeur {font-size: 26px; font-weight: 700; color: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 62%, #000); line-height: 1}
         .atl_apercu_dates .entete_apercu .titre {font-weight: 600}
-        .atl_apercu_dates .entete_apercu .texte {color: #495057; font-size: 14px; flex-basis: 100%}
+        .atl_apercu_dates .entete_apercu .texte {color: var(--si-texte, #495057); font-size: 14px; flex-basis: 100%}
         .atl_apercu_dates.erreur .entete_apercu .valeur, .atl_apercu_dates.erreur .entete_apercu .texte {color: #a52714}
         .atl_calendrier {display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 18px 22px}
         .atl_mois {max-width: 260px}
         .atl_calendrier:empty {display: none}
         .atl_mois .nom {font-weight: 600; margin-bottom: 6px; padding-left: 2px}
         .atl_mois .grille {display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px}
-        .atl_mois .entete {font-size: 12px; color: #6c757d; text-align: center; padding-bottom: 2px}
-        .atl_jour {display: flex; align-items: center; justify-content: center; height: 30px; border-radius: 4px; font-size: 13px; color: #212529}
+        .atl_mois .entete {font-size: 12px; color: var(--si-discret, #6c757d); text-align: center; padding-bottom: 2px}
+        .atl_jour {display: flex; align-items: center; justify-content: center; height: 30px; border-radius: 4px; font-size: 13px; color: var(--si-texte, #212529)}
         .atl_jour.hors {color: #9aa0a6}
         .atl_jour.vacances {background: #fff3cd; color: #5c4300}
         .atl_jour.retenu {background: var(--couleur-principale, #3c8dbc); color: #ffffff; font-weight: 700}
         .atl_jour.ferie {border: 1px dashed #c0392b; color: #a52714; text-decoration: line-through}
-        .atl_jour.ferme {border: 1px dashed #6c757d; color: #6c757d; text-decoration: line-through}
-        .atl_legende {display: flex; flex-wrap: wrap; gap: 12px; font-size: 13px; color: #495057; margin-top: 14px; padding-top: 10px; border-top: 1px solid #eef0f2}
+        .atl_jour.ferme {border: 1px dashed var(--si-trait-fort, #6c757d); color: var(--si-discret, #6c757d); text-decoration: line-through}
+        .atl_legende {display: flex; flex-wrap: wrap; gap: 12px; font-size: 13px; color: var(--si-texte, #495057); margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--si-trait, #eef0f2)}
         .atl_legende span {display: inline-flex; gap: 6px; align-items: center}
         .atl_legende i {display: inline-block; width: 14px; height: 14px; border-radius: 3px}
 
@@ -77,21 +77,21 @@
         .atl_plage input[type=time] {width: 120px}
         .atl_evenement {display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; margin-bottom: 4px; font-weight: normal}
         .atl_etats_cibles {display: flex; flex-wrap: wrap; gap: 20px; align-items: stretch}
-        .atl_etats_cibles fieldset {border: 1px solid #dee2e6; border-radius: 6px; padding: 10px 16px; margin: 0; flex: 1 1 240px; max-width: 360px}
+        .atl_etats_cibles fieldset {border: 1px solid var(--si-trait, #dee2e6); border-radius: 6px; padding: 10px 16px; margin: 0; flex: 1 1 240px; max-width: 360px}
         .atl_etats_cibles legend {font-size: 15px; font-weight: 600; width: auto; padding: 0 6px; margin: 0}
 
         /* Recherche */
         .atl_etiquette {display: inline-flex; align-items: center; gap: 4px; background: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 12%, #fff); color: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 62%, #000); border-radius: 3px; padding: 2px 4px 2px 8px; font-size: 14px}
         .atl_etiquette button {border: 0; background: transparent; color: inherit; padding: 0 3px; font-size: 16px; line-height: 1}
-        .atl_resultats_recherche {max-width: 620px; border: 1px solid #dee2e6; border-radius: 4px; margin-top: 4px; max-height: 240px; overflow-y: auto}
-        .atl_resultats_recherche button {display: block; width: 100%; text-align: left; border: 0; border-bottom: 1px solid #f1f3f5; background: #ffffff; padding: 6px 10px}
+        .atl_resultats_recherche {max-width: 620px; border: 1px solid var(--si-trait, #dee2e6); border-radius: 4px; margin-top: 4px; max-height: 240px; overflow-y: auto}
+        .atl_resultats_recherche button {display: block; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--si-trait, #f1f3f5); background: var(--si-opaque, #ffffff); padding: 6px 10px}
         .atl_resultats_recherche button:hover, .atl_resultats_recherche button:focus {background: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 6%, #fff)}
 
         /* Simulation */
         .atl_kpis {display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 18px}
-        .atl_kpi {background: #f8f9fa; border-radius: 4px; padding: 10px 12px}
+        .atl_kpi {background: var(--si-opaque-creux, #f8f9fa); border-radius: 4px; padding: 10px 12px}
         .atl_kpi .valeur {font-weight: 700; font-size: 22px}
-        .atl_kpi .libelle {font-size: 13px; color: #495057}
+        .atl_kpi .libelle {font-size: 13px; color: var(--si-texte, #495057)}
         .atl_kpi.succes {background: #e8f6ec} .atl_kpi.succes .valeur, .atl_kpi.succes .libelle {color: #1b5e2b}
         .atl_kpi.attention {background: #fff8e6} .atl_kpi.attention .valeur {color: #8a4b00} .atl_kpi.attention .libelle {color: #5c4300}
         .atl_avertissement {background: #fff3cd; border: 1px solid #ffe08a; border-radius: 4px; padding: 12px 14px; margin-bottom: 18px}
@@ -101,37 +101,37 @@
         .atl_table tr.decoche td:not(:first-child) {opacity: .5}
         .atl_badge {display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 12.5px; margin: 1px 2px 1px 0}
         .atl_badge.alerte {background: #fff3cd; color: #6b4e00}
-        .atl_badge.neutre {background: #e9ecef; color: #495057}
+        .atl_badge.neutre {background: var(--si-opaque-creux, #e9ecef); color: var(--si-texte, #495057)}
         .atl_pagination {display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: flex-end}
 
         /* Traitement */
-        .atl_progression {height: 14px; background: #e9ecef; border-radius: 7px; overflow: hidden; margin: 14px 0}
+        .atl_progression {height: 14px; background: var(--si-opaque-creux, #e9ecef); border-radius: 7px; overflow: hidden; margin: 14px 0}
         .atl_progression div {height: 14px; width: 0; background: var(--couleur-principale, #3c8dbc); transition: width .3s}
-        .atl_journal {list-style: none; padding: 0; margin: 0; font-size: 14px; color: #495057; max-height: 140px; overflow-y: auto}
+        .atl_journal {list-style: none; padding: 0; margin: 0; font-size: 14px; color: var(--si-texte, #495057); max-height: 140px; overflow-y: auto}
         .atl_succes {display: flex; gap: 16px; align-items: center; margin-bottom: 18px}
         .atl_succes i {font-size: 40px; color: #28a745}
 
         /* Barre du bas */
-        .atl_barre_bas {position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 20px; background: #ffffff; border-top: 1px solid #dee2e6; box-shadow: 0 -2px 6px rgba(0,0,0,.06)}
+        .atl_barre_bas {position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 20px; background: var(--si-opaque, #ffffff); border-top: 1px solid var(--si-trait, #dee2e6); box-shadow: 0 -2px 6px rgba(0,0,0,.06)}
         .atl_barre_bas .atl_espace {flex-grow: 1}
 
-        .dark-mode .atl_etapes button, .dark-mode .atl_cartes button, .dark-mode .atl_barre_bas, .dark-mode .atl_resultats_recherche button {background: #343a40; color: #e9ecef; border-color: #6c757d}
-        .dark-mode .atl_etapes button .numero {background: #495057; color: #e9ecef}
-        .dark-mode .atl_etapes button.active, .dark-mode .atl_cartes button[aria-checked=true], .dark-mode .atl_cartes button[aria-selected=true] {background: #2f3a43; color: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 55%, #fff); border-color: var(--couleur-principale, #3c8dbc)}
+        .dark-mode .atl_etapes button, .dark-mode .atl_cartes button, .dark-mode .atl_barre_bas, .dark-mode .atl_resultats_recherche button {background: var(--si-opaque, #343a40); color: var(--si-texte, #e9ecef); border-color: var(--si-trait-fort, #6c757d)}
+        .dark-mode .atl_etapes button .numero {background: var(--si-opaque-creux, #495057); color: var(--si-texte, #e9ecef)}
+        .dark-mode .atl_etapes button.active, .dark-mode .atl_cartes button[aria-checked=true], .dark-mode .atl_cartes button[aria-selected=true] {background: var(--si-opaque-creux, #2f3a43); color: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 55%, #fff); border-color: var(--couleur-principale, #3c8dbc)}
         .dark-mode .atl_etapes button.active .numero {background: var(--couleur-principale, #3c8dbc); color: #ffffff}
         .dark-mode .atl_etapes button.valide .numero {background: #28a745; color: #ffffff}
-        .dark-mode .atl_cartes button .description, .dark-mode .atl_kpi .libelle {color: #adb5bd}
-        .dark-mode .atl_compteur, .dark-mode .atl_etiquette {background: #2f3a43; color: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 55%, #fff)}
-        .dark-mode .atl_aide, .dark-mode .atl_pastille, .dark-mode .atl_kpi, .dark-mode .atl_badge.neutre {background: #3a4047; color: #ced4da}
+        .dark-mode .atl_cartes button .description, .dark-mode .atl_kpi .libelle {color: var(--si-discret, #adb5bd)}
+        .dark-mode .atl_compteur, .dark-mode .atl_etiquette {background: var(--si-opaque-creux, #2f3a43); color: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 55%, #fff)}
+        .dark-mode .atl_aide, .dark-mode .atl_pastille, .dark-mode .atl_kpi, .dark-mode .atl_badge.neutre {background: var(--si-opaque-creux, #3a4047); color: var(--si-texte, #ced4da)}
         .dark-mode .atl_kpi.succes {background: #1f3a28}
         .dark-mode .atl_avertissement, .dark-mode .atl_badge.alerte, .dark-mode .atl_kpi.attention, .dark-mode .atl_jour.vacances {background: #4d3d12; color: #ffe08a; border-color: #6b5518}
-        .dark-mode .atl_jour {color: #e9ecef}
+        .dark-mode .atl_jour {color: var(--si-texte, #e9ecef)}
         .dark-mode .atl_jour.hors {color: #7d858c}
-        .dark-mode .atl_apercu_dates {background: #343a40; border-color: #4b545c}
-        .dark-mode .atl_apercu_dates .entete_apercu, .dark-mode .atl_legende {border-color: #4b545c}
+        .dark-mode .atl_apercu_dates {background: var(--si-opaque, #343a40); border-color: var(--si-trait-fort, #4b545c)}
+        .dark-mode .atl_apercu_dates .entete_apercu, .dark-mode .atl_legende {border-color: var(--si-trait-fort, #4b545c)}
         .dark-mode .atl_apercu_dates .entete_apercu .valeur {color: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 55%, #fff)}
-        .dark-mode .atl_apercu_dates .entete_apercu .texte, .dark-mode .atl_legende {color: #ced4da}
-        .dark-mode .atl_section {border-top-color: #454d55}
+        .dark-mode .atl_apercu_dates .entete_apercu .texte, .dark-mode .atl_legende {color: var(--si-texte, #ced4da)}
+        .dark-mode .atl_section {border-top-color: var(--si-trait-fort, #454d55)}
     </style>
 {% endblock styles %}
 
@@ -222,7 +222,7 @@
                             <span><i style="background: var(--couleur-principale, #3c8dbc);"></i>Date retenue</span>
                             <span><i style="background: #fff3cd; border: 1px solid #e0c36b;"></i>Vacances</span>
                             <span><i style="border: 1px dashed #c0392b;"></i>Férié exclu</span>
-                            <span><i style="border: 1px dashed #6c757d;"></i>Activité fermée</span>
+                            <span><i style="border: 1px dashed var(--si-trait-fort, #6c757d);"></i>Activité fermée</span>
                         </div>
                     </div>
                 </div>
@@ -261,7 +261,7 @@
                             <legend>État actuel</legend>
                             <div id="atl_etats_source"></div>
                         </fieldset>
-                        <div class="d-flex align-items-center" aria-hidden="true" style="font-size: 26px; color: #6c757d;">→</div>
+                        <div class="d-flex align-items-center" aria-hidden="true" style="font-size: 26px; color: var(--si-discret, #6c757d);">→</div>
                         <fieldset>
                             <legend>Nouvel état</legend>
                             <div id="atl_etats_cible"></div>

@@ -24,7 +24,7 @@
     display: none;
     z-index: 1040;
     width: 290px;
-    background: #fff;
+    background: var(--si-opaque, #fff);
     border-radius: 10px;
     box-shadow: 0 8px 28px rgba(0, 0, 0, 0.2), 0 0 0 1px rgba(0, 0, 0, 0.05);
     overflow: hidden;
@@ -64,18 +64,18 @@
 #contextMenu .ctx_etat {
     display: flex;
     align-items: center;
-    border: 1px solid #dee2e6;
+    border: 1px solid var(--si-trait, #dee2e6);
     border-radius: 6px;
-    background: #fff;
+    background: var(--si-opaque, #fff);
     padding: 4px 8px;
     font-size: 12px;
-    color: #212529;
+    color: var(--si-texte, #212529);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 #contextMenu .ctx_etat:hover, #contextMenu .ctx_etat:focus {
-    background: #f1f6fb;
+    background: var(--si-opaque-creux, #f1f6fb);
     border-color: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 51%, #fff);
     outline: none;
 }
@@ -100,12 +100,12 @@
     margin-bottom: 7px;
 }
 #contextMenu .ctx_groupe {
-    border: 1px solid #dee2e6;
+    border: 1px solid var(--si-trait, #dee2e6);
     border-radius: 12px;
-    background: #fff;
+    background: var(--si-opaque, #fff);
     padding: 2px 10px;
     font-size: 12px;
-    color: #212529;
+    color: var(--si-texte, #212529);
     max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -113,7 +113,7 @@
 }
 #contextMenu .ctx_groupe:hover, #contextMenu .ctx_groupe:focus {
     border-color: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 51%, #fff);
-    background: #f1f6fb;
+    background: var(--si-opaque-creux, #f1f6fb);
     outline: none;
 }
 #contextMenu .ctx_groupe.ctx_actif {
@@ -123,22 +123,22 @@
 }
 #contextMenu .ctx_actions {
     display: flex;
-    border-top: 1px solid #e9ecef;
+    border-top: 1px solid var(--si-trait, #e9ecef);
 }
 #contextMenu .ctx_actions button {
     flex: 1;
     border: 0;
-    border-right: 1px solid #e9ecef;
-    background: #fff;
+    border-right: 1px solid var(--si-trait, #e9ecef);
+    background: var(--si-opaque, #fff);
     padding: 7px 4px;
     font-size: 12px;
-    color: #495057;
+    color: var(--si-texte, #495057);
 }
 #contextMenu .ctx_actions button:last-child {
     border-right: 0;
 }
 #contextMenu .ctx_actions button:hover, #contextMenu .ctx_actions button:focus {
-    background: #f1f6fb;
+    background: var(--si-opaque-creux, #f1f6fb);
     outline: none;
 }
 #contextMenu .ctx_actions i {
@@ -216,7 +216,7 @@
 /* Partie utilisateurs (AdminLTE 3, Bootstrap 4) : le mode sombre passe par la classe .dark-mode du body,
    sans variable --bs-card-bg ; on reprend le fond des cartes AdminLTE en mode sombre. */
 .dark-mode #panneau_commandes {
-    background-color: #343a40;
+    background-color: var(--si-opaque, #343a40);
 }
 .dark-mode #panneau_commandes.panneau_colle,
 [data-bs-theme="dark"] #panneau_commandes.panneau_colle {
@@ -229,10 +229,10 @@
     overflow: auto;
     width: 100%;
     height: 70vh;
-    border: 1px solid #e8e8e8;
+    border: 1px solid var(--si-trait, #e8e8e8);
 }
 .dark-mode #table_grille {
-    border: 1px solid #6c757d;
+    border: 1px solid var(--si-trait-fort, #6c757d);
 }
 .table-grille {
     table-layout: auto;
@@ -248,9 +248,9 @@
     position: -webkit-sticky;
     /* --decalage-entete : hauteur de grille masquée par le panneau de commandes (calculée dans grille.js) */
     top: calc(var(--decalage-entete, 0px) - 1px);
-    background-color: white;
+    background-color: var(--si-opaque, white);
     z-index: 3;
-    border: 1px solid #dee2e6;
+    border: 1px solid var(--si-trait, #dee2e6);
 }
 .table-grille tbody th:first-child {
     z-index: 2;
@@ -262,8 +262,8 @@
     z-index: 4;
 }
 .table-grille th {
-    background-color: white;
-    border: 1px solid #dee2e6;
+    background-color: var(--si-opaque, white);
+    border: 1px solid var(--si-trait, #dee2e6);
 }
 
 @media (max-width: 579px) {
@@ -310,7 +310,7 @@
 }
 
 .dark-mode .table-grille th {
-    background-color: #454d55;
+    background-color: var(--si-opaque-creux, #454d55);
 }
 
 /* Case de base */
@@ -359,20 +359,20 @@
     overflow: hidden;
     position: relative;
     padding: 0px !important;
-    background-color: #f5f5f5 !important;
+    background-color: var(--si-opaque-creux, #f5f5f5) !important;
 }
 
 .table_multihoraires {
     border-collapse: separate;
     border-spacing: 4px 4px;
-    background-color: #f5f5f5 !important;
+    background-color: var(--si-opaque-creux, #f5f5f5) !important;
     height: 100%;
 }
 
 .multi_ajouter {
     width: 12px;
     text-align: right;
-    background-color: #f5f5f5 !important;
+    background-color: var(--si-opaque-creux, #f5f5f5) !important;
     color: #dfdfdf;
     padding: 0px !important;
 }
@@ -392,7 +392,7 @@
     overflow: hidden;
     position: relative;
     padding: 0px !important;
-    background-color: #f5f5f5 !important;
+    background-color: var(--si-opaque-creux, #f5f5f5) !important;
 }
 
 .evenement .groupe {
@@ -402,7 +402,7 @@
 .table_evenements {
     border-collapse: separate;
     border-spacing: 4px 4px;
-    background-color: #f5f5f5 !important;
+    background-color: var(--si-opaque-creux, #f5f5f5) !important;
     height: 100%;
 }
 
@@ -522,16 +522,16 @@ td.complet {
     background-color: rgba(247, 172, 178, 0.36);
 }
 .ouvert {
-    background-color: #ffffff;
+    background-color: var(--si-opaque, #ffffff);
 }
 .ouvert:hover {
     opacity: 0.8;
 }
 .fermeture {
-    background-color: #f5f5f5;
+    background-color: var(--si-opaque-creux, #f5f5f5);
 }
 .blocked {
-    background-color: #f5f5f5;
+    background-color: var(--si-opaque-creux, #f5f5f5);
 }
 
 /* Tableau facturation */
@@ -539,9 +539,9 @@ td.complet {
 .facturation-cadre .card-header {display: flex; align-items: center; gap: 6px;}
 .facturation-cadre .card-header .card-title {flex: 1; float: none; margin: 0;}
 .facturation-cadre .card-header::after {display: none;}
-.facturation-option {display: flex; align-items: center; gap: 6px; margin: 0; font-size: 12px; font-weight: normal; color: #6c757d; cursor: pointer;}
+.facturation-option {display: flex; align-items: center; gap: 6px; margin: 0; font-size: 12px; font-weight: normal; color: var(--si-discret, #6c757d); cursor: pointer;}
 .facturation-switch {position: relative; flex-shrink: 0; width: 30px; height: 17px; padding: 0; border: 0; border-radius: 9px; background: #ced4da; cursor: pointer; transition: background .15s;}
-.facturation-switch::after {content: ""; position: absolute; top: 2px; left: 2px; width: 13px; height: 13px; border-radius: 50%; background: #fff; transition: left .15s;}
+.facturation-switch::after {content: ""; position: absolute; top: 2px; left: 2px; width: 13px; height: 13px; border-radius: 50%; background: var(--si-opaque, #fff); transition: left .15s;}
 .facturation-switch[aria-checked=true] {background: var(--couleur-principale, #3c8dbc);}
 .facturation-switch[aria-checked=true]::after {left: 15px;}
 .facturation-switch:focus {outline: none; box-shadow: 0 0 0 2px rgba(0, 123, 255, .3);}
@@ -569,16 +569,16 @@ td.complet {
     position: sticky;
     top: 0;
     z-index: 1;
-    background-color: #f6f6f6;
+    background-color: var(--si-opaque-creux, #f6f6f6);
     padding-top: 5px !important;
     padding-bottom: 5px !important;
-    border-top: 1px solid #e9ecef;
+    border-top: 1px solid var(--si-trait, #e9ecef);
 }
 #table_facturation tbody:first-child .ligne_total th {
     border-top: 0;
 }
 #table_facturation .sans_prestation th {
-    color: #adb5bd;
+    color: var(--si-discret, #adb5bd);
     font-weight: normal;
 }
 #table_facturation .individu_prestation {
@@ -591,7 +591,7 @@ td.complet {
     padding-top: 6px !important;
     padding-left: 10px !important;
     font-size: 11.5px;
-    color: #6c757d;
+    color: var(--si-discret, #6c757d);
 }
 #table_facturation .date_prestation td::first-letter {
     text-transform: uppercase;
@@ -614,11 +614,11 @@ td.complet {
 }
 #table_facturation .ligne_vide td {
     padding-left: 10px !important;
-    color: #adb5bd;
+    color: var(--si-discret, #adb5bd);
     font-style: italic;
 }
 #table_facturation .quantite_prestation {
-    color: #868e96;
+    color: var(--si-discret, #868e96);
     font-weight: normal;
 }
 #table_facturation .aide_prestation {
@@ -635,14 +635,14 @@ td.complet {
     position: sticky;
     bottom: 0;
     z-index: 1;
-    background-color: #eef1f4;
-    border-top: 1px solid #ced4da;
+    background-color: var(--si-opaque-creux, #eef1f4);
+    border-top: 1px solid var(--si-trait-fort, #ced4da);
     padding-top: 7px !important;
     padding-bottom: 7px !important;
     font-size: 14px;
 }
 .dark-mode #table_facturation .ligne_total th {
-    background-color: #4b545c;
+    background-color: var(--si-opaque-creux, #4b545c);
     border-color: rgba(255, 255, 255, .08);
 }
 .dark-mode #table_facturation tfoot th {
@@ -651,7 +651,7 @@ td.complet {
 }
 .dark-mode #table_facturation .date_prestation td,
 .dark-mode #table_facturation .quantite_prestation {
-    color: #adb5bd;
+    color: var(--si-discret, #adb5bd);
 }
 .dark-mode #table_facturation .aide_prestation {
     background: #085041;
@@ -699,7 +699,7 @@ td.complet {
 }
 
 .date_regroupement {
-    background-color: #d9d9d9;
+    background-color: var(--si-opaque-creux, #d9d9d9);
     padding: 2px !important;
 }
 .dark-mode .date_regroupement {
@@ -708,7 +708,7 @@ td.complet {
 }
 
 .input-group .input-group-addon {
-    background-color: #f5f5f5;
+    background-color: var(--si-opaque-creux, #f5f5f5);
 }
 
 .menu_item {
@@ -747,11 +747,11 @@ td.complet {
     width: 18px;
     height: 18px;
     border-radius: 50%;
-    background-color: #f0f0f0;
+    background-color: var(--si-opaque-creux, #f0f0f0);
     cursor: help;
 }
 .dark-mode .badge_information {
-    background-color: #454d55;
+    background-color: var(--si-opaque-creux, #454d55);
 }
 .badge_information img {
     width: 11px;
@@ -902,7 +902,7 @@ td.colonne_informations {
 }
 .grille-moderne #table-grille td.case.fermeture,
 .grille-moderne #table-grille td.case.blocked {
-    background-color: #f1f3f6;
+    background-color: var(--si-opaque-creux, #f1f3f6);
     box-shadow: none;
 }
 
@@ -956,7 +956,7 @@ td.colonne_informations {
 }
 .grille-moderne #table-grille .table_evenements td.case.fermeture,
 .grille-moderne #table-grille .table_evenements td.case.blocked {
-    background-color: #f1f3f6;
+    background-color: var(--si-opaque-creux, #f1f3f6);
     box-shadow: none;
 }
 .grille-moderne #table-grille .multi_ajouter {
@@ -991,7 +991,7 @@ td.colonne_informations {
 /* Unités événementielles et multi-horaires fermées ce jour-là */
 .grille-moderne #table-grille td.case.evenement.fermeture,
 .grille-moderne #table-grille td.case.multihoraires.fermeture {
-    background-color: #f1f3f6 !important;
+    background-color: var(--si-opaque-creux, #f1f3f6) !important;
     background-clip: padding-box;
     border: 4px solid var(--gr-surface);
     border-radius: 10px;

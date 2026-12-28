@@ -8,7 +8,7 @@
         height: 180px;
         overflow-y: scroll;
         width: 100%;
-        border: solid 1px #e5e5e5;
+        border: solid 1px var(--si-trait, #e5e5e5);
     }
     .table_activites th, td{
         /*font-size: 12px;*/
@@ -40,7 +40,7 @@
     .table_activites tr.ligne_item td {
         padding: 6px 10px !important;
         border: 0;
-        border-bottom: 1px solid #f1f3f5;
+        border-bottom: 1px solid var(--si-trait, #f1f3f5);
         font-size: 14px;
         vertical-align: middle;
         transition: background-color .1s;
@@ -50,7 +50,7 @@
         user-select: none;
     }
     .table_activites tr.ligne_item:hover td {
-        background-color: #f6f9fb;
+        background-color: var(--si-opaque-creux, #f6f9fb);
     }
     .table_activites .form-inline {
         flex-wrap: nowrap;
@@ -70,20 +70,20 @@
     .table_activites tr.entete_activite td {
         padding: 5px 10px !important;
         border: 0;
-        border-bottom: 1px solid #e9ecef;
-        background-color: #f8f9fa;
-        color: #6c757d;
+        border-bottom: 1px solid var(--si-trait, #e9ecef);
+        background-color: var(--si-opaque-creux, #f8f9fa);
+        color: var(--si-discret, #6c757d);
         font-size: 12px;
         font-weight: 600;
         cursor: pointer;
         user-select: none;
     }
-    .table_activites tr.entete_activite:hover td {color: var(--couleur-principale, #3c8dbc)}
+    .table_activites tr.entete_activite:hover td {color: var(--si-accent, var(--couleur-principale, #3c8dbc))}
     .table_activites tr.entete_activite .tag_obsolete {margin-left: 8px}
     .table_activites tr.ligne_groupe td {
         padding-left: 24px !important;
     }
-    .dark-mode .table_activites tr.entete_activite td {background-color: #3a4047; color: #ced4da; border-bottom-color: rgba(255, 255, 255, .07)}
+    .dark-mode .table_activites tr.entete_activite td {background-color: var(--si-opaque-creux, #3a4047); color: var(--si-texte, #ced4da); border-bottom-color: rgba(255, 255, 255, .07)}
     .dark-mode .table_activites tr.ligne_item:hover td {background-color: rgba(255, 255, 255, .05)}
 
     /* Recherche rapide : dernière ligne du cadre de la liste */
@@ -100,23 +100,23 @@
         top: 50%;
         transform: translateY(-50%);
         font-size: 11px;
-        color: #c3cad1;
+        color: var(--si-discret, #c3cad1);
         pointer-events: none;
     }
     .recherche_activites input {
         height: 28px;
         padding-left: 30px;
         padding-right: 90px;
-        border: 1px solid #e5e5e5;
-        border-top: 1px dashed #e5e5e5;
+        border: 1px solid var(--si-trait, #e5e5e5);
+        border-top: 1px dashed var(--si-trait, #e5e5e5);
         border-radius: 0;
-        background: #fafbfc;
+        background: var(--si-opaque-creux, #fafbfc);
         font-size: 12.5px;
         box-shadow: none !important;
     }
     .recherche_activites input:focus {
-        background: #ffffff;
-        border-color: #e5e5e5;
+        background: var(--si-opaque, #ffffff);
+        border-color: var(--si-trait, #e5e5e5);
     }
     .recherche_activites .infos_recherche {
         position: absolute;
@@ -127,7 +127,7 @@
         align-items: center;
         gap: 6px;
         font-size: 11px;
-        color: #adb5bd;
+        color: var(--si-discret, #adb5bd);
     }
     .recherche_activites .effacer_recherche {
         display: none;
@@ -137,18 +137,18 @@
         border: 0;
         border-radius: 50%;
         background: transparent;
-        color: #6c757d;
+        color: var(--si-discret, #6c757d);
         font-size: 11px;
         line-height: 20px;
     }
-    .recherche_activites .effacer_recherche:hover {background: #e9ecef; color: #1f2d3d}
+    .recherche_activites .effacer_recherche:hover {background: var(--si-opaque-creux, #e9ecef); color: var(--si-texte, #1f2d3d)}
     .recherche_activites.active .effacer_recherche {display: inline-block}
     .actions_recherche {
         display: none;
         margin: 3px 0 0 4px;
     }
-    .actions_recherche button {padding: 0; margin-right: 14px; border: 0; background: none; color: #8a96a3; font-size: 11px}
-    .actions_recherche button:hover {color: var(--couleur-principale, #3c8dbc); text-decoration: underline}
+    .actions_recherche button {padding: 0; margin-right: 14px; border: 0; background: none; color: var(--si-discret, #8a96a3); font-size: 11px}
+    .actions_recherche button:hover {color: var(--si-accent, var(--couleur-principale, #3c8dbc)); text-decoration: underline}
     .recherche_activites.active + .actions_recherche {display: block}
     .recherche_activites.masquer, .actions_recherche.masquer {display: none !important}
     .masquer_recherche {
@@ -159,10 +159,10 @@
     .recherche_activites .bouton_obsoletes {
         display: none;
         padding: 1px 9px;
-        border: 1px solid #dee2e6;
+        border: 1px solid var(--si-trait, #dee2e6);
         border-radius: 999px;
-        background: #ffffff;
-        color: #6c757d;
+        background: var(--si-opaque, #ffffff);
+        color: var(--si-discret, #6c757d);
         font-size: 11px;
         line-height: 16px;
         white-space: nowrap;
@@ -170,7 +170,7 @@
         transition: background-color .12s, color .12s, border-color .12s;
     }
     .recherche_activites.avec_obsoletes .bouton_obsoletes {display: inline-block}
-    .recherche_activites .bouton_obsoletes:hover {border-color: var(--couleur-principale, #3c8dbc); color: var(--couleur-principale, #3c8dbc)}
+    .recherche_activites .bouton_obsoletes:hover {border-color: var(--couleur-principale, #3c8dbc); color: var(--si-accent, var(--couleur-principale, #3c8dbc))}
     .recherche_activites .bouton_obsoletes.actif {background: var(--couleur-principale, #3c8dbc); border-color: var(--couleur-principale, #3c8dbc); color: #ffffff}
     .afficher_obsoletes tr.obsolete {
         display: table-row;
@@ -183,16 +183,16 @@
         margin-left: -12px;
         padding: 1px 7px;
         border-radius: 999px;
-        background: #f1f3f5;
-        color: #8a96a3;
+        background: var(--si-opaque-creux, #f1f3f5);
+        color: var(--si-discret, #8a96a3);
         font-size: 10.5px;
         font-weight: 600;
         letter-spacing: .02em;
         white-space: nowrap;
     }
-    .dark-mode .recherche_activites .bouton_obsoletes {background: transparent; border-color: #6c757d; color: #ced4da}
+    .dark-mode .recherche_activites .bouton_obsoletes {background: transparent; border-color: var(--si-trait-fort, #6c757d); color: var(--si-texte, #ced4da)}
     .dark-mode .recherche_activites .bouton_obsoletes.actif {background: var(--couleur-principale, #3c8dbc); border-color: var(--couleur-principale, #3c8dbc); color: #ffffff}
-    .dark-mode .table_activites .tag_obsolete {background: #454d55; color: #adb5bd}
+    .dark-mode .table_activites .tag_obsolete {background: var(--si-opaque-creux, #454d55); color: var(--si-discret, #adb5bd)}
     .table_activites mark {
         padding: 0 1px;
         border-radius: 3px;
@@ -200,23 +200,23 @@
         color: inherit;
     }
     .table_activites .ligne_vide td {
-        color: #6c757d;
+        color: var(--si-discret, #6c757d);
         font-style: italic;
         text-align: center;
     }
-    .dark-mode .recherche_activites input {background: #3a4047; color: #e9ecef}
-    .dark-mode .recherche_activites input:focus {background: #343a40}
-    .dark-mode .recherche_activites .effacer_recherche {color: #ced4da}
-    .dark-mode .recherche_activites .effacer_recherche:hover {background: #4b545c; color: #ffffff}
+    .dark-mode .recherche_activites input {background: var(--si-opaque-creux, #3a4047); color: var(--si-texte, #e9ecef)}
+    .dark-mode .recherche_activites input:focus {background: var(--si-opaque, #343a40)}
+    .dark-mode .recherche_activites .effacer_recherche {color: var(--si-texte, #ced4da)}
+    .dark-mode .recherche_activites .effacer_recherche:hover {background: var(--si-opaque-creux, #4b545c); color: #ffffff}
     .dark-mode .table_activites mark {background: rgba(255, 193, 7, .3)}
 
     /* Poignée de redimensionnement vertical de la liste */
     .poignee_activites {
         position: relative;
         height: 9px;
-        border-left: 1px solid #e5e5e5;
-        border-right: 1px solid #e5e5e5;
-        background: #fafbfc;
+        border-left: 1px solid var(--si-trait, #e5e5e5);
+        border-right: 1px solid var(--si-trait, #e5e5e5);
+        background: var(--si-opaque-creux, #fafbfc);
         cursor: ns-resize;
         touch-action: none;
         outline: none;
@@ -229,15 +229,15 @@
         width: 32px;
         height: 4px;
         margin-left: -16px;
-        border-top: 1px solid #c3cad1;
-        border-bottom: 1px solid #c3cad1;
+        border-top: 1px solid var(--si-trait-fort, #c3cad1);
+        border-bottom: 1px solid var(--si-trait-fort, #c3cad1);
     }
     .poignee_activites:hover::after, .poignee_activites:focus::after, .poignee_activites.en_cours::after {border-color: var(--couleur-principale, #3c8dbc)}
     .poignee_activites:focus-visible {background: #eef4f8}
     .poignee_activites.masquer {display: none !important}
     body.redimensionnement_activites, body.redimensionnement_activites * {cursor: ns-resize !important; user-select: none !important}
-    .dark-mode .poignee_activites {background: #3a4047; border-color: #4b545c}
-    .dark-mode .poignee_activites::after {border-color: #6c757d}
+    .dark-mode .poignee_activites {background: var(--si-opaque-creux, #3a4047); border-color: var(--si-trait-fort, #4b545c)}
+    .dark-mode .poignee_activites::after {border-color: var(--si-trait-fort, #6c757d)}
 </style>
 
 {% endblock styles %}
@@ -292,7 +292,7 @@
                 </td>
                 {% if afficher_colonne_detail %}
                     <td>
-                        <span style="font-size: 12px; color: #cbcbcb;">{{ activite.Get_validite_str }}</span>
+                        <span style="font-size: 12px; color: var(--si-discret, #cbcbcb);">{{ activite.Get_validite_str }}</span>
                     </td>
                 {% endif %}
             </tr>

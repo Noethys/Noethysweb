@@ -7,18 +7,18 @@
     <style>
         .cif_label {display: block; margin-bottom: 6px; font-weight: 600}
         .cif_pastilles {display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px}
-        .cif_pastille {display: inline-block; padding: 2px 9px; border-radius: 4px; background: #f1f3f5; color: #495057; font-size: 13px}
+        .cif_pastille {display: inline-block; padding: 2px 9px; border-radius: 4px; background: var(--si-opaque-creux, #f1f3f5); color: var(--si-texte, #495057); font-size: 13px}
         .cif_pastille.principale {background: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 12%, #fff); color: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 62%, #000); font-weight: 600}
         .cif_ligne {display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; margin-bottom: 20px}
         .cif_cadre {flex: 1 1 300px; max-width: 440px; border: 2px solid var(--couleur-principale, #3c8dbc); border-radius: 6px; padding: 12px 14px; background: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 4%, #fff)}
         .cif_jauge {display: flex; flex-direction: column; gap: 3px; font-size: 13px; margin-top: 10px}
-        .cif_jauge .fond {display: block; height: 6px; background: #e9ecef; border-radius: 3px}
+        .cif_jauge .fond {display: block; height: 6px; background: var(--si-opaque-creux, #e9ecef); border-radius: 3px}
         .cif_jauge .barre {display: block; height: 6px; background: var(--couleur-principale, #3c8dbc); border-radius: 3px}
         .cif_jauge.depassement {color: #8a4b00; font-weight: 600}
         .cif_jauge.depassement .barre {background: #e8590c}
         .cif_schema {display: flex; flex-wrap: wrap; font-size: 13px; border-radius: 4px; overflow: hidden; max-width: 720px; margin-bottom: 10px}
         .cif_schema > div {flex: 1 1 240px; padding: 8px 10px}
-        .cif_schema .avant {background: #e9ecef; color: #495057}
+        .cif_schema .avant {background: var(--si-opaque-creux, #e9ecef); color: var(--si-texte, #495057)}
         .cif_schema .apres {background: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 12%, #fff); color: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 62%, #000); border-left: 3px solid var(--couleur-principale, #3c8dbc)}
         .cif_actions {list-style: none; padding: 0; margin: 0 0 18px}
         .cif_actions li {padding: 2px 0}
@@ -28,9 +28,9 @@
         .cif_option {max-width: 720px; margin: 0; border: 2px solid var(--couleur-principale, #3c8dbc); background: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 4%, #fff); border-radius: 4px; padding: 10px 14px}
         .cif_option legend {font-size: 15px; font-weight: 600; width: auto; padding: 0 4px; margin: 0}
         .cif_avertissement {background: #fff3cd; border-radius: 4px; padding: 6px 8px; color: #6b4e00; font-size: 14px}
-        .dark-mode .cif_pastille {background: #3a4047; color: #ced4da}
-        .dark-mode .cif_pastille.principale, .dark-mode .cif_schema .apres, .dark-mode .cif_cadre, .dark-mode .cif_option {background: #2f3a43; color: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 55%, #fff)}
-        .dark-mode .cif_schema .avant {background: #3a4047; color: #ced4da}
+        .dark-mode .cif_pastille {background: var(--si-opaque-creux, #3a4047); color: var(--si-texte, #ced4da)}
+        .dark-mode .cif_pastille.principale, .dark-mode .cif_schema .apres, .dark-mode .cif_cadre, .dark-mode .cif_option {background: var(--si-opaque-creux, #2f3a43); color: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 55%, #fff)}
+        .dark-mode .cif_schema .avant {background: var(--si-opaque-creux, #3a4047); color: var(--si-texte, #ced4da)}
         .dark-mode .cif_alerte, .dark-mode .cif_avertissement {background: #4d3d12; color: #ffe08a; border-color: #6b5518}
     </style>
 {% endblock styles %}
@@ -88,7 +88,7 @@
                         <div class="cif_alerte" id="cif_fermees" style="display: none;">
                             <b class="d-block mb-1" id="cif_fermees_titre"></b>
                             <span id="cif_fermees_texte"></span>
-                            <label class="d-flex mt-2 mb-0" style="gap: 8px; align-items: baseline; font-weight: normal; color: #212529;"><input type="checkbox" id="cif_supprimer_fermees"> <span id="cif_fermees_case"></span></label>
+                            <label class="d-flex mt-2 mb-0" style="gap: 8px; align-items: baseline; font-weight: normal; color: var(--si-texte, #212529);"><input type="checkbox" id="cif_supprimer_fermees"> <span id="cif_fermees_case"></span></label>
                         </div>
                         <fieldset class="cif_option" id="cif_bloc_prestations">
                             <legend>Prestations</legend>

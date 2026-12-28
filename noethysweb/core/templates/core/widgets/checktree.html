@@ -9,14 +9,14 @@
             height: {% if hauteur %}{{ hauteur }}{% else %}200px{% endif %};
             overflow-y: scroll;
             width: 100%;
-            border: solid 1px #e5e5e5;
+            border: solid 1px var(--si-trait, #e5e5e5);
         }
     {% endif %}
     .ligne_regroupement, td.ligne_regroupement, th.ligne_regroupement {
-        background-color: #eaeaea;
+        background-color: var(--si-opaque-creux, #eaeaea);
     }
     .dark-mode .ligne_regroupement {
-        background-color: #454d55;
+        background-color: var(--si-opaque-creux, #454d55);
     }
     #div_table_{{ id }} td {
         padding: 7px;
@@ -26,7 +26,7 @@
 {% endblock styles %}
 
 {% if not liste_branches1 and texte_si_vide %}
-    <div style="border: solid 1px #ced4da; padding: 5px;">{{ texte_si_vide }}</div>
+    <div style="border: solid 1px var(--si-trait-fort, #ced4da); padding: 5px;">{{ texte_si_vide }}</div>
 {% else %}
     <div id="div_table_{{ id }}">
         <table id="table_{{ id }}" class="table table-bordered mb-0">

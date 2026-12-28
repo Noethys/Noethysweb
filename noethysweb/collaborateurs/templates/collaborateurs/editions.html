@@ -5,21 +5,21 @@
 {% block styles %}
     {{ block.super }}
     <style>
-        .ed_parametres fieldset legend {font-size: 13px; font-weight: 600; color: #6c757d; text-transform: uppercase; letter-spacing: .03em; border-bottom: 1px solid #e9ecef; margin-bottom: 10px; padding-bottom: 4px}
+        .ed_parametres fieldset legend {font-size: 13px; font-weight: 600; color: var(--si-discret, #6c757d); text-transform: uppercase; letter-spacing: .03em; border-bottom: 1px solid var(--si-trait, #e9ecef); margin-bottom: 10px; padding-bottom: 4px}
         .ed_parametres fieldset + fieldset {margin-top: 6px}
-        .ed_parametres .ed_defilement > div {max-height: 210px; overflow-y: auto; padding: 4px 8px; border: 1px solid #dee2e6; border-radius: .25rem}
-        .dark-mode .ed_parametres .ed_defilement > div {border-color: #4b545c}
+        .ed_parametres .ed_defilement > div {max-height: 210px; overflow-y: auto; padding: 4px 8px; border: 1px solid var(--si-trait, #dee2e6); border-radius: .25rem}
+        .dark-mode .ed_parametres .ed_defilement > div {border-color: var(--si-trait-fort, #4b545c)}
         .ed_barre {display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px}
         .ed_barre .ed_recherche {max-width: 240px}
-        .ed_compteur {font-size: 12.5px; color: #6c757d}
-        .ed_liste {max-height: 62vh; overflow-y: auto; border: 1px solid #dee2e6; border-radius: .25rem}
+        .ed_compteur {font-size: 12.5px; color: var(--si-discret, #6c757d)}
+        .ed_liste {max-height: 62vh; overflow-y: auto; border: 1px solid var(--si-trait, #dee2e6); border-radius: .25rem}
         .ed_table {margin-bottom: 0; font-size: 13px}
-        .ed_table thead th {position: sticky; top: 0; z-index: 1; background: #f8f9fa; font-size: 12px; font-weight: 600; color: #495057; border-top: 0}
+        .ed_table thead th {position: sticky; top: 0; z-index: 1; background: var(--si-opaque-creux, #f8f9fa); font-size: 12px; font-weight: 600; color: var(--si-texte, #495057); border-top: 0}
         .ed_table td, .ed_table th {padding: .4rem .6rem; vertical-align: middle}
         .ed_table .ed_check {width: 34px; text-align: center}
         .ed_table tbody tr {cursor: pointer}
-        .dark-mode .ed_table thead th {background: #3f474e; color: #e9ecef}
-        .dark-mode .ed_liste {border-color: #4b545c}
+        .dark-mode .ed_table thead th {background: var(--si-opaque-creux, #3f474e); color: var(--si-texte, #e9ecef)}
+        .dark-mode .ed_liste {border-color: var(--si-trait-fort, #4b545c)}
     </style>
 {% endblock styles %}
 

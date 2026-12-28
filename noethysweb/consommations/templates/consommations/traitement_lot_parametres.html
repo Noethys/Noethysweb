@@ -18,22 +18,22 @@
 <style>
     .tl-parametres .tl-section {margin-bottom: 1.1rem;}
     .tl-parametres fieldset {min-width: 0;}
-    .tl-parametres .tl-titre {font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #6c757d; margin-bottom: .45rem; display: flex; align-items: center; width: 100%;}
+    .tl-parametres .tl-titre {font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--si-discret, #6c757d); margin-bottom: .45rem; display: flex; align-items: center; width: 100%;}
     /* Neutralise le style global des légendes de formulaires (bandeau gris) */
     .tl-parametres legend.tl-titre {background: none !important; border: 0 !important; padding: 0 !important; border-radius: 0 !important; box-shadow: none !important;}
     .tl-parametres .tl-titre .tl-num {display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 20px; height: 20px; border-radius: 50%; background: var(--couleur-principale, #3c8dbc); color: #fff; font-size: .72rem; margin-right: .5rem;}
     .tl-parametres .tl-liens {margin-left: auto; text-transform: none; letter-spacing: 0; font-weight: 400; font-size: .82rem; white-space: nowrap;}
-    .tl-parametres .tl-lien {background: none; border: 0; padding: 0; margin-left: .6rem; color: var(--couleur-principale, #3c8dbc); cursor: pointer;}
+    .tl-parametres .tl-lien {background: none; border: 0; padding: 0; margin-left: .6rem; color: var(--si-accent, var(--couleur-principale, #3c8dbc)); cursor: pointer;}
     .tl-parametres .tl-lien:hover {text-decoration: underline;}
-    .tl-parametres .tl-carte {border: 1px solid #e3e6ea; border-radius: .5rem; padding: .75rem .9rem; background: #fff;}
+    .tl-parametres .tl-carte {border: 1px solid var(--si-trait, #e3e6ea); border-radius: .5rem; padding: .75rem .9rem; background: var(--si-opaque, #fff);}
 
     /* Action */
     .tl-parametres .tl-actions {display: flex; gap: .75rem;}
-    .tl-parametres .tl-action {position: relative; flex: 1; border: 2px solid #dee2e6; border-radius: .5rem; padding: .65rem .9rem; cursor: pointer; display: flex; align-items: center; background: #fff; transition: all .15s; margin: 0; font-weight: normal;}
+    .tl-parametres .tl-action {position: relative; flex: 1; border: 2px solid var(--si-trait, #dee2e6); border-radius: .5rem; padding: .65rem .9rem; cursor: pointer; display: flex; align-items: center; background: var(--si-opaque, #fff); transition: all .15s; margin: 0; font-weight: normal;}
     .tl-parametres .tl-action input {position: absolute; opacity: 0; pointer-events: none;}
-    .tl-parametres .tl-action .tl-ico {flex-shrink: 0; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.05rem; margin-right: .75rem; background: #f1f3f5; color: #6c757d; transition: all .15s;}
+    .tl-parametres .tl-action .tl-ico {flex-shrink: 0; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.05rem; margin-right: .75rem; background: var(--si-opaque-creux, #f1f3f5); color: var(--si-discret, #6c757d); transition: all .15s;}
     .tl-parametres .tl-action .tl-lib {font-weight: 600; line-height: 1.15;}
-    .tl-parametres .tl-action .tl-lib small {display: block; font-weight: 400; color: #6c757d; margin-top: 2px;}
+    .tl-parametres .tl-action .tl-lib small {display: block; font-weight: 400; color: var(--si-discret, #6c757d); margin-top: 2px;}
     .tl-parametres .tl-action.ajout.active {border-color: #28a745; background: #f3fbf5;}
     .tl-parametres .tl-action.ajout.active .tl-ico {background: #28a745; color: #fff;}
     .tl-parametres .tl-action.suppr.active {border-color: #dc3545; background: #fdf4f5;}
@@ -47,13 +47,13 @@
 
     /* Jours */
     .tl-parametres .tl-ligne-jours {display: flex; flex-wrap: wrap; align-items: center; padding: .35rem 0; gap: .3rem 0;}
-    .tl-parametres .tl-ligne-jours + .tl-ligne-jours {border-top: 1px dashed #e9ecef;}
+    .tl-parametres .tl-ligne-jours + .tl-ligne-jours {border-top: 1px dashed var(--si-trait, #e9ecef);}
     .tl-parametres .tl-lib-periode {width: 150px; font-weight: 600; font-size: .92rem; margin: 0;}
-    .tl-parametres .tl-lib-periode i {width: 18px; color: #6c757d;}
+    .tl-parametres .tl-lib-periode i {width: 18px; color: var(--si-discret, #6c757d);}
     .tl-parametres .tl-jours {display: flex; gap: .3rem;}
     .tl-parametres .tl-jour {position: relative; margin: 0; cursor: pointer;}
     .tl-parametres .tl-jour input {position: absolute; opacity: 0; pointer-events: none;}
-    .tl-parametres .tl-jour span.tl-pastille {display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 32px; border-radius: .4rem; border: 1px solid #ced4da; font-size: .85rem; font-weight: 600; color: #495057; background: #fff; user-select: none; transition: all .12s;}
+    .tl-parametres .tl-jour span.tl-pastille {display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 32px; border-radius: .4rem; border: 1px solid var(--si-trait-fort, #ced4da); font-size: .85rem; font-weight: 600; color: var(--si-texte, #495057); background: var(--si-opaque, #fff); user-select: none; transition: all .12s;}
     .tl-parametres .tl-jour input:checked + span.tl-pastille {background: var(--couleur-principale, #3c8dbc); border-color: var(--couleur-principale, #3c8dbc); color: #fff;}
     .tl-parametres .tl-jours.vacances .tl-jour input:checked + span.tl-pastille {background: #ffe08a; border-color: #f0c23b; color: #5c4400;}
     .tl-parametres .tl-jour input:focus-visible + span.tl-pastille {box-shadow: 0 0 0 .2rem rgba(60, 141, 188, .4);}
@@ -63,7 +63,7 @@
 
     /* Unités */
     .tl-parametres .tl-unite {display: flex; flex-wrap: wrap; align-items: center; padding: .45rem .25rem; border-radius: .35rem; gap: .3rem 0;}
-    .tl-parametres .tl-unite + .tl-unite {border-top: 1px solid #f1f3f5;}
+    .tl-parametres .tl-unite + .tl-unite {border-top: 1px solid var(--si-trait, #f1f3f5);}
     .tl-parametres .tl-unite.selection {background: #f2f8fc;}
     .tl-parametres .tl-unite .form-check {min-width: 200px;}
     .tl-parametres .tl-unite .form-check-label {font-weight: 600;}
@@ -78,7 +78,7 @@
     .tl-parametres .tl-unite.desactivee .form-check-label {font-weight: 400;}
 
     /* Résumé */
-    .tl-parametres .tl-resume {border-radius: .5rem; padding: .65rem .9rem; display: flex; align-items: flex-start; font-size: .92rem; border: 1px solid #dee2e6; background: #f8f9fa; color: #495057;}
+    .tl-parametres .tl-resume {border-radius: .5rem; padding: .65rem .9rem; display: flex; align-items: flex-start; font-size: .92rem; border: 1px solid var(--si-trait, #dee2e6); background: var(--si-opaque-creux, #f8f9fa); color: var(--si-texte, #495057);}
     .tl-parametres .tl-resume > i.fa {margin-right: .6rem; margin-top: .2rem;}
     .tl-parametres .tl-resume.ajout {background: #eef8f1; border-color: #c7e9d0; color: #1e5e2e;}
     .tl-parametres .tl-resume.suppr {background: #fdf0f1; border-color: #f3c6cb; color: #7a1f29;}
@@ -102,16 +102,16 @@
     /* Mode sombre */
     .dark-mode .tl-parametres .tl-carte,
     .dark-mode .tl-parametres .tl-action,
-    .dark-mode .tl-parametres .tl-jour span.tl-pastille {background: #343a40; border-color: #4b545c; color: #dee2e6;}
-    .dark-mode .tl-parametres .tl-action .tl-ico {background: #454d55; color: #ced4da;}
+    .dark-mode .tl-parametres .tl-jour span.tl-pastille {background: var(--si-opaque, #343a40); border-color: var(--si-trait-fort, #4b545c); color: var(--si-texte, #dee2e6);}
+    .dark-mode .tl-parametres .tl-action .tl-ico {background: var(--si-opaque-creux, #454d55); color: var(--si-texte, #ced4da);}
     .dark-mode .tl-parametres .tl-action.ajout.active {background: rgba(40, 167, 69, .15); border-color: #28a745;}
     .dark-mode .tl-parametres .tl-action.suppr.active {background: rgba(220, 53, 69, .15); border-color: #dc3545;}
     .dark-mode .tl-parametres .tl-ligne-jours + .tl-ligne-jours,
-    .dark-mode .tl-parametres .tl-unite + .tl-unite {border-color: #4b545c;}
+    .dark-mode .tl-parametres .tl-unite + .tl-unite {border-color: var(--si-trait-fort, #4b545c);}
     .dark-mode .tl-parametres .tl-unite.selection {background: rgba(60, 141, 188, .18);}
     .dark-mode .tl-parametres .tl-titre,
-    .dark-mode .tl-parametres .tl-action .tl-lib small {color: #adb5bd;}
-    .dark-mode .tl-parametres .tl-resume {background: #343a40; border-color: #4b545c; color: #dee2e6;}
+    .dark-mode .tl-parametres .tl-action .tl-lib small {color: var(--si-discret, #adb5bd);}
+    .dark-mode .tl-parametres .tl-resume {background: var(--si-opaque, #343a40); border-color: var(--si-trait-fort, #4b545c); color: var(--si-texte, #dee2e6);}
     .dark-mode .tl-parametres .tl-resume.ajout {background: rgba(40, 167, 69, .15); border-color: rgba(40, 167, 69, .5); color: #c3e6cb;}
     .dark-mode .tl-parametres .tl-resume.suppr {background: rgba(220, 53, 69, .15); border-color: rgba(220, 53, 69, .5); color: #f5c6cb;}
 </style>

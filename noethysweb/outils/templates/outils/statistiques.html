@@ -89,10 +89,10 @@
                                 <thead>
                                     {% if element.titre %}
                                         <tr>
-                                            <td colspan="{{ element.colonnes|length }}" style="text-align: center;font-size: small;color:#777777;"><strong>{{ element.titre }}</strong></td>
+                                            <td colspan="{{ element.colonnes|length }}" style="text-align: center;font-size: small;color:var(--si-discret, #777777);"><strong>{{ element.titre }}</strong></td>
                                         </tr>
                                     {% endif %}
-                                    <tr style="background-color: #f9f9f9;">
+                                    <tr style="background-color: var(--si-opaque-creux, #f9f9f9);">
                                         {% for colonne in element.colonnes %}
                                             <th style="text-align: center;">{{ colonne }}</th>
                                         {% endfor %}

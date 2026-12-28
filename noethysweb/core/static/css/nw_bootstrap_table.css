@@ -20,11 +20,11 @@
     --nw-texte: #e9ecef;
     --nw-texte-doux: #b8c0c8;
     --nw-texte-discret: #9aa3ad;
-    --nw-ligne: #4b545c;
-    --nw-bordure: #6c757d;
-    --nw-fond: #343a40;
-    --nw-fond-entete: #3f474e;
-    --nw-fond-survol: #454d55;
+    --nw-ligne: var(--si-trait-fort, #4b545c);
+    --nw-bordure: var(--si-trait-fort, #6c757d);
+    --nw-fond: var(--si-opaque, #343a40);
+    --nw-fond-entete: var(--si-opaque-creux, #3f474e);
+    --nw-fond-survol: var(--si-opaque-creux, #454d55);
 }
 
 /* ---------- Barre d'outils ---------- */

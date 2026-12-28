@@ -6,16 +6,16 @@
     <style>
         /* Étapes */
         .ars_etapes {display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none}
-        .ars_etapes button {display: flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1px solid #dee2e6; border-radius: 999px; background: #ffffff; color: #495057; font-size: 13.5px}
+        .ars_etapes button {display: flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1px solid var(--si-trait, #dee2e6); border-radius: 999px; background: var(--si-opaque, #ffffff); color: var(--si-texte, #495057); font-size: 13.5px}
         .ars_etapes button:disabled {cursor: default; opacity: .75}
-        .ars_etapes button .numero {display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: #e9ecef; font-size: 12px; font-weight: 700}
+        .ars_etapes button .numero {display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: var(--si-opaque-creux, #e9ecef); font-size: 12px; font-weight: 700}
         .ars_etapes button.active {border-color: var(--couleur-principale, #3c8dbc); background: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 12%, #fff); color: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 62%, #000); font-weight: 600}
         .ars_etapes button.active .numero {background: var(--couleur-principale, #3c8dbc); color: #ffffff}
         .ars_etapes button.valide .numero {background: #28a745; color: #ffffff}
         .ars_etape {display: none}
         .ars_etape.active {display: block}
         .ars_etape h4 {margin-bottom: 4px; font-size: 17px; font-weight: 600}
-        .ars_etape .ars_intro {margin-bottom: 16px; color: #6c757d}
+        .ars_etape .ars_intro {margin-bottom: 16px; color: var(--si-discret, #6c757d)}
         .ars_label {display: block; margin-bottom: 6px; font-weight: 600}
         .ars_champ {max-width: 560px; margin-bottom: 18px}
         .ars_rubrique {margin-bottom: 8px}
@@ -25,13 +25,13 @@
         .ars_radio {display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; font-weight: normal}
         .ars_radio > input {flex-shrink: 0; position: relative; top: 1px; margin: 0}
         .ars_pastilles {display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px}
-        .ars_pastille {display: inline-block; padding: 2px 9px; border-radius: 4px; background: #f1f3f5; color: #495057; font-size: 13px}
+        .ars_pastille {display: inline-block; padding: 2px 9px; border-radius: 4px; background: var(--si-opaque-creux, #f1f3f5); color: var(--si-texte, #495057); font-size: 13px}
 
         /* Sources des nouveaux élèves */
         .ars_sources {display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-bottom: 18px; max-width: 900px}
-        .ars_sources button {text-align: left; border: 2px solid #dee2e6; background: #ffffff; border-radius: 6px; padding: 10px 12px; color: #212529; min-height: 64px}
+        .ars_sources button {text-align: left; border: 2px solid var(--si-trait, #dee2e6); background: var(--si-opaque, #ffffff); border-radius: 6px; padding: 10px 12px; color: var(--si-texte, #212529); min-height: 64px}
         .ars_sources button .titre {display: block; font-weight: 600}
-        .ars_sources button .description {display: block; font-size: 13px; color: #6c757d}
+        .ars_sources button .description {display: block; font-size: 13px; color: var(--si-discret, #6c757d)}
         .ars_sources button[aria-selected=true] {border-color: var(--couleur-principale, #3c8dbc); background: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 6%, #fff)}
         .ars_compteur {display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 10px 14px; border-radius: 4px; margin-bottom: 12px; background: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 12%, #fff); color: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 62%, #000)}
         .ars_compteur .valeur {font-size: 20px; font-weight: 700}
@@ -44,41 +44,41 @@
         .ars_table select, .ars_table input[type=text], .ars_table input[type=number] {height: 30px; padding: 2px 6px; font-size: 14px}
         .ars_table select.a_choisir {border-color: #e8590c}
         .ars_tri {display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none; color: inherit; font-weight: 600; white-space: nowrap}
-        .ars_tri i {color: #adb5bd; font-size: 12px}
-        .ars_tri:hover i, th[aria-sort=ascending] .ars_tri i, th[aria-sort=descending] .ars_tri i {color: var(--couleur-principale, #3c8dbc)}
-        .ars_table tr.bloque td {color: #6c757d; background: #f8f9fa}
+        .ars_tri i {color: var(--si-discret, #adb5bd); font-size: 12px}
+        .ars_tri:hover i, th[aria-sort=ascending] .ars_tri i, th[aria-sort=descending] .ars_tri i {color: var(--si-accent, var(--couleur-principale, #3c8dbc))}
+        .ars_table tr.bloque td {color: var(--si-discret, #6c757d); background: var(--si-opaque-creux, #f8f9fa)}
         .ars_table tr.decoche td:not(:first-child) {opacity: .55}
         .ars_badge {display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 12.5px; margin: 1px 2px 1px 0}
         .ars_badge.alerte {background: #fff3cd; color: #6b4e00}
         .ars_badge.info {background: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 12%, #fff); color: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 62%, #000)}
-        .ars_badge.neutre {background: #e9ecef; color: #495057}
+        .ars_badge.neutre {background: var(--si-opaque-creux, #e9ecef); color: var(--si-texte, #495057)}
         .ars_badge.succes {background: #d4edda; color: #155724}
         .ars_niveaux .dropdown-menu {max-height: 260px; overflow-y: auto; padding: 6px 10px; min-width: 160px}
         .ars_niveaux .dropdown-menu label {display: flex; gap: 8px; align-items: center; margin: 0; padding: 2px 0; font-weight: normal; white-space: nowrap}
         .ars_pagination {display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: flex-end}
 
         /* Barre du bas */
-        .ars_barre_bas {position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 20px; background: #ffffff; border-top: 1px solid #dee2e6; box-shadow: 0 -2px 6px rgba(0,0,0,.06)}
+        .ars_barre_bas {position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 20px; background: var(--si-opaque, #ffffff); border-top: 1px solid var(--si-trait, #dee2e6); box-shadow: 0 -2px 6px rgba(0,0,0,.06)}
         .ars_barre_bas .ars_espace {flex-grow: 1}
-        .ars_jauges {flex: 1 1 100%; order: -1; font-size: 13px; padding-bottom: 8px; border-bottom: 1px solid #f1f3f5}
+        .ars_jauges {flex: 1 1 100%; order: -1; font-size: 13px; padding-bottom: 8px; border-bottom: 1px solid var(--si-trait, #f1f3f5)}
         .ars_jauges:empty {display: none}
         .ars_basculer_jauges {display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none; color: inherit; font-weight: 600}
-        .ars_basculer_jauges i {width: 12px; font-size: 11px; color: #6c757d}
+        .ars_basculer_jauges i {width: 12px; font-size: 11px; color: var(--si-discret, #6c757d)}
         .ars_basculer_jauges .alerte {color: #8a4b00}
         .ars_jauges_liste {display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px 14px; margin-top: 8px}
         .ars_jauges_liste .ars_jauge {display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 6px; row-gap: 3px; font-size: 12.5px}
         .ars_jauges_liste .ars_jauge .libelle {overflow: hidden; text-overflow: ellipsis; white-space: nowrap}
         .ars_jauges_liste .ars_jauge .fond {grid-column: 1 / -1}
         .ars_jauge {display: flex; flex-direction: column; gap: 3px; min-width: 110px}
-        .ars_jauge .fond {display: block; height: 6px; background: #e9ecef; border-radius: 3px}
+        .ars_jauge .fond {display: block; height: 6px; background: var(--si-opaque-creux, #e9ecef); border-radius: 3px}
         .ars_jauge .barre {display: block; height: 6px; background: var(--couleur-principale, #3c8dbc); border-radius: 3px}
         .ars_jauge.depassement {color: #8a4b00; font-weight: 600}
         .ars_jauge.depassement .barre {background: #e8590c}
 
         /* Vérification et compte rendu */
         .ars_kpis {display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 18px}
-        .ars_kpi {background: #f8f9fa; border-radius: 4px; padding: 10px 12px}
-        .ars_kpi .libelle {font-size: 13px; color: #6c757d}
+        .ars_kpi {background: var(--si-opaque-creux, #f8f9fa); border-radius: 4px; padding: 10px 12px}
+        .ars_kpi .libelle {font-size: 13px; color: var(--si-discret, #6c757d)}
         .ars_kpi .valeur {font-weight: 700; font-size: 18px}
         .ars_kpi.attention {background: #fff8e6}
         .ars_avertissement {background: #fff3cd; border: 1px solid #ffe08a; border-radius: 4px; padding: 12px 14px; margin-bottom: 18px}
@@ -86,27 +86,27 @@
         .ars_liste_noms {columns: 3 260px; column-gap: 24px; margin: 0; padding-left: 18px; font-size: 14px}
         .ars_liste_noms li {break-inside: avoid; margin-bottom: 2px}
         .ars_succes {display: flex; gap: 16px; align-items: center; margin-bottom: 18px}
-        .ars_editions {border: 1px solid #dee2e6; border-radius: 8px; padding: 14px 16px; margin: 18px 0}
+        .ars_editions {border: 1px solid var(--si-trait, #dee2e6); border-radius: 8px; padding: 14px 16px; margin: 18px 0}
         .ars_editions h5 {font-size: 16px; font-weight: 700; margin-bottom: 12px}
         .ars_edition {display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 8px 0; border-top: 1px solid rgba(0,0,0,.06)}
         .ars_edition:first-of-type {border-top: none}
         .ars_edition .titre {font-weight: 600; min-width: 170px}
         .ars_edition_colonnes {display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 2px 12px; padding: 8px 0 4px 184px}
-        .ars_classes_liens a {display: inline-block; border: 1px solid #dee2e6; border-radius: 999px; padding: 2px 11px; margin: 0 4px 4px 0; font-size: 13px}
+        .ars_classes_liens a {display: inline-block; border: 1px solid var(--si-trait, #dee2e6); border-radius: 999px; padding: 2px 11px; margin: 0 4px 4px 0; font-size: 13px}
         @media (max-width: 767px) {.ars_edition_colonnes {padding-left: 0}}
         .ars_succes i {font-size: 40px; color: #28a745}
 
-        .dark-mode .ars_etapes button, .dark-mode .ars_sources button, .dark-mode .ars_barre_bas {background: #343a40; color: #e9ecef; border-color: #6c757d}
-        .dark-mode .ars_etapes button.active, .dark-mode .ars_sources button[aria-selected=true] {background: #2f3a43; color: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 55%, #fff); border-color: var(--couleur-principale, #3c8dbc)}
-        .dark-mode .ars_etapes button .numero {background: #495057; color: #e9ecef}
+        .dark-mode .ars_etapes button, .dark-mode .ars_sources button, .dark-mode .ars_barre_bas {background: var(--si-opaque, #343a40); color: var(--si-texte, #e9ecef); border-color: var(--si-trait-fort, #6c757d)}
+        .dark-mode .ars_etapes button.active, .dark-mode .ars_sources button[aria-selected=true] {background: var(--si-opaque-creux, #2f3a43); color: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 55%, #fff); border-color: var(--couleur-principale, #3c8dbc)}
+        .dark-mode .ars_etapes button .numero {background: var(--si-opaque-creux, #495057); color: var(--si-texte, #e9ecef)}
         .dark-mode .ars_etapes button.active .numero {background: var(--couleur-principale, #3c8dbc); color: #ffffff}
         .dark-mode .ars_etapes button.valide .numero {background: #28a745; color: #ffffff}
-        .dark-mode .ars_sources button .description, .dark-mode .ars_kpi .libelle {color: #adb5bd}
-        .dark-mode .ars_compteur, .dark-mode .ars_badge.info {background: #2f3a43; color: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 55%, #fff)}
-        .dark-mode .ars_pastille, .dark-mode .ars_kpi, .dark-mode .ars_badge.neutre, .dark-mode .ars_table tr.bloque td {background: #3a4047; color: #ced4da}
+        .dark-mode .ars_sources button .description, .dark-mode .ars_kpi .libelle {color: var(--si-discret, #adb5bd)}
+        .dark-mode .ars_compteur, .dark-mode .ars_badge.info {background: var(--si-opaque-creux, #2f3a43); color: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 55%, #fff)}
+        .dark-mode .ars_pastille, .dark-mode .ars_kpi, .dark-mode .ars_badge.neutre, .dark-mode .ars_table tr.bloque td {background: var(--si-opaque-creux, #3a4047); color: var(--si-texte, #ced4da)}
         .dark-mode .ars_avertissement, .dark-mode .ars_badge.alerte, .dark-mode .ars_kpi.attention {background: #4d3d12; color: #ffe08a; border-color: #6b5518}
         .dark-mode .ars_compteur .alerte {color: #ffc078}
-        .dark-mode .ars_jauges {border-bottom-color: #454d55}
+        .dark-mode .ars_jauges {border-bottom-color: var(--si-trait-fort, #454d55)}
         .dark-mode .ars_basculer_jauges .alerte {color: #ffc078}
     </style>
 {% endblock styles %}

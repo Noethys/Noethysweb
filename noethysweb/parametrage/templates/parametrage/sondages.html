@@ -7,17 +7,17 @@
     {{ block.super }}
     <style>
         .item {
-            background-color: #dbd6d6;
+            background-color: var(--si-opaque-creux, #dbd6d6);
             cursor: move;
             display: block;
             margin-bottom: 4px;
             padding: 6px;
-            color: #5a5a5a;
+            color: var(--si-discret, #5a5a5a);
             font-size: 12px;
             border-radius: 5px;
         }
         .liste_items {
-            background-color: #fff;
+            background-color: var(--si-opaque, #fff);
             list-style: none;
             margin-bottom: 10px;
             min-height: 30px;
@@ -28,7 +28,7 @@
             margin-bottom: 0;
         }
         .ligne {
-            background-color: #eeeeee;
+            background-color: var(--si-opaque-creux, #eeeeee);
         }
         .ligne_header {
             border-bottom: 0px;

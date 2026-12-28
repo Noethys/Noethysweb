@@ -1,0 +1,69 @@
+{% load static %}
+
+{# Menu ouvert par le bouton « Menu » de la barre supérieure, pour les styles d'interface dont la clé menu vaut "haut", "coulisses" ou "aube" (core/utils/utils_styles_interface.py) #}
+
+<div class="menu-haut-voile voile-{% if style_interface.menu == "haut" %}tiroir{% else %}{{ style_interface.menu }}{% endif %}" id="menu_haut_voile" hidden></div>
+
+<nav class="menu-haut menu-{% if style_interface.menu == "haut" %}tiroir{% else %}{{ style_interface.menu }}{% endif %}" id="menu_haut" aria-label="Menu principal" hidden>
+
+    {# Modules #}
+    <ul class="menu-haut-modules" role="tablist" aria-label="Modules">
+        {% if menu_haut_favoris %}
+            <li role="presentation" data-module="favoris" style="--rang: 0"><button type="button" role="tab" id="menu_haut_onglet_favoris" aria-controls="menu_haut_module_favoris" aria-selected="false"><i class="fa fa-star" aria-hidden="true"></i>Mes favoris</button></li>
+        {% endif %}
+        {% for module in menu_principal.GetChildren %}
+            {% if module.HasChildren %}
+                <li role="presentation" data-module="{{ module.code }}" style="--rang: {{ forloop.counter }}"><button type="button" role="tab" id="menu_haut_onglet_{{ forloop.counter }}" aria-controls="menu_haut_module_{{ forloop.counter }}" aria-selected="false" {% if module in breadcrumb %}data-actif="1"{% endif %}><i class="fa fa-{{ module.icone }}" aria-hidden="true"></i>{{ module.titre }}</button></li>
+            {% elif module.toujours_afficher and module.code %}
+                <li role="presentation" data-module="{{ module.code }}" style="--rang: {{ forloop.counter }}"><a href="{% url module.code %}"><i class="fa fa-{{ module.icone }}" aria-hidden="true"></i>{{ module.titre }}</a></li>
+            {% endif %}
+        {% endfor %}
+    </ul>
+
+    <div class="menu-haut-contenu">
+        <div class="menu-haut-entete">
+            <h2 class="menu-haut-titre" id="menu_haut_titre">Menu</h2>
+            <label class="menu-haut-filtre">
+                <i class="fa fa-search" aria-hidden="true"></i>
+                <input type="search" id="menu_haut_filtre" placeholder="Filtrer le menu" aria-label="Filtrer toutes les commandes du menu" autocomplete="off">
+            </label>
+            {% if style_interface.menu == "coulisses" %}
+                <button type="button" class="menu-haut-fermer" title="Fermer le menu" aria-label="Fermer le menu"><i class="fa fa-times" aria-hidden="true"></i></button>
+            {% endif %}
+        </div>
+
+        {% if menu_haut_favoris %}
+            <div class="menu-haut-module" id="menu_haut_module_favoris" role="tabpanel" aria-labelledby="menu_haut_onglet_favoris" data-favoris="1" hidden>
+                <div class="menu-haut-rubriques">
+                    <div class="menu-haut-rubrique" style="--rang: 1">
+                        {% for commande in menu_haut_favoris %}<a href="{{ commande.GetUrl }}">{{ commande.titre }}</a>{% endfor %}
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+        {% for module in menu_principal.GetChildren %}
+            {% if module.HasChildren %}
+                <div class="menu-haut-module" id="menu_haut_module_{{ forloop.counter }}" role="tabpanel" aria-labelledby="menu_haut_onglet_{{ forloop.counter }}" hidden>
+                    <div class="menu-haut-rubriques">
+                        {% for rubrique in module.GetChildren %}
+                            {% if rubrique.HasChildren %}
+                                <div class="menu-haut-rubrique" style="--rang: {{ forloop.counter }}">
+                                    <h3>{{ rubrique.titre }}</h3>
+                                    {% for commande in rubrique.GetChildren %}<a href="{{ commande.GetUrl }}" {% if commande == menu_actif %}aria-current="page"{% endif %}>{{ commande.titre }}</a>{% endfor %}
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+        {% endfor %}
+
+        <div class="menu-haut-vide" id="menu_haut_vide" hidden>Aucune commande ne correspond à votre recherche.</div>
+    </div>
+
+</nav>
+
+<script src="{% static 'js/menu_haut.js' %}"></script>
+{% if style_interface.menu != "haut" %}
+    <script src="{% static 'js/menu_coulisses.js' %}"></script>
+{% endif %}

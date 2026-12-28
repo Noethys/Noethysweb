@@ -96,7 +96,7 @@ def Get_detail_demande(request):
     <input type="hidden" name="idinscription" value="{{ inscription.pk }}">
     <input type="hidden" name="date_saisie" value="{{ demande.date_saisie }}">
     <input type="hidden" name="index" value="{{ index }}">
-    <table class="table text-center table-valign-middle liste-consommations mb-0" style="border: 1px solid #dee2e6">
+    <table class="table text-center table-valign-middle liste-consommations mb-0" style="border: 1px solid var(--si-trait, #dee2e6)">
         <tr><th>Date</th><th>Unité</th><th>Places</th><th>Décision</th></tr>
         {% for conso in consommations %}
             <tr>

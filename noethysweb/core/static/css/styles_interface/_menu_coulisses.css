@@ -1,0 +1,74 @@
+/*  Menu « Coulisses » : la page pivote et s'écarte vers la droite pour laisser voir le menu, placé derrière elle.
+    Chargé après _menu_haut.css pour les styles dont la clé menu vaut "coulisses". Script : js/menu_coulisses.js
+
+    Classes posées sur body par le script :
+        coulisses-ouvertes : la page est figée dans un cadre de la taille de l'écran (pendant toute l'animation)
+        coulisses-ecart    : la page est écartée
+    En dehors de cela, la page ne reçoit aucune transformation : les fenêtres et les éléments fixes ne sont pas affectés.
+
+    Variables qu'un style peut redéfinir :
+        --menu-coulisses-fond : fond derrière la page
+        --module-fond et --module-texte : couleurs d'un module, à associer à [data-module="<code du module>"] (voir bonbon.css) */
+
+body.style-perso { --menu-coulisses-fond: var(--si-page); --coulisses-duree: .6s; }
+
+/* ------------------------------------------------ Page ------------------------------------------------ */
+body.style-perso.coulisses-ouvertes .app-wrapper { position: fixed; top: 0; left: 0; z-index: 1041; height: 100vh; min-height: 0; overflow: hidden; background: var(--si-page); transform-origin: 100% 50%; transition: transform var(--coulisses-duree) cubic-bezier(.22, 1, .36, 1), border-radius var(--coulisses-duree), box-shadow var(--coulisses-duree); }
+body.style-perso.coulisses-ecart .app-wrapper { transform: translateX(33%) perspective(118vw) rotateY(-26deg) scale(.8); border-radius: 34px; box-shadow: -30px 30px 90px rgba(30, 15, 45, .45); }
+.coulisses-ouvertes .dtfh-floatingparent { visibility: hidden !important; }
+
+/* Zone à cliquer pour refermer : elle recouvre la page écartée */
+.menu-haut-voile.voile-coulisses { inset: 0 0 0 auto; z-index: 1042; width: 25%; background: transparent; cursor: pointer; }
+
+/* ------------------------------------------------ Menu ------------------------------------------------ */
+.menu-haut.menu-coulisses { position: fixed; inset: 0; z-index: 1040; grid-template-columns: 250px minmax(0, 1fr); gap: 20px; max-width: none; height: 100vh; padding: 24px 25% 20px 30px; border-radius: 0; background: var(--menu-coulisses-fond); box-shadow: none; }
+/* Fermé, le menu reste dans la page mais invisible, le temps que celle-ci revienne en place */
+.menu-haut.menu-coulisses[hidden] { display: grid !important; visibility: hidden; transition: visibility 0s var(--coulisses-duree); }
+
+/* La marge intérieure (compensée à l'extérieur) évite que l'icône active, agrandie, soit coupée par la zone de défilement */
+.menu-coulisses .menu-haut-modules { display: flex; flex-direction: column; justify-content: space-evenly; margin: -8px; padding: 8px; background: transparent; }
+.menu-coulisses .menu-haut-modules :is(a, button) { gap: 13px; padding: 5px 0; border-radius: 999px; color: var(--si-titre) !important; font-size: 17px; font-weight: 650; }
+.menu-coulisses .menu-haut-modules :is(a, button):hover { background: transparent; color: var(--module-texte, var(--si-accent)) !important; }
+.menu-coulisses .menu-haut-modules i { flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--module-fond, var(--si-opaque)); color: var(--module-texte, var(--si-accent)); font-size: 16px; line-height: 36px; transition: transform .4s cubic-bezier(.34, 1.56, .64, 1), background .2s; }
+.menu-coulisses .menu-haut-modules :is(a, button):hover i { transform: scale(1.1); }
+.menu-coulisses .menu-haut-modules [aria-selected="true"] { background: transparent !important; color: var(--module-texte, var(--si-accent)) !important; font-weight: 750; }
+.menu-coulisses .menu-haut-modules [aria-selected="true"] i { background: var(--module-texte, var(--si-accent)); color: var(--si-opaque); transform: scale(1.16); }
+
+.menu-coulisses .menu-haut-contenu { padding: 4px 14px 14px; }
+.menu-coulisses .menu-haut-titre { color: var(--module-texte, var(--si-titre)); font-size: 25px; font-weight: 700; }
+.menu-coulisses .menu-haut-filtre { width: 260px; background: var(--si-opaque); }
+.menu-coulisses .menu-haut-fermer { flex: none; width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--si-opaque); color: var(--si-titre); font-size: 16px; }
+.menu-coulisses .menu-haut-rubriques { columns: 3 200px; }
+.menu-coulisses .menu-haut-rubrique h3 { color: var(--module-texte, var(--si-titre)); }
+.menu-coulisses .menu-haut-rubrique a { transition: transform .18s, background .18s; }
+.menu-coulisses .menu-haut-rubrique a:hover { background: var(--si-opaque); color: var(--module-texte, var(--si-accent)) !important; transform: translateX(5px); }
+.menu-coulisses .menu-haut-rubrique a[aria-current="page"] { background: var(--si-opaque); color: var(--module-texte, var(--si-accent)) !important; }
+
+/* Arrivée des modules, puis des rubriques, les uns après les autres (--rang est posé par le gabarit) */
+.coulisses-ouvertes .menu-coulisses .menu-haut-modules > li { animation: coulisses-module .5s cubic-bezier(.34, 1.4, .64, 1) backwards; animation-delay: calc(var(--rang) * 28ms + 60ms); }
+.coulisses-ouvertes .menu-coulisses .menu-haut-rubrique { animation: coulisses-rubrique .4s cubic-bezier(.22, 1, .36, 1) backwards; animation-delay: calc(min(var(--rang), 12) * 26ms + 40ms); }
+@keyframes coulisses-module { from { opacity: 0; transform: translateX(-60px); } }
+@keyframes coulisses-rubrique { from { opacity: 0; transform: translateY(18px); } }
+
+/* ------------------------------------------------ Petits écrans ------------------------------------------------ */
+@media (max-width: 991.98px) {
+    .menu-haut.menu-coulisses { grid-template-columns: 210px minmax(0, 1fr); padding-left: 18px; }
+    .menu-coulisses .menu-haut-modules :is(a, button) { font-size: 15px; }
+    .menu-coulisses .menu-haut-entete { flex-wrap: wrap; }
+    .menu-coulisses .menu-haut-filtre { order: 1; width: 100%; }
+}
+@media (max-width: 767.98px) {
+    body.style-perso.coulisses-ecart .app-wrapper { transform: translateX(47%) perspective(118vw) rotateY(-26deg) scale(.8); }
+    .menu-haut-voile.voile-coulisses { width: 34px; }
+    .menu-haut.menu-coulisses { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); gap: 10px; padding: 12px 40px 10px 12px; }
+    .menu-coulisses .menu-haut-modules { flex-direction: row; justify-content: flex-start; gap: 4px; }
+    .menu-coulisses .menu-haut-modules :is(a, button) { flex-direction: column; gap: 5px; width: 82px; padding: 8px 0; font-size: 12px; text-align: center; }
+    .menu-coulisses .menu-haut-contenu { padding: 4px 8px; }
+}
+
+/* ------------------------------------------------ Animations réduites ------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+    body.style-perso { --coulisses-duree: 0s; }
+    .coulisses-ouvertes .menu-coulisses :is(.menu-haut-modules > li, .menu-haut-rubrique) { animation: none; }
+    .menu-coulisses :is(.menu-haut-modules i, .menu-haut-rubrique a) { transition: none; }
+}

@@ -13,9 +13,9 @@
         .aff-noeud:hover {background: rgba(0, 0, 0, 0.035);}
         .aff-noeud.selection {background: rgba(var(--couleur-principale-rgb, 60, 141, 188), 0.12); box-shadow: inset 0 0 0 1.5px rgba(var(--couleur-principale-rgb, 60, 141, 188), 0.55);}
         .aff-noeud.inactif .aff-nom {text-decoration: line-through; opacity: 0.6;}
-        .aff-poignee {color: #9aa3af; cursor: grab; width: 16px; text-align: center;}
+        .aff-poignee {color: var(--si-discret, #9aa3af); cursor: grab; width: 16px; text-align: center;}
         .aff-guide {width: 22px; align-self: stretch; flex-shrink: 0; background: linear-gradient(#dfe4ea, #dfe4ea) center / 1px 100% no-repeat;}
-        .aff-plier {width: 22px; height: 22px; border: 0; background: transparent; color: #5b6472; padding: 0; border-radius: 4px;}
+        .aff-plier {width: 22px; height: 22px; border: 0; background: transparent; color: var(--si-discret, #5b6472); padding: 0; border-radius: 4px;}
         .aff-plier.vide {visibility: hidden;}
         .aff-pastille {width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0;}
         .aff-nom {font-weight: 600;}
@@ -23,7 +23,7 @@
         .aff-abrege {font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 5px; background: rgba(0,0,0,0.06); color: #5b6472;}
         .aff-lien {font-size: 11.5px; font-weight: 600; padding: 1px 8px; border-radius: 10px; background: #e8f1fa; color: #1d5f8a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 320px;}
         .aff-lien i {margin-right: 4px;}
-        .aff-fieldset-lien {border: 1px solid #dfe3e8; border-radius: 10px; padding: 4px 14px 0; margin: 0 0 14px; background: rgba(0,0,0,0.015);}
+        .aff-fieldset-lien {border: 1px solid var(--si-trait, #dfe3e8); border-radius: 10px; padding: 4px 14px 0; margin: 0 0 14px; background: rgba(0,0,0,0.015);}
         .aff-fieldset-lien legend {width: auto; font-size: 13px; font-weight: 700; padding: 0 6px; margin: 0; text-transform: none;}
         .aff-fieldset-lien #div_id_unites_remplissage {margin-bottom: 10px;}
         .aff-fieldset-lien #div_id_unites_remplissage > label {margin-bottom: 2px;}
@@ -36,14 +36,14 @@
         #aff_modal .aff-ligne-couleur label[for="id_couleur"] {display: none;}
         #aff_modal #id_couleur {width: 56px; height: 32px; padding: 2px; border-radius: 6px;}
         .dark-mode .aff-lien {background: rgba(60,141,188,0.25); color: #cfe6f7;}
-        .dark-mode .aff-fieldset-lien {border-color: #4b545c;}
-        .aff-nbre {margin-left: auto; font-size: 12px; color: #5b6472; white-space: nowrap;}
+        .dark-mode .aff-fieldset-lien {border-color: var(--si-trait-fort, #4b545c);}
+        .aff-nbre {margin-left: auto; font-size: 12px; color: var(--si-discret, #5b6472); white-space: nowrap;}
         .aff-noeud.drop-avant::before, .aff-noeud.drop-apres::after {content: ""; position: absolute; left: 30px; right: 8px; height: 0; border-top: 2px solid var(--couleur-principale, #3c8dbc);}
         .aff-noeud.drop-avant::before {top: -1px;}
         .aff-noeud.drop-apres::after {bottom: -1px;}
         .aff-noeud.drop-dans {box-shadow: inset 0 0 0 2px var(--couleur-principale, #3c8dbc);}
-        .aff-vide {padding: 24px; text-align: center; color: #5b6472;}
-        .aff-aide {font-size: 13px; color: #5b6472; margin-top: 12px;}
+        .aff-vide {padding: 24px; text-align: center; color: var(--si-discret, #5b6472);}
+        .aff-aide {font-size: 13px; color: var(--si-discret, #5b6472); margin-top: 12px;}
         .dark-mode .aff-noeud:hover {background: rgba(255, 255, 255, 0.05);}
         .dark-mode .aff-abrege {background: rgba(255,255,255,0.1); color: #cbd5e1;}
     </style>

@@ -25,21 +25,21 @@
 .detail-valeur {
     margin: 0;
     font-size: 11px;
-    color: #0a0a0a;
+    color: var(--si-texte, #0a0a0a);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 .detail-item i {
     font-size: 15px;
-    color: #6c6c6c;
+    color: var(--si-discret, #6c6c6c);
     width: 16px;
     text-align: center;
 }
 .detail-label {
     margin: 0;
     font-size: 9px;
-    color: #888780;
+    color: var(--si-discret, #888780);
 }
 .dark-mode .detail-item {
     background-color: rgba(255,255,255,0.08);

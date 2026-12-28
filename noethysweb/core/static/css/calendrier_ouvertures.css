@@ -11,7 +11,7 @@
     --co-alerte-fond: #fffaeb; --co-alerte-bordure: #f0d58a; --co-modif: #e67e00; --co-modif-fond: #fff6ea; --co-texte-complet: #a93226; --co-oubli: #fbe3e0;
 }
 .dark-mode .co-app, .dark-mode .co-popup, .dark-mode .co-menu, .dark-mode .co-modal {
-    --co-fond: #343a40; --co-fond-doux: #3f474e; --co-ferme: #2c3136; --co-bordure: #56606a; --co-separation: #8b959e;
+    --co-fond: var(--si-opaque, #343a40); --co-fond-doux: var(--si-opaque-creux, #3f474e); --co-ferme: #2c3136; --co-bordure: var(--si-trait-fort, #56606a); --co-separation: #8b959e;
     --co-texte: #f8f9fa; --co-discret: #c2c7cc;
     --co-ouvert: #3f6d86; --co-presque: #a86c0c; --co-complet: #b23a2f; --co-vacance: #5d5f2c; --co-vacance-trait: #d9cc3c; --co-ferie: #6c757d;
     --co-alerte-fond: #453e28; --co-alerte-bordure: #7d6c34; --co-modif: #ffa033; --co-modif-fond: #453726; --co-texte-complet: #ff9d92; --co-oubli: #593834;

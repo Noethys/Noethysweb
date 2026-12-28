@@ -8,13 +8,13 @@
     <style>
         .transfert-titre {
             display: flex; justify-content: space-between; align-items: center;
-            padding: 5px; margin: 20px 0 10px 0; font-size: 12px; color: #333;
-            background-color: #f1f0f0; text-transform: uppercase;
+            padding: 5px; margin: 20px 0 10px 0; font-size: 12px; color: var(--si-texte, #333);
+            background-color: var(--si-opaque-creux, #f1f0f0); text-transform: uppercase;
         }
         .dark-mode .transfert-titre { background-color: #6c6c6c; color: #fff; }
-        .transfert-defilement { max-height: 400px; overflow-y: auto; border: solid 1px #e5e5e5; }
+        .transfert-defilement { max-height: 400px; overflow-y: auto; border: solid 1px var(--si-trait, #e5e5e5); }
         .transfert-table { margin-bottom: 0; }
-        .transfert-table th { background-color: #f1f1f1; position: sticky; top: 0; z-index: 1; }
+        .transfert-table th { background-color: var(--si-opaque-creux, #f1f1f1); position: sticky; top: 0; z-index: 1; }
         .dark-mode .transfert-table th { background-color: #555; }
         .transfert-table td, .transfert-table th { vertical-align: middle !important; padding: 5px 8px; }
         .transfert-table tr.coche td { background-color: rgba(var(--couleur-principale-rgb, 60, 141, 188), 0.08); }

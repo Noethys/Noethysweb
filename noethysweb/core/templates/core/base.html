@@ -6,6 +6,8 @@
 {% get_item_defaut options_interface "contraste-renforce" False as contraste_renforce %}
 {% get_item_defaut options_interface "couleur-principale" "bleu" as couleur_principale %}
 {% get_item_defaut options_interface "sidebar-no-expand" True as sidebar_no_expand %}
+{# Un style d'interface peut imposer un thème (core/utils/utils_styles_interface.py) #}
+{% if style_interface.theme == "sombre" %}{% firstof True as dark_mode %}{% elif style_interface.theme == "clair" %}{% firstof "" as dark_mode %}{% endif %}
 <!DOCTYPE html>
 {# data-lte-color-mode="off" : le thème est géré par les options d'affichage de Noethysweb, pas par AdminLTE #}
 <html lang="fr" data-lte-color-mode="off" data-bs-theme="{% if dark_mode %}dark{% else %}light{% endif %}">
@@ -39,9 +41,23 @@
     {% block extra_head %}
     {% endblock %}
 
+    {# Style d'interface choisi par l'utilisateur : chargé en dernier (le style Classique n'a pas de fichier) #}
+    {% if style_interface.css %}
+        <link rel="stylesheet" type="text/css" href="{% static 'css/styles_interface/_socle.css' %}">
+        {% if style_interface.menu != "lateral" %}
+            <link rel="stylesheet" type="text/css" href="{% static 'css/styles_interface/_menu_haut.css' %}">
+        {% endif %}
+        {% if style_interface.menu == "coulisses" %}
+            <link rel="stylesheet" type="text/css" href="{% static 'css/styles_interface/_menu_coulisses.css' %}">
+        {% elif style_interface.menu == "aube" %}
+            <link rel="stylesheet" type="text/css" href="{% static 'css/styles_interface/_menu_aube.css' %}">
+        {% endif %}
+        <link rel="stylesheet" type="text/css" href="{% static style_interface.fichier_css %}">
+    {% endif %}
+
 </head>
 
-<body class="layout-fixed sidebar-expand-lg sidebar-mini
+<body class="layout-fixed sidebar-expand-lg{% if style_interface.menu == "lateral" %} sidebar-mini{% endif %}
     {% if sidebar_no_expand %}sidebar-without-hover{% endif %}
     {% if text_sm %}text-sm{% endif %}
     {% if masquer_sidebar %}sidebar-collapse{% endif %}
@@ -49,6 +65,7 @@
     {% if tableaux_compacts %}tableaux-compacts{% endif %}
     {% if contraste_renforce %}contraste-renforce{% endif %}
     couleur-{{ couleur_principale|default:"bleu" }}
+    {% if style_interface.css %}style-perso style-{{ style_interface.code }}{% endif %}
     " style="height: auto;"
 >
 
@@ -65,7 +82,11 @@
         {% endblock %}
 
         {% block nav_sidebar %}
-            {% include 'core/sidebar.html' %}
+            {% if style_interface.menu == "lateral" %}
+                {% include 'core/sidebar.html' %}
+            {% elif style_interface.menu != "coulisses" %}
+                {% include 'core/menu_haut.html' %}
+            {% endif %}
         {% endblock %}
 
         {% block page %}
@@ -80,6 +101,11 @@
         {% endblock %}
 
     </div>
+
+    {# Menu placé derrière la page : il doit rester en dehors de app-wrapper, qui se déplace #}
+    {% if style_interface.menu == "coulisses" %}
+        {% include 'core/menu_haut.html' %}
+    {% endif %}
 {% endblock body %}
 
 {% block extra_foot %}

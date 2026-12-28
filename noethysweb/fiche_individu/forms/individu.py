@@ -176,13 +176,13 @@ EXTRA_SCRIPT = """
 .doublons-panneau { border: 1px solid #f0ad4e; border-radius: 4px; margin: 0 0 15px 0; }
 .doublons-entete { background-color: #fcf8e3; color: #8a6d3b; padding: 6px 10px; font-weight: bold; }
 .dark-mode .doublons-entete { background-color: #5c4a1e; color: #fff3cd; }
-.doublons-ligne { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 6px 10px; border-top: 1px solid #eee; }
+.doublons-ligne { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 6px 10px; border-top: 1px solid var(--si-trait, #eee); }
 .dark-mode .doublons-ligne { border-top-color: #555; }
 .doublons-identite { flex: 1; min-width: 220px; }
 .doublons-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 .doublons-niveau-3 { background-color: #dc3545; color: #fff; }
 .doublons-niveau-2 { background-color: #ffc107; color: #212529; }
-.doublons-niveau-1 { background-color: #e9ecef; color: #495057; }
+.doublons-niveau-1 { background-color: var(--si-opaque-creux, #e9ecef); color: var(--si-texte, #495057); }
 .doublons-confirmation { display: none; border: 1px solid #dc3545; border-radius: 4px; padding: 8px 10px 0 10px; margin-bottom: 15px; }
 
 .radio-inline {

@@ -1,0 +1,307 @@
+/*  Socle commun des styles d'interface (tous les styles sauf Classique, qui ne charge pas ce fichier).
+
+    Ce fichier applique les variables --si-... aux composants de Noethysweb : il ne contient aucune couleur propre
+    à un style. Chaque style (moderne.css, horizon.css, verre.css...) donne une valeur à ces variables, puis ajoute
+    ses règles particulières. Liste des styles et mode d'emploi : core/utils/utils_styles_interface.py
+
+    Quand un nouveau composant de Noethysweb s'affiche mal dans les styles, c'est ici qu'il faut le corriger.
+
+    1. Variables          4. Menu latéral                7. Listes et tableaux
+    2. Textes et page     5. Cadres et encarts           8. Fenêtres et menus déroulants
+    3. Barre supérieure   6. Boutons et champs           9. Fiches (onglets, composition de la famille)
+                                                         10. Lisibilité (textes de couleur, zones claires)
+*/
+
+
+/* ------------------------------------------------ 1. Variables ------------------------------------------------ */
+/* Valeurs par défaut : un style ne redéfinit que ce qui le distingue */
+body.style-perso {
+    /* Formes */
+    --si-police: "Segoe UI", sans-serif;
+    --si-arrondi: 10px;                     /* cadres */
+    --si-arrondi-petit: 8px;                /* boutons, champs */
+    --si-ombre: none;                       /* ombre des cadres */
+    --si-bordure-cadre: 1px solid var(--si-trait);
+
+    /* Couleurs */
+    --si-accent: var(--couleur-principale);
+    --si-page: #f4f6f9;                     /* fond de la page (couleur ou dégradé) */
+    --si-cadre: #ffffff;                    /* fond des cadres */
+    --si-opaque: #ffffff;                   /* fond des éléments flottants ou collés : toujours opaque */
+    --si-creux: #f4f6f9;                    /* fond des blocs placés dans un cadre */
+    --si-opaque-creux: var(--si-creux);     /* même teinte, toujours opaque : à redéfinir si --si-creux est translucide */
+    --si-trait: #e6e9ed;                    /* séparations */
+    --si-trait-fort: #d5dae0;               /* contours des boutons et des champs */
+    --si-texte: #37424f;
+    --si-titre: #16202c;
+    --si-discret: #667382;                  /* textes secondaires */
+
+    /* Barre supérieure */
+    --si-barre: transparent;
+    --si-barre-texte: var(--si-texte);
+    --si-barre-hauteur: 56px;
+
+    /* Menu latéral */
+    --si-menu: #1f2a37;
+    --si-menu-texte: rgba(255, 255, 255, .85);
+    --si-menu-discret: rgba(255, 255, 255, .6);
+    --si-menu-survol: rgba(255, 255, 255, .08);
+    --si-menu-actif: rgba(255, 255, 255, .16);
+    --si-menu-actif-texte: #ffffff;
+    --si-menu-champ: rgba(255, 255, 255, .1);
+    --si-menu-champ-bordure: transparent;
+
+    /* Teintes des encarts et des étiquettes */
+    --si-rouge: #cf3f57;
+    --si-vert: #26824f;
+    --si-jaune: #a86f00;
+    --si-cyan: #117a8b;
+    --si-bleu: #3a739f;
+    --si-rose: #a94e72;
+}
+
+
+/* ------------------------------------------------ 2. Textes et page ------------------------------------------------ */
+body.style-perso {
+    --bs-font-sans-serif: var(--si-police);
+    --bs-body-font-family: var(--si-police);
+    --bs-body-color: var(--si-texte);
+    --bs-body-bg: var(--si-opaque);
+    --bs-secondary-bg: var(--si-creux);
+    --bs-tertiary-bg: var(--si-creux);
+    --bs-border-color: var(--si-trait-fort);
+    --bs-secondary-color: var(--si-discret);
+    --bs-border-radius: var(--si-arrondi-petit);
+    font-family: var(--si-police);
+    color: var(--si-texte);
+}
+body.style-perso.layout-fixed, body.style-perso .app-wrapper { background: transparent; }
+/* Fond de page. Ne pas utiliser body::before : AdminLTE y lit la largeur à partir de laquelle le menu se replie */
+body.style-perso::after { content: ""; position: fixed; inset: 0; z-index: -1; background: var(--si-page); }
+body.style-perso .text-muted { color: var(--si-discret) !important; }
+
+/* Liens (même sélection que dans couleur_principale.css) */
+body.style-perso a:not(.dropdown-item):not(.btn-app):not(.nav-link):not(.brand-link):not(.page-link):not(.badge):not(.btn) { color: var(--si-accent); }
+body.style-perso .app-main .app-content-header .breadcrumb a { color: var(--si-accent); }
+
+body.style-perso .app-main .app-content-header h1 { font-weight: 650; letter-spacing: -.02em; color: var(--si-titre); }
+body.style-perso .app-main .app-content-header .breadcrumb-item.active { color: var(--si-discret); }
+body.style-perso .app-footer { background: transparent; border-top-color: var(--si-trait); color: var(--si-discret); }
+
+/* Titres de rubriques et accordéons des formulaires */
+body.style-perso fieldset:not(.panneau-options fieldset) legend:not(.options-section),
+body.style-perso .accordeon-titre a { padding: 8px 12px; border-radius: var(--si-arrondi-petit); background-color: var(--si-creux); color: var(--si-titre) !important; font-weight: 600; }
+
+
+/* ------------------------------------------------ 3. Barre supérieure ------------------------------------------------ */
+body.style-perso .app-header { height: var(--si-barre-hauteur); background: var(--si-barre) !important; }
+body.style-perso .app-header.navbar-dark { --bs-navbar-color: var(--si-barre-texte); --bs-navbar-hover-color: var(--si-barre-texte); }
+body.style-perso .app-header .nav-link { color: var(--si-barre-texte) !important; }
+body.style-perso .app-header .nav-link:hover { opacity: .75; }
+body.style-perso .app-header .bouton-deconnexion,
+body.style-perso .app-header .bouton-deconnexion:hover { border-color: transparent; background: transparent; color: var(--si-barre-texte); box-shadow: none; }
+body.style-perso .navbar-search-block { background-color: var(--si-accent); }
+
+
+/* ------------------------------------------------ 4. Menu latéral ------------------------------------------------ */
+body.style-perso .app-sidebar { background: var(--si-menu); }
+body.style-perso .app-sidebar .sidebar-brand { height: var(--si-barre-hauteur); background: transparent; }
+body.style-perso .app-sidebar .brand-image, body.style-perso .app-sidebar .brand-text { opacity: .85 !important; }
+body.style-perso .app-sidebar .organisateur > .info { color: var(--si-menu-texte); font-weight: 600; }
+body.style-perso .app-sidebar .form-control-sidebar,
+body.style-perso .app-sidebar .btn-sidebar { border-color: var(--si-menu-champ-bordure); background: var(--si-menu-champ); color: var(--si-menu-texte); }
+body.style-perso .app-sidebar .form-control-sidebar::placeholder { color: var(--si-menu-discret); }
+body.style-perso .app-sidebar .sidebar-menu .nav-header { color: var(--si-menu-discret); font-size: 11px; font-weight: 600; letter-spacing: .06em; }
+body.style-perso .app-sidebar .sidebar-menu .nav-link { border-radius: var(--si-arrondi-petit); color: var(--si-menu-texte); }
+body.style-perso .app-sidebar .sidebar-menu .nav-link:hover { background: var(--si-menu-survol); }
+body.style-perso .app-sidebar .sidebar-menu .nav-link.active { background: var(--si-menu-actif); color: var(--si-menu-actif-texte); font-weight: 600; box-shadow: none; }
+
+
+/* ------------------------------------------------ 5. Cadres et encarts ------------------------------------------------ */
+body.style-perso .card, body.style-perso .info-box { border: var(--si-bordure-cadre); border-radius: var(--si-arrondi); background-color: var(--si-cadre); color: var(--si-texte); box-shadow: var(--si-ombre); }
+body.style-perso .card .card { box-shadow: none; }
+body.style-perso .card > .card-header { border-bottom: 1px solid var(--si-trait); border-radius: var(--si-arrondi) var(--si-arrondi) 0 0; background: transparent; }
+body.style-perso .card > .card-footer { border-top-color: var(--si-trait); border-radius: 0 0 var(--si-arrondi) var(--si-arrondi); background: transparent; }
+body.style-perso .card .card-title { font-weight: 600; letter-spacing: -.01em; color: var(--si-titre); }
+body.style-perso .btn-tool:not(.btn-tool-custom, .bg-warning *) { --bs-btn-color: var(--si-discret); --bs-btn-hover-color: var(--si-titre); }
+
+/* Cadres colorés : la couleur reste portée par l'en-tête ou par le fond, avec un texte blanc */
+body.style-perso .card:is(.card-primary, .card-lightblue, .card-success, .card-info, .card-danger, .card-secondary, .card-dark):not(.card-outline) > .card-header { background: var(--lte-card-variant-bg); color: #ffffff; }
+body.style-perso .card:is(.card-primary, .card-lightblue, .card-success, .card-info, .card-danger, .card-secondary, .card-dark):not(.card-outline) > .card-header .card-title { color: #ffffff; }
+body.style-perso .card.bg-warning { background-color: #ffc107 !important; }
+body.style-perso .card.bg-warning .card-title, body.style-perso .card.card-warning:not(.card-outline) > .card-header .card-title { color: #1f2d3d; }
+body.style-perso .card.card-warning:not(.card-outline) > .card-header { background: var(--lte-card-variant-bg); }
+body.style-perso .card.bg-gradient-info { border-color: transparent; background: linear-gradient(160deg, color-mix(in srgb, var(--couleur-principale) 88%, #fff), color-mix(in srgb, var(--couleur-principale) 82%, #000)) !important; }
+body.style-perso .card.bg-gradient-info .card-title { color: #ffffff; }
+body.style-perso .card.bg-gradient-info .btn { border-color: transparent !important; background: rgba(255, 255, 255, .18) !important; color: #ffffff !important; }
+
+/* Encarts de la page d'accueil : icône teintée au lieu d'un fond plein */
+body.style-perso .info-box-icon { --si-teinte: var(--si-accent); border-radius: var(--si-arrondi-petit); background: color-mix(in srgb, var(--si-teinte) 14%, transparent) !important; color: var(--si-teinte) !important; box-shadow: none; }
+body.style-perso .info-box-icon.bg-red { --si-teinte: var(--si-rouge); }
+body.style-perso .info-box-icon.bg-green { --si-teinte: var(--si-vert); }
+body.style-perso .info-box-icon.bg-yellow { --si-teinte: var(--si-jaune); }
+body.style-perso .info-box-icon.bg-info { --si-teinte: var(--si-cyan); }
+
+/* Barre de commandes collée en haut de la page */
+body.style-perso .commandes { background-color: var(--si-opaque); }
+
+
+/* ------------------------------------------------ 6. Boutons et champs ------------------------------------------------ */
+body.style-perso .btn:not(.btn-tool) { --bs-btn-border-radius: var(--si-arrondi-petit); --bs-btn-font-weight: 500; }
+body.style-perso .btn-group > .btn:not(:last-child), body.style-perso .input-group > .btn:not(:last-child) { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+body.style-perso .btn-group > .btn:not(:first-child), body.style-perso .input-group > .btn:not(:first-child) { border-top-left-radius: 0; border-bottom-left-radius: 0; }
+body.style-perso .btn-default {
+    --bs-btn-color: var(--si-texte);
+    --bs-btn-bg: var(--si-cadre);
+    --bs-btn-border-color: var(--si-trait-fort);
+    --bs-btn-hover-color: var(--si-titre);
+    --bs-btn-hover-bg: var(--si-creux);
+    --bs-btn-hover-border-color: var(--si-trait-fort);
+    --bs-btn-active-color: var(--si-titre);
+    --bs-btn-active-bg: var(--si-creux);
+    --bs-btn-active-border-color: var(--si-trait-fort);
+}
+body.style-perso .app-main :is(.form-control, .form-select),
+body.style-perso .modal :is(.form-control, .form-select) { border-color: var(--si-trait-fort); color: var(--si-titre); }
+body.style-perso .app-main .input-group-text, body.style-perso .modal .input-group-text { border-color: var(--si-trait-fort); background-color: var(--si-creux); color: var(--si-texte); }
+body.style-perso .select2-container--default .select2-selection--single,
+body.style-perso .select2-container--default .select2-selection--multiple { border-color: var(--si-trait-fort) !important; border-radius: var(--si-arrondi-petit) !important; }
+
+
+/* ------------------------------------------------ 7. Listes et tableaux ------------------------------------------------ */
+/* Listes DataTables et bootstrap-table : elles ont déjà leurs propres variables */
+body.style-perso :is(.nw-dt, .nw-menu, #nw_filtres_liste, .dtfh-floatingparent, .nw-bt, .bootstrap-table) {
+    --nw-texte: var(--si-titre);
+    --nw-texte-doux: var(--si-texte);
+    --nw-texte-discret: var(--si-discret);
+    --nw-ligne: var(--si-trait);
+    --nw-bordure: var(--si-trait-fort);
+    --nw-fond: var(--si-opaque);
+    --nw-fond-entete: var(--si-creux);
+    --nw-fond-survol: var(--si-creux);
+}
+body.style-perso table.dataTable thead th { border-color: var(--si-trait) !important; color: var(--si-discret); font-weight: 600; }
+body.style-perso table.dataTable tbody td { border-color: var(--si-trait) !important; }
+body.style-perso .datatable tfoot th, body.style-perso .dtfh-floatingparentfoot .datatable, body.style-perso .dtfh-floatingparentfoot th { background-color: var(--si-opaque-creux); color: var(--si-titre); }
+body.style-perso .page-link { border-radius: var(--si-arrondi-petit); }
+body.style-perso .table > :not(caption) > * > * { border-color: var(--si-trait); }
+
+
+/* ------------------------------------------------ 8. Fenêtres et menus déroulants ------------------------------------------------ */
+body.style-perso .modal-content { overflow: hidden; border: var(--si-bordure-cadre); border-radius: var(--si-arrondi); background-color: var(--si-opaque); color: var(--si-texte); }
+body.style-perso .dropdown-menu { --bs-dropdown-bg: var(--si-opaque); --bs-dropdown-border-color: var(--si-trait); --bs-dropdown-border-radius: var(--si-arrondi-petit); --bs-dropdown-link-hover-bg: var(--si-creux); box-shadow: 0 10px 30px rgba(15, 25, 40, .16); }
+body.style-perso .select2-dropdown { overflow: hidden; border-color: var(--si-trait-fort); border-radius: var(--si-arrondi-petit); background-color: var(--si-opaque); }
+
+
+/* ------------------------------------------------ 9. Fiches ------------------------------------------------ */
+/* Onglets des fiches : la couleur vient de la palette de la fiche (menu_chips.css) */
+body.style-perso .card-chips .card-footer { background: transparent !important; }
+body.style-perso .card-chips .liste-chips .titre-categorie { color: var(--si-discret); }
+body.style-perso .card-chips .liste-chips a { border-radius: var(--si-arrondi-petit); background-color: color-mix(in srgb, var(--chips-bandeau) 13%, transparent); color: var(--si-texte) !important; }
+body.style-perso .card-chips .liste-chips a i { width: 16px; color: var(--chips-bandeau); text-align: center; }
+body.style-perso .card-chips .liste-chips a.item_actif { background-color: var(--chips-actif); color: #ffffff !important; font-weight: 600; }
+body.style-perso .card-chips .liste-chips a.item_actif i { color: #ffffff; }
+
+/* Cadre d'informations sous les onglets */
+body.style-perso .detail-item { border-radius: var(--si-arrondi-petit); background-color: var(--si-creux); }
+body.style-perso .detail-valeur { color: var(--si-texte); }
+body.style-perso .detail-label, body.style-perso .detail-item i { color: var(--si-discret); }
+body.style-perso .card-informations, body.style-perso .card-informations > .card-body { background: transparent; }
+body.style-perso .card-informations { background-color: var(--si-cadre) !important; }
+
+/* Composition de la famille : présentation à plat, sans quadrillage, ruban adhésif ni inclinaison */
+body.style-perso .composition_famille { background: transparent; box-shadow: none; }
+body.style-perso .composition_famille .scotch { display: none; }
+body.style-perso :is(.vignette-epinglee, .vignette-epinglee .vignette2, .polaroid, .ticket-dossier, .postit-dossier, .notes-postit-ajouter) { transform: none !important; }
+body.style-perso .vertical-align-horizontal { align-items: flex-start; }
+body.style-perso .vignette-epinglee { max-width: none; margin: 12px auto; }
+body.style-perso .nom_categorie { text-align: left; }
+body.style-perso .nom_categorie > span,
+body.style-perso :is(.separation-dossier, .notes-postit-separation) .titre { padding: 0; background: transparent; color: var(--si-discret); font-size: 12px; font-weight: 600; }
+body.style-perso :is(.separation-dossier, .notes-postit-separation) .trait { border-top: 1px solid var(--si-trait); }
+body.style-perso :is(.separation-dossier, .notes-postit-separation) .trait:first-child { display: none; }
+
+body.style-perso .vignette2 { --si-teinte: var(--si-bleu); border: 1px solid var(--si-trait); border-radius: var(--si-arrondi); background: var(--si-cadre); box-shadow: none; }
+body.style-perso .vignette2.femme { --si-teinte: var(--si-rose); }
+body.style-perso .vignette2.deces { --si-teinte: var(--si-discret); }
+body.style-perso .vignette2 .bandeau { padding: 12px 14px 10px; border-radius: var(--si-arrondi) var(--si-arrondi) 0 0; background: color-mix(in srgb, var(--si-teinte) 10%, transparent); }
+body.style-perso .vignette2 .bandeau .vignette-nom, body.style-perso .vignette2 .bandeau .vignette-nom > a { color: var(--si-titre) !important; font-weight: 600; }
+body.style-perso .vignette2 .vignette-contenu { margin: 0; padding: 10px 14px 14px; background: transparent; color: var(--si-texte); }
+body.style-perso .vignette2 .vignette-contenu i { color: var(--si-teinte); }
+body.style-perso .vignette2 .bandeau .image_titulaire { background: color-mix(in srgb, var(--si-teinte) 16%, transparent); color: var(--si-teinte); }
+body.style-perso .vignette2 .bandeau .bouton_actions > a { background: color-mix(in srgb, var(--si-teinte) 14%, transparent); color: var(--si-teinte) !important; }
+
+/* Photos des membres de la famille */
+body.style-perso .polaroids { gap: 14px; }
+body.style-perso .polaroid { display: flex; flex-direction: column; align-items: center; width: 52px; padding: 0; background: transparent; box-shadow: none; }
+body.style-perso .polaroid img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; }
+body.style-perso .polaroid-legende { margin-top: 4px; padding: 0; color: var(--si-texte) !important; font-family: inherit; font-size: 12px; font-weight: 500; }
+
+/* Situation financière */
+body.style-perso .ticket-dossier { filter: none; }
+body.style-perso .ticket-dossier .ticket-papier { padding: 16px 18px; border: 1px solid var(--si-trait); border-radius: var(--si-arrondi); background: var(--si-cadre); color: var(--si-texte); clip-path: none; -webkit-mask: none; mask: none; font-family: inherit; }
+body.style-perso .ticket-dossier .ticket-papier::before, body.style-perso .ticket-dossier .ticket-papier::after { display: none; }
+body.style-perso .ticket-dossier .ticket-entete { border-bottom: 1px solid var(--si-trait); color: var(--si-titre); font-weight: 600; letter-spacing: 0; text-align: left; }
+body.style-perso .ticket-dossier .ticket-sep { border-top: 1px solid var(--si-trait); }
+
+/* État du dossier et notes : la couleur garde son sens (vert : complet, jaune : à compléter, bleu : information) */
+body.style-perso .postit-dossier { --si-teinte: var(--si-jaune); padding: 14px 16px; border: 1px solid color-mix(in srgb, var(--si-teinte) 32%, transparent); border-radius: var(--si-arrondi); background: color-mix(in srgb, var(--si-teinte) 10%, transparent) !important; color: var(--si-texte); box-shadow: none; filter: none; }
+body.style-perso .postit-dossier.vert { --si-teinte: var(--si-vert); }
+body.style-perso .postit-dossier.bleu { --si-teinte: var(--si-bleu); }
+body.style-perso .postit-dossier .postit-titre, body.style-perso .postit-dossier .postit-plus { color: var(--si-teinte); }
+body.style-perso .postit-dossier li, body.style-perso .postit-dossier li a { color: var(--si-texte); font-family: inherit; font-size: 13px; font-weight: 500; line-height: 1.4; }
+body.style-perso .notes-postit-ajouter { border: 1.5px dashed var(--si-trait-fort); border-radius: var(--si-arrondi); background: transparent; color: var(--si-accent); box-shadow: none; }
+
+/* Impression des factures, rappels, attestations... : ce panneau n'a pas de couleurs prévues pour le thème sombre */
+body.style-perso .panneau-impression :is(.boutons-action, .section-titre, .resume-selection) { background: var(--si-opaque); color: var(--si-titre); border-color: var(--si-trait); }
+body.style-perso .panneau-impression :is(.section-titre:hover, .section-titre:focus, .resume-selection, .note-modele) { background: var(--si-opaque-creux); }
+
+/* Séance photo : cette fenêtre reste sombre dans tous les styles */
+body.style-perso .sp-seance .modal-content { background-color: #111418; color: #ffffff; }
+
+
+/* ------------------------------------------------ 10. Lisibilité ------------------------------------------------ */
+/* Textes de couleur : teintes du style, choisies pour rester lisibles sur ses cadres */
+body.style-perso :is(.text-success, .text-green):not(.zone-toujours-claire *, .btn *) { color: var(--si-vert) !important; }
+body.style-perso :is(.text-danger, .text-red):not(.zone-toujours-claire *, .btn *) { color: var(--si-rouge) !important; }
+body.style-perso :is(.text-warning, .text-yellow):not(.zone-toujours-claire *, .btn *) { color: var(--si-jaune) !important; }
+body.style-perso :is(.text-info, .text-cyan):not(.zone-toujours-claire *, .btn *) { color: var(--si-cyan) !important; }
+body.style-perso :is(.text-gray, .text-secondary, .form-text):not(.zone-toujours-claire *, .btn *) { color: var(--si-discret) !important; }
+body.style-perso .btn-link { --bs-btn-color: var(--si-accent); --bs-btn-hover-color: var(--si-titre); }
+body.style-perso .btn-outline-danger { --bs-btn-color: var(--si-rouge); --bs-btn-border-color: var(--si-rouge); }
+body.style-perso .nav-tabs { --bs-nav-link-color: var(--si-accent); }
+body.style-perso :is(.bg-warning, .text-bg-warning, .bg-light, .text-bg-light) { color: #1f2d3d !important; }
+body.style-perso :is(.bg-warning, .text-bg-warning) :is(p, li, dt, dd, b, i, strong, .btn-tool) { color: #1f2d3d; }
+
+body.style-perso #contextMenu .ctx_actions .ctx_danger { color: var(--si-rouge); }
+body.style-perso #contextMenu .ctx_actions .ctx_danger:is(:hover, :focus) { background: var(--si-opaque-creux); }
+body.style-perso .fixed-table-loading.table, body.style-perso .fixed-table-loading .loading-wrap { background: var(--si-opaque) !important; color: var(--si-texte); }
+body.style-perso.dark-mode .select2-search__field { background-color: transparent !important; color: var(--si-titre); }
+body.style-perso .alert .alert-link { color: inherit !important; text-decoration: underline; }
+
+body.style-perso .select2-selection--single .select2-selection__clear { color: #495057 !important; }
+body.style-perso .bg-gray-light { background-color: var(--si-opaque-creux) !important; color: var(--si-texte) !important; }
+body.style-perso.dark-mode .table-light { --bs-table-bg: var(--si-opaque-creux); --bs-table-color: var(--si-titre); color: var(--si-titre); }
+body.style-perso.dark-mode td.day:is(.day-start, .day-end) .day-content { color: #1f2d3d; }
+body.style-perso.dark-mode .pl-btn-anomalies:hover:not(:disabled) { background: #6b5316; }
+body.style-perso.dark-mode .btn-outil.active { background: var(--si-opaque-creux); color: var(--si-titre); }
+body.style-perso.dark-mode .pl-titre-menu:hover { color: var(--si-accent); }
+body.style-perso.dark-mode .note-palette .btn:hover { color: #1f2d3d; }
+
+/* Calendriers : jours des autres mois et jour en cours */
+body.style-perso.dark-mode :is(.daterangepicker, .datepicker) :is(td.off, td.old, td.new, span.old, span.new, td.off .jour, td.old .jour, td.new .jour):not(.in-range) { color: color-mix(in srgb, var(--si-discret) 75%, transparent); }
+body.style-perso.dark-mode :is(.daterangepicker, .datepicker) :is(.today, .today .jour):not(.active, .active *) { color: var(--si-accent); }
+
+/* Recherche de la barre supérieure, en thème sombre */
+body.style-perso.dark-mode .navbar-search-block { background-color: var(--si-opaque); }
+
+/* Zones qui gardent un fond blanc même en thème sombre (grille, suivis) : elles reprennent les couleurs claires */
+body.style-perso.dark-mode :is(#table_grille, .zone-toujours-claire .card-body table):not(.modal *) {
+    --si-opaque: #ffffff;
+    --si-opaque-creux: #f4f6f9;
+    --si-trait: #dee2e6;
+    --si-trait-fort: #ced4da;
+    --si-texte: #212529;
+    --si-discret: #6c757d;
+    --si-accent: var(--couleur-principale);
+}

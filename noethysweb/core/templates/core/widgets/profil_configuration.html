@@ -5,9 +5,9 @@
     .pc_champ {display: flex; gap: 6px; align-items: stretch;}
     .pc_champ .dropdown {flex: 1; min-width: 0;}
     .pc_declencheur {display: flex; align-items: center; gap: 8px; width: 100%; height: calc(2.25rem + 2px); padding: 0 10px; text-align: left;
-        border: 1px solid #ced4da; border-radius: 4px; background: #fff; color: #495057;}
+        border: 1px solid var(--si-trait-fort, #ced4da); border-radius: 4px; background: var(--si-opaque, #fff); color: var(--si-texte, #495057);}
     .pc_declencheur:focus-visible {outline: 2px solid var(--couleur-principale, #3c8dbc); outline-offset: 1px;}
-    .pc_declencheur .pc_prefixe {color: #6c757d; white-space: nowrap;}
+    .pc_declencheur .pc_prefixe {color: var(--si-discret, #6c757d); white-space: nowrap;}
     .pc_declencheur .pc_nom {flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
     .pc_declencheur.pc_charge {border-color: var(--couleur-principale, #3c8dbc); background: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 6%, #fff);}
     .pc_declencheur.pc_charge .pc_nom {font-weight: 700; color: #1f4e6e;}
@@ -18,23 +18,23 @@
     .pc_menu {width: 100%; min-width: 280px; max-width: 460px; padding: 0; overflow: hidden;}
     .pc_menu .pc_recherche {padding: 8px;}
     .pc_menu .pc_liste {max-height: 320px; overflow-y: auto; padding-bottom: 4px;}
-    .pc_menu .pc_groupe {padding: 8px 12px 2px 12px; font-size: 11px; font-weight: 700; color: #6c757d; text-transform: uppercase; letter-spacing: .04em;}
+    .pc_menu .pc_groupe {padding: 8px 12px 2px 12px; font-size: 11px; font-weight: 700; color: var(--si-discret, #6c757d); text-transform: uppercase; letter-spacing: .04em;}
     .pc_menu .pc_profil {display: flex; align-items: center; gap: 8px; padding: 7px 12px; white-space: normal;}
-    .pc_menu .pc_profil .pc_coche {width: 14px; flex-shrink: 0; color: var(--couleur-principale, #3c8dbc); font-weight: 700;}
-    .pc_menu .pc_profil .pc_info {margin-left: auto; padding-left: 8px; font-size: 12px; color: #6c757d; white-space: nowrap;}
+    .pc_menu .pc_profil .pc_coche {width: 14px; flex-shrink: 0; color: var(--si-accent, var(--couleur-principale, #3c8dbc)); font-weight: 700;}
+    .pc_menu .pc_profil .pc_info {margin-left: auto; padding-left: 8px; font-size: 12px; color: var(--si-discret, #6c757d); white-space: nowrap;}
     .pc_menu .pc_profil.active, .pc_menu .pc_profil:active {background: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 12%, #fff); color: inherit; font-weight: 700;}
-    .pc_menu .pc_vide {padding: 10px 12px; color: #6c757d; font-style: italic;}
-    .pc_menu .pc_actions {border-top: 1px solid #e9ecef; padding: 4px 0;}
+    .pc_menu .pc_vide {padding: 10px 12px; color: var(--si-discret, #6c757d); font-style: italic;}
+    .pc_menu .pc_actions {border-top: 1px solid var(--si-trait, #e9ecef); padding: 4px 0;}
     .pc_menu .pc_actions .dropdown-item {display: flex; align-items: center; gap: 8px; padding: 7px 12px; white-space: normal;}
-    .pc_menu .pc_actions .dropdown-item .fa {width: 16px; text-align: center; color: #6c757d;}
+    .pc_menu .pc_actions .dropdown-item .fa {width: 16px; text-align: center; color: var(--si-discret, #6c757d);}
     .pc_menu .pc_actions .dropdown-item.pc_danger, .pc_menu .pc_actions .dropdown-item.pc_danger .fa {color: #c82333;}
     .pc_menu .pc_actions .dropdown-item.pc_fort {font-weight: 700;}
     .pc_portees {display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;}
-    .pc_portees button {display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: 10px 12px; border: 1px solid #dbe1e8; border-radius: 8px; background: #fff;}
-    .pc_portees button small {color: #6c757d;}
+    .pc_portees button {display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: 10px 12px; border: 1px solid var(--si-trait, #dbe1e8); border-radius: 8px; background: var(--si-opaque, #fff);}
+    .pc_portees button small {color: var(--si-discret, #6c757d);}
     .pc_portees button.active {border: 2px solid var(--couleur-principale, #3c8dbc); background: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 6%, #fff);}
-    .dark-mode .pc_declencheur, .dark-mode .pc_portees button {background: #343a40; border-color: #6c757d; color: #e9ecef;}
-    .dark-mode .pc_declencheur.pc_charge .pc_nom {color: #e9ecef;}
+    .dark-mode .pc_declencheur, .dark-mode .pc_portees button {background: var(--si-opaque, #343a40); border-color: var(--si-trait-fort, #6c757d); color: var(--si-texte, #e9ecef);}
+    .dark-mode .pc_declencheur.pc_charge .pc_nom {color: var(--si-texte, #e9ecef);}
     .dark-mode .pc_declencheur.pc_charge, .dark-mode .pc_portees button.active {background: #24435a;}
     .dark-mode .pc_declencheur.pc_modifie {background: #4a3f12; border-color: #e0a800;}
     .dark-mode .pc_menu .pc_profil.active {background: #24435a;}

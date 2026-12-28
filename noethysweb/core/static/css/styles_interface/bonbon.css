@@ -1,0 +1,104 @@
+/*  Style d'interface « Bonbon » : couleurs pastel et formes très arrondies, en thème clair uniquement.
+    Le menu est placé derrière la page (menu "coulisses", voir _menu_coulisses.css).
+    Ce style a sa propre palette : il remplace la couleur principale choisie par l'utilisateur.
+    Les variables disponibles sont décrites au début de _socle.css. */
+
+@font-face { font-family: "Manrope Noethysweb"; font-weight: 200 800; font-display: swap; src: url("../../polices/manrope/manrope-latin-wght-normal.woff2") format("woff2"); }
+
+/* ------------------------------------------------ Variables ------------------------------------------------ */
+body.style-bonbon {
+    --si-police: "Manrope Noethysweb", "Segoe UI", sans-serif;
+    --si-arrondi: 24px;
+    --si-arrondi-petit: 14px;
+    --si-bordure-cadre: 0 solid transparent;
+    --si-ombre: 0 4px 18px rgba(150, 60, 120, .09);
+
+    /* Palette du style */
+    --couleur-principale: #be185d;
+    --couleur-principale-rgb: 190, 24, 93;
+    --couleur-principale-fonce: #9d174d;
+    --bb-degrade: linear-gradient(120deg, var(--couleur-principale), #7e3fc4);
+    --bb-rose: #ffd6e8;
+    --bb-bleu: #d6e9ff;
+    --bb-citron: #fff0bf;
+    --bb-menthe: #d3f5dd;
+
+    --si-page: #fdf0f7;
+    --si-creux: #fdf0f7;
+    --si-trait: #f7e1ee;
+    --si-trait-fort: #efc6dc;
+    --si-texte: #4b3550;
+    --si-titre: #33193a;
+    --si-discret: #755b7a;
+
+    --si-barre-hauteur: 68px;
+    --recherche-fond: #ffffff;
+    --recherche-texte: var(--si-titre);
+    --recherche-indication: var(--si-discret);
+    --recherche-contour: var(--si-trait-fort);
+    --recherche-contour-actif: var(--couleur-principale);
+    --menu-coulisses-fond: linear-gradient(120deg, #ffd6e8, #e2d5ff 50%, #cdeaff);
+}
+
+/* Une couleur par module du menu (le code est celui de core/views/menu.py) */
+.menu-haut [data-module="favoris"], .menu-haut:has([data-module="favoris"] [aria-selected="true"]) { --module-fond: #ffe58a; --module-texte: #6b5300; }
+.menu-haut [data-module="accueil"], .menu-haut:has([data-module="accueil"] [aria-selected="true"]) { --module-fond: #ffc9de; --module-texte: #a3124f; }
+.menu-haut [data-module="parametrage_toc"], .menu-haut:has([data-module="parametrage_toc"] [aria-selected="true"]) { --module-fond: #d9d3ff; --module-texte: #4a35a8; }
+.menu-haut [data-module="outils_toc"], .menu-haut:has([data-module="outils_toc"] [aria-selected="true"]) { --module-fond: #c5e4ff; --module-texte: #0f5286; }
+.menu-haut [data-module="individus_toc"], .menu-haut:has([data-module="individus_toc"] [aria-selected="true"]) { --module-fond: #c3f2d4; --module-texte: #17633a; }
+.menu-haut [data-module="locations_toc"], .menu-haut:has([data-module="locations_toc"] [aria-selected="true"]) { --module-fond: #ffdcae; --module-texte: #8a4600; }
+.menu-haut [data-module="cotisations_toc"], .menu-haut:has([data-module="cotisations_toc"] [aria-selected="true"]) { --module-fond: #fff0a0; --module-texte: #6b5300; }
+.menu-haut [data-module="consommations_toc"], .menu-haut:has([data-module="consommations_toc"] [aria-selected="true"]) { --module-fond: #f1caff; --module-texte: #7a1f94; }
+.menu-haut [data-module="facturation_toc"], .menu-haut:has([data-module="facturation_toc"] [aria-selected="true"]) { --module-fond: #b9ecee; --module-texte: #0d5c63; }
+.menu-haut [data-module="reglements_toc"], .menu-haut:has([data-module="reglements_toc"] [aria-selected="true"]) { --module-fond: #d0f2ae; --module-texte: #3f6212; }
+.menu-haut [data-module="comptabilite_toc"], .menu-haut:has([data-module="comptabilite_toc"] [aria-selected="true"]) { --module-fond: #ffcdc1; --module-texte: #9a2c14; }
+.menu-haut [data-module="collaborateurs_toc"], .menu-haut:has([data-module="collaborateurs_toc"] [aria-selected="true"]) { --module-fond: #e2c9ff; --module-texte: #5f2a9c; }
+.menu-haut [data-module="aide_accueil"], .menu-haut:has([data-module="aide_accueil"] [aria-selected="true"]) { --module-fond: #d3dcec; --module-texte: #3a4a66; }
+
+/* ------------------------------------------------ Règles particulières ------------------------------------------------ */
+/* Barre supérieure */
+body.style-bonbon .app-header { padding-left: 1.5rem; padding-right: 1rem; }      /* logo aligné sur le titre et les cadres */
+body.style-bonbon .menu-haut-marque { color: var(--si-titre) !important; }
+body.style-bonbon .menu-haut-marque img { filter: brightness(0); opacity: .75; }
+body.style-bonbon .menu-haut-organisateur { color: var(--si-discret); }
+body.style-bonbon .menu-haut-bouton { background: var(--bb-degrade); color: #ffffff; }
+body.style-bonbon .menu-haut-bouton:hover { filter: brightness(1.08); }
+body.style-bonbon .menu-haut-bouton:focus-visible { outline-color: var(--si-titre); }
+body.style-bonbon .menu-haut-bouton i { color: #ffffff; }
+
+/* Espacements */
+body.style-bonbon .app-main .app-content-header { padding: 12px 1rem 14px; }
+body.style-bonbon .app-content { padding: 0 1rem; }
+body.style-bonbon .card, body.style-bonbon .info-box { margin-bottom: 18px; }
+body.style-bonbon .card > .card-header { padding: 13px 18px; border-bottom-color: transparent; }
+body.style-bonbon .card > .card-body:not(.p-0) { padding: 12px 18px 18px; }
+
+/* En-têtes des cadres : quatre pastels en alternance */
+body.style-bonbon .app-content .card:nth-of-type(4n+1) { --bb-teinte: var(--bb-rose); }
+body.style-bonbon .app-content .card:nth-of-type(4n+2) { --bb-teinte: var(--bb-bleu); }
+body.style-bonbon .app-content .card:nth-of-type(4n+3) { --bb-teinte: var(--bb-citron); }
+body.style-bonbon .app-content .card:nth-of-type(4n+4) { --bb-teinte: var(--bb-menthe); }
+body.style-bonbon .app-content .card:not(.card-chips, [class*="bg-"]):not(:is(.card-primary, .card-lightblue, .card-success, .card-info, .card-warning, .card-danger, .card-secondary, .card-dark):not(.card-outline)) > .card-header { background: var(--bb-teinte, var(--bb-rose)); }
+body.style-bonbon .app-content .card:not(.card-chips, [class*="bg-"]):not(:is(.card-primary, .card-lightblue, .card-success, .card-info, .card-warning, .card-danger, .card-secondary, .card-dark):not(.card-outline)) > .card-header .btn-tool { color: var(--si-texte); }
+
+/* Encarts de la page d'accueil */
+body.style-bonbon .info-box { padding: 14px; }
+body.style-bonbon .info-box:has(.bg-red) { background: #ffd6e2; }
+body.style-bonbon .info-box:has(.bg-yellow) { background: #ffedb8; }
+body.style-bonbon .info-box:has(.bg-green) { background: #cdf3d9; }
+body.style-bonbon .info-box:has(.bg-info) { background: #cfe9ff; }
+body.style-bonbon .info-box-icon { align-self: center; width: 58px; height: 58px; border-radius: 50%; background: rgba(255, 255, 255, .75) !important; font-size: 1.6rem; }
+body.style-bonbon .card.bg-gradient-info { background: var(--bb-degrade) !important; }
+
+/* Fiches */
+body.style-bonbon .card-chips .widget-user-header { padding: 18px; background: var(--bb-degrade) !important; }
+body.style-bonbon .card-chips .widget-user-username { font-weight: 600; }
+body.style-bonbon .card-chips .card-footer { margin-top: 0; padding: 14px !important; }
+body.style-bonbon .card-chips .liste-chips a i { color: var(--couleur-principale); }
+body.style-bonbon .card-chips .liste-chips a.item_actif { background-color: var(--couleur-principale); }
+body.style-bonbon .card-chips .liste-chips a.item_actif i { color: #ffffff; }
+
+/* Petits écrans : toutes les icônes doivent tenir sur la largeur d'un téléphone */
+@media (max-width: 575.98px) {
+    body.style-bonbon .app-header .navbar-nav > .nav-item > .nav-link { padding-left: 9px; padding-right: 9px; margin-left: 0; margin-right: 0; }
+}

@@ -34,8 +34,8 @@
                 text-decoration: none;
             }
             .input-group-text {
-                background-color: #e9ecef;
-                color: #495057;
+                background-color: var(--si-opaque-creux, #e9ecef);
+                color: var(--si-texte, #495057);
             }
             .btn-primary {
                 --bs-btn-bg: #07689F;
@@ -82,13 +82,13 @@
             }
             .login-card-description {
                 font-size: 20px;
-                color: #000;
+                color: var(--si-texte, #000);
                 font-weight: normal;
                 margin-bottom: 50px;
                 text-align: center;
             }
             .titre_contenu {
-                color: #000;
+                color: var(--si-texte, #000);
                 font-weight: bold;
             }
             /* Ligne de titre avec la pastille « Espace professionnels » (passe sous le titre si la place manque) */
@@ -122,11 +122,11 @@
                 padding-left: 15px;
             }
             .login-card .form-control {
-                border: 1px solid #d5dae2;
+                border: 1px solid var(--si-trait-fort, #d5dae2);
                 padding: 15px 25px;
                 height: 45px;
                 min-height: 45px;
-                color: #495057;
+                color: var(--si-texte, #495057);
                 font-size: 13px;
                 line-height: 1;
                 font-weight: normal;
@@ -135,19 +135,19 @@
                 margin-bottom: 20px;
             }
             .login-card .form-control::-webkit-input-placeholder {
-                color: #919aa3;
+                color: var(--si-discret, #919aa3);
             }
             .login-card .form-control::-moz-placeholder {
-                color: #919aa3;
+                color: var(--si-discret, #919aa3);
             }
             .login-card .form-control:-ms-input-placeholder {
-                color: #919aa3;
+                color: var(--si-discret, #919aa3);
             }
             .login-card .form-control::-ms-input-placeholder {
-                color: #919aa3;
+                color: var(--si-discret, #919aa3);
             }
             .login-card .form-control::placeholder {
-                color: #919aa3;
+                color: var(--si-discret, #919aa3);
             }
             .login-card .login-btn {
                 padding: 13px 20px 12px;
@@ -159,7 +159,7 @@
             }
             .login-card .forgot-password-link {
                 font-size: 14px;
-                color: #919aa3;
+                color: var(--si-discret, #919aa3);
                 margin-bottom: 12px;
             }
             .login-card-footer-text {
@@ -174,7 +174,7 @@
             }
             .login-card-footer-nav a {
                 font-size: 14px;
-                color: #919aa3;
+                color: var(--si-discret, #919aa3);
             }
             .container, .container-lg, .container-md, .container-sm {
                 max-width: 900px;
@@ -202,7 +202,7 @@
                 right: 0px;
             }
             #id_afficher_mdp {
-                color: #495057;
+                color: var(--si-texte, #495057);
             }
         </style>
         {% include "core/page_connexion/styles.html" %}

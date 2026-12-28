@@ -1,7 +1,7 @@
 {% for activite, unites in dict_unites.items %}
 
     <tr>
-        <td colspan="9" style="background-color: #eaeaea;">{{ activite.nom }}</td>
+        <td colspan="9" style="background-color: var(--si-opaque-creux, #eaeaea);">{{ activite.nom }}</td>
     </tr>
 
     {% for unite in unites %}

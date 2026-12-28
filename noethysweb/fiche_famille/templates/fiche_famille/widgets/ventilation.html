@@ -29,7 +29,7 @@
         text-align: right;
     }
     .ligne_regroupement, td.ligne_regroupement, th.ligne_regroupement {
-        background-color: #f1f1f1;
+        background-color: var(--si-opaque-creux, #f1f1f1);
         font-weight: bold;
     }
     td.ventilation_totale {
@@ -45,20 +45,20 @@
         background-color: #dcdcdc;
     }
     td.inclus {
-        background-color: #ffffff;
+        background-color: var(--si-opaque, #ffffff);
     }
     .dark-mode .ligne_regroupement {
-        background-color: #454d55;
+        background-color: var(--si-opaque-creux, #454d55);
     }
     .dark-mode .ventilation_partielle {
         color: #1f2d3d;
     }
     .dark-mode .non_inclus {
-        background-color: #2b3035;
+        background-color: var(--si-opaque-creux, #2b3035);
         color: #8a9299;
     }
     .dark-mode .inclus {
-        background-color: #343a40;
+        background-color: var(--si-opaque, #343a40);
     }
     .noselect {
       -webkit-touch-callout: none; /* iOS Safari */

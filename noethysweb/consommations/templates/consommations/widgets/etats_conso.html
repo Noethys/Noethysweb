@@ -2,7 +2,7 @@
     .etats_conso {display: flex; flex-wrap: wrap; gap: 6px;}
     .etats_conso input {position: absolute; opacity: 0; width: 1px; height: 1px;}
     .etats_conso label {display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 4px 11px; border-radius: 999px; font-size: 13px; font-weight: 400;
-        border: 1px dashed #ced4da; background: transparent; color: #6c757d; cursor: pointer; user-select: none;}
+        border: 1px dashed var(--si-trait-fort, #ced4da); background: transparent; color: var(--si-discret, #6c757d); cursor: pointer; user-select: none;}
     .etats_conso label .pastille {width: 10px; height: 10px; border-radius: 50%; background: var(--couleur-etat); opacity: .55;}
     .etats_conso label .fa-check {display: none; font-size: 11px;}
     {# Etat coché : fond de la couleur de la grille des consommations, texte foncé lisible sur toutes ces couleurs #}
@@ -10,7 +10,7 @@
     .etats_conso input:checked + label .pastille {display: none;}
     .etats_conso input:checked + label .fa-check {display: inline-block;}
     .etats_conso input:focus-visible + label {outline: 2px solid var(--couleur-principale, #3c8dbc); outline-offset: 2px;}
-    .dark-mode .etats_conso label {border-color: rgba(255,255,255,.25); color: #adb5bd;}
+    .dark-mode .etats_conso label {border-color: rgba(255,255,255,.25); color: var(--si-discret, #adb5bd);}
 </style>
 
 <div class="etats_conso" id="{{ id }}" role="group" aria-label="États des consommations">

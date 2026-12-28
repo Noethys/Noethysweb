@@ -19,12 +19,12 @@
 :is(#famille_locations_form, .lf-form) .co-segment button:disabled {opacity: .65;}
 
 /* Quantité */
-.lf-quantite {display: inline-flex; height: 38px; border: 1px solid #ced4da; border-radius: 4px; overflow: hidden;}
+.lf-quantite {display: inline-flex; height: 38px; border: 1px solid var(--si-trait-fort, #ced4da); border-radius: 4px; overflow: hidden;}
 .lf-quantite button {width: 36px; border: 0; background: var(--co-fond-doux); color: var(--co-texte);}
 .lf-quantite button:focus-visible {outline: 2px solid var(--co-texte); outline-offset: -3px;}
 :is(#famille_locations_form, .lf-form) .lf-quantite input {width: 76px; height: 100%; border: 0; border-radius: 0; text-align: center; padding: 0 4px; -moz-appearance: textfield; appearance: textfield;}
 .lf-quantite input::-webkit-inner-spin-button {display: none;}
-.dark-mode .lf-quantite {border-color: #6c757d;}
+.dark-mode .lf-quantite {border-color: var(--si-trait-fort, #6c757d);}
 
 /* Période */
 .lf-raccourcis {display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px;}
@@ -33,7 +33,7 @@
 .lf-jours {display: inline-flex; flex-wrap: wrap; gap: 6px; padding-top: 2px;}
 .lf-jours label {position: relative; margin: 0; cursor: pointer;}
 .lf-jours input {position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer;}
-.lf-jours span {display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 17px; border: 1px solid #ced4da; background: var(--co-fond); color: var(--co-texte); font-weight: 500;}
+.lf-jours span {display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 17px; border: 1px solid var(--si-trait-fort, #ced4da); background: var(--co-fond); color: var(--co-texte); font-weight: 500;}
 .lf-jours input:checked + span {background: var(--co-primaire); border-color: var(--co-primaire); color: #fff;}
 .lf-jours input:focus-visible + span {outline: 2px solid var(--co-texte); outline-offset: 2px;}
 .lf-jours-vacances {display: flex; margin: 4px 0 4px 22px;}
@@ -47,17 +47,17 @@
 .lf-etat.ko {background: #fdf0ef; border-color: #f0c2bd; color: #7f1d1d;}
 .dark-mode .lf-etat.ok {background: #1f3d2c; border-color: #2f6b47; color: #c9f0d8;}
 .dark-mode .lf-etat.ko {background: #4a2624; border-color: #7f3d38; color: #ffd5d0;}
-.lf-frise {position: relative; height: 24px; margin-top: 9px; border: 1px solid rgba(0, 0, 0, .14); border-radius: 4px; background: #fff; overflow: hidden;}
+.lf-frise {position: relative; height: 24px; margin-top: 9px; border: 1px solid rgba(0, 0, 0, .14); border-radius: 4px; background: var(--si-opaque, #fff); overflow: hidden;}
 .lf-frise i {position: absolute; top: 0; bottom: 0; padding: 0 6px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-style: normal; font-size: 12px; line-height: 22px; background: #d5dae0; color: #212529;}
 .lf-frise .lf-cette {background: #2f8f57; color: #fff;}
 .lf-frise .lf-conflit {background: repeating-linear-gradient(135deg, #c9473b 0 6px, #ad382d 6px 12px); color: #fff;}
-.lf-frise .lf-reste {padding: 0; text-align: center; background: #fff; border-left: 1px solid #d5dae0; color: #495057;}
+.lf-frise .lf-reste {padding: 0; text-align: center; background: var(--si-opaque, #fff); border-left: 1px solid #d5dae0; color: var(--si-texte, #495057);}
 .lf-frise .lf-reste.ko {background: #f6c9c4; color: #7f1d1d; font-weight: 700;}
 .lf-frise + .lf-frise {margin-top: 3px;}
 .lf-axe {position: relative; height: 15px; font-size: 11px;}
 .lf-axe span {position: absolute; transform: translateX(-50%); white-space: nowrap;}
 .lf-puces {display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;}
-.lf-puces span {padding: 2px 10px; border: 1px solid #b5e0c5; border-radius: 4px; background: #fff; color: #212529; font-size: 13px;}
+.lf-puces span {padding: 2px 10px; border: 1px solid #b5e0c5; border-radius: 4px; background: var(--si-opaque, #fff); color: var(--si-texte, #212529); font-size: 13px;}
 .lf-puces .lf-indispo {border-color: #f0c2bd; color: #a93226; text-decoration: line-through;}
 .lf-puces .lf-autres {border-style: dashed;}
 
@@ -86,7 +86,7 @@
 
 /* Série */
 :is(#famille_locations_form, .lf-form) #lf_serie {margin-bottom: 6px;}
-.lf-puces .lf-facturee {border-style: dashed; border-color: var(--co-bordure); color: #5a6268;}
+.lf-puces .lf-facturee {border-style: dashed; border-color: var(--co-bordure); color: var(--si-discret, #5a6268);}
 
 /* Etat et indisponibilités */
 .lf-form [hidden] {display: none !important;}

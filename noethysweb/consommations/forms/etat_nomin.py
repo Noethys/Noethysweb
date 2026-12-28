@@ -163,23 +163,23 @@ EXTRA_CSS = """
     .etat_vide_icone {width:64px; height:64px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:26px;
         background:color-mix(in srgb, var(--couleur-principale, #3c8dbc) 12%, #fff); color:var(--couleur-principale, #3c8dbc);}
     .etat_vide_titre {font-size:1.25rem; font-weight:700;}
-    .etat_vide_texte {color:#6c757d; max-width:560px;}
+    .etat_vide_texte {color:var(--si-discret, #6c757d); max-width:560px;}
     .etat_vide_resume {display:grid; grid-template-columns:auto 1fr; gap:4px 14px; margin:6px 0 4px 0; padding:12px 16px; text-align:left;
         border:1px solid rgba(0,0,0,.08); border-radius:8px; background:rgba(0,0,0,.02); max-width:560px;}
-    .etat_vide_resume dt {font-weight:600; color:#6c757d;}
+    .etat_vide_resume dt {font-weight:600; color:var(--si-discret, #6c757d);}
     .etat_vide_resume dd {margin:0;}
-    .etat_vide_pistes {display:flex; flex-wrap:wrap; justify-content:center; gap:8px 18px; color:#495057; font-size:13px; margin-bottom:6px;}
-    .etat_vide_etapes {display:flex; flex-wrap:wrap; justify-content:center; gap:10px 22px; list-style:none; padding:0; margin:6px 0 0 0; color:#495057; font-size:13px;}
+    .etat_vide_pistes {display:flex; flex-wrap:wrap; justify-content:center; gap:8px 18px; color:var(--si-texte, #495057); font-size:13px; margin-bottom:6px;}
+    .etat_vide_etapes {display:flex; flex-wrap:wrap; justify-content:center; gap:10px 22px; list-style:none; padding:0; margin:6px 0 0 0; color:var(--si-texte, #495057); font-size:13px;}
     .etat_vide_etapes span {display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; margin-right:6px; border-radius:50%;
         background:var(--couleur-principale, #3c8dbc); color:#fff; font-weight:700; font-size:12px;}
     .dark-mode .etat_vide_icone {background:#24435a;}
     .dark-mode .etat_vide_resume {border-color:rgba(255,255,255,.1); background:rgba(255,255,255,.03);}
-    .dark-mode .etat_vide_pistes, .dark-mode .etat_vide_etapes {color:#ced4da;}
+    .dark-mode .etat_vide_pistes, .dark-mode .etat_vide_etapes {color:var(--si-texte, #ced4da);}
     .kpi_etat_nomin {padding:12px 16px; height:100%;}
-    .kpi_etat_nomin .kpi_label {font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.04em; color:#6c757d;}
+    .kpi_etat_nomin .kpi_label {font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.04em; color:var(--si-discret, #6c757d);}
     .kpi_etat_nomin .kpi_valeur {font-size:26px; font-weight:700; line-height:1.2;}
-    .kpi_etat_nomin .kpi_detail {font-size:12px; color:#6c757d;}
-    .dark-mode .case_regroupement {background-color:#3a4047;}
+    .kpi_etat_nomin .kpi_detail {font-size:12px; color:var(--si-discret, #6c757d);}
+    .dark-mode .case_regroupement {background-color:var(--si-opaque-creux, #3a4047);}
 </style>
 """
 

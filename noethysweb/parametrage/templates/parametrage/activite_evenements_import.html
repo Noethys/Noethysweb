@@ -6,24 +6,24 @@
     {{ block.super }}
     <style>
         /* Etapes (même style que l'assistant de saisie d'inscriptions par lot) */
-        .iev_etapes {display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 18px; padding: 0 0 14px; list-style: none; border-bottom: 1px solid #dee2e6}
-        .iev_etapes button {display: flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1px solid #dee2e6; border-radius: 999px; background: #ffffff; color: #495057; font-size: 13.5px}
+        .iev_etapes {display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 18px; padding: 0 0 14px; list-style: none; border-bottom: 1px solid var(--si-trait, #dee2e6)}
+        .iev_etapes button {display: flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1px solid var(--si-trait, #dee2e6); border-radius: 999px; background: var(--si-opaque, #ffffff); color: var(--si-texte, #495057); font-size: 13.5px}
         .iev_etapes button:disabled {cursor: default; opacity: .75}
-        .iev_etapes button .numero {display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: #e9ecef; font-size: 12px; font-weight: 700}
+        .iev_etapes button .numero {display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: var(--si-opaque-creux, #e9ecef); font-size: 12px; font-weight: 700}
         .iev_etapes button.active {border-color: var(--couleur-principale, #3c8dbc); background: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 12%, #fff); color: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 62%, #000); font-weight: 600}
         .iev_etapes button.active .numero {background: var(--couleur-principale, #3c8dbc); color: #ffffff}
         .iev_etapes button.valide .numero {background: #28a745; color: #ffffff}
         .iev_etape {display: none}
         .iev_etape.active {display: block}
         .iev_etape h4 {margin-bottom: 4px; font-size: 17px; font-weight: 600}
-        .iev_etape .iev_intro {margin-bottom: 16px; color: #6c757d}
+        .iev_etape .iev_intro {margin-bottom: 16px; color: var(--si-discret, #6c757d)}
         /* Barre des boutons en bas du cadre */
         .iev_barre_bas {display: flex; align-items: center; justify-content: space-between; gap: 12px}
-        .iev_barre_bas .iev_info_etape {color: #6c757d; font-size: 13px}
+        .iev_barre_bas .iev_info_etape {color: var(--si-discret, #6c757d); font-size: 13px}
         .iev_groupes label {font-weight: normal; margin-right: 14px}
-        .iev_aide_defaut {color: #6c757d; font-size: 13px}
+        .iev_aide_defaut {color: var(--si-discret, #6c757d); font-size: 13px}
         .iev_table td, .iev_table th {vertical-align: middle; padding: 6px 8px}
-        .iev_exemple, td.iev_exemple, th.iev_exemple {color: #6c757d; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap}
+        .iev_exemple, td.iev_exemple, th.iev_exemple {color: var(--si-discret, #6c757d); max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap}
         .iev_compteurs .badge {font-size: 13px; font-weight: 500; padding: 6px 10px; margin-right: 6px; cursor: pointer}
         .iev_compteurs .badge.inactif {opacity: .45}
         .iev_avertissement {display: block; color: #b8860b; font-size: 12px; white-space: normal}
@@ -33,15 +33,15 @@
         .iev_doc table td, .iev_doc table th {font-size: 13px; padding: 6px 8px}
         .iev_doc ul {padding-left: 20px; margin-bottom: 8px}
         .iev_doc code {white-space: nowrap}
-        .dark-mode .iev_exemple, .dark-mode .iev_aide_defaut {color: #adb5bd}
+        .dark-mode .iev_exemple, .dark-mode .iev_aide_defaut {color: var(--si-discret, #adb5bd)}
         .dark-mode .iev_avertissement {color: #f0c36d}
-        .dark-mode .iev_etapes {border-color: #454d55}
-        .dark-mode .iev_etapes button {background: #343a40; color: #e9ecef; border-color: #6c757d}
-        .dark-mode .iev_etapes button.active {background: #2f3a43; color: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 55%, #fff); border-color: var(--couleur-principale, #3c8dbc)}
-        .dark-mode .iev_etapes button .numero {background: #495057; color: #e9ecef}
+        .dark-mode .iev_etapes {border-color: var(--si-trait-fort, #454d55)}
+        .dark-mode .iev_etapes button {background: var(--si-opaque, #343a40); color: var(--si-texte, #e9ecef); border-color: var(--si-trait-fort, #6c757d)}
+        .dark-mode .iev_etapes button.active {background: var(--si-opaque-creux, #2f3a43); color: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 55%, #fff); border-color: var(--couleur-principale, #3c8dbc)}
+        .dark-mode .iev_etapes button .numero {background: var(--si-opaque-creux, #495057); color: var(--si-texte, #e9ecef)}
         .dark-mode .iev_etapes button.active .numero {background: var(--couleur-principale, #3c8dbc); color: #ffffff}
         .dark-mode .iev_etapes button.valide .numero {background: #28a745; color: #ffffff}
-        .dark-mode .iev_etape .iev_intro, .dark-mode .iev_barre_bas .iev_info_etape {color: #adb5bd}
+        .dark-mode .iev_etape .iev_intro, .dark-mode .iev_barre_bas .iev_info_etape {color: var(--si-discret, #adb5bd)}
     </style>
 {% endblock styles %}
 

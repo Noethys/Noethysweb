@@ -46,11 +46,11 @@ table.dataTable tbody th.select-checkbox:before, table.dataTable tbody th.select
     --nw-texte: #e9ecef;
     --nw-texte-doux: #b8c0c8;
     --nw-texte-discret: #9aa3ad;
-    --nw-ligne: #4b545c;
-    --nw-bordure: #6c757d;
-    --nw-fond: #343a40;
-    --nw-fond-entete: #3f474e;
-    --nw-fond-survol: #454d55;
+    --nw-ligne: var(--si-trait-fort, #4b545c);
+    --nw-bordure: var(--si-trait-fort, #6c757d);
+    --nw-fond: var(--si-opaque, #343a40);
+    --nw-fond-entete: var(--si-opaque-creux, #3f474e);
+    --nw-fond-survol: var(--si-opaque-creux, #454d55);
     --nw-danger: #ff8a80;
 }
 
@@ -236,10 +236,10 @@ table.dataTable tbody th.select-checkbox:before, table.dataTable tbody th.select
     min-width: 200px;
     height: 30px;
     padding: 0 8px;
-    border: 1px solid #6c757d;
+    border: 1px solid var(--si-trait-fort, #6c757d);
     border-radius: 4px;
-    background: #ffffff;
-    color: #1f2d3d;
+    background: var(--si-opaque, #ffffff);
+    color: var(--si-texte, #1f2d3d);
     font-family: Consolas, Menlo, monospace;
     font-size: 13.5px;
 }
@@ -264,13 +264,13 @@ table.dataTable tbody th.select-checkbox:before, table.dataTable tbody th.select
 #nw_formule_zone .nw-formule-aide {
     display: block;
     margin-top: 4px;
-    color: #343a40;
+    color: var(--si-texte, #343a40);
 }
 #nw_formule_zone .nw-formule-aide code {
     padding: 0 4px;
     border: 1px solid #d39e00;
     border-radius: 3px;
-    background: #ffffff;
+    background: var(--si-opaque, #ffffff);
     color: #5c4100;
 }
 .dark-mode #nw_formule_zone {
@@ -283,7 +283,7 @@ table.dataTable tbody th.select-checkbox:before, table.dataTable tbody th.select
     color: #ffe8a1;
 }
 .dark-mode #nw_formule_zone #nw_formule_filtres {
-    background: #343a40;
+    background: var(--si-opaque, #343a40);
     color: #ffffff;
     border-color: #adb5bd;
 }

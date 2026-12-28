@@ -124,7 +124,7 @@ class Formulaire(FormulaireBase, ModelForm):
                     Field("postes"),
                     Field("collaborateurs"),
                     HTML("<div class='form-group row'><div class='col-md-2'></div><div class='col-md-10'><div id='resume_disponibilite' class='text-muted' aria-live='polite' "
-                         "style='background:#f4f6f9;border-radius:4px;padding:6px 10px;'></div></div></div>"),
+                         "style='background:var(--si-opaque-creux, #f4f6f9);border-radius:4px;padding:6px 10px;'></div></div></div>"),
                     id="div_restrictions"),
             ),
             Fieldset("Evènements",

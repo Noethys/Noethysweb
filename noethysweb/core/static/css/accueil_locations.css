@@ -4,7 +4,7 @@
     Widget Locations de la page d'accueil */
 
 #widget_locations {--wl-carte: #fff; --wl-piste: #f4f6f9; --wl-trait: #dfe3e8; --wl-muet: #5f6b76; --wl-texte: #212529;}
-.dark-mode #widget_locations {--wl-carte: #343a40; --wl-piste: #3f474e; --wl-trait: #56606a; --wl-muet: #b8c0c8; --wl-texte: #f1f3f5;}
+.dark-mode #widget_locations {--wl-carte: var(--si-opaque, #343a40); --wl-piste: var(--si-opaque-creux, #3f474e); --wl-trait: var(--si-trait-fort, #56606a); --wl-muet: #b8c0c8; --wl-texte: #f1f3f5;}
 #widget_locations [hidden] {display: none !important;}
 #widget_locations .card-header {display: flex; flex-wrap: wrap; align-items: center; gap: .5rem;}
 #widget_locations .card-header::after {content: none;}

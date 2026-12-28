@@ -1,0 +1,75 @@
+/*  Style d'interface « Verre » : panneaux translucides sur un fond coloré, en thème sombre uniquement.
+    Le fond est un dégradé doux : la transparence suffit à l'effet de verre. Ne pas ajouter de backdrop-filter sur les
+    cadres : il ralentit l'affichage et décale les fenêtres modales placées dans un cadre.
+    Les variables disponibles sont décrites au début de _socle.css. */
+
+@font-face { font-family: "Manrope Noethysweb"; font-weight: 200 800; font-display: swap; src: url("../../polices/manrope/manrope-latin-wght-normal.woff2") format("woff2"); }
+
+/* ------------------------------------------------ Variables ------------------------------------------------ */
+body.style-verre {
+    --si-police: "Manrope Noethysweb", "Segoe UI", sans-serif;
+    --si-arrondi: 20px;
+    --si-arrondi-petit: 12px;
+    --si-bordure-cadre: 1px solid rgba(255, 255, 255, .18);
+
+    /* Le fond suit la couleur principale choisie par l'utilisateur */
+    --si-page:
+        radial-gradient(760px 620px at 94% 0%, color-mix(in srgb, var(--couleur-principale) 25%, #a5563c), transparent 72%),
+        radial-gradient(820px 700px at 52% 106%, color-mix(in srgb, var(--couleur-principale) 25%, #96305a), transparent 72%),
+        radial-gradient(700px 640px at 8% 8%, color-mix(in srgb, var(--couleur-principale) 35%, #3f4fb0), transparent 74%),
+        color-mix(in srgb, var(--couleur-principale) 18%, #54286b);
+    --si-accent: color-mix(in srgb, var(--couleur-principale) 45%, #fff);
+    --si-cadre: rgba(36, 15, 54, .5);
+    --si-opaque: #45265b;
+    --si-creux: rgba(255, 255, 255, .1);
+    --si-opaque-creux: #573a6c;
+    --si-trait: rgba(255, 255, 255, .14);
+    --si-trait-fort: rgba(255, 255, 255, .3);
+    --si-texte: rgba(255, 255, 255, .92);
+    --si-titre: #ffffff;
+    --si-discret: rgba(255, 255, 255, .75);
+
+    --si-menu: rgba(30, 12, 46, .5);
+    --si-menu-discret: rgba(255, 255, 255, .75);
+    --si-menu-survol: rgba(255, 255, 255, .1);
+    --si-menu-actif: rgba(255, 255, 255, .22);
+
+    --si-rouge: #ffb1bd;
+    --si-vert: #9be8bf;
+    --si-jaune: #ffd88a;
+    --si-cyan: #9be3ee;
+    --si-bleu: #b5d8f5;
+    --si-rose: #ffc2d6;
+}
+
+/* ------------------------------------------------ Règles particulières ------------------------------------------------ */
+body.style-verre .app-main .app-content-header { padding: 6px 1rem 14px; }
+body.style-verre .app-content { padding: 0 1rem; }
+body.style-verre .card, body.style-verre .info-box { margin-bottom: 18px; }
+body.style-verre .card > .card-header { padding: 14px 18px; border-bottom-color: transparent; }
+body.style-verre .card > .card-body:not(.p-0) { padding: 6px 18px 18px; }
+body.style-verre .card > .card-body:not(.p-0):first-child { padding-top: 18px; }
+body.style-verre .card.bg-gradient-info { border: var(--si-bordure-cadre); background: rgba(255, 255, 255, .14) !important; }
+body.style-verre .info-box { padding: 12px; }
+body.style-verre .info-box-icon { background: rgba(255, 255, 255, .15) !important; }
+
+/* Menu latéral détaché des bords */
+@media (min-width: 992px) {
+    body.style-verre .app-sidebar { height: calc(100vh - 28px); max-height: calc(100vh - 28px); top: 14px; margin: 14px 0 14px 14px; border: var(--si-bordure-cadre); border-radius: 22px; overflow: hidden; }
+    body.style-verre:not(.sidebar-collapse) .app-sidebar .sidebar-wrapper { padding: 0 12px; }
+}
+@media (max-width: 991.98px) {
+    body.style-verre .app-sidebar { background: var(--si-opaque); }
+}
+
+/* Titres des rubriques posés directement sur le fond (pages sommaires) */
+body.style-verre .toc-rubrique { color: var(--si-accent); }
+
+/* Fiches */
+body.style-verre .card-chips .widget-user-header { padding: 18px 18px 6px; background: transparent !important; }
+body.style-verre .card-chips .widget-user-username { font-weight: 600; }
+body.style-verre .card-chips .card-footer { margin-top: 0; padding: 10px 14px 14px !important; }
+body.style-verre .card-chips .liste-chips a { padding: 8px 11px; background-color: rgba(255, 255, 255, .1); }
+body.style-verre .card-chips .liste-chips a i { color: #ffffff; }
+body.style-verre .card-chips .liste-chips a.item_actif { background-color: rgba(255, 255, 255, .28); }
+body.style-verre .ticket-dossier .text-red { color: var(--si-rouge) !important; }

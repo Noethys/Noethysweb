@@ -7,17 +7,17 @@
     <style>
         /* Étapes */
         .ail_etapes {display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none}
-        .ail_etapes button {display: flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1px solid #dee2e6; border-radius: 999px; background: #ffffff; color: #495057; font-size: 13.5px}
+        .ail_etapes button {display: flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1px solid var(--si-trait, #dee2e6); border-radius: 999px; background: var(--si-opaque, #ffffff); color: var(--si-texte, #495057); font-size: 13.5px}
         .ail_etapes button:disabled {cursor: default; opacity: .75}
-        .ail_etapes button .numero {display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: #e9ecef; font-size: 12px; font-weight: 700}
+        .ail_etapes button .numero {display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: var(--si-opaque-creux, #e9ecef); font-size: 12px; font-weight: 700}
         .ail_etapes button.active {border-color: var(--couleur-principale, #3c8dbc); background: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 12%, #fff); color: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 62%, #000); font-weight: 600}
         .ail_etapes button.active .numero {background: var(--couleur-principale, #3c8dbc); color: #ffffff}
         .ail_etapes button.valide .numero {background: #28a745; color: #ffffff}
         .ail_etape {display: none}
         .ail_etape.active {display: block}
         .ail_etape h4 {margin-bottom: 4px; font-size: 17px; font-weight: 600}
-        .ail_etape .ail_intro {margin-bottom: 16px; color: #6c757d}
-        .ail_section {margin-top: 22px; padding-top: 16px; border-top: 1px solid #f1f3f5}
+        .ail_etape .ail_intro {margin-bottom: 16px; color: var(--si-discret, #6c757d)}
+        .ail_section {margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--si-trait, #f1f3f5)}
         .ail_section h5 {font-size: 15px; font-weight: 600}
         .ail_label {display: block; margin-bottom: 6px; font-weight: 600}
         .ail_champ {max-width: 560px; margin-bottom: 18px}
@@ -29,16 +29,16 @@
         .ail_radio input {margin: 0}
         .ail_sous_bloc {margin: 4px 0 12px 24px}
         .ail_pastilles {display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px}
-        .ail_pastille {display: inline-block; padding: 2px 9px; border-radius: 4px; background: #f1f3f5; color: #495057; font-size: 13px}
+        .ail_pastille {display: inline-block; padding: 2px 9px; border-radius: 4px; background: var(--si-opaque-creux, #f1f3f5); color: var(--si-texte, #495057); font-size: 13px}
         .ail_cases {display: flex; flex-wrap: wrap; gap: 6px 18px}
         .ail_cases label {display: flex; align-items: center; gap: 6px; margin: 0; font-weight: normal}
-        .ail_cases_defilement {max-height: 170px; overflow-y: auto; border: 1px solid #dee2e6; border-radius: 4px; padding: 8px 10px; flex-direction: column; flex-wrap: nowrap}
+        .ail_cases_defilement {max-height: 170px; overflow-y: auto; border: 1px solid var(--si-trait, #dee2e6); border-radius: 4px; padding: 8px 10px; flex-direction: column; flex-wrap: nowrap}
 
         /* Onglets de source */
         .ail_sources {display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 18px}
-        .ail_sources button {text-align: left; border: 2px solid #dee2e6; background: #ffffff; border-radius: 6px; padding: 10px 12px; color: #212529; min-height: 64px}
+        .ail_sources button {text-align: left; border: 2px solid var(--si-trait, #dee2e6); background: var(--si-opaque, #ffffff); border-radius: 6px; padding: 10px 12px; color: var(--si-texte, #212529); min-height: 64px}
         .ail_sources button .titre {display: block; font-weight: 600}
-        .ail_sources button .description {display: block; font-size: 13px; color: #6c757d}
+        .ail_sources button .description {display: block; font-size: 13px; color: var(--si-discret, #6c757d)}
         .ail_sources button[aria-selected=true] {border-color: var(--couleur-principale, #3c8dbc); background: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 6%, #fff)}
         .ail_affiner_ligne {margin-bottom: 10px}
         .ail_affiner_ligne > label {font-weight: normal; display: flex; align-items: center; gap: 8px; margin-bottom: 6px}
@@ -48,12 +48,12 @@
         .ail_compteur.erreur {background: #fdecea; color: #8a1c13}
 
         /* Étiquettes (villes, individus) */
-        .ail_etiquettes {display: flex; flex-wrap: wrap; gap: 6px; align-items: center; border: 1px solid #ced4da; border-radius: 4px; padding: 5px 6px; min-height: 38px; max-width: 620px; background: #ffffff}
+        .ail_etiquettes {display: flex; flex-wrap: wrap; gap: 6px; align-items: center; border: 1px solid var(--si-trait-fort, #ced4da); border-radius: 4px; padding: 5px 6px; min-height: 38px; max-width: 620px; background: var(--si-opaque, #ffffff)}
         .ail_etiquettes input {flex: 1 1 140px; border: 0; outline: none; padding: 3px 4px; min-width: 120px; background: transparent}
         .ail_etiquette {display: inline-flex; align-items: center; gap: 4px; background: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 12%, #fff); color: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 62%, #000); border-radius: 3px; padding: 2px 4px 2px 8px; font-size: 14px}
         .ail_etiquette button {border: 0; background: transparent; color: inherit; padding: 0 3px; font-size: 16px; line-height: 1}
-        .ail_resultats_recherche {max-width: 620px; border: 1px solid #dee2e6; border-radius: 4px; margin-top: 4px; max-height: 240px; overflow-y: auto}
-        .ail_resultats_recherche button {display: block; width: 100%; text-align: left; border: 0; border-bottom: 1px solid #f1f3f5; background: #ffffff; padding: 6px 10px}
+        .ail_resultats_recherche {max-width: 620px; border: 1px solid var(--si-trait, #dee2e6); border-radius: 4px; margin-top: 4px; max-height: 240px; overflow-y: auto}
+        .ail_resultats_recherche button {display: block; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--si-trait, #f1f3f5); background: var(--si-opaque, #ffffff); padding: 6px 10px}
         .ail_resultats_recherche button:hover, .ail_resultats_recherche button:focus {background: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 6%, #fff)}
 
         /* Aperçu */
@@ -61,28 +61,28 @@
         .ail_barre_outils label {margin: 0; font-weight: normal; display: flex; gap: 6px; align-items: center}
         .ail_table td, .ail_table th {vertical-align: middle; font-size: 14px}
         .ail_table select {height: 30px; padding: 2px 6px; font-size: 14px}
-        .ail_table tr.deja td {color: #6c757d; background: #f8f9fa}
+        .ail_table tr.deja td {color: var(--si-discret, #6c757d); background: var(--si-opaque-creux, #f8f9fa)}
         .ail_table tr.decoche td:not(:first-child) {opacity: .5}
         .ail_badge {display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 12.5px; margin: 1px 2px 1px 0}
         .ail_badge.alerte {background: #fff3cd; color: #6b4e00}
         .ail_badge.info {background: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 12%, #fff); color: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 62%, #000)}
-        .ail_badge.neutre {background: #e9ecef; color: #495057}
+        .ail_badge.neutre {background: var(--si-opaque-creux, #e9ecef); color: var(--si-texte, #495057)}
         .ail_pagination {display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: flex-end}
 
         /* Barre du bas */
-        .ail_barre_bas {position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 20px; background: #ffffff; border-top: 1px solid #dee2e6; box-shadow: 0 -2px 6px rgba(0,0,0,.06)}
+        .ail_barre_bas {position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 20px; background: var(--si-opaque, #ffffff); border-top: 1px solid var(--si-trait, #dee2e6); box-shadow: 0 -2px 6px rgba(0,0,0,.06)}
         .ail_barre_bas .ail_espace {flex-grow: 1}
         .ail_jauges {display: flex; flex-wrap: wrap; gap: 14px; flex-grow: 1; font-size: 13px}
         .ail_jauge {display: flex; flex-direction: column; gap: 3px; min-width: 140px}
-        .ail_jauge .fond {display: block; height: 6px; background: #e9ecef; border-radius: 3px}
+        .ail_jauge .fond {display: block; height: 6px; background: var(--si-opaque-creux, #e9ecef); border-radius: 3px}
         .ail_jauge .barre {display: block; height: 6px; background: var(--couleur-principale, #3c8dbc); border-radius: 3px}
         .ail_jauge.depassement {color: #8a4b00; font-weight: 600}
         .ail_jauge.depassement .barre {background: #e8590c}
 
         /* Vérification et compte rendu */
         .ail_kpis {display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 18px}
-        .ail_kpi {background: #f8f9fa; border-radius: 4px; padding: 10px 12px}
-        .ail_kpi .libelle {font-size: 13px; color: #6c757d}
+        .ail_kpi {background: var(--si-opaque-creux, #f8f9fa); border-radius: 4px; padding: 10px 12px}
+        .ail_kpi .libelle {font-size: 13px; color: var(--si-discret, #6c757d)}
         .ail_kpi .valeur {font-weight: 700; font-size: 18px}
         .ail_kpi.attention {background: #fff8e6}
         .ail_avertissement {background: #fff3cd; border: 1px solid #ffe08a; border-radius: 4px; padding: 12px 14px; margin-bottom: 18px}
@@ -92,16 +92,16 @@
         .ail_succes {display: flex; gap: 16px; align-items: center; margin-bottom: 18px}
         .ail_succes i {font-size: 40px; color: #28a745}
 
-        .dark-mode .ail_etapes button, .dark-mode .ail_sources button, .dark-mode .ail_etiquettes, .dark-mode .ail_barre_bas, .dark-mode .ail_resultats_recherche button {background: #343a40; color: #e9ecef; border-color: #6c757d}
-        .dark-mode .ail_etapes button.active, .dark-mode .ail_sources button[aria-selected=true] {background: #2f3a43; color: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 55%, #fff); border-color: var(--couleur-principale, #3c8dbc)}
-        .dark-mode .ail_etapes button .numero {background: #495057; color: #e9ecef}
+        .dark-mode .ail_etapes button, .dark-mode .ail_sources button, .dark-mode .ail_etiquettes, .dark-mode .ail_barre_bas, .dark-mode .ail_resultats_recherche button {background: var(--si-opaque, #343a40); color: var(--si-texte, #e9ecef); border-color: var(--si-trait-fort, #6c757d)}
+        .dark-mode .ail_etapes button.active, .dark-mode .ail_sources button[aria-selected=true] {background: var(--si-opaque-creux, #2f3a43); color: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 55%, #fff); border-color: var(--couleur-principale, #3c8dbc)}
+        .dark-mode .ail_etapes button .numero {background: var(--si-opaque-creux, #495057); color: var(--si-texte, #e9ecef)}
         .dark-mode .ail_etapes button.active .numero {background: var(--couleur-principale, #3c8dbc); color: #ffffff}
         .dark-mode .ail_etapes button.valide .numero {background: #28a745; color: #ffffff}
-        .dark-mode .ail_sources button .description, .dark-mode .ail_kpi .libelle {color: #adb5bd}
-        .dark-mode .ail_compteur, .dark-mode .ail_etiquette, .dark-mode .ail_badge.info {background: #2f3a43; color: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 55%, #fff)}
-        .dark-mode .ail_pastille, .dark-mode .ail_kpi, .dark-mode .ail_badge.neutre, .dark-mode .ail_table tr.deja td {background: #3a4047; color: #ced4da}
+        .dark-mode .ail_sources button .description, .dark-mode .ail_kpi .libelle {color: var(--si-discret, #adb5bd)}
+        .dark-mode .ail_compteur, .dark-mode .ail_etiquette, .dark-mode .ail_badge.info {background: var(--si-opaque-creux, #2f3a43); color: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 55%, #fff)}
+        .dark-mode .ail_pastille, .dark-mode .ail_kpi, .dark-mode .ail_badge.neutre, .dark-mode .ail_table tr.deja td {background: var(--si-opaque-creux, #3a4047); color: var(--si-texte, #ced4da)}
         .dark-mode .ail_avertissement, .dark-mode .ail_badge.alerte, .dark-mode .ail_kpi.attention {background: #4d3d12; color: #ffe08a; border-color: #6b5518}
-        .dark-mode .ail_section {border-top-color: #454d55}
+        .dark-mode .ail_section {border-top-color: var(--si-trait-fort, #454d55)}
     </style>
 {% endblock styles %}
 

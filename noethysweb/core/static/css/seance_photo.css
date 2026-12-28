@@ -52,8 +52,8 @@
     align-items: center;
     gap: 4px;
     padding: 8px 8px 10px;
-    background: #fff;
-    border: 1px solid #dee2e6;
+    background: var(--si-opaque, #fff);
+    border: 1px solid var(--si-trait, #dee2e6);
     border-radius: 6px;
     color: inherit;
     font: inherit;
@@ -77,7 +77,7 @@
     aspect-ratio: 1 / 1;
     border-radius: 4px;
     overflow: hidden;
-    background: #e9ecef;
+    background: var(--si-opaque-creux, #e9ecef);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -92,9 +92,9 @@
 }
 
 .sp-photo-vide {
-    border: 2px dashed #ced4da;
-    background: #f8f9fa;
-    color: #6c757d;
+    border: 2px dashed var(--si-trait-fort, #ced4da);
+    background: var(--si-opaque-creux, #f8f9fa);
+    color: var(--si-discret, #6c757d);
     font-size: 26px;
     font-weight: 700;
 }
@@ -109,28 +109,28 @@
 
 .sp-groupe {
     font-size: 12px;
-    color: #6c757d;
+    color: var(--si-discret, #6c757d);
 }
 
 .sp-vide {
     margin: 12px 0 0;
-    color: #6c757d;
+    color: var(--si-discret, #6c757d);
 }
 
 .dark-mode .sp-vignette {
-    background: #343a40;
-    border-color: #4b545c;
+    background: var(--si-opaque, #343a40);
+    border-color: var(--si-trait-fort, #4b545c);
 }
 
 .dark-mode .sp-photo-vide {
-    background: #3f474e;
-    border-color: #6c757d;
-    color: #ced4da;
+    background: var(--si-opaque-creux, #3f474e);
+    border-color: var(--si-trait-fort, #6c757d);
+    color: var(--si-texte, #ced4da);
 }
 
 .dark-mode .sp-groupe,
 .dark-mode .sp-vide {
-    color: #adb5bd;
+    color: var(--si-discret, #adb5bd);
 }
 
 /* Fenêtre de la séance : plein écran, fond sombre */

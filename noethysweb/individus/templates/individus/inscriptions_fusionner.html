@@ -7,15 +7,15 @@
     <style>
         .fil_label {display: block; margin-bottom: 6px; font-weight: 600}
         .fil_champ {max-width: 560px; margin-bottom: 18px}
-        .fil_intro {color: #6c757d}
-        .fil_barre_outils {display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; padding: 10px 12px; background: #f8f9fa; border-radius: 4px; margin-bottom: 10px}
+        .fil_intro {color: var(--si-discret, #6c757d)}
+        .fil_barre_outils {display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; padding: 10px 12px; background: var(--si-opaque-creux, #f8f9fa); border-radius: 4px; margin-bottom: 10px}
         .fil_barre_outils label {margin: 0; font-weight: normal; display: flex; gap: 6px; align-items: center}
         .fil_table td, .fil_table th {vertical-align: middle; font-size: 14px}
         .fil_table tr.decoche td:not(:first-child) {opacity: .6}
         .fil_chaine {display: flex; flex-wrap: wrap; align-items: center; gap: 4px}
-        .fil_chaine .fa-long-arrow-right {color: #adb5bd}
+        .fil_chaine .fa-long-arrow-right {color: var(--si-discret, #adb5bd)}
         .fil_badge {display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 12.5px; margin: 1px 2px 1px 0}
-        .fil_badge.groupe {background: #e9ecef; color: #495057}
+        .fil_badge.groupe {background: var(--si-opaque-creux, #e9ecef); color: var(--si-texte, #495057)}
         .fil_badge.alerte {background: #fff3cd; color: #6b4e00}
         .fil_badge.erreur {background: #fdecea; color: #8a1c13}
         .fil_badge.info {background: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 12%, #fff); color: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 62%, #000)}
@@ -28,12 +28,12 @@
         .fil_decision {border: 1px solid #ffe08a; background: #fffbea; color: #6b4e00}
         .fil_decision legend {color: #6b4e00}
         .fil_avertissement {background: #fff3cd; border-radius: 4px; padding: 6px 8px; color: #6b4e00; font-size: 14px}
-        .fil_barre_bas {position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 20px; background: #ffffff; border-top: 1px solid #dee2e6; box-shadow: 0 -2px 6px rgba(0,0,0,.06)}
+        .fil_barre_bas {position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 20px; background: var(--si-opaque, #ffffff); border-top: 1px solid var(--si-trait, #dee2e6); box-shadow: 0 -2px 6px rgba(0,0,0,.06)}
         .fil_succes {display: flex; gap: 16px; align-items: center; margin-bottom: 18px}
         .fil_succes i {font-size: 40px; color: #28a745}
-        .dark-mode .fil_barre_outils, .dark-mode .fil_badge.groupe {background: #3a4047; color: #ced4da}
-        .dark-mode .fil_barre_bas {background: #343a40; color: #e9ecef; border-color: #6c757d}
-        .dark-mode .fil_option, .dark-mode .fil_badge.info {background: #2f3a43; color: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 55%, #fff)}
+        .dark-mode .fil_barre_outils, .dark-mode .fil_badge.groupe {background: var(--si-opaque-creux, #3a4047); color: var(--si-texte, #ced4da)}
+        .dark-mode .fil_barre_bas {background: var(--si-opaque, #343a40); color: var(--si-texte, #e9ecef); border-color: var(--si-trait-fort, #6c757d)}
+        .dark-mode .fil_option, .dark-mode .fil_badge.info {background: var(--si-opaque-creux, #2f3a43); color: color-mix(in srgb, var(--couleur-principale, #3c8dbc) 55%, #fff)}
         .dark-mode .fil_decision, .dark-mode .fil_decision legend, .dark-mode .fil_avertissement, .dark-mode .fil_badge.alerte {background: #4d3d12; color: #ffe08a; border-color: #6b5518}
     </style>
 {% endblock styles %}

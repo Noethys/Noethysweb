@@ -8,14 +8,14 @@
         /* Panneau des paramètres fixe à gauche de la liste */
         .panneau-traitement-lot {position: sticky; top: 70px;}
         .panneau-traitement-lot .card-body {max-height: calc(100vh - 140px); overflow-y: auto; padding: 0;}
-        .panneau-traitement-lot .boutons-action {display: flex; gap: 6px; padding: 12px 14px; border-bottom: 1px solid #dee2e6; position: sticky; top: 0; background: #fff; z-index: 2;}
+        .panneau-traitement-lot .boutons-action {display: flex; gap: 6px; padding: 12px 14px; border-bottom: 1px solid var(--si-trait, #dee2e6); position: sticky; top: 0; background: var(--si-opaque, #fff); z-index: 2;}
         .panneau-traitement-lot .boutons-action .btn {white-space: nowrap;}
         .panneau-traitement-lot .boutons-action .btn-primary {flex: 1;}
-        .panneau-traitement-lot .resume-selection {padding: 10px 14px; background: #f4f6f9; border-bottom: 1px solid #dee2e6;}
+        .panneau-traitement-lot .resume-selection {padding: 10px 14px; background: var(--si-opaque-creux, #f4f6f9); border-bottom: 1px solid var(--si-trait, #dee2e6);}
         .panneau-traitement-lot .resume-selection strong {font-size: 1.05rem;}
         .panneau-traitement-lot .corps-parametres {padding: 12px 14px 14px;}
-        .dark-mode .panneau-traitement-lot .boutons-action {background: #343a40; border-color: #4b545c;}
-        .dark-mode .panneau-traitement-lot .resume-selection {background: #3f474e; border-color: #4b545c;}
+        .dark-mode .panneau-traitement-lot .boutons-action {background: var(--si-opaque, #343a40); border-color: var(--si-trait-fort, #4b545c);}
+        .dark-mode .panneau-traitement-lot .resume-selection {background: var(--si-opaque-creux, #3f474e); border-color: var(--si-trait-fort, #4b545c);}
         @media (max-width: 991px) {.panneau-traitement-lot {position: static;} .panneau-traitement-lot .card-body {max-height: none;}}
     </style>
 

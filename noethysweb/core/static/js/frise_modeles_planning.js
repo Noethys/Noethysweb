@@ -122,7 +122,7 @@
                     barres += "<div class='fmp-ib-barre' style='left:" + ((d - mini) / etendue * 100).toFixed(1) + "%;width:" + ((Math.min(f, maxi) - d) / etendue * 100).toFixed(1) + "%;background:" + Echapper(ligne.couleur) + "'></div>";
                 });
                 var vide = jour.hors || !duree;
-                html += "<div class='fmp-ib-ligne" + (vide ? " fmp-ib-vide" : "") + "'><span class='fmp-ib-jour'>" + libelle + (jour.hors ? "<small style='color:#9aa4b2'>hors sélection</small>" : (jour.ferie ? "<small>férié</small>" : "")) + "</span>" +
+                html += "<div class='fmp-ib-ligne" + (vide ? " fmp-ib-vide" : "") + "'><span class='fmp-ib-jour'>" + libelle + (jour.hors ? "<small style='color:var(--si-discret, #9aa4b2)'>hors sélection</small>" : (jour.ferie ? "<small>férié</small>" : "")) + "</span>" +
                     "<div class='fmp-ib-piste'>" + barres + "</div><span class='fmp-ib-duree'>" + (duree ? Duree(duree) : "—") + "</span></div>";
             });
             var noms = Object.keys(categories);

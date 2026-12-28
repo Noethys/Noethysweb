@@ -97,7 +97,7 @@ HTML_ANOMALIES = """
 <p class="text-muted small">Vous pouvez saisir les codes manquants ci-dessous : ils seront enregistrés dans les prestations concernées (les codes déjà renseignés ne sont pas modifiés). Laissez une case vide pour ne rien changer.</p>
 <style>
     /* En-tête figé lors du défilement. Les ombres remplacent les bordures haute et basse, qui disparaissent avec border-collapse */
-    #table_anomalies_codes thead th {position: sticky; top: 0; z-index: 2; background-color: #fff; box-shadow: inset 0 1px 0 #dee2e6, inset 0 -1px 0 #dee2e6;}
+    #table_anomalies_codes thead th {position: sticky; top: 0; z-index: 2; background-color: var(--si-opaque, #fff); box-shadow: inset 0 1px 0 #dee2e6, inset 0 -1px 0 #dee2e6;}
 </style>
 <div style="max-height: 50vh; overflow-y: auto;">
 <table class="table table-sm table-bordered mb-0" id="table_anomalies_codes">

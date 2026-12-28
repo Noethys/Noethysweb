@@ -22,6 +22,15 @@
         .panneau-options .options-theme.sombre .miniature { color: #ffffff; background: #454d55; }
         .panneau-options .options-theme.sombre .miniature .menu { background: #2b3035; }
 
+        /* Style d'interface : miniatures dessinées avec les couleurs déclarées dans utils_styles_interface.py */
+        .panneau-options .miniature-style { position: relative; display: block; height: 48px; margin-bottom: 4px; overflow: hidden; border-radius: 4px; }
+        .panneau-options .miniature-style span { position: absolute; }
+        .panneau-options .miniature-style .barre { inset: 0 0 auto 0; height: 7px; }
+        .panneau-options .miniature-style .menu { inset: 0 auto 0 0; width: 24%; }
+        .panneau-options .miniature-style .cadre { top: 14px; bottom: 6px; width: 30%; }
+        .panneau-options .miniature-style .cadre { left: 31%; }
+        .panneau-options .miniature-style .cadre + .cadre { left: 65%; }
+
         /* Taille du texte : boutons segmentés */
         .panneau-options .options-segments { display: flex; margin: 4px 14px 6px; overflow: hidden; border: 1px solid #d5dbe1; border-radius: 8px; }
         .panneau-options .options-segments label { flex: 1; margin: 0; padding: 7px 0; text-align: center; font-weight: 400; cursor: pointer; border-right: 1px solid #d5dbe1; }
@@ -70,8 +79,28 @@
             <a href="#" class="options-fermer" data-bs-dismiss="offcanvas" role="button" title="Fermer" aria-label="Fermer les options d'affichage"><i class="fa fa-times" aria-hidden="true"></i></a>
         </div>
 
-        {# Thème #}
+        {# Style d'interface #}
         <fieldset>
+            <legend class="options-section mb-0">Style</legend>
+            <div class="options-themes">
+                {% for style in styles_interface %}
+                    <div>
+                        <input type="radio" class="visually-hidden" name="option_style" id="option_style_{{ style.code }}" value="{{ style.code }}" autocomplete="off" {% if style.code == style_interface.code %}checked{% endif %}>
+                        <label class="options-theme" for="option_style_{{ style.code }}" title="{{ style.description }}">
+                            <span class="miniature-style" aria-hidden="true" style="background: {{ style.miniature.page }};">
+                                <span class="barre" style="background: {{ style.miniature.barre }};"></span>
+                                <span class="menu" style="background: {{ style.miniature.menu }};"></span>
+                                <span class="cadre" style="background: {{ style.miniature.cadre }}; border-radius: {{ style.miniature.arrondi }};"></span>
+                                <span class="cadre" style="background: {{ style.miniature.cadre }}; border-radius: {{ style.miniature.arrondi }};"></span>
+                            </span>{{ style.label }}
+                        </label>
+                    </div>
+                {% endfor %}
+            </div>
+        </fieldset>
+
+        {# Thème (masqué si le style d'interface impose le sien) #}
+        <fieldset {% if style_interface.theme %}hidden{% endif %}>
             <legend class="options-section mb-0">Thème</legend>
             <div class="options-themes">
                 <div>
@@ -86,7 +115,7 @@
         </fieldset>
 
         {# Couleur principale #}
-        <fieldset>
+        <fieldset {% if style_interface.palette %}hidden{% endif %}>
             <legend class="options-section mb-0">Couleur principale</legend>
             <div class="options-couleurs">
                 {% for code, nom, couleur in couleurs_principales %}
@@ -109,13 +138,16 @@
             </div>
         </fieldset>
 
-        {# Menu #}
+        {# Menu (uniquement pour les styles qui ont un menu latéral) #}
+        {% if style_interface.menu == "lateral" %}
         <div class="options-section">Menu</div>
+        {% if style_interface.menu_clair %}
         <input type="checkbox" class="visually-hidden" id="option_menu_clair" role="switch">
         <label class="options-ligne" for="option_menu_clair">
             <span class="texte"><b>Menu clair</b><small>Fond blanc au lieu de gris foncé</small></span>
             <span class="interrupteur" aria-hidden="true"></span>
         </label>
+        {% endif %}
         <input type="checkbox" class="visually-hidden" id="option_menu_reduit" role="switch">
         <label class="options-ligne" for="option_menu_reduit">
             <span class="texte"><b>Menu réduit par défaut</b><small>Seules les icônes sont affichées</small></span>
@@ -126,6 +158,8 @@
             <span class="texte"><b>Ouvrir le menu au survol</b><small>Le menu réduit s'agrandit au passage de la souris</small></span>
             <span class="interrupteur" aria-hidden="true"></span>
         </label>
+
+        {% endif %}
 
         {# Confort #}
         <div class="options-section">Confort</div>
@@ -146,7 +180,7 @@
         $(document).ready(function() {
 
             function memorise_option(nom, valeur) {
-                $.ajax({
+                return $.ajax({
                     type: "POST",
                     url: "{% url 'ajax_memorise_option' %}",
                     data: {
@@ -157,6 +191,24 @@
                     datatype: "json",
                 });
             }
+
+            {# Style d'interface : la page est rechargée, car le menu et les fichiers CSS dépendent du style. #}
+            {# Si une saisie est en cours sur la page, le style s'appliquera à la prochaine page ouverte. #}
+            var saisie_en_cours = false;
+            $(document).on('input change', '.app-main form :input, .modal form :input', function (event) {
+                if (event.originalEvent && !$(this).closest('.dataTables_wrapper').length) {saisie_en_cours = true}
+            });
+            $("input[name=option_style]").on('change', function () {
+                memorise_option("style-interface", JSON.stringify(this.value)).done(function () {
+                    if (saisie_en_cours) {
+                        toastr.info("Une saisie est en cours sur cette page : le style sera appliqué à la prochaine page ouverte.");
+                    } else {
+                        location.reload();
+                    }
+                }).fail(function () {
+                    toastr.error("Le style n'a pas pu être enregistré.");
+                });
+            });
 
             {# Thème clair ou sombre #}
             $($('body').hasClass('dark-mode') ? "#option_theme_sombre" : "#option_theme_clair").prop('checked', true);

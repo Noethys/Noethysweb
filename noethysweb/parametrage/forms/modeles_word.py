@@ -82,7 +82,7 @@ def Get_html_mots_cles(liste_mots_cles=[]):
     html = """
     <style>
         .liste_mots_cles {
-            background: #f4f4f4;
+            background: var(--si-opaque-creux, #f4f4f4);
             padding: 10px;
             margin-bottom: 10px;
         }
@@ -97,7 +97,7 @@ def Get_html_mots_cles(liste_mots_cles=[]):
     </style>
     <div class='card'>
         <div class='card-body liste_mots_cles m-0'>
-            <div style='color: #b4b4b4;margin-bottom: 5px;'>
+            <div style='color: var(--si-discret, #b4b4b4);margin-bottom: 5px;'>
                 <i class='fa fa-lightbulb-o'></i> Recopiez les mots-clés de votre choix dans votre document Word. Pour insérer un mot-clé dans Word : Insertion > QuickPart > Champ. Sélectionner « ChampFusion » dans la liste des noms de champs. Saisir le mot-clé (en conservant les majuscules et les accolades) dans la case « Nom du champ » et cliquer sur OK.
             </div>
             <div>

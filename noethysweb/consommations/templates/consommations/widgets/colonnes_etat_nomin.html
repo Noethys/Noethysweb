@@ -4,13 +4,13 @@
 <style>
     .cen_entete {display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; margin-bottom: 10px;}
     .cen_entete .cen_titre {font-weight: 700; font-size: 1.05rem;}
-    .cen_entete .cen_titre small {font-weight: 400; color: #6c757d;}
+    .cen_entete .cen_titre small {font-weight: 400; color: var(--si-discret, #6c757d);}
     .cen_liste {display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0;}
-    .cen_liste li {display: inline-flex; align-items: center; gap: 7px; padding: 5px 6px 5px 8px; border: 1px solid #dbe1e8; border-radius: 8px; background: #fbfcfd; font-size: 13px;}
-    .cen_liste li .handle {cursor: grab; color: #9aa3af; letter-spacing: -2px;}
+    .cen_liste li {display: inline-flex; align-items: center; gap: 7px; padding: 5px 6px 5px 8px; border: 1px solid var(--si-trait, #dbe1e8); border-radius: 8px; background: var(--si-opaque-creux, #fbfcfd); font-size: 13px;}
+    .cen_liste li .handle {cursor: grab; color: var(--si-discret, #9aa3af); letter-spacing: -2px;}
     .cen_liste li .cen_nom {cursor: pointer;}
     .cen_liste li .cen_nom:hover {text-decoration: underline;}
-    .cen_liste li button {border: 0; background: transparent; color: #9aa3af; padding: 0 4px; line-height: 1;}
+    .cen_liste li button {border: 0; background: transparent; color: var(--si-discret, #9aa3af); padding: 0 4px; line-height: 1;}
     .cen_liste li button:hover {color: #c82333;}
     .cen_liste .sort-highlight {width: 120px; border: 1px dashed #9aa3af; background: transparent;}
     .cen_tag {font-size: 10.5px; font-weight: 700; border-radius: 4px; padding: 1px 5px; background: #eef1f5; color: #374151;}
@@ -24,50 +24,50 @@
     .cen_tag.facturation {background: #dcfce7; color: #166534;}
     .cen_tag.sante {background: #fee2e2; color: #991b1b;}
     .cen_jours {display: flex; gap: 4px;}
-    .cen_jours button {width: 32px; height: 32px; border: 1px solid #ced4da; border-radius: 50%; background: #fff; font-size: 12px; padding: 0;}
+    .cen_jours button {width: 32px; height: 32px; border: 1px solid var(--si-trait-fort, #ced4da); border-radius: 50%; background: var(--si-opaque, #fff); font-size: 12px; padding: 0;}
     .cen_jours button.active {border-color: var(--couleur-principale, #3c8dbc); background: #e8f0fb; color: #123f78; font-weight: 700;}
-    .dark-mode .cen_jours button {background: #3a4047; border-color: rgba(255,255,255,.12); color: #e9ecef;}
+    .dark-mode .cen_jours button {background: var(--si-opaque-creux, #3a4047); border-color: rgba(255,255,255,.12); color: var(--si-texte, #e9ecef);}
     .cen_formule {font-family: SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px;}
     .cen_inserer {display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin-top: 6px; font-size: 12px;}
-    .cen_inserer > span {color: #6c757d; margin-right: 2px;}
-    .cen_inserer button {border: 1px solid #ced4da; border-radius: 4px; padding: 1px 7px; background: #fff; font-size: 12px;}
+    .cen_inserer > span {color: var(--si-discret, #6c757d); margin-right: 2px;}
+    .cen_inserer button {border: 1px solid var(--si-trait-fort, #ced4da); border-radius: 4px; padding: 1px 7px; background: var(--si-opaque, #fff); font-size: 12px;}
     .cen_inserer button.fonction {font-family: SFMono-Regular, Menlo, Consolas, monospace; color: #9d174d;}
     .cen_inserer button:hover {border-color: var(--couleur-principale, #3c8dbc);}
     .cen_badge {font-size: 11px; border-radius: 4px; padding: 0 5px; background: #fff4ea; color: #8a3a06; font-weight: 600;}
     .cen_vide .cen_modeles {display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin: 12px 0;}
-    .cen_modele {display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: 2px; padding: 12px 14px; border: 1px solid #dbe1e8; border-radius: 10px; background: #fff; width: 100%;}
+    .cen_modele {display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: 2px; padding: 12px 14px; border: 1px solid var(--si-trait, #dbe1e8); border-radius: 10px; background: var(--si-opaque, #fff); width: 100%;}
     .cen_modele:hover, .cen_modele:focus {border-color: var(--couleur-principale, #3c8dbc); background: #f3f7fd;}
     .cen_modele .cen_modele_nom {font-weight: 700;}
-    .cen_modele .cen_modele_desc {font-size: 12.5px; color: #6c757d;}
+    .cen_modele .cen_modele_desc {font-size: 12.5px; color: var(--si-discret, #6c757d);}
     .cen_modele .cen_modele_cols {display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px;}
     .cen_modele .cen_modele_cols span {background: #eef1f5; border-radius: 4px; padding: 1px 6px; font-size: 11.5px; color: #374151;}
 
     /* Modal de sélection */
     .cen_modal_corps {display: flex; height: 60vh; min-height: 380px;}
-    .cen_categories {width: 200px; border-right: 1px solid #eef1f5; padding: 10px 8px; background: #fafbfc; overflow-y: auto;}
+    .cen_categories {width: 200px; border-right: 1px solid #eef1f5; padding: 10px 8px; background: var(--si-opaque-creux, #fafbfc); overflow-y: auto;}
     .cen_categories button {display: flex; justify-content: space-between; width: 100%; border: 0; border-radius: 6px; padding: 8px 10px; background: transparent; text-align: left;}
     .cen_categories button.active {background: #e8f0fb; color: #123f78; font-weight: 700;}
-    .cen_categories button > span:last-child {color: #6c757d; font-weight: 400;}
+    .cen_categories button > span:last-child {color: var(--si-discret, #6c757d); font-weight: 400;}
     .cen_champs {flex: 1; padding: 12px 16px; overflow-y: auto;}
-    .cen_champs .cen_groupe {font-size: 12px; font-weight: 700; color: #6c757d; text-transform: uppercase; letter-spacing: .04em; margin: 4px 0 8px 0;}
+    .cen_champs .cen_groupe {font-size: 12px; font-weight: 700; color: var(--si-discret, #6c757d); text-transform: uppercase; letter-spacing: .04em; margin: 4px 0 8px 0;}
     .cen_champ {display: flex; gap: 12px; align-items: center; padding: 8px 12px; margin-bottom: 6px; border: 1px solid #eef1f5; border-radius: 8px; cursor: pointer; font-weight: 400; width: 100%;}
     .cen_champ.coche {background: #f3f7fd; border-color: #bcd3f2;}
     .cen_champ.focus {box-shadow: 0 0 0 2px var(--couleur-principale, #3c8dbc);}
     .cen_champ input {width: 17px; height: 17px; flex-shrink: 0;}
-    .cen_champ .cen_champ_desc {display: block; font-size: 12px; color: #6c757d;}
+    .cen_champ .cen_champ_desc {display: block; font-size: 12px; color: var(--si-discret, #6c757d);}
     .cen_reglages {width: 320px; border-left: 1px solid #eef1f5; padding: 14px 16px; overflow-y: auto; background: #fcfdfe;}
-    .cen_reglages .cen_groupe {font-size: 12px; font-weight: 700; color: #6c757d; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 12px;}
-    .cen_segment {display: flex; border: 1px solid #ced4da; border-radius: 6px; overflow: hidden;}
-    .cen_segment button {flex: 1; border: 0; padding: 6px 4px; background: #fff; font-size: 13px;}
+    .cen_reglages .cen_groupe {font-size: 12px; font-weight: 700; color: var(--si-discret, #6c757d); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 12px;}
+    .cen_segment {display: flex; border: 1px solid var(--si-trait-fort, #ced4da); border-radius: 6px; overflow: hidden;}
+    .cen_segment button {flex: 1; border: 0; padding: 6px 4px; background: var(--si-opaque, #fff); font-size: 13px;}
     .cen_segment button.active {background: var(--couleur-principale, #3c8dbc); color: #fff; font-weight: 700;}
     .cen_unites {display: flex; flex-wrap: wrap; gap: 6px;}
-    .cen_unites button {border: 1px solid #ced4da; border-radius: 999px; padding: 3px 10px; background: #fff; font-size: 13px;}
+    .cen_unites button {border: 1px solid var(--si-trait-fort, #ced4da); border-radius: 999px; padding: 3px 10px; background: var(--si-opaque, #fff); font-size: 13px;}
     .cen_unites button.active {border-color: var(--couleur-principale, #3c8dbc); background: #e8f0fb; color: #123f78; font-weight: 600;}
-    .cen_apercu {border: 1px dashed #ced4da; border-radius: 8px; padding: 8px 12px; background: #fff; margin-top: 16px;}
+    .cen_apercu {border: 1px dashed var(--si-trait-fort, #ced4da); border-radius: 8px; padding: 8px 12px; background: var(--si-opaque, #fff); margin-top: 16px;}
     .cen_pied {display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-top: 1px solid #eef1f5;}
 
-    .dark-mode .cen_liste li, .dark-mode .cen_modele, .dark-mode .cen_apercu, .dark-mode .cen_segment button, .dark-mode .cen_unites button {background: #3a4047; border-color: rgba(255,255,255,.12); color: #e9ecef;}
-    .dark-mode .cen_categories, .dark-mode .cen_reglages {background: #343a40; border-color: rgba(255,255,255,.08);}
+    .dark-mode .cen_liste li, .dark-mode .cen_modele, .dark-mode .cen_apercu, .dark-mode .cen_segment button, .dark-mode .cen_unites button {background: var(--si-opaque-creux, #3a4047); border-color: rgba(255,255,255,.12); color: var(--si-texte, #e9ecef);}
+    .dark-mode .cen_categories, .dark-mode .cen_reglages {background: var(--si-opaque, #343a40); border-color: rgba(255,255,255,.08);}
     .dark-mode .cen_champ {border-color: rgba(255,255,255,.08);}
     .dark-mode .cen_champ.coche, .dark-mode .cen_categories button.active {background: rgba(60,141,188,.25); color: #e9ecef;}
 </style>

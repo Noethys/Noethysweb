@@ -63,22 +63,22 @@
     .dark-mode .zone-toujours-claire .table-hover tbody tr:hover { color: #1f2d3d; background-color: rgba(0, 0, 0, .075); }
 
     /* Menu clair : textes de l'organisateur lisibles sur fond blanc */
-    .app-sidebar[data-bs-theme="light"] .organisateur > .info { color: #343a40; }
+    .app-sidebar[data-bs-theme="light"] .organisateur > .info { color: var(--si-texte, #343a40); }
 
     /* Tableaux compacts */
     body.tableaux-compacts .table td, body.tableaux-compacts .table th,
     body.tableaux-compacts table.dataTable tbody td, body.tableaux-compacts table.dataTable thead th { padding-top: .2rem !important; padding-bottom: .2rem !important; }
 
     /* Contraste renforcé */
-    body.contraste-renforce { color: #000000; }
+    body.contraste-renforce { color: var(--si-texte, #000000); }
     body.contraste-renforce .text-muted, body.contraste-renforce small, body.contraste-renforce .help-block, body.contraste-renforce .form-text { color: #3d4349 !important; }
     body.contraste-renforce .card { box-shadow: 0 0 0 1px #6c757d; }
-    body.contraste-renforce .table td, body.contraste-renforce .table th, body.contraste-renforce .table thead th { border-color: #8a939b; }
-    body.contraste-renforce .form-control, body.contraste-renforce .select2-container--default .select2-selection, body.contraste-renforce .form-select { border-color: #6c757d; }
-    body.contraste-renforce .form-control::placeholder { color: #5a6268; }
+    body.contraste-renforce .table td, body.contraste-renforce .table th, body.contraste-renforce .table thead th { border-color: var(--si-trait-fort, #8a939b); }
+    body.contraste-renforce .form-control, body.contraste-renforce .select2-container--default .select2-selection, body.contraste-renforce .form-select { border-color: var(--si-trait-fort, #6c757d); }
+    body.contraste-renforce .form-control::placeholder { color: var(--si-discret, #5a6268); }
     body.contraste-renforce .app-main a:not(.btn):not(.nav-link):not(.dropdown-item):not(.page-link) { text-decoration: underline; }
     body.contraste-renforce.dark-mode { color: #ffffff; }
-    body.contraste-renforce.dark-mode .text-muted, body.contraste-renforce.dark-mode small, body.contraste-renforce.dark-mode .help-block, body.contraste-renforce.dark-mode .form-text { color: #dee2e6 !important; }
+    body.contraste-renforce.dark-mode .text-muted, body.contraste-renforce.dark-mode small, body.contraste-renforce.dark-mode .help-block, body.contraste-renforce.dark-mode .form-text { color: var(--si-texte, #dee2e6) !important; }
     body.contraste-renforce.dark-mode .card { box-shadow: 0 0 0 1px #adb5bd; }
     body.contraste-renforce.dark-mode .table td, body.contraste-renforce.dark-mode .table th { border-color: #8a939b; }
 </style>
@@ -91,9 +91,9 @@
         margin-bottom: 20px;
         font-size: 12px;
         line-height: inherit;
-        color: #333;
+        color: var(--si-texte, #333);
         border: 0;
-        background-color: #f1f0f0;
+        background-color: var(--si-opaque-creux, #f1f0f0);
         text-transform: uppercase;
     }
     .dark-mode fieldset legend {
@@ -109,8 +109,8 @@
         margin-bottom: 10px;
         font-size: 12px;
         line-height: inherit;
-        color: #333;
-        background-color: #f1f0f0;
+        color: var(--si-texte, #333);
+        background-color: var(--si-opaque-creux, #f1f0f0);
         text-transform: uppercase;
         text-decoration: none;
     }
@@ -140,7 +140,7 @@
         width: 100% !important;
     }
     .select2-container--default .select2-selection--single {
-        border: 1px solid #ccc !important;
+        border: 1px solid var(--si-trait-fort, #ccc) !important;
         border-radius: 0px !important;
         padding-left: 10px !important;
     }
@@ -148,7 +148,7 @@
         height: 35px !important;
     }
     .select2-container--default .select2-selection--multiple {
-        border: 1px solid #ccc !important;
+        border: 1px solid var(--si-trait-fort, #ccc) !important;
         border-radius: 0px !important;
     }
     .select2-container--default .select2-selection--multiple .select2-selection__choice {
@@ -235,7 +235,7 @@
         position: sticky;
         top: 0;
         z-index: 5;
-        background-color: white;
+        background-color: var(--si-opaque, white);
         padding: 5px 0px 10px 0px;
 
     }
@@ -243,14 +243,14 @@
         margin-top: 2px;
     }
     .dark-mode .commandes {
-        background-color: #343a40;
+        background-color: var(--si-opaque, #343a40);
     }
 
     /* En-têtes figés des tableaux (freeze-table impose un fond blanc) */
     .dark-mode .clone-head-table-wrap table,
     .dark-mode .clone-column-table-wrap table,
     .dark-mode .clone-column-head-table-wrap table {
-        background-color: #343a40 !important;
+        background-color: var(--si-opaque, #343a40) !important;
     }
     .dark-mode .zone-toujours-claire .clone-head-table-wrap table,
     .dark-mode .zone-toujours-claire .clone-column-table-wrap table,
@@ -292,19 +292,19 @@
         padding: 12px;
     }
     a {
-        color: var(--couleur-principale, #3c8dbc);
+        color: var(--si-accent, var(--couleur-principale, #3c8dbc));
     }
 
     {# liste de commandes #}
     .dark-mode .widget-user-2 .nav li {
-        background-color: #343a40;
+        background-color: var(--si-opaque, #343a40);
     }
     .dark-mode .widget-user-2 .nav li a {
         color: #fff;
     }
     .widget-user-2 .nav li {
-        background-color: #fff;
-        color: #0a0a0a;
+        background-color: var(--si-opaque, #fff);
+        color: var(--si-texte, #0a0a0a);
     }
     .widget-user-2 .nav a:hover {
         text-decoration: none;
@@ -314,10 +314,10 @@
     }
     .widget-user-2 .nav > li > a {
         border-left: 3px solid transparent;
-        color: #0a0a0a;
+        color: var(--si-texte, #0a0a0a);
     }
     .widget-user-2 .nav > li > a > i {
-        color: var(--couleur-principale, #3c8dbc);
+        color: var(--si-accent, var(--couleur-principale, #3c8dbc));
     }
     .widget-user-2 .nav > li.active > a  {
         border-left-color: var(--couleur-principale, #3c8dbc);
@@ -348,13 +348,13 @@
     {# Listes de commandes #}
     .list-group a {
         padding: 8px 12px;
-        color: #0a0a0a !important;
+        color: var(--si-texte, #0a0a0a) !important;
     }
     .dark-mode .list-group a {
         color: #b5b5b5 !important;
     }
     .list-group a > i {
-        color: var(--couleur-principale, #3c8dbc);
+        color: var(--si-accent, var(--couleur-principale, #3c8dbc));
     }
 
     {# Commandes onglet #}
@@ -363,7 +363,7 @@
         border-left: 3px solid transparent;
     }
     .widget-user-2 .list-group a > i {
-        color: var(--couleur-principale, #3c8dbc);
+        color: var(--si-accent, var(--couleur-principale, #3c8dbc));
     }
 
     .list-unstyled {
@@ -371,7 +371,7 @@
     }
 
     .dropdown-menu a {
-        color: #0a0a0a !important;
+        color: var(--si-texte, #0a0a0a) !important;
     }
     .dark-mode .dropdown-menu a {
         color: #ffffff !important;

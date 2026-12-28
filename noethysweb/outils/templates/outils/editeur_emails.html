@@ -31,9 +31,9 @@
 
                 <div class="card-footer p-0">
                     {% if mail.verrouillage_destinataires %}
-                        <div style="padding-left: 8px;padding-top: 2px;padding-bottom: 2px;font-size: 12px;color: #acacac;background-color: #fafafa;">Sélection verrouillée</div>
+                        <div style="padding-left: 8px;padding-top: 2px;padding-bottom: 2px;font-size: 12px;color: var(--si-discret, #acacac);background-color: var(--si-opaque-creux, #fafafa);">Sélection verrouillée</div>
                     {% endif %}
-                    <ul class="list-group list-group-flush" {% if mail.verrouillage_destinataires %}style="background-color: #fafafa;"{% endif %}>
+                    <ul class="list-group list-group-flush" {% if mail.verrouillage_destinataires %}style="background-color: var(--si-opaque-creux, #fafafa);"{% endif %}>
                         {% if mail.verrouillage_destinataires %}
                             {% if categories.individu %}<a class="list-group-item list-group-item-action"><i class="fa fa-user fa-fw margin-r-5"></i>Individus <span class="float-end badge bg-blue">{{ categories.individu }}</span></a>{% endif %}
                             {% if categories.famille %}<a class="list-group-item list-group-item-action"><i class="fa fa-users fa-fw margin-r-5"></i>Familles <span class="float-end badge bg-blue">{{ categories.famille }}</span></a>{% endif %}
@@ -65,7 +65,7 @@
                 </div>
 
                 <div class="card-footer p-0">
-                    <div style="padding-left: 5px;padding-top: 2px;padding-bottom: 2px;font-size: 12px;color: #acacac;background-color: #fafafa;">{{ intro_envoi }}</div>
+                    <div style="padding-left: 5px;padding-top: 2px;padding-bottom: 2px;font-size: 12px;color: var(--si-discret, #acacac);background-color: var(--si-opaque-creux, #fafafa);">{{ intro_envoi }}</div>
                     <div {% if destinataires|length > 5 %}style="overflow: scroll;max-height: 300px;"{% endif %}>
                         <table class="table m-0">
                             {% for destinataire in destinataires %}

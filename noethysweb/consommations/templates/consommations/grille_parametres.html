@@ -8,21 +8,21 @@
 
     <style>
         /* Type de période : boutons accolés */
-        .param-type-periode {display: flex; margin: 0 0 8px; border: 1px solid #ced4da; border-radius: .25rem; overflow: hidden;}
+        .param-type-periode {display: flex; margin: 0 0 8px; border: 1px solid var(--si-trait-fort, #ced4da); border-radius: .25rem; overflow: hidden;}
         .param-type-periode input {position: absolute; opacity: 0; pointer-events: none;}
-        .param-type-periode label {flex: 1; margin: 0; padding: 4px 0; text-align: center; font-size: 12.5px; font-weight: normal; cursor: pointer; color: #495057;}
-        .param-type-periode label + input + label {border-left: 1px solid #ced4da;}
+        .param-type-periode label {flex: 1; margin: 0; padding: 4px 0; text-align: center; font-size: 12.5px; font-weight: normal; cursor: pointer; color: var(--si-texte, #495057);}
+        .param-type-periode label + input + label {border-left: 1px solid var(--si-trait-fort, #ced4da);}
         .param-type-periode input:checked + label {background: #e7f1ff; color: #0056b3; font-weight: 600;}
         .param-type-periode input:focus-visible + label {box-shadow: inset 0 0 0 2px rgba(0, 123, 255, .35);}
 
         /* Année : flèches autour du champ */
         .param-annee {display: flex; align-items: stretch; gap: 4px; margin-bottom: 6px;}
-        .param-annee input {text-align: center; font-weight: 600; border-bottom: 1px solid #ced4da !important;}
+        .param-annee input {text-align: center; font-weight: 600; border-bottom: 1px solid var(--si-trait-fort, #ced4da) !important;}
         .param-annee button {width: 36px; flex-shrink: 0; height: auto;}
 
         /* Mois : grille de boutons */
         .param-mois {display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;}
-        .param-mois button {padding: 4px 0; font-size: 12px; border: 1px solid #dee2e6; border-radius: 4px; background: transparent; color: #495057; cursor: pointer;}
+        .param-mois button {padding: 4px 0; font-size: 12px; border: 1px solid var(--si-trait, #dee2e6); border-radius: 4px; background: transparent; color: var(--si-texte, #495057); cursor: pointer;}
         .param-mois button:hover {background: rgba(0, 0, 0, .04);}
         .param-mois button[aria-pressed=true] {background: #007bff; border-color: #007bff; color: #fff;}
         .param-mois {user-select: none;}
@@ -30,7 +30,7 @@
         .param-vacances {grid-template-columns: repeat(2, 1fr);}
         .param-vacances button {padding: 4px 6px; line-height: 1.2;}
         .param-vacances .text-muted {grid-column: 1 / -1;}
-        .param-aide {margin-top: 6px; font-size: 11.5px; color: #6c757d;}
+        .param-aide {margin-top: 6px; font-size: 11.5px; color: var(--si-discret, #6c757d);}
 
         /* Individus */
         .param-contenu .individus {margin: 0; padding: 0;}
@@ -38,7 +38,7 @@
         .param-contenu .individus input[type=checkbox] {accent-color: var(--couleur-principale, #3c8dbc);}
 
         .dark-mode .param-type-periode input:checked + label {background: #0C447C; color: #B5D4F4;}
-        .dark-mode .param-mois button {color: #ced4da; border-color: #6c757d;}
+        .dark-mode .param-mois button {color: var(--si-texte, #ced4da); border-color: var(--si-trait-fort, #6c757d);}
         .dark-mode .param-mois button[aria-pressed=true] {background: var(--couleur-principale, #3c8dbc); border-color: var(--couleur-principale, #3c8dbc); color: #fff;}
     </style>
 

@@ -1,0 +1,102 @@
+/*  Style d'interface « Aurore » : cadres blancs translucides sur un dégradé pastel, en thème clair uniquement.
+    Le menu se lève au-dessus de la page (menu "aube", voir _menu_aube.css).
+    Ce style a sa propre palette : il remplace la couleur principale choisie par l'utilisateur.
+    Comme pour « Verre », ne pas ajouter de backdrop-filter sur les cadres : il ralentit l'affichage et décale les
+    fenêtres modales placées dans un cadre.
+    Les variables disponibles sont décrites au début de _socle.css. */
+
+@font-face { font-family: "Manrope Noethysweb"; font-weight: 200 800; font-display: swap; src: url("../../polices/manrope/manrope-latin-wght-normal.woff2") format("woff2"); }
+
+/* ------------------------------------------------ Variables ------------------------------------------------ */
+body.style-aurore {
+    --si-police: "Manrope Noethysweb", "Segoe UI", sans-serif;
+    --si-arrondi: 20px;
+    --si-arrondi-petit: 12px;
+    --si-bordure-cadre: 1px solid rgba(255, 255, 255, .9);
+    --si-ombre: 0 8px 28px rgba(110, 60, 140, .1);
+
+    /* Palette du style */
+    --couleur-principale: #7c3aed;
+    --couleur-principale-rgb: 124, 58, 237;
+    --couleur-principale-fonce: #5b21b6;
+    --au-rose: #c0267e;
+    --au-degrade: linear-gradient(90deg, var(--couleur-principale), var(--au-rose));
+
+    --si-page:
+        radial-gradient(900px 700px at 100% 0%, #ffc2a8, transparent 70%),
+        radial-gradient(900px 760px at 60% 110%, #ffb3d1, transparent 70%),
+        radial-gradient(900px 800px at 0% 0%, #a9c4ff, transparent 72%),
+        radial-gradient(700px 600px at 0% 100%, #a8ecdf, transparent 70%),
+        #e3d3fb;
+    --si-cadre: rgba(255, 255, 255, .76);
+    --si-creux: rgba(124, 58, 237, .08);
+    --si-opaque-creux: #f1ebfd;
+    --si-trait: rgba(90, 50, 130, .13);
+    --si-trait-fort: rgba(90, 50, 130, .28);
+    --si-texte: #3b3150;
+    --si-titre: #22163a;
+    --si-discret: #5f5475;
+
+    --si-barre-hauteur: 68px;
+    --recherche-fond: rgba(255, 255, 255, .7);
+    --recherche-texte: var(--si-titre);
+    --recherche-indication: var(--si-discret);
+    --recherche-contour: rgba(90, 50, 130, .2);
+    --recherche-contour-actif: var(--couleur-principale);
+    --aube-actif: var(--au-degrade);
+}
+
+/* ------------------------------------------------ Règles particulières ------------------------------------------------ */
+/* Espacements */
+body.style-aurore .app-main .app-content-header { padding: 12px 1rem 14px; }
+body.style-aurore .app-content { padding: 0 1rem; }
+body.style-aurore .card, body.style-aurore .info-box { margin-bottom: 18px; }
+body.style-aurore .card > .card-header { padding: 13px 18px; border-bottom-color: transparent; }
+body.style-aurore .card > .card-body:not(.p-0) { padding: 12px 18px 18px; }
+
+/* Encarts de la page d'accueil */
+body.style-aurore .info-box { padding: 14px; }
+body.style-aurore .info-box-icon { align-self: center; width: 58px; height: 58px; border-radius: 14px; font-size: 1.6rem; }
+body.style-aurore .card.bg-gradient-info { background: linear-gradient(150deg, var(--couleur-principale), var(--au-rose) 70%, #d6483f) !important; }
+
+/* Boutons principaux */
+body.style-aurore .btn-primary { border-color: transparent; background: var(--au-degrade); }
+
+/* Barre supérieure */
+body.style-aurore .app-header { padding-left: 1.5rem; padding-right: 1rem; }      /* logo aligné sur le titre et les cadres */
+body.style-aurore .menu-haut-marque { color: var(--si-titre) !important; }
+body.style-aurore .menu-haut-marque img { filter: brightness(0); opacity: .75; }
+body.style-aurore .menu-haut-organisateur { color: var(--si-discret); }
+body.style-aurore .menu-haut-bouton { background: var(--au-degrade); color: #ffffff; }
+body.style-aurore .menu-haut-bouton:hover { filter: brightness(1.08); }
+body.style-aurore .menu-haut-bouton:focus-visible { outline-color: var(--si-titre); }
+body.style-aurore .menu-haut-bouton i { color: #ffffff; }
+@media (max-width: 575.98px) {
+    body.style-aurore .app-header .navbar-nav > .nav-item > .nav-link { padding-left: 9px; padding-right: 9px; margin-left: 0; margin-right: 0; }
+}
+
+/* Menu : couleurs du ciel pour chaque module (droite, horizon, gauche). Le code du module est celui de core/views/menu.py */
+.menu-aube:has([data-module="favoris"] [aria-selected="true"]) { --ciel-droite: #ffe08a; --ciel-horizon: #ffd0a0; --ciel-gauche: #ffc4dc; }
+.menu-aube:has([data-module="accueil"] [aria-selected="true"]) { --ciel-droite: #ffd2a8; --ciel-horizon: #ffc0dd; --ciel-gauche: #c4c0ff; }
+.menu-aube:has([data-module="parametrage_toc"] [aria-selected="true"]) { --ciel-droite: #cfd0ff; --ciel-horizon: #e6c8ff; --ciel-gauche: #a9d4ff; }
+.menu-aube:has([data-module="outils_toc"] [aria-selected="true"]) { --ciel-droite: #a8ecdf; --ciel-horizon: #c9e4ff; --ciel-gauche: #cdbdff; }
+.menu-aube:has([data-module="individus_toc"] [aria-selected="true"]) { --ciel-droite: #ffc2a8; --ciel-horizon: #ffb3d1; --ciel-gauche: #a9c4ff; }
+.menu-aube:has([data-module="locations_toc"] [aria-selected="true"]) { --ciel-droite: #ffd79a; --ciel-horizon: #ffb7b0; --ciel-gauche: #d9c2ff; }
+.menu-aube:has([data-module="cotisations_toc"] [aria-selected="true"]) { --ciel-droite: #b9f0c8; --ciel-horizon: #fff0b0; --ciel-gauche: #a9dcff; }
+.menu-aube:has([data-module="consommations_toc"] [aria-selected="true"]) { --ciel-droite: #a9d4ff; --ciel-horizon: #a8ecdf; --ciel-gauche: #e0c4ff; }
+.menu-aube:has([data-module="facturation_toc"] [aria-selected="true"]) { --ciel-droite: #ffb3d1; --ciel-horizon: #e4bcff; --ciel-gauche: #ffd2a8; }
+.menu-aube:has([data-module="reglements_toc"] [aria-selected="true"]) { --ciel-droite: #a8ecdf; --ciel-horizon: #d8f5b0; --ciel-gauche: #b4ccff; }
+.menu-aube:has([data-module="comptabilite_toc"] [aria-selected="true"]) { --ciel-droite: #c4c0ff; --ciel-horizon: #ffc0dd; --ciel-gauche: #a8e4f4; }
+.menu-aube:has([data-module="collaborateurs_toc"] [aria-selected="true"]) { --ciel-droite: #ffc9b0; --ciel-horizon: #ffe39c; --ciel-gauche: #f0b8f0; }
+
+/* Fiches */
+body.style-aurore .card-chips .widget-user-header { padding: 18px; border-radius: 19px 19px 0 0; background: var(--au-degrade) !important; }
+body.style-aurore .card-chips .widget-user-username { font-weight: 600; }
+body.style-aurore .card-chips .card-footer { margin-top: 0; padding: 14px !important; }
+body.style-aurore .card-chips .liste-chips a i { color: var(--couleur-principale); }
+body.style-aurore .card-chips .liste-chips a.item_actif { background-color: var(--couleur-principale); }
+body.style-aurore .card-chips .liste-chips a.item_actif i { color: #ffffff; }
+
+/* Textes gris posés directement sur le dégradé : assombris pour rester lisibles */
+body.style-aurore :is(.toc-entete-description, .toc-legende span) { color: var(--si-discret); }
+body.style-aurore .toc-rubrique-favoris { color: #7a4708; }

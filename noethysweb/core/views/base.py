@@ -3,7 +3,7 @@
 #  Noethysweb, application de gestion multi-activités.
 #  Distribué sous licence GNU GPL.
 
-import logging, json
+import logging, json, uuid
 logger = logging.getLogger(__name__)
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin, UserPassesTestMixin
 from django.db.models import Count
@@ -11,8 +11,9 @@ from django.http import JsonResponse
 from django.conf import settings
 from django.core.cache import cache
 from core.views.menu import GetMenuPrincipal
+from core.views import menu_favoris
 from core.models import Organisateur, Consommation, PortailMessage, PortailRenseignement
-from core.utils import utils_parametres, utils_structures
+from core.utils import utils_parametres, utils_structures, utils_styles_interface
 from noethysweb.version import GetVersion
 
 
@@ -22,6 +23,8 @@ def Memorise_option(request):
     valeur = json.loads(request.POST.get("valeur"))
     utils_parametres.Set(nom=nom, categorie="options_interface", utilisateur=request.user, valeur=valeur)
     cache.delete("options_interface_user%d" % request.user.pk)
+    # Le cache peut être propre à chaque processus du serveur : ce jeton signale aux autres processus que leur copie est périmée
+    request.session["jeton_options_interface"] = uuid.uuid4().hex
     return JsonResponse({"success": True})
 
 def Memorise_parametre(request):
@@ -168,8 +171,11 @@ class CustomView(LoginRequiredMixin, UserPassesTestMixin): #, PermissionRequired
 
         # Options d'interface
         key_cache = "options_interface_user%d" % self.request.user.pk
-        if cache.get(key_cache, None) != None:
-            context['options_interface'] = cache.get(key_cache, {})
+        key_jeton = "options_interface_jeton_user%d" % self.request.user.pk
+        jeton = self.request.session.get("jeton_options_interface", "")
+        options_en_cache = cache.get(key_cache)
+        if options_en_cache is not None and cache.get(key_jeton, "") == jeton:
+            context['options_interface'] = options_en_cache
         else:
             defaut = {
                 "dark-mode": False,
@@ -180,6 +186,7 @@ class CustomView(LoginRequiredMixin, UserPassesTestMixin): #, PermissionRequired
                 "tableaux-compacts": False,
                 "contraste-renforce": False,
                 "couleur-principale": "bleu",
+                "style-interface": utils_styles_interface.STYLE_DEFAUT,
                 "configuration_accueil": json.dumps(settings.CONFIG_ACCUEIL_DEFAUT),
                 "configuration_accueil_personnalisee": "",
                 "menu_favoris": "[]",
@@ -189,6 +196,11 @@ class CustomView(LoginRequiredMixin, UserPassesTestMixin): #, PermissionRequired
             parametres = utils_parametres.Get_categorie(categorie='options_interface', utilisateur=self.request.user, parametres=defaut)
             context['options_interface'] = parametres
             cache.set(key_cache, parametres)
+            cache.set(key_jeton, jeton)
+
+        # Style d'interface choisi par l'utilisateur et styles proposés dans les options d'affichage
+        context['style_interface'] = utils_styles_interface.Get_style(context['options_interface'].get("style-interface"))
+        context['styles_interface'] = utils_styles_interface.Get_styles()
 
         # Couleurs principales proposées dans les options d'affichage (code, nom, couleur)
         context['couleurs_principales'] = [
@@ -201,6 +213,8 @@ class CustomView(LoginRequiredMixin, UserPassesTestMixin): #, PermissionRequired
         # Mémorise le menu principal
         menu_principal = GetMenuPrincipal(organisateur=organisateur, user=self.request.user)
         context['menu_principal'] = menu_principal
+        if context['style_interface']["menu"] != "lateral":
+            context['menu_haut_favoris'] = menu_favoris.Get_commandes_favorites(menu_principal=menu_principal, codes=menu_favoris.Get_codes_favoris(context['options_interface']))
 
         # Si la page est un crud, on récupère l'url de la liste en tant que menu_code
         if not self.menu_code and hasattr(self, "url_liste"):

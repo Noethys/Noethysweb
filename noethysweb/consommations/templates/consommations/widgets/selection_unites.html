@@ -6,7 +6,7 @@
 <div id="div_{{ id }}">
 {% for activite in liste_activites %}
     <div>
-        <div style="background-color: #d9d9d9;padding: 5px;margin-bottom: 8px;">{{ activite.nom }}</div>
+        <div style="background-color: var(--si-opaque-creux, #d9d9d9);padding: 5px;margin-bottom: 8px;">{{ activite.nom }}</div>
         <ul data-idactivite="{{ activite.pk }}" class="todo-list">
             {% for unite in dict_unites|get_item:activite %}
                 <li id="{{ unite.categorie }}_{{ unite.pk }}">

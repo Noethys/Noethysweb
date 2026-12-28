@@ -1,11 +1,11 @@
 {# Éditeur des colonnes de l'export générique des écritures comptables #}
 <style>
     #table_{{ id }} td {vertical-align: middle; padding: 4px 6px;}
-    #table_{{ id }} .poignee {cursor: move; color: #adb5bd; width: 24px; text-align: center;}
+    #table_{{ id }} .poignee {cursor: move; color: var(--si-discret, #adb5bd); width: 24px; text-align: center;}
     #table_{{ id }} .col_largeur {width: 90px;}
     #table_{{ id }} .col_alignement {width: 120px;}
     #table_{{ id }} .col_remplissage {width: 95px;}
-    #table_{{ id }} tr.ui-sortable-helper {background-color: #f8f9fa; display: table;}
+    #table_{{ id }} tr.ui-sortable-helper {background-color: var(--si-opaque-creux, #f8f9fa); display: table;}
     .dark-mode #table_{{ id }} tr.ui-sortable-helper {background-color: #3a4047;}
 </style>
 

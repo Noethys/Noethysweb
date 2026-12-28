@@ -16,7 +16,7 @@
     --pr-avenir: #5ba8d4; --pr-avenir-fond: #21455b; --pr-avenir-texte: #bfe2f5;
     --pr-consultation: #e0a040; --pr-consultation-fond: #573d15; --pr-consultation-texte: #ffdda3;
     --pr-inactive: #87919a; --pr-inactive-fond: #4b545c; --pr-inactive-texte: #e3e6e9;
-    --pr-discret: #c2c7cc; --pr-bordure: #56606a; --pr-vacances: #4b4c31; --pr-separation: #454d55; --pr-fond-dates: rgba(52, 58, 64, .88);
+    --pr-discret: #c2c7cc; --pr-bordure: var(--si-trait-fort, #56606a); --pr-vacances: #4b4c31; --pr-separation: var(--si-trait-fort, #454d55); --pr-fond-dates: rgba(52, 58, 64, .88);
 }
 
 /* ---------------- Liste ---------------- */

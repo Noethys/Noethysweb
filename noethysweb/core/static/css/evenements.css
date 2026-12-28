@@ -6,8 +6,8 @@
 /* ---------------- Liste ---------------- */
 .ev-filtres {display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 16px 0 12px 0;}
 .ev-filtres select {width: auto; height: 36px; padding-top: 4px; padding-bottom: 4px;}
-.ev-sous {display: block; font-size: 12.5px; color: #5a6268;}
-.dark-mode .ev-sous {color: #c2c7cc;}
+.ev-sous {display: block; font-size: 12.5px; color: var(--si-discret, #5a6268);}
+.dark-mode .ev-sous {color: var(--si-discret, #c2c7cc);}
 .ev-date {white-space: nowrap;}
 .ev-places {display: block; min-width: 120px; text-align: left;}
 .ev-jauge {display: block; height: 6px; margin-top: 4px; border-radius: 3px; background: #e4e7ea; overflow: hidden;}
@@ -16,7 +16,7 @@
 .ev-jauge .ev-complet {background: #c9473b;}
 .dark-mode .ev-jauge {background: #56606a;}
 .ev-tarif {white-space: nowrap;}
-.ev-masque {color: #8b959e;}
+.ev-masque {color: var(--si-discret, #8b959e);}
 
 /* ---------------- Formulaire ---------------- */
 #activites_evenements_form .col-form-label {font-weight: 500;}

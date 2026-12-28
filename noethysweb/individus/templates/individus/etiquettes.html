@@ -12,14 +12,14 @@
 {% block styles %}
     {{ block.super }}
     <style>
-        #barre_etiquettes .nw-etiq-label {font-size: 0.8rem; font-weight: 600; color: #6c757d; margin-bottom: 3px; display: block;}
+        #barre_etiquettes .nw-etiq-label {font-size: 0.8rem; font-weight: 600; color: var(--si-discret, #6c757d); margin-bottom: 3px; display: block;}
         #barre_etiquettes .nw-etiq-bloc {display: flex; flex-direction: column;}
         #reglages_planche .input-group-text {font-size: 0.75rem;}
-        #reglages_planche input[readonly] {background: #f4f6f9;}
-        #apercu_zone {display: flex; justify-content: center; background: #e9ecef; border-radius: 6px; padding: 12px 0;}
-        #apercu_planche {position: relative; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.18);}
-        #apercu_planche .nw-etiq-case {position: absolute; box-sizing: border-box; border: 1px dashed #adb5bd; background: #fff; padding: 0; cursor: pointer;}
-        #apercu_planche .nw-etiq-case.utilisee {background: repeating-linear-gradient(45deg, #ced4da 0 2px, #f1f3f5 2px 4px); border: 1px solid #adb5bd;}
+        #reglages_planche input[readonly] {background: var(--si-opaque-creux, #f4f6f9);}
+        #apercu_zone {display: flex; justify-content: center; background: var(--si-opaque-creux, #e9ecef); border-radius: 6px; padding: 12px 0;}
+        #apercu_planche {position: relative; background: var(--si-opaque, #fff); box-shadow: 0 2px 6px rgba(0,0,0,.18);}
+        #apercu_planche .nw-etiq-case {position: absolute; box-sizing: border-box; border: 1px dashed var(--si-trait-fort, #adb5bd); background: var(--si-opaque, #fff); padding: 0; cursor: pointer;}
+        #apercu_planche .nw-etiq-case.utilisee {background: repeating-linear-gradient(45deg, #ced4da 0 2px, #f1f3f5 2px 4px); border: 1px solid var(--si-trait-fort, #adb5bd);}
         #apercu_planche .nw-etiq-case.imprimee {background: #cfe2ff; border: 1px solid #3c8dbc;}
         #apercu_planche .nw-etiq-case.depart {outline: 2px solid #fd7e14; outline-offset: -2px;}
         #apercu_legende span.nw-carre {display: inline-block; width: 11px; height: 11px; vertical-align: -1px; margin-right: 4px;}
@@ -127,7 +127,7 @@
                     <p class="small text-muted mt-2 mb-2"><span id="apercu_texte"></span> Planche entamée ? Cliquez sur la case où doit commencer l'impression.</p>
                     <div id="apercu_legende" class="small text-muted">
                         <span class="nw-carre" style="background: #cfe2ff; border: 1px solid #3c8dbc;"></span>À imprimer
-                        <span class="nw-carre ms-2" style="background: repeating-linear-gradient(45deg,#ced4da 0 2px,#f1f3f5 2px 4px); border: 1px solid #adb5bd;"></span>Déjà utilisée
+                        <span class="nw-carre ms-2" style="background: repeating-linear-gradient(45deg,#ced4da 0 2px,#f1f3f5 2px 4px); border: 1px solid var(--si-trait-fort, #adb5bd);"></span>Déjà utilisée
                     </div>
                 </div>
             </div>

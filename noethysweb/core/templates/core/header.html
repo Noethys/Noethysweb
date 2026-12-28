@@ -27,11 +27,20 @@
 
         <!-- Sidebar toggle button-->
         <ul class="navbar-nav">
-            <li class="nav-item">
-                <a class="nav-link sidebar-toggle" data-lte-toggle="sidebar" title="Réduire ou agrandir le menu" aria-label="Réduire ou agrandir le menu" href="#" role="button">
-                    <i class="fa fa-bars"></i>
-                </a>
-            </li>
+            {% if style_interface.menu != "lateral" %}
+                {# Style d'interface sans menu latéral : le bouton ouvre le menu de core/menu_haut.html #}
+                <li class="nav-item d-flex align-items-center" id="navigation">
+                    <a href="{% url 'accueil' %}" class="menu-haut-marque" title="Accueil" aria-label="Accueil"><img src="{% static "images/logo_blanc.png" %}" alt=""><span>Noethysweb</span></a>
+                    <button type="button" class="menu-haut-bouton" id="menu_haut_bouton" aria-expanded="false" aria-controls="menu_haut"><i class="fa fa-bars" aria-hidden="true"></i>Menu</button>
+                    <span class="menu-haut-organisateur" title="{{ organisateur.nom }}">{{ organisateur.nom }}</span>
+                </li>
+            {% else %}
+                <li class="nav-item">
+                    <a class="nav-link sidebar-toggle" data-lte-toggle="sidebar" title="Réduire ou agrandir le menu" aria-label="Réduire ou agrandir le menu" href="#" role="button">
+                        <i class="fa fa-bars"></i>
+                    </a>
+                </li>
+            {% endif %}
             <!-- Navbar Search -->
             <li class="nav-item">
                 <a class="nav-link" title="Rechercher" id="bouton_recherche_ouvrir" href="#" role="button">
@@ -285,6 +294,14 @@
             } else if (event.target.closest("#bouton_recherche_fermer")) {
                 bloc.classList.remove("navbar-search-open");
                 ouvrir.focus();
+            }
+        });
+
+        {# Champs de recherche de la barre supérieure et du menu latéral : 3 caractères au minimum #}
+        $("#form_recherche1, #form_recherche2").on('submit', function(event) {
+            if ($(this).find("[name=champ_recherche]").val().length < 3) {
+                event.preventDefault();
+                toastr.error("Une recherche doit être effectuée sur un minimum de 3 caractères");
             }
         });
     });

@@ -5,17 +5,17 @@
     {{ block.super }}
     <style>
         .ag-barre {display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px;}
-        .ag-bloc {border: 1px solid #dee2e6; border-radius: 4px; padding: 12px 14px; margin-bottom: 14px;}
+        .ag-bloc {border: 1px solid var(--si-trait, #dee2e6); border-radius: 4px; padding: 12px 14px; margin-bottom: 14px;}
         .ag-bloc-titre {font-weight: 600; margin: 0 0 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 1rem;}
-        .ag-infos {font-size: 13px; color: #6c757d; margin-left: auto; font-weight: normal;}
+        .ag-infos {font-size: 13px; color: var(--si-discret, #6c757d); margin-left: auto; font-weight: normal;}
         .ag-url {font-family: SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px;}
         .ag-option {display: flex; align-items: center; gap: 8px; margin-bottom: 6px;}
         .ag-option input {margin: 0;}
         .ag-option label {margin: 0; font-weight: normal;}
         .ag-affectation {max-width: 360px;}
-        .ag-inactif {text-align: center; padding: 24px 12px; color: #6c757d;}
-        .ag-inactif .fa {font-size: 32px; display: block; margin-bottom: 8px; color: #adb5bd;}
-        .ag-aide {font-size: 13px; color: #6c757d; margin: 4px 0 0 24px;}
+        .ag-inactif {text-align: center; padding: 24px 12px; color: var(--si-discret, #6c757d);}
+        .ag-inactif .fa {font-size: 32px; display: block; margin-bottom: 8px; color: var(--si-discret, #adb5bd);}
+        .ag-aide {font-size: 13px; color: var(--si-discret, #6c757d); margin: 4px 0 0 24px;}
     </style>
 {% endblock styles %}
 

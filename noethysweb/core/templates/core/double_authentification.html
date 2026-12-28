@@ -9,7 +9,7 @@
             width: 240px;
             max-width: 100%;
             height: auto;
-            background: #fff;
+            background: var(--si-opaque, #fff);
         }
         .da-code {
             font-family: monospace;
@@ -24,8 +24,8 @@
         .da-codes-secours {
             font-family: monospace;
             font-size: 1.05rem;
-            background: #f4f6f9;
-            border: 1px dashed #adb5bd;
+            background: var(--si-opaque-creux, #f4f6f9);
+            border: 1px dashed var(--si-trait-fort, #adb5bd);
             border-radius: 4px;
             padding: 10px 14px;
             columns: 2;
@@ -33,8 +33,8 @@
             list-style: none;
         }
         .dark-mode .da-codes-secours {
-            background: #3a3f44;
-            border-color: #6c757d;
+            background: var(--si-opaque-creux, #3a3f44);
+            border-color: var(--si-trait-fort, #6c757d);
         }
         /* Rubriques : même rendu que les legend des formulaires */
         .da-rubrique {
@@ -46,8 +46,8 @@
             font-size: 12px;
             font-weight: normal;
             line-height: inherit;
-            color: #333;
-            background-color: #f1f0f0;
+            color: var(--si-texte, #333);
+            background-color: var(--si-opaque-creux, #f1f0f0);
             text-transform: uppercase;
         }
         .dark-mode .da-rubrique {
@@ -56,7 +56,7 @@
         }
         .da-etat dt {
             font-weight: normal;
-            color: #6c757d;
+            color: var(--si-discret, #6c757d);
         }
         @media print {
             .app-sidebar, .app-header, .app-content-header, .da-non-imprimable, .app-footer {

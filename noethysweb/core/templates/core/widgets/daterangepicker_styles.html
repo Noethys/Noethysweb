@@ -37,7 +37,7 @@
         --dp-vacances: rgba(255, 193, 7, .14);
         --dp-vacances-texte: #ffd666;
         --dp-feries: #ff7b8a;
-        --dp-separateur: #454d55;
+        --dp-separateur: var(--si-trait-fort, #454d55);
         --dp-fond: #2f353b;
         box-shadow: 0 0 0 1px rgba(255, 255, 255, .06), 0 12px 32px rgba(0, 0, 0, .45);
     }
@@ -157,7 +157,7 @@
         font-weight: 600;
         box-shadow: 0 4px 10px var(--dp-bleu-ombre);
     }
-    .daterangepicker .calendar-table td.active .jour:after {background: #ffffff}
+    .daterangepicker .calendar-table td.active .jour:after {background: var(--si-opaque, #ffffff)}
 
     /* Pied : légende, période choisie et boutons en pilule */
     .daterangepicker .drp-buttons,

@@ -1,0 +1,88 @@
+/*  Menu « Aube » : la page descend en bas de l'écran, comme derrière un horizon, et le menu apparaît au-dessus sur un ciel coloré.
+    Chargé après _menu_haut.css pour les styles dont la clé menu vaut "aube". Script : js/menu_coulisses.js (commun avec « Coulisses »)
+
+    Classes posées sur body par le script :
+        coulisses-ouvertes : la page est figée dans un cadre de la taille de l'écran (pendant toute l'animation)
+        coulisses-ecart    : la page est descendue
+    En dehors de cela, la page ne reçoit aucune transformation : les fenêtres et les éléments fixes ne sont pas affectés.
+    La barre supérieure reste en place : le bouton Menu sert aussi à refermer.
+
+    Variables qu'un style peut redéfinir :
+        --aube-duree : durée de l'ouverture
+        --aube-bande : hauteur de la page qui reste visible en bas de l'écran
+        --aube-actif : fond du rond du module affiché
+        --ciel-droite, --ciel-horizon et --ciel-gauche : couleurs du ciel, éventuellement par module (voir aurore.css) */
+
+@property --ciel-droite { syntax: "<color>"; inherits: true; initial-value: #ffc2a8; }
+@property --ciel-horizon { syntax: "<color>"; inherits: true; initial-value: #ffb3d1; }
+@property --ciel-gauche { syntax: "<color>"; inherits: true; initial-value: #a9c4ff; }
+
+body.style-perso { --aube-duree: .75s; --aube-bande: 84px; --aube-actif: var(--couleur-principale); --aube-fond: #ece2fd; }
+
+/* ------------------------------------------------ Page ------------------------------------------------ */
+.coulisses-ouvertes .app-wrapper { position: fixed; top: 0; left: 0; z-index: 1033; height: 100vh; min-height: 0; overflow: hidden; }
+.coulisses-ouvertes .app-header { position: relative; z-index: 4; transition: transform var(--aube-duree); }
+.coulisses-ecart .app-header { transform: translateY(var(--defilement, 0)); }
+/* overflow: clip et non hidden, qui décalerait les éléments collants de la page (pagination des listes) */
+body.style-perso.coulisses-ouvertes .app-main { position: relative; z-index: 2; overflow: clip; transform-origin: 50% 0; transition: transform var(--aube-duree) cubic-bezier(.22, 1, .36, 1), border-radius var(--aube-duree), box-shadow var(--aube-duree); }
+body.style-perso.coulisses-ecart .app-main { transform: translateY(calc(100vh - var(--si-barre-hauteur) - var(--aube-bande) + var(--defilement, 0px))) scale(.93); border-radius: 30px 30px 0 0; box-shadow: 0 -6px 70px 26px #ffffff, 0 -30px 160px 40px rgba(255, 255, 255, .5); }
+/* La page emporte le fond de l'écran, calé au même endroit : son départ est invisible */
+.coulisses-ouvertes .app-main::before { content: ""; position: absolute; z-index: -1; top: calc(var(--defilement, 0px) - var(--si-barre-hauteur)); left: 0; right: 0; height: 100vh; background: var(--si-page); }
+.coulisses-ouvertes .dtfh-floatingparent { visibility: hidden !important; }
+
+/* Zone à cliquer pour refermer : elle recouvre la partie visible de la page */
+.menu-haut-voile.voile-aube { inset: auto 0 0; z-index: 3; height: var(--aube-bande); background: transparent; cursor: pointer; }
+
+/* ------------------------------------------------ Menu ------------------------------------------------ */
+.menu-haut.menu-aube { position: fixed; inset: 0; z-index: 1; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); max-width: none; height: auto; padding: var(--si-barre-hauteur) 0 var(--aube-bande); border-radius: 0; box-shadow: none; transition: opacity .5s, --ciel-droite .8s, --ciel-horizon .8s, --ciel-gauche .8s;
+    background:
+        radial-gradient(75% 60% at 50% 100%, #ffffff 0%, color-mix(in srgb, var(--ciel-horizon) 85%, #ffffff) 26%, transparent 100%),
+        radial-gradient(70% 75% at 88% 40%, var(--ciel-droite), transparent 100%),
+        radial-gradient(70% 80% at 6% 55%, var(--ciel-gauche), transparent 100%),
+        var(--aube-fond); }
+/* Fermé, le menu reste dans la page mais invisible, le temps que celle-ci remonte */
+.menu-haut.menu-aube[hidden] { display: grid !important; visibility: hidden; opacity: 0; transition: opacity calc(var(--aube-duree) * .8), visibility 0s var(--aube-duree); }
+
+/* Modules : une ligne de ronds */
+.menu-aube .menu-haut-modules { display: flex; justify-content: safe center; overflow: auto hidden; padding: 18px 20px 10px; background: transparent; scrollbar-width: none; }
+.menu-aube .menu-haut-modules > li { flex: 0 1 106px; min-width: 88px; }
+.menu-aube .menu-haut-modules :is(a, button) { flex-direction: column; gap: 9px; padding: 4px 0; background: transparent !important; color: var(--si-texte) !important; font-size: 12px; font-weight: 650; text-align: center; }
+.menu-aube .menu-haut-modules i { width: 50px; height: 50px; border-radius: 50%; background: rgba(255, 255, 255, .75); color: var(--si-texte); font-size: 18px; line-height: 50px; transition: transform .3s cubic-bezier(.22, 1, .36, 1), background .2s; }
+.menu-aube .menu-haut-modules :is(a, button):hover i { background: #ffffff; transform: translateY(-3px); }
+.menu-aube .menu-haut-modules [aria-selected="true"] { color: var(--couleur-principale-fonce) !important; font-weight: 750; }
+.menu-aube .menu-haut-modules [aria-selected="true"] i, .menu-aube .menu-haut-modules [aria-selected="true"]:hover i { background: var(--aube-actif); color: #ffffff; box-shadow: 0 6px 18px rgba(var(--couleur-principale-rgb), .35); transform: none; }
+
+/* Commandes */
+.menu-aube .menu-haut-contenu { padding: 10px max(34px, calc(50% - 640px)) 34px; scrollbar-width: thin; -webkit-mask-image: linear-gradient(#000 calc(100% - 34px), transparent); mask-image: linear-gradient(#000 calc(100% - 34px), transparent); }
+.menu-aube .menu-haut-filtre { border-color: transparent; background: rgba(255, 255, 255, .75); }
+.menu-aube .menu-haut-rubriques { columns: 5 210px; margin-bottom: 16px; }
+.menu-aube .menu-haut-rubrique a:hover { background: rgba(255, 255, 255, .8); color: var(--couleur-principale-fonce) !important; }
+.menu-aube .menu-haut-rubrique a[aria-current="page"] { color: var(--couleur-principale-fonce) !important; font-weight: 700; }
+
+/* Lever des modules, puis des rubriques, les uns après les autres (--rang est posé par le gabarit) */
+.coulisses-ecart .menu-aube .menu-haut-modules > li { animation: aube-lever .7s cubic-bezier(.22, 1, .36, 1) backwards; animation-delay: calc(var(--rang) * 26ms + 60ms); --aube-depart: 110px; }
+.coulisses-ecart .menu-aube .menu-haut-entete { animation: aube-lever .6s cubic-bezier(.22, 1, .36, 1) .16s backwards; }
+.coulisses-ecart .menu-aube .menu-haut-rubrique { animation: aube-lever .5s cubic-bezier(.22, 1, .36, 1) backwards; animation-delay: calc(min(var(--rang), 12) * 28ms + 40ms); }
+@keyframes aube-lever { from { opacity: 0; transform: translateY(var(--aube-depart, 36px)); } }
+
+/* ------------------------------------------------ Petits écrans ------------------------------------------------ */
+@media (max-width: 767.98px) {
+    .menu-haut.menu-aube { grid-template-rows: auto minmax(0, 1fr); }
+    .menu-aube .menu-haut-modules { gap: 0; padding: 10px 12px 6px; }
+    .menu-aube .menu-haut-modules :is(a, button) { white-space: normal; }
+    .menu-aube .menu-haut-contenu { padding: 8px 20px 34px; }
+}
+/* Écrans peu hauts : la place va aux commandes */
+@media (max-height: 640px) {
+    body.style-perso { --aube-bande: 48px; }
+    .menu-aube .menu-haut-modules { padding-top: 6px; }
+    .menu-aube .menu-haut-modules i { width: 40px; height: 40px; line-height: 40px; }
+}
+
+/* ------------------------------------------------ Animations réduites ------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+    body.style-perso { --aube-duree: 0s; }
+    .menu-haut.menu-aube { transition: none; }
+    .coulisses-ecart .menu-aube :is(.menu-haut-modules > li, .menu-haut-entete, .menu-haut-rubrique) { animation: none; }
+    .menu-aube .menu-haut-modules i { transition: none; }
+}

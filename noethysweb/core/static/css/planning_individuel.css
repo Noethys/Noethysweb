@@ -57,7 +57,7 @@
 .pi-co td.nx {background: repeating-linear-gradient(135deg, rgba(148, 163, 184, 0.16) 0 4px, transparent 4px 8px); cursor: default;}
 .pi-co td.vac {box-shadow: inset 3px 0 0 var(--pl-vacances);}
 .pi-co td.vac.sel {box-shadow: inset 3px 0 0 var(--pl-vacances), inset 0 0 0 2px var(--pl-primaire);}
-.pi-co td.lundi {border-top: 1px solid #cfd6df;}
+.pi-co td.lundi {border-top: 1px solid var(--si-trait-fort, #cfd6df);}
 .pi-co-c {display: flex; align-items: center; gap: 3px; height: 100%; padding: 0 3px; min-width: 0;}
 .pi-co-jl {width: 9px; font-size: 9px; font-weight: 700; color: var(--pl-muted); text-align: center; flex-shrink: 0;}
 .pi-co-n {width: 14px; font-size: 10.5px; font-weight: 700; font-variant-numeric: tabular-nums; flex-shrink: 0;}
@@ -83,7 +83,7 @@
 .pi-mj .pi-mj-total {text-align: right; padding: 0 14px 0 8px; white-space: nowrap; font-weight: 700; font-variant-numeric: tabular-nums; width: 108px; border-left: 1px solid var(--pl-bordure);}
 .pi-mj .pi-mj-total small {display: block; font-size: 11px; font-weight: 600; color: var(--pl-muted);}
 .pi-mj td.pi-j {height: 44px; min-width: 29px; vertical-align: top; border-left: 1px solid var(--pl-bordure-legere);}
-.pi-mj td.pi-j.lundi {border-left: 2px solid #cfd6df;}
+.pi-mj td.pi-j.lundi {border-left: 2px solid var(--si-trait-fort, #cfd6df);}
 .pi-mj td.nx {background: repeating-linear-gradient(135deg, rgba(148, 163, 184, 0.16) 0 4px, transparent 4px 8px); border-left: 1px solid var(--pl-bordure-legere);}
 .pi-mj .pi-mj-jl {display: block; font-size: 9px; font-weight: 700; color: var(--pl-muted); padding-top: 4px; line-height: 1;}
 .pi-mj .pi-mj-v {display: block; font-size: 10.5px; font-weight: 700; line-height: 1.5; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden;}
@@ -196,7 +196,7 @@
 /* Variables pour les modales (affichées hors de .pl-app) */
 .pi-modal {--pl-primaire-rgb: var(--couleur-principale-rgb, 60, 141, 188); --pl-primaire: rgb(var(--pl-primaire-rgb)); --pl-carte: #fff; --pl-bordure: #e2e6ec; --pl-bordure-legere: #eef0f3;
     --pl-texte: #1f2937; --pl-muted: #5b6472; --pl-fond-doux: #f6f8fb; --pl-fond-groupe: #f1f4f8; --pl-danger: #b91c1c;}
-.dark-mode .pi-modal {--pl-carte: #343a40; --pl-bordure: #4b545c; --pl-bordure-legere: #3f474e; --pl-texte: #e5e7eb; --pl-muted: #b6bec8; --pl-fond-doux: #3a4047; --pl-fond-groupe: #3d444b;}
+.dark-mode .pi-modal {--pl-carte: var(--si-opaque, #343a40); --pl-bordure: var(--si-trait-fort, #4b545c); --pl-bordure-legere: var(--si-trait-fort, #3f474e); --pl-texte: #e5e7eb; --pl-muted: #b6bec8; --pl-fond-doux: var(--si-opaque-creux, #3a4047); --pl-fond-groupe: var(--si-opaque-creux, #3d444b);}
 .pi-modal .pl-radio-carte small {color: var(--pl-muted);}
 .pi-modal .pi-liste-coches {display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 4px 12px; max-height: 220px; overflow: auto; padding: 2px;}
 .pi-modal .pi-liste-coches label {display: flex; align-items: center; gap: 6px; margin: 0; font-weight: 500; font-size: 13px;}
@@ -301,7 +301,7 @@
 .pi-per-pastille {width: 9px; height: 9px; border-radius: 3px; background: #3c8dbc; flex: none;}
 .pi-per-duree {font-weight: 700; color: #1d4f6d;}
 .dark-mode .pi-per-duree, .dark-mode #pi_per_total {color: #cfe6f5;}
-.pi-per-retirer {width: 34px; height: 34px; padding: 0; border: 0; background: none; color: #9aa4b2;}
+.pi-per-retirer {width: 34px; height: 34px; padding: 0; border: 0; background: none; color: var(--si-discret, #9aa4b2);}
 .pi-per-retirer:hover:not(:disabled), .pi-per-retirer:focus-visible {color: #b91c1c;}
 .pi-per-plage .invalid-feedback {grid-column: 1 / -1; margin-top: -2px;}
 .pi-per-total {border-top-color: var(--pl-bordure, #e2e6ec); background: var(--pl-fond-doux, #fbfcfd); font-size: 13px;}
