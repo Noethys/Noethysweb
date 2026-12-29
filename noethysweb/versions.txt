@@ -1,3 +1,41 @@
+Version 1.3.8.4 (29/12/2026) :
+
+Nouveautés
+- Options d'affichage : choix du style d'interface par chaque utilisateur (Classique, Moderne, Horizon, Verre, Aurore ou Bonbon)
+- Page d'accueil : fenêtre de choix du style d'interface avec aperçus, proposée une fois à chaque utilisateur
+- Comptabilité > Synthèse comptable : soldes des comptes, trésorerie, budgets en cours et tâches à traiter
+- Comptabilité > Liste des opérations récurrentes : loyers, salaires, assurances... proposés à l'enregistrement à chaque échéance
+- Comptabilité > Reprise des dépôts de règlements : création des opérations de trésorerie à partir des dépôts de règlements
+- Comptabilité > Rapprochement bancaire : import du fichier de la banque (OFX ou CSV) avec rapprochement automatique des opérations
+- Comptabilité > Clôture d'exercice : blocage des modifications sur les opérations d'un exercice terminé, compte par compte
+- Comptabilité > Éditions comptables : journal des opérations, compte de résultat, situation de trésorerie, bilan d'une action et budget prévisionnel, en PDF ou Excel
+- Comptabilité > Exporter les écritures de trésorerie : export au format FEC ou dans un format personnalisé
+- Paramétrage > Comptes bancaires : solde initial, compte comptable et code journal
+- Paramétrage > Budgets : duplication d'un budget sur l'année suivante
+
+Améliorations
+- Individus > Liste des inscriptions : regroupement des listes des inscriptions, des inscriptions en attente et des inscriptions refusées dans une seule page
+- Individus > Liste des inscriptions : filtre par activités et groupes d'activités, activités terminées masquées par défaut
+- Individus > Liste des inscriptions à une activité : nouvelle présentation avec effectifs et places restantes par groupe
+- Individus > Liste des inscriptions et Liste des inscriptions à une activité : changement de statut et envoi d'un email aux familles pour les inscriptions cochées
+- Comptabilité > Liste des opérations de trésorerie : nouvelle présentation avec chiffres clés, choix de la période, filtres rapides, détail de l'opération et affichage de tous les comptes
+- Comptabilité > Liste des opérations de trésorerie : duplication, modification par lot et ajout d'un justificatif par glisser-déposer
+- Comptabilité > Saisie d'une opération de trésorerie : ventilation simplifiée et préremplissage d'après la dernière opération du tiers
+- Comptabilité > Rapprochement bancaire : pointage par cases à cocher avec calcul de l'écart en direct, verrouillage des relevés et création du relevé suivant
+- Comptabilité > Suivi de la trésorerie : plusieurs comptes, 12 derniers mois ou année au choix, prévisionnel et seuil d'alerte
+- Comptabilité > Suivi du budget : date d'arrêt, comparaison avec un autre budget, détail des opérations et signalement des dépassements
+- Comptabilité > Liste des opérations budgétaires : choix de la période ou d'un budget, duplication et modification par lot
+- Comptabilité > Liste des comptes et Liste des virements : nouvelle présentation avec chiffres clés et état du pointage
+
+Corrections
+- Listes : affichage des montants dans certaines listes de facturation, de règlements et de comptabilité (soldes, impayés, prestations, dépôts...)
+- Listes : erreur d'affichage de certaines synthèses et listes en l'absence de résultats
+- Comptabilité > Liste des opérations de trésorerie : un débit était proposé à la place d'un crédit après « Enregistrer & Ajouter »
+- Comptabilité > Suivi des achats : affichage des demandes en retard
+- Comptabilité > Planning des achats : erreur avec une demande sans collaborateur
+- Comptabilité > Liste des demandes : une demande d'achats sans article n'est plus considérée comme terminée
+- Paramétrage > Produits : reconnaissance des tarifs avancés à la modification d'un produit
+
 Version 1.3.8.3 (27/12/2026) :
 
 Nouveautés
