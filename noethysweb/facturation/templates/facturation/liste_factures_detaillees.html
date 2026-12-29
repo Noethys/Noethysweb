@@ -37,7 +37,7 @@
                     <p>{{ box_introduction }}</p>
 
                     <script>
-                        var contenu_table = JSON.parse('{{ liste_lignes|escapejs }}');
+                        var contenu_table = JSON.parse('{{ liste_lignes|default:"[]"|escapejs }}');
                     </script>
 
                     <table id="table" class="table table-sm table-xxs" data-show-footer='true'>

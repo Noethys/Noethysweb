@@ -37,7 +37,7 @@
                 <div class="card-body">
 
                     <script>
-                        var contenu_table = JSON.parse('{{ liste_lignes|escapejs }}');
+                        var contenu_table = JSON.parse('{{ liste_lignes|default:'[]'|escapejs }}');
                     </script>
 
                     <table id="table" class="table-sm table-xxs" data-height="700" data-show-footer='true'>
