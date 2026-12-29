@@ -82,7 +82,7 @@ class Liste(Page, crud.Liste):
         return context
 
     class datatable_class(MyDatatable):
-        filtres = ['idrattachement', "igenerique:individu", "fgenerique:famille", "genre", "categorie"]
+        filtres = ['idrattachement', "individu__idindividu", "igenerique:individu", "fgenerique:famille", "categorie", "titulaire", "individu__secteur"]
         check = columns.CheckBoxSelectColumn(label="")
         idindividu = columns.IntegerColumn("ID", sources=['individu__pk'])
         nom = columns.TextColumn("Nom", sources=['individu__nom'])

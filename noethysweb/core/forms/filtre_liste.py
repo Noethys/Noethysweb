@@ -7,6 +7,8 @@ import json, datetime, re
 import dateutil.parser
 from operator import itemgetter
 from django import forms
+from django.db import models
+from django.db.models import Q
 from django.http import JsonResponse, HttpResponseForbidden
 from django.template import Template, RequestContext
 from django.shortcuts import redirect
@@ -27,6 +29,9 @@ from cotisations.widgets import SelectionTypesCotisationsWidget, SelectionUnites
 # Mêmes valeurs que dans core.views.crud
 CATEGORIE_MODE_FILTRES = "filtres_listes_mode"
 CATEGORIE_FORMULE_FILTRES = "filtres_listes_formule"
+
+# Au-delà, une clé étrangère n'est pas proposée en liste déroulante
+NBRE_MAX_CHOIX_CLE_ETRANGERE = 300
 
 
 def Get_form_filtres(request):
@@ -56,18 +61,18 @@ def Get_form_filtres(request):
     # Récupération des filtres
     filtres = colonnes = []
     if hasattr(liste_view, "datatable_class"):
-        filtres = getattr(liste_view.datatable_class, "filtres", [])
+        filtres = list(getattr(liste_view.datatable_class, "filtres", []))
 
     if hasattr(liste_view, "colonnes"):
         colonnes = liste_view.colonnes
-        filtres = liste_view.filtres
+        filtres = list(liste_view.filtres)
 
     # Génération de filtres génériques
     for filtre in filtres:
 
         if filtre.startswith("igenerique:"):
             nom_champ = filtre.split(":")[1]
-            filtres.extend(["%s:%s" % (txt, nom_champ) for txt in ("ipresent", "iscolarise", "iadherent", "datenaiss", "age")])
+            filtres.extend(["%s:%s" % (txt, nom_champ) for txt in ("ipresent", "iscolarise", "iadherent", "datenaiss", "age", "genre")])
             filtres.extend(["%s%s" % ("" if nom_champ == "pk" else nom_champ + "__", txt) for txt in ("nom", "prenom", "rue_resid", "cp_resid", "ville_resid", "tel_domicile", "tel_mobile", "mail", "date_creation")])
             for question in QuestionnaireQuestion.objects.filter(categorie="individu").exclude(controle__in=["couleur", "codebarres"]).order_by("ordre"):
                 filtres.append(("iquestion%s:%s" % (question.pk, nom_champ)))
@@ -125,7 +130,10 @@ def Ajouter_filtre(request):
                 dict_resultat["criteres"].append(valeur)
             if not valeur and key not in ("critere_date_optionnelle", "critere_date_validite", "critere_periode_naiss"):
                 return JsonResponse({"erreur": "Vous n'avez pas renseigné correctement le critère"}, status=401)
-            if valeur and key not in ("critere_etats", "critere_etats_inscriptions", "critere_periode_naiss"):
+            if valeur and key == "critere_choix":
+                # Libellé de la valeur sélectionnée dans la liste (la valeur enregistrée est le code)
+                liste_labels_criteres.append(valeurs.get("label_critere_choix") or str(valeur))
+            elif valeur and key not in ("critere_etats", "critere_etats_inscriptions", "critere_periode_naiss"):
                 # Guillemets uniquement pour le texte libre (pas pour les dates et les nombres)
                 liste_labels_criteres.append("'%s'" % valeur if key == "critere_texte" else str(valeur))
 
@@ -207,7 +215,10 @@ class Formulaire(FormulaireBase, forms.Form):
     condition5 = forms.ChoiceField(label="Condition", choices=[("*EGAL", "Est égal à"), ("*DIFFERENT", "Est différent de"), ("*CONTIENT", "Contient"), ("*NE_CONTIENT_PAS", "Ne contient pas"), ("*EST_VIDE", "Est vide"), ("*EST_PAS_VIDE", "N'est pas vide")], required=False)
     condition7 = forms.ChoiceField(label="Condition", choices=[("ADHERENT_TYPES", "Est adhérent à l'un des types d'adhésions suivants"), ("ADHERENT_UNITES", "Est adhérent à l'une des unités d'adhésion suivantes"), ("NON_ADHERENT_TYPES", "N'est adhérent à aucun des types d'adhésions suivants")], required=False)
     condition6 = forms.ChoiceField(label="Condition", choices=[("ECOLES", "Est scolarisé dans l'une des écoles suivantes"), ("CLASSES", "Est scolarisé dans l'une des classes suivantes"), ("NIVEAUX", "Est scolarisé dans l'un des niveaux suivants"), ("NON_SCOLARISE", "N'est pas scolarisé")], required=False)
+    condition8 = forms.ChoiceField(label="Condition", choices=[("EGAL", "Est égal à"), ("DIFFERENT", "Est différent de"), ("EST_NUL", "Est vide"), ("EST_PAS_NUL", "N'est pas vide")], required=False)
     critere_texte = forms.CharField(label="Texte", required=False)
+    # Options remplies en javascript selon le champ sélectionné
+    critere_choix = forms.ChoiceField(label="Valeur", choices=[], required=False)
     critere_date = forms.DateField(label="Date", widget=DatePickerWidget(attrs={'afficher_fleches': False}), required=False)
     critere_date_optionnelle = forms.DateField(label="Date", widget=DatePickerWidget(attrs={'afficher_fleches': False}), required=False)
     critere_date_min = forms.DateField(label="Date min", widget=DatePickerWidget(attrs={'afficher_fleches': False}), required=False)
@@ -260,6 +271,8 @@ class Formulaire(FormulaireBase, forms.Form):
         'fprelevement_actif': {'condition': 'condition3', 'criteres': {"VRAI": [], "FAUX": []}},
         'datenaiss': {'condition': 'condition2', 'criteres': {"EGAL": ["critere_date"], "DIFFERENT": ["critere_date"], "SUPERIEUR": ["critere_date"], "SUPERIEUR_EGAL": ["critere_date"], "INFERIEUR": ["critere_date"], "INFERIEUR_EGAL": ["critere_date"], "COMPRIS": ["critere_date_min", "critere_date_max"], "EST_NUL": [], "EST_PAS_NUL": []}},
         'age': {'condition': 'condition2', 'criteres': {"EGAL": ["critere_entier"], "DIFFERENT": ["critere_entier"], "SUPERIEUR": ["critere_entier"], "SUPERIEUR_EGAL": ["critere_entier"], "INFERIEUR": ["critere_entier"], "INFERIEUR_EGAL": ["critere_entier"], "COMPRIS": ["critere_entier_min", "critere_entier_max"], "EST_NUL": [], "EST_PAS_NUL": []}},
+        # Champ avec une liste de valeurs (choices du modèle, clé étrangère, genre)
+        'Choix': {'condition': 'condition8', 'criteres': {"EGAL": ["critere_choix"], "DIFFERENT": ["critere_choix"], "EST_NUL": [], "EST_PAS_NUL": []}},
     }
     # Les autres types d'entiers utilisent les mêmes conditions que IntegerField
     for type_entier in ("BigIntegerField", "PositiveIntegerField", "PositiveSmallIntegerField", "SmallIntegerField"):
@@ -307,6 +320,8 @@ class Formulaire(FormulaireBase, forms.Form):
                 # Filtre spécial
                 nom_filtre, champ = filtre.split(":")
                 nom_champ = None
+                choix = None
+                if nom_filtre == "genre": nom_filtre, nom_champ, choix = "Choix", "Individu : Genre", [["F", "Féminin"], ["M", "Masculin"]]
                 if nom_filtre == "ipresent": nom_champ = "Individu : Inscrit/présent"
                 if nom_filtre == "fpresent": nom_champ = "Famille : Inscrit/présent"
                 if nom_filtre == "iscolarise": nom_champ = "Individu : Scolarisé"
@@ -325,6 +340,8 @@ class Formulaire(FormulaireBase, forms.Form):
                 # Mémorisation du champ
                 if nom_champ:
                     dict_champs[filtre] = {'type': nom_filtre, 'label': nom_champ}
+                    if choix:
+                        dict_champs[filtre]["choix"] = choix
                     choix_champs.append((filtre, nom_champ))
 
             else:
@@ -342,8 +359,20 @@ class Formulaire(FormulaireBase, forms.Form):
                                         nom_champ = field.related_model._meta.verbose_name.capitalize() + " : " + field_temp.verbose_name
                                         field = field_temp
 
+                            # Champ avec une liste de valeurs : choices du modèle ou clé étrangère
+                            type_champ, choix = field.get_internal_type(), None
+                            if getattr(field, "choices", None):
+                                choix = [[valeur, str(label)] for valeur, label in field.flatchoices]
+                            elif isinstance(field, models.ForeignKey):
+                                choix = self.Get_choix_cle_etrangere(field)
+                                if choix is None:
+                                    # Trop de valeurs pour une liste déroulante
+                                    continue
+
                             # Mémorisation du champ
-                            dict_champs[filtre] = {'type': field.get_internal_type(), 'label': nom_champ}
+                            dict_champs[filtre] = {'type': type_champ, 'label': nom_champ}
+                            if choix is not None:
+                                dict_champs[filtre].update({'type': "Choix", 'choix': choix})
                             choix_champs.append((filtre, nom_champ))
 
                 if colonnes:
@@ -375,8 +404,8 @@ class Formulaire(FormulaireBase, forms.Form):
                 # Saisit la condition
                 ctrl_condition = self.dict_types[type_champ]["condition"]
                 self.fields[ctrl_condition].initial = dict_filtre["condition"]
-                # Saisit les critères
-                ctrl_criteres = self.dict_types[type_champ]["criteres"][dict_filtre["condition"]]
+                # Saisit les critères (un ancien filtre peut avoir une condition qui n'existe plus pour ce type de champ)
+                ctrl_criteres = self.dict_types[type_champ]["criteres"].get(dict_filtre["condition"], [])
                 for index, nom_ctrl in enumerate(ctrl_criteres):
                     # Si datetime
                     if index <= len(dict_filtre["criteres"])-1 and isinstance(dict_filtre["criteres"][index], str) and "-" in dict_filtre["criteres"][index] and ":" in dict_filtre["criteres"][index]:
@@ -387,6 +416,9 @@ class Formulaire(FormulaireBase, forms.Form):
                     # Importation de la valeur par défaut
                     try:
                         self.fields[nom_ctrl].initial = dict_filtre["criteres"][index]
+                        # Les options de la liste sont créées en javascript, qui sélectionne ensuite cette valeur
+                        if nom_ctrl == "critere_choix":
+                            self.fields[nom_ctrl].widget.attrs["data-initial"] = dict_filtre["criteres"][index]
                     except:
                         pass
 
@@ -403,9 +435,11 @@ class Formulaire(FormulaireBase, forms.Form):
             Field("condition5"),
             Field("condition6"),
             Field("condition7"),
+            Field("condition8"),
             Field("critere_activites"),
             Field("critere_evenements"),
             Field("critere_texte"),
+            Field("critere_choix"),
             Field("critere_date"),
             Field("critere_date_optionnelle"),
             Field("critere_date_min"),
@@ -441,6 +475,18 @@ class Formulaire(FormulaireBase, forms.Form):
             ),
         )
 
+    def Get_choix_cle_etrangere(self, field):
+        """ Valeurs proposées pour une clé étrangère, ou None s'il y en a trop pour une liste déroulante """
+        modele = field.related_model
+        queryset = modele.objects.all()
+        # Limite aux éléments des structures de l'utilisateur
+        if self.request and "structure" in [champ.name for champ in modele._meta.get_fields()]:
+            queryset = queryset.filter(Q(structure__in=self.request.user.structures.all()) | Q(structure__isnull=True)).distinct()
+        elements = list(queryset[:NBRE_MAX_CHOIX_CLE_ETRANGERE + 1])
+        if len(elements) > NBRE_MAX_CHOIX_CLE_ETRANGERE:
+            return None
+        return sorted([[element.pk, str(element)] for element in elements], key=lambda choix: choix[1].lower())
+
 
 EXTRA_HTML = """
 <script>
@@ -453,13 +499,21 @@ EXTRA_HTML = """
         $("[id*=div_id_critere]").hide();
         var nom_champ = $(this).val();
         var type_champ = dict_champs[nom_champ].type;
+        if (dict_champs[nom_champ].choix) {
+            var ctrl_choix = $("#id_critere_choix");
+            var initial = ctrl_choix.attr("data-initial");
+            ctrl_choix.empty();
+            dict_champs[nom_champ].choix.forEach(function(item) {
+                ctrl_choix.append(new Option(item[1], item[0], false, String(item[0]) === initial));
+            });
+        };
         if (type_champ in dict_types) {
             $("#div_id_" + dict_types[type_champ].condition).show();
             $("#id_" + dict_types[type_champ].condition).trigger("change");
         };
     }
     
-    $("#id_condition1, #id_condition2, #id_condition3, #id_condition4, #id_condition5, #id_condition6, #id_condition7").on("change", function(event){
+    $("#id_condition1, #id_condition2, #id_condition3, #id_condition4, #id_condition5, #id_condition6, #id_condition7, #id_condition8").on("change", function(event){
         $("[id*=div_id_critere]").hide();
         var nom_champ = $("#id_champ").val();
         var type_champ = dict_champs[nom_champ].type;

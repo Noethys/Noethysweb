@@ -47,7 +47,7 @@ class Liste(Page, crud.Liste):
         return context
 
     class datatable_class(MyDatatable):
-        filtres = ['idrattachement', "igenerique:individu", "fgenerique:famille", "genre"]
+        filtres = ['idrattachement', "individu__idindividu", "igenerique:individu", "fgenerique:famille", "categorie", "titulaire", "individu__secteur"]
         idindividu = columns.IntegerColumn("ID", sources=['individu__pk'])
         nom = columns.TextColumn("Nom", sources=['individu__nom'])
         prenom = columns.TextColumn("Prénom", sources=['individu__prenom'])

@@ -2342,7 +2342,7 @@ class Rattachement(models.Model):
     idrattachement = models.AutoField(verbose_name="ID", db_column='IDrattachement', primary_key=True)
     individu = models.ForeignKey(Individu, verbose_name="Individu", on_delete=models.CASCADE, blank=True, null=True)
     famille = models.ForeignKey(Famille, verbose_name="Famille", on_delete=models.CASCADE, blank=True, null=True)
-    categorie = models.IntegerField(db_column='Catégorie', choices=CATEGORIES_RATTACHEMENT, default=1)
+    categorie = models.IntegerField(verbose_name="Profil", db_column='Catégorie', choices=CATEGORIES_RATTACHEMENT, default=1)
     titulaire = models.BooleanField(verbose_name="Titulaire du dossier", default=False)
     certification_date = models.DateTimeField(verbose_name="Date de certification", blank=True, null=True)
 

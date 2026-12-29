@@ -19,6 +19,7 @@ from django.forms import Form
 from core.views.base import CustomView
 from core.views.mydatatableview import MyDatatableView, MyMultipleDatatableView
 from core.utils import utils_texte, utils_historique, utils_dates, utils_formule_filtres, utils_label_filtres
+from core.data import data_civilites
 
 # Champs dont seuls les 4 derniers caractères sont mémorisés dans l'historique et les logs
 CHAMPS_IBAN = ("iban", "dft_iban")
@@ -130,6 +131,15 @@ class Liste_commun():
                     type_champ, champ = champ.split(":")
                     resultats = [individu.pk for individu in Individu.objects.all() if self.appliquer_condition(valeur=individu.Get_age() or 0, criteres=list(map(int, criteres)), filtre=filtre)]
                     condition_filtre &= Q(**{champ + "__in": resultats})
+                    filtre["condition"] = ""
+
+                # Filtre spécial : Genre (déduit de la civilité)
+                if filtre["champ"].startswith("genre:"):
+                    type_champ, champ = champ.split(":")
+                    sexe = criteres[0] if criteres and filtre["condition"] in ("EGAL", "DIFFERENT") else None
+                    civilites = [idcivilite for idcivilite, civilite in data_civilites.GetDictCivilites().items() if civilite["sexe"] == sexe]
+                    condition_genre = Q(**{champ + "__in": Individu.objects.filter(civilite__in=civilites).values("pk")})
+                    condition_filtre &= ~condition_genre if filtre["condition"] in ("DIFFERENT", "EST_PAS_NUL") else condition_genre
                     filtre["condition"] = ""
 
                 # Filtre spécial : Etat d'une consommation
