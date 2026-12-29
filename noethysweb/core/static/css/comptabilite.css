@@ -78,7 +78,63 @@
 .cpt-jauge u {position: absolute; top: -3px; width: 2px; height: 14px; background: var(--co-texte, #212529);}
 .cpt-budget td.cpt-categorie:first-child {cursor: pointer;}
 .cpt-budget td.cpt-detail {font-size: 13px; color: var(--co-discret);}
+.cpt-mention {margin-left: 6px; padding: 0 8px; font-size: 12px;}
 .cpt-repere {display: inline-block; width: 2px; height: 12px; margin-right: 6px; background: var(--co-texte); vertical-align: -1px;}
+
+/* Paramétrage d'un budget */
+.cpt-budget-dates {display: grid; grid-template-columns: 1fr 1fr;}
+.cpt-budget-dates .col-md-2 {width: 33.333%;}
+.cpt-budget-dates .col-md-10 {width: 66.667%;}
+.cpt-budget-raccourcis {display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: -8px 0 18px calc(16.667% + 4px); font-size: 13px;}
+.cpt-budget-previsions > label {display: none;}
+.cpt-budget-previsions > div {width: 100%; margin-left: 0;}
+.cpt-budget-colonnes {display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start;}
+.cpt-budget-colonnes > div {min-width: 0;}
+.cpt-budget-colonnes h4 {margin: 4px 0 8px; font-size: 16px; font-weight: 600;}
+.cpt-budget-colonnes .cpt-table td {padding: 5px 8px;}
+.cpt-budget-colonnes .cpt-table tbody td:first-child {padding-left: 0;}
+.cpt-budget-colonnes .cpt-table td:last-child {width: 44px; padding-right: 0;}
+.cpt-budget-colonnes .cpt-table input {width: 122px; margin-left: auto; text-align: right;}
+.cpt-budget-colonnes .cpt-table th.cpt-realise {width: 125px; white-space: normal;}
+.cpt-budget-colonnes .cpt-table tfoot td {height: 42px; padding-left: 10px; font-weight: 600; background: var(--co-fond-doux);}
+.cpt-source {display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 12.5px;}
+.cpt-source .pr-etat {padding: 1px 8px; font-size: 12px; white-space: normal;}
+.cpt-source button {padding: 0 4px; border: 0; background: none; color: var(--co-primaire);}
+.cpt-sources {display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px;}
+.cpt-sources label {position: relative; margin: 0; padding: 10px 12px; border: 1px solid var(--co-bordure); border-radius: 5px; font-weight: 400; cursor: pointer;}
+.cpt-sources label.actif {border-color: var(--co-primaire); box-shadow: 0 0 0 1px var(--co-primaire); background: var(--co-fond-doux);}
+.cpt-sources label:focus-within {outline: 2px solid var(--co-texte); outline-offset: 2px;}
+.cpt-sources b {display: block; font-weight: 600;}
+.cpt-sources span {font-size: 13px; color: var(--co-discret);}
+.cpt-titre {margin: 4px 0 12px; padding-bottom: 4px; border-bottom: 1px solid var(--co-bordure); font-size: 15px; font-weight: 600;}
+.cpt-cases {display: flex; flex-wrap: wrap; gap: 6px 18px; padding-top: 6px;}
+.cpt-estimation {padding: 4px 16px; border: 1px solid var(--co-bordure); border-radius: 5px; background: var(--co-fond-doux);}
+.cpt-estimation > div {display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 20px; padding: 10px 0;}
+.cpt-estimation > div + div {border-top: 1px solid var(--co-bordure);}
+.cpt-estimation > div > div:last-child:not(:first-child) {text-align: right;}
+.cpt-estimation b {display: block; margin-bottom: 4px; font-size: 18px; font-weight: 600;}
+.cpt-recettes td b {display: block; font-weight: 600;}
+.cpt-recettes tr.cpt-groupe td {background: var(--co-fond-doux); font-weight: 600;}
+.cpt-recettes select {min-width: 200px;}
+.cpt-recettes tr.cpt-incomplete select.cpt-manquant {border-color: var(--co-complet);}
+.cpt-selection {display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; padding: 8px 12px; border: 1px solid var(--co-bordure); border-radius: 5px; background: var(--co-fond-doux);}
+.cpt-selection select {width: 230px;}
+@media (max-width: 767px) {.cpt-sources {grid-template-columns: 1fr;}}
+@media (max-width: 1199px) {.cpt-budget-colonnes {grid-template-columns: 1fr;}}
+@media (max-width: 767px) {
+    .cpt-budget-dates {grid-template-columns: 1fr;}
+    .cpt-budget-dates .col-md-2, .cpt-budget-dates .col-md-10 {width: 100%;}
+    .cpt-budget-raccourcis {margin-left: 0;}
+    /* La catégorie occupe toute la largeur, le montant et la corbeille sont en dessous */
+    .cpt-budget-colonnes .cpt-table .cpt-realise, .cpt-budget-colonnes .cpt-table thead {display: none;}
+    .cpt-budget-colonnes .cpt-table tbody tr {display: grid; grid-template-columns: 1fr 44px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--co-bordure);}
+    .cpt-budget-colonnes .cpt-table tbody td {padding: 3px 0; border: 0;}
+    .cpt-budget-colonnes .cpt-table tbody td:first-child {grid-column: 1 / -1;}
+    .cpt-budget-colonnes .cpt-table tbody td:last-child {text-align: right;}
+    .cpt-budget-colonnes .cpt-table input {width: 100%;}
+    .cpt-budget-colonnes .cpt-table, .cpt-budget-colonnes .cpt-table tbody {display: block;}
+    .cpt-budget-colonnes .cpt-table tfoot {display: table; width: 100%;}
+}
 
 /* Trésorerie */
 .cpt-graphique {position: relative; height: 260px;}

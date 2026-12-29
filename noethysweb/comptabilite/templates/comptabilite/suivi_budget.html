@@ -56,6 +56,41 @@
                     <div class="co-alertes mt-0"><i class="fa fa-info-circle margin-r-5"></i>{{ resultats.nbre_non_budgetees }} catégorie{{ resultats.nbre_non_budgetees|pluralize }} non budgétée{{ resultats.nbre_non_budgetees|pluralize }} {{ resultats.nbre_non_budgetees|pluralize:"comporte,comportent" }} des opérations et {{ resultats.nbre_non_budgetees|pluralize:"n'est pas comptée,ne sont pas comptées" }} ici. Cochez « Inclure les catégories non budgétées » pour {{ resultats.nbre_non_budgetees|pluralize:"l',les " }}afficher.</div>
                 {% endif %}
 
+                {% if resultats.recettes_auto %}
+                    <!-- Recettes automatiques -->
+                    <div class="card card-default">
+                        <div class="card-header with-border">
+                            <h3 class="card-title"><i class="fa fa-magic margin-r-5"></i> Recettes automatiques</h3>
+                            {% if resultats.recettes_auto.date_calcul %}<div class="card-tools"><button type="submit" form="form_parametres" name="recalculer" value="1" class="btn btn-default btn-sm"><i class="fa fa-refresh margin-r-5"></i>Recalculer</button></div>{% endif %}
+                        </div>
+                        <div class="card-body">
+                            <div class="cpt-defilement">
+                                <table class="cpt-table">
+                                    <thead><tr><th>Catégorie</th><th>Source</th><th class="cpt-nombre">Compté dans le budget</th><th class="cpt-nombre">Déjà reçu</th><th class="cpt-nombre">Reste à recevoir</th></tr></thead>
+                                    <tbody>
+                                        {% for ligne in resultats.recettes_auto.lignes %}
+                                            <tr>
+                                                <td>{{ ligne.nom }}{% if ligne.erreur %}<div class="cpt-negatif"><i class="fa fa-exclamation-triangle margin-r-5"></i>{{ ligne.erreur }}</div>{% endif %}</td>
+                                                <td><span class="pr-etat {% if ligne.source == "calcul" %}pr-etat-consultation{% else %}pr-etat-avenir{% endif %}"><i class="fa {% if ligne.source == "calcul" %}fa-calculator{% else %}fa-users{% endif %}" aria-hidden="true"></i>{{ ligne.label }}</span></td>
+                                                <td class="cpt-nombre">{{ ligne.montant }}</td><td class="cpt-nombre">{{ ligne.recu }}</td><td class="cpt-nombre">{{ ligne.reste }}</td>
+                                            </tr>
+                                        {% endfor %}
+                                        <tr class="cpt-total-ligne"><td colspan="2">Total</td><td class="cpt-nombre">{{ resultats.recettes_auto.total.montant }}</td><td class="cpt-nombre">{{ resultats.recettes_auto.total.recu }}</td><td class="cpt-nombre">{{ resultats.recettes_auto.total.reste }}</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            {% if resultats.recettes_auto.date_calcul %}<div class="cpt-discret mt-2"><i class="fa fa-clock-o margin-r-5"></i>Fréquentation calculée le {{ resultats.recettes_auto.date_calcul|date:"d/m/Y à H:i" }}</div>{% endif %}
+                            {% if resultats.recettes_auto.avertissements %}
+                                <div class="co-alertes mb-0">
+                                    {% for avertissement in resultats.recettes_auto.avertissements %}
+                                        <div><i class="fa fa-info-circle margin-r-5"></i>{{ avertissement.texte }}{% if avertissement.associer and perms.core.recettes_familles %} <a href="{% url 'recettes_familles' %}">Associer</a>{% endif %}</div>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endif %}
+
                 <!-- Détail -->
                 <div class="card card-default cpt-budget">
                     <div class="card-header with-border">
@@ -71,7 +106,7 @@
                         <table id="table" class="table-sm" data-tree-show-field='label'>
                             <thead>
                                 <tr>
-                                    <th data-field="label" data-escape="true" data-halign="center" data-align="left" data-cell-style="formate_case">Catégorie budgétaire</th>
+                                    <th data-field="label" data-escape="true" data-halign="center" data-align="left" data-formatter="formate_label" data-cell-style="formate_case">Catégorie budgétaire</th>
                                     <th data-field="realise" data-halign="center" data-align="right" data-formatter="formate_montant" data-cell-style="formate_case">Réalisé</th>
                                     <th data-field="budgete" data-halign="center" data-align="right" data-formatter="formate_montant" data-cell-style="formate_case">Budgété</th>
                                     <th data-field="avancement" data-halign="center" data-align="left" data-formatter="formate_avancement" data-cell-style="formate_case">Avancement</th>
@@ -94,6 +129,11 @@
                         <script>
                             function formate_case(value, row, index) {
                                 return {classes: row.regroupement === true ? 'case_regroupement' : (row.categorie ? 'cpt-categorie' : 'cpt-detail')};
+                            }
+
+                            // Le nom est déjà échappé par bootstrap-table (data-escape)
+                            function formate_label(value, row, index) {
+                                return row.mention ? value + " <span class='pr-etat cpt-mention " + (row.mention === "estimé" ? "pr-etat-consultation" : "pr-etat-avenir") + "'>" + row.mention + "</span>" : value;
                             }
 
                             function formate_nombre(value) {

@@ -3,14 +3,84 @@
 #  Noethysweb, application de gestion multi-activités.
 #  Distribué sous licence GNU GPL.
 
-import re
+import re, json, datetime
 from dateutil.relativedelta import relativedelta
+from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.http import JsonResponse
 from django.urls import reverse_lazy, reverse
 from core.views.mydatatableview import MyDatatable, columns, helpers
 from core.views import crud
-from core.models import ComptaBudget, ComptaCategorieBudget
-from parametrage.forms.budgets import Formulaire, FORMSET_CATEGORIES
+from core.models import ComptaBudget, ComptaCategorieBudget, Unite
+from core.utils import utils_structures
+from comptabilite.utils import utils_calcul_recettes, utils_compta
+from parametrage.forms.budgets import Formulaire
+from parametrage.utils import utils_budgets
+
+
+def Get_realise(request):
+    """ Réalisé de l'année précédente, par catégorie """
+    try:
+        dates = [datetime.datetime.strptime(request.POST.get(champ, ""), "%d/%m/%Y").date() for champ in ("date_debut", "date_fin")]
+        analytiques = [int(pk) for pk in request.POST.getlist("analytiques[]")]
+        if dates[0] > dates[1]:
+            raise ValueError
+        # On se limite aux postes analytiques accessibles à l'utilisateur
+        analytiques = list(utils_compta.Get_analytiques(request.user).filter(pk__in=analytiques).values_list("pk", flat=True))
+        realise = utils_budgets.Get_realise_precedent(request.user, dates[0], dates[1], analytiques) if analytiques else None
+    except (ValueError, OverflowError):
+        realise = None
+    return JsonResponse({"realise": realise})
+
+
+def Get_montants(request):
+    """ Montants prévus d'un autre budget, par catégorie """
+    idbudget = int(request.POST.get("idbudget") or 0)
+    utils_structures.Verifier(request, ComptaBudget, [idbudget])
+    return JsonResponse({"montants": {idcategorie: str(montant) for idcategorie, montant in utils_budgets.Get_montants(idbudget).items()}})
+
+
+def Get_budget(request):
+    """ Budget en cours de modification, ou None pour un nouveau budget """
+    idbudget = int(request.POST.get("idbudget") or 0)
+    utils_structures.Verifier(request, ComptaBudget, [idbudget])
+    return ComptaBudget.objects.filter(pk=idbudget).first()
+
+
+def Get_unites(request):
+    """ Unités de consommation des activités sélectionnées """
+    idactivites = [int(pk) for pk in request.POST.getlist("activites[]")]
+    activites = utils_calcul_recettes.Get_activites(request.user, Get_budget(request)).filter(pk__in=idactivites)
+    unites = Unite.objects.select_related("activite").filter(activite__in=activites).order_by("activite__nom", "activite_id", "ordre")
+    return JsonResponse({"unites": [(unite.pk, "%s - %s" % (unite.activite.nom, unite.nom) if len(idactivites) > 1 else unite.nom) for unite in unites]})
+
+
+def Calculer_recette(request):
+    """ Estimation d'une recette sur la période du budget et sur l'année précédente """
+    try:
+        parametres = utils_calcul_recettes.Normaliser(json.loads(request.POST.get("parametres") or "{}"), request.user, Get_budget(request))
+        dates = [datetime.datetime.strptime(request.POST.get(champ, ""), "%d/%m/%Y").date() for champ in ("date_debut", "date_fin")]
+    except ValidationError as erreur:
+        return JsonResponse({"incomplet": erreur.messages[0]})
+    except ValueError:
+        return JsonResponse({"incomplet": "Saisissez d'abord les dates de début et de fin du budget."})
+    if dates[0] > dates[1]:
+        return JsonResponse({"incomplet": "La date de fin du budget doit être postérieure à la date de début."})
+
+    resultats = []
+    aujourdhui = datetime.date.today()
+    for code, (debut, fin) in (("budget", dates), ("precedent", utils_budgets.Get_periode_precedente(*dates))):
+        arret = min(fin, aujourdhui)
+        if debut > arret:
+            continue
+        resultat = {"code": code, "titre": "%s du %s au %s" % ("Estimation" if code == "budget" else "Avec la fréquentation", debut.strftime("%d/%m/%Y"), arret.strftime("%d/%m/%Y"))}
+        try:
+            montant, detail = utils_calcul_recettes.Calculer_montant(utils_calcul_recettes.Calculer_quantite(parametres, debut, arret), parametres)
+            resultat.update({"montant": str(montant), "texte": utils_compta.Formate(montant), "detail": detail})
+        except utils_calcul_recettes.Erreur_calcul as erreur:
+            resultat["erreur"] = str(erreur)
+        resultats.append(resultat)
+    return JsonResponse({"resultats": resultats, "resume": utils_calcul_recettes.Get_resume(parametres)})
 
 
 class Page(crud.Page):
@@ -28,35 +98,13 @@ class Page(crud.Page):
         {"label": "Ajouter", "classe": "btn btn-success", "href": reverse_lazy(url_ajouter), "icone": "fa fa-plus"},
     ]
 
-    def get_context_data(self, **kwargs):
-        context = super(Page, self).get_context_data(**kwargs)
-        if hasattr(self, "object"):
-            form_kwargs={"request": self.request}
-            context["formset_categories"] = FORMSET_CATEGORIES(self.request.POST, instance=self.object, form_kwargs={"request": self.request}) if self.request.POST else FORMSET_CATEGORIES(instance=self.object, form_kwargs={"request": self.request})
-        return context
-
     def form_valid(self, form):
         if getattr(self, "verbe_action", None) == "Supprimer":
             return super().form_valid(form)
-
-        formset_categories = FORMSET_CATEGORIES(self.request.POST, instance=self.object, form_kwargs={"request": self.request})
-        if not formset_categories.is_valid():
-            return self.render_to_response(self.get_context_data(form=form))
-
-        # Sauvegarde
-        self.object = form.save()
-
-        # Sauvegarde des catégories
-        if formset_categories.is_valid():
-            for formline in formset_categories.forms:
-                if formline.cleaned_data.get('DELETE') and form.instance.pk and formline.instance.pk:
-                    formline.instance.delete()
-                if formline.cleaned_data and not formline.cleaned_data.get('DELETE'):
-                    instance = formline.save(commit=False)
-                    instance.budget = self.object
-                    instance.save()
-
-        return super().form_valid(form)
+        with transaction.atomic():
+            self.object = form.save()
+            utils_budgets.Enregistrer(self.object, form.cleaned_data["previsions"])
+            return super().form_valid(form)
 
 
 class Liste(Page, crud.Liste):
@@ -122,7 +170,7 @@ class Dupliquer(Page, crud.Dupliquer):
             budget.save()
             budget.analytiques.set(analytiques)
             for categorie in categories:
-                categorie.pk, categorie.budget = None, budget
+                categorie.pk, categorie.budget, categorie.calculs = None, budget, None
                 categorie.save()
 
         return self.Redirection(url=reverse(self.url_modifier, args=[budget.pk]) if "dupliquer_ouvrir" in request.POST else None)

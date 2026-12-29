@@ -180,18 +180,47 @@ def Get_journal(parametres={}, utilisateur=None):
 
 # ---------------------------------------- Compte de résultat et bilan ----------------------------------------
 
-def Get_lignes_budget(utilisateur=None, date_debut=None, date_fin=None, analytiques=[], avec_budgetaires=True):
-    """ Lignes de ventilation et opérations budgétaires dont la date de budget est dans la période : [(idcategorie, idanalytique, date, montant)] """
+def Get_lignes_budget(utilisateur=None, date_debut=None, date_fin=None, analytiques=[], avec_budgetaires=True, avec_depots=True):
+    """ Lignes de ventilation et opérations budgétaires dont la date de budget est dans la période : [(idcategorie, idanalytique, date, montant)].
+    avec_depots=False : sans les opérations créées par la reprise des dépôts de règlements """
     condition = utils_structures.Get_condition(utilisateur, "operation__compte__structure")
     condition_budgetaire = utils_structures.Get_condition(utilisateur, "compte__structure")
     filtre = Q(date_budget__range=(date_debut, date_fin))
     if analytiques:
         filtre &= Q(analytique__in=analytiques)
     champs = ("categorie_id", "analytique_id", "date_budget", "montant")
-    lignes = list(ComptaVentilation.objects.filter(condition, filtre).values_list(*champs))
+    condition_depots = Q() if avec_depots else Q(operation__depot__isnull=True)
+    lignes = list(ComptaVentilation.objects.filter(condition, filtre, condition_depots).values_list(*champs))
     if avec_budgetaires:
         lignes += list(ComptaOperationBudgetaire.objects.filter(condition_budgetaire, filtre).values_list(*champs))
     return lignes
+
+
+def Get_sources_budget(budget=None):
+    """ Catégories automatiques d'un budget : ({catégories Recettes familles}, {catégories Calcul automatique}) """
+    sources = {"familles": set(), "calcul": set()}
+    for idcategorie, source in ComptaCategorieBudget.objects.filter(budget=budget, categorie__type="credit").exclude(source="operations").values_list("categorie_id", "source"):
+        sources[source].add(idcategorie)
+    return sources["familles"], sources["calcul"]
+
+
+def Get_realise_budget(utilisateur=None, budget=None, date_debut=None, date_fin=None, analytiques=[], avec_budgetaires=True):
+    """ Réalisé par catégorie, avec les recettes des familles selon les sources du budget : ({idcategorie: montant}, notes).
+    Les recettes calculées sont des estimations : seules les opérations saisies sont reprises dans les éditions """
+    familles, calculs = Get_sources_budget(budget) if budget else (set(), set())
+    realise, notes = {}, []
+    for idcategorie, idanalytique, date, montant in Get_lignes_budget(utilisateur, date_debut, date_fin, analytiques, avec_budgetaires, avec_depots=not familles):
+        if idcategorie not in familles:
+            realise[idcategorie] = realise.get(idcategorie, ZERO) + montant
+    if familles:
+        from comptabilite.utils import utils_recettes
+        for idcategorie, montant in utils_recettes.Get_totaux_familles(budget.recettes_familles, date_debut, date_fin, [getattr(a, "pk", a) for a in analytiques]).items():
+            if idcategorie in familles:
+                realise[idcategorie] = realise.get(idcategorie, ZERO) + montant
+        notes.append("Les recettes des familles correspondent %s." % ("aux prestations de la période" if budget.recettes_familles == "facture" else "aux règlements de la période"))
+    if calculs:
+        notes.append("Pour les recettes calculées automatiquement (%s), le réalisé correspond aux opérations saisies." % ", ".join(ComptaCategorie.objects.filter(pk__in=calculs).order_by("nom").values_list("nom", flat=True)))
+    return realise, notes
 
 
 def Get_note_sans_ventilation(utilisateur=None, date_debut=None, date_fin=None):
@@ -288,9 +317,8 @@ def Get_bilan_action(parametres={}, utilisateur=None):
     if not analytique:
         raise Erreur_edition("Sélectionnez un poste analytique.")
 
-    realise, prevu = {}, {}
-    for idcategorie, idanalytique, date, montant in Get_lignes_budget(utilisateur, date_debut, date_fin, [analytique], parametres["inclure_budgetaires"]):
-        realise[idcategorie] = realise.get(idcategorie, ZERO) + montant
+    prevu = {}
+    realise, notes = Get_realise_budget(utilisateur, budget, date_debut, date_fin, [analytique], parametres["inclure_budgetaires"])
     if budget:
         for ligne in ComptaCategorieBudget.objects.filter(budget=budget):
             prevu[ligne.categorie_id] = prevu.get(ligne.categorie_id, ZERO) + ligne.montant
@@ -339,6 +367,7 @@ def Get_bilan_action(parametres={}, utilisateur=None):
     if participants:
         document.chiffres.append({"label": "Coût par participant", "valeur": utils_compta.Formate((depenses[0] / participants).quantize(decimal.Decimal("0.01"), rounding=decimal.ROUND_HALF_UP)),
                                   "detail": "%d participant%s" % (participants, "s" if participants > 1 else "")})
+    document.notes += notes
     if budget:
         if (budget.date_debut, budget.date_fin) != (date_debut, date_fin):
             document.notes.append("Le budget prévu porte sur une autre période : %s." % Get_texte_periode(budget.date_debut, budget.date_fin).lower())
@@ -354,7 +383,7 @@ def Get_budget_previsionnel(parametres={}, utilisateur=None):
         raise Erreur_edition("Sélectionnez un budget.")
 
     # Montants par catégorie : {idcategorie: [prévu, comparaison]}
-    montants = {}
+    montants, notes = {}, []
 
     def Ajouter(idcategorie, index, montant):
         montants.setdefault(idcategorie, [ZERO, ZERO])[index] += montant
@@ -369,7 +398,8 @@ def Get_budget_previsionnel(parametres={}, utilisateur=None):
             dates = dates[0], budget.date_fin + datetime.timedelta(days=1) - relativedelta(years=1) - datetime.timedelta(days=1)
         titre_comparaison = "Réalisé %s" % Get_label_periode(*dates)
         # -1 : un budget sans poste analytique ne doit pas reprendre tous les postes
-        for idcategorie, idanalytique, date, montant in Get_lignes_budget(utilisateur, dates[0], dates[1], list(budget.analytiques.values_list("pk", flat=True)) or [-1], parametres["inclure_budgetaires"]):
+        realise, notes = Get_realise_budget(utilisateur, budget, dates[0], dates[1], list(budget.analytiques.values_list("pk", flat=True)) or [-1], parametres["inclure_budgetaires"])
+        for idcategorie, montant in realise.items():
             Ajouter(idcategorie, 1, montant)
     elif comparaison == "budget":
         if not parametres["budget_compare"]:
@@ -399,6 +429,7 @@ def Get_budget_previsionnel(parametres={}, utilisateur=None):
     if noms_analytiques:
         document.sous_titre += ". %s : %s" % ("Postes" if len(noms_analytiques) > 1 else "Poste", ", ".join(noms_analytiques))
     document.observations, document.signature = parametres["observations"], parametres["signature"]
+    document.notes += notes
 
     if parametres["presentation_budget"] == "vis_a_vis":
         for titre in ("Dépenses", "Recettes"):

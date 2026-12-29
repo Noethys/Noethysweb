@@ -68,6 +68,7 @@ def GetMenuPrincipal(organisateur=None, user=None, force_permissions=False):
     menu_comptabilite.Add(code="categories_comptables_liste", titre="Catégories comptables", icone="file-text-o")
     menu_comptabilite.Add(code="tiers_liste", titre="Tiers", icone="file-text-o")
     menu_comptabilite.Add(code="budgets_liste", titre="Budgets", icone="file-text-o")
+    menu_comptabilite.Add(code="recettes_familles", titre="Recettes familles", icone="file-text-o")
     menu_comptabilite.Add(code="releves_bancaires_liste", titre="Relevés bancaires", icone="file-text-o")
 
     # Achats

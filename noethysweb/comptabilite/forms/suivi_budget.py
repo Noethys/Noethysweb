@@ -27,6 +27,7 @@ class Formulaire(FormulaireBase, forms.Form):
     budget_comparaison = forms.ModelChoiceField(label="Comparer avec", widget=Widget_budget({"lang": "fr", "data-width": "100%", "data-minimum-input-length": 0}), queryset=ComptaBudget.objects.none(), required=False,
                                                 help_text="Le réalisé de ce budget est arrêté au même stade de sa période.")
     date_arret = forms.DateField(label="Arrêté au", required=False, widget=DatePickerWidget(), help_text="Laissez vide pour inclure toutes les opérations du budget, même à venir.")
+    recettes_familles = forms.ChoiceField(label="Recettes familles", choices=[("", "Selon le budget"), ("facture", "Facturé"), ("encaisse", "Encaissé")], required=False, help_text="Permet de comparer sans modifier le budget. S'applique aux recettes dont la source est « Recettes familles ».")
     afficher_categories_non_budgetees = forms.BooleanField(label="Inclure les catégories non budgétées", initial=False, required=False)
 
     def __init__(self, *args, **kwargs):
@@ -44,6 +45,7 @@ class Formulaire(FormulaireBase, forms.Form):
             Field("budget"),
             Field("budget_comparaison"),
             Field("date_arret"),
+            Field("recettes_familles"),
             Field("afficher_categories_non_budgetees"),
         )
 

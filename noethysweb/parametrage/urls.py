@@ -24,7 +24,7 @@ from parametrage.views import organisateur, structures, \
     portail_parametres, types_regimes_alimentaires, assureurs, categories_compte_internet, modeles_pes, \
     types_consentements, unites_consentements, articles, images_articles, albums, images_fond, portail_documents, portail_parametres_renseignements, \
     configurations_sms, perceptions, modeles_prelevements, taches_recurrentes, modeles_prestations, \
-    categories_produits, produits, produits_tarifs, postes_analytiques, comptes_comptables, categories_comptables, tiers, budgets, \
+    categories_produits, produits, produits_tarifs, postes_analytiques, comptes_comptables, categories_comptables, tiers, budgets, recettes_familles, \
     types_contrats_collaborateurs, valeurs_defaut_collaborateurs, types_qualifications_collaborateurs, types_pieces_collaborateurs, types_evenements_collaborateurs, types_postes_collaborateurs, affectations_collaborateurs, \
     modeles_plannings_collaborateurs, groupes_collaborateurs, profils_reglementaires_collaborateurs, types_conges_collaborateurs, modeles_aides, transports, compagnies, lignes, lieux, arrets, modeles_impressions, \
     modeles_word, releves_bancaires, sondages, achats_categories, achats_fournisseurs, modeles_commandes, modeles_commandes_colonnes, \
@@ -232,6 +232,12 @@ urlpatterns = [
     path('parametrage/budgets/modifier/<int:pk>', budgets.Modifier.as_view(), name='budgets_modifier'),
     path('parametrage/budgets/supprimer/<int:pk>', budgets.Supprimer.as_view(), name='budgets_supprimer'),
     path('parametrage/budgets/dupliquer/<int:pk>', budgets.Dupliquer.as_view(), name='budgets_dupliquer'),
+    path('parametrage/budgets/get_realise', secure_ajax(budgets.Get_realise, "budgets_liste"), name='ajax_budgets_get_realise'),
+    path('parametrage/budgets/get_montants', secure_ajax(budgets.Get_montants, "budgets_liste"), name='ajax_budgets_get_montants'),
+    path('parametrage/budgets/get_unites', secure_ajax(budgets.Get_unites, "budgets_liste"), name='ajax_budgets_get_unites'),
+    path('parametrage/budgets/calculer_recette', secure_ajax(budgets.Calculer_recette, "budgets_liste"), name='ajax_budgets_calculer_recette'),
+
+    path('parametrage/recettes_familles', recettes_familles.View.as_view(), name='recettes_familles'),
 
     # Relevés bancaires
     path('parametrage/releves_bancaires/liste', releves_bancaires.Liste.as_view(), name='releves_bancaires_liste'),

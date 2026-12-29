@@ -1,0 +1,175 @@
+{% extends "core/box_in_page.html" %}
+{% load static %}
+{% load embed %}
+
+{% block styles %}
+    {{ block.super }}
+    <link rel="stylesheet" type="text/css" href="{% static 'css/calendrier_ouvertures.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/periodes_reservation.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/comptabilite.css' %}">
+{% endblock styles %}
+
+{% block contenu_page %}
+    <div class="co-app cpt-app">
+        {% embed 'core/box.html' %}
+            {% block box_theme %}card-outline card-lightblue{% endblock %}
+            {% block box_titre %}{{ box_titre }}{% endblock %}
+            {% block box_introduction %}{{ box_introduction }}{% endblock %}
+            {% block box_contenu %}
+
+                <form method="post" id="form_associations">
+                    <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+                    <input type="hidden" name="associations" id="associations">
+                    <div class="cpt-barre">
+                        <button type="submit" class="btn btn-primary"><i class="fa fa-check margin-r-5"></i>Enregistrer</button>
+                        <button type="button" class="btn btn-default" id="appliquer_suggestions" hidden><i class="fa fa-magic margin-r-5"></i><span></span></button>
+                        <a class="btn btn-danger" href="{% url 'parametrage_toc' %}"><i class="fa fa-ban margin-r-5"></i>Annuler</a>
+                    </div>
+                </form>
+
+                {% if non_associes %}
+                    <div class="co-alertes mt-0"><i class="fa fa-info-circle margin-r-5"></i>{{ non_associes.nbre }} élément{{ non_associes.nbre|pluralize }} avec des prestations en {{ annee|stringformat:"d" }} {{ non_associes.nbre|pluralize:"n'est pas associé,ne sont pas associés" }} : {{ non_associes.montant }} ne sont comptés dans aucun budget.</div>
+                {% endif %}
+
+                <div class="cpt-filtres">
+                    <div class="btn-group btn-group-sm" role="group" aria-label="Éléments affichés">
+                        <button type="button" class="btn btn-primary" data-filtre="tous">Tous (<span></span>)</button>
+                        <button type="button" class="btn btn-default" data-filtre="a_associer">À associer (<span></span>)</button>
+                        <button type="button" class="btn btn-default" data-filtre="associes">Associés (<span></span>)</button>
+                    </div>
+                    <input type="search" class="form-control form-control-sm" id="recherche" placeholder="Rechercher..." aria-label="Rechercher">
+                    <div class="form-check"><input type="checkbox" class="form-check-input" id="afficher_terminees"><label class="form-check-label" for="afficher_terminees">Afficher les activités terminées</label></div>
+                </div>
+
+                <div class="cpt-selection" id="selection" role="region" aria-label="Associer les lignes cochées" hidden>
+                    <b id="selection_nbre" aria-live="polite"></b>
+                    <select class="form-select form-select-sm" id="selection_categorie" aria-label="Catégorie"><option value="">Catégorie</option>{% for pk, nom in categories %}<option value="{{ pk|stringformat:'d' }}">{{ nom }}</option>{% endfor %}</select>
+                    <select class="form-select form-select-sm" id="selection_analytique" aria-label="Poste analytique"><option value="">Poste analytique</option>{% for pk, nom in analytiques %}<option value="{{ pk|stringformat:'d' }}">{{ nom }}</option>{% endfor %}</select>
+                    <button type="button" class="btn btn-default btn-sm" id="selection_associer"><i class="fa fa-check margin-r-5"></i>Associer</button>
+                    <button type="button" class="btn btn-link btn-sm" id="selection_decocher">Tout décocher</button>
+                </div>
+
+                <div class="cpt-defilement">
+                    <table class="cpt-table cpt-recettes" id="table_recettes">
+                        <thead><tr><th style="width: 36px;"><input type="checkbox" class="form-check-input" id="tout_cocher" aria-label="Tout cocher"></th><th>Origine de la recette</th><th class="cpt-nombre">Facturé {{ annee|stringformat:"d" }}</th><th>Catégorie</th><th>Poste analytique</th><th>État</th></tr></thead>
+                        {% for groupe in groupes %}
+                            <tbody>
+                                <tr class="cpt-groupe"><td colspan="6">{{ groupe.titre }}</td></tr>
+                                {% for ligne in groupe.lignes %}
+                                    <tr data-cle="{{ ligne.cle }}" data-categorie="{{ ligne.categorie|default_if_none:''|stringformat:'s' }}" data-analytique="{{ ligne.analytique|default_if_none:''|stringformat:'s' }}" {% if ligne.terminee %}data-terminee="1"{% endif %}
+                                        {% if ligne.suggestion %}data-suggestion-categorie="{{ ligne.suggestion.categorie.pk|stringformat:'d' }}" data-suggestion-analytique="{{ ligne.suggestion.analytique.pk|stringformat:'d' }}"{% endif %}>
+                                        <td><input type="checkbox" class="form-check-input" aria-label="Cocher {{ ligne.nom }}"></td>
+                                        <td><b>{{ ligne.nom }}</b><span class="cpt-discret">{{ ligne.detail }}</span>{% if ligne.suggestion %}<span class="cpt-discret cpt-suggestion d-block">Suggestion : {{ ligne.suggestion.categorie.nom }}, {{ ligne.suggestion.analytique.nom }}</span>{% endif %}</td>
+                                        <td class="cpt-nombre">{{ ligne.montant_texte }}</td>
+                                        <td><select class="form-select" data-champ="categorie" aria-label="Catégorie de {{ ligne.nom }}"></select></td>
+                                        <td><select class="form-select" data-champ="analytique" aria-label="Poste analytique de {{ ligne.nom }}"></select></td>
+                                        <td><span class="pr-etat"></span></td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        {% endfor %}
+                    </table>
+                    <div class="co-vide" id="aucune_ligne" hidden>Aucun élément à afficher</div>
+                </div>
+
+            {% endblock box_contenu %}
+        {% endembed %}
+    </div>
+{% endblock contenu_page %}
+
+{% block scripts %}
+    {{ block.super }}
+    <script>
+        $(document).ready(function() {
+            const lignes = [...document.querySelectorAll("#table_recettes tr[data-cle]")];
+            let filtre = "tous", modifie = false;
+            const get = (tr, champ) => tr.querySelector("[data-champ='" + champ + "']");
+            const normaliser = texte => texte.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+            const coches = () => lignes.filter(tr => !tr.hidden && tr.querySelector("input").checked);
+
+            // Les listes de choix sont les mêmes pour toutes les lignes
+            lignes.forEach(tr => ["categorie", "analytique"].forEach(champ => {
+                const select = get(tr, champ);
+                [...document.getElementById("selection_" + champ).options].forEach(option => select.add(new Option(option.value ? option.text : "---------", option.value)));
+                select.value = tr.dataset[champ];
+            }));
+
+            function maj() {
+                const nombres = {tous: 0, a_associer: 0, associes: 0}, recherche = normaliser($("#recherche").val().trim()), terminees = $("#afficher_terminees").prop("checked");
+                let suggestions = 0;
+                lignes.forEach(tr => {
+                    const categorie = get(tr, "categorie").value, analytique = get(tr, "analytique").value, associe = !!categorie && !!analytique;
+                    const suggestion = !!tr.dataset.suggestionCategorie && !categorie && !analytique, etat = tr.querySelector(".pr-etat");
+                    etat.className = "pr-etat " + (associe ? "pr-etat-ouverte" : suggestion ? "pr-etat-avenir" : "pr-etat-consultation");
+                    etat.textContent = associe ? "Associé" : suggestion ? "Suggestion" : categorie || analytique ? "Incomplet" : "À associer";
+                    $(tr).find(".cpt-suggestion").toggleClass("d-block", suggestion).prop("hidden", !suggestion);
+                    tr.classList.toggle("cpt-incomplete", !!categorie !== !!analytique);
+                    ["categorie", "analytique"].forEach(champ => get(tr, champ).classList.toggle("cpt-manquant", !get(tr, champ).value));
+                    const disponible = terminees || !tr.dataset.terminee;
+                    if (disponible) {nombres.tous++; nombres[associe ? "associes" : "a_associer"]++; suggestions += suggestion}
+                    tr.hidden = !disponible || (filtre === "a_associer" && associe) || (filtre === "associes" && !associe) || (recherche && !normaliser(tr.children[1].textContent).includes(recherche));
+                });
+                document.querySelectorAll("#table_recettes tbody").forEach(tbody => {tbody.querySelector(".cpt-groupe").hidden = ![...tbody.querySelectorAll("tr[data-cle]")].some(tr => !tr.hidden)});
+                $("#aucune_ligne").prop("hidden", lignes.some(tr => !tr.hidden));
+                $("[data-filtre]").each(function() {
+                    $(this).find("span").text(nombres[this.dataset.filtre]);
+                    $(this).toggleClass("btn-primary", this.dataset.filtre === filtre).toggleClass("btn-default", this.dataset.filtre !== filtre);
+                });
+                $("#appliquer_suggestions").prop("hidden", !suggestions).find("span").text(suggestions > 1 ? "Appliquer les " + suggestions + " suggestions" : "Appliquer la suggestion");
+                const nbre = coches().length;
+                $("#selection").prop("hidden", !nbre);
+                $("#selection_nbre").text(nbre + (nbre > 1 ? " lignes cochées" : " ligne cochée"));
+            }
+
+            $("[data-filtre]").on("click", function() {filtre = this.dataset.filtre; maj()});
+            $("#recherche").on("input", maj);
+            $("#afficher_terminees").on("change", maj);
+            // Une ligne associée reste visible pendant la saisie, même avec le filtre « À associer »
+            $("#table_recettes").on("change", "select", function() {
+                modifie = true;
+                const tr = this.closest("tr");
+                maj();
+                tr.hidden = false;
+                tr.closest("tbody").querySelector(".cpt-groupe").hidden = false;
+            }).on("change", "tbody input", maj);
+            $("#tout_cocher").on("change", function() {lignes.forEach(tr => {if (!tr.hidden) {tr.querySelector("input").checked = this.checked}}); maj()});
+            $("#selection_decocher").on("click", function() {lignes.forEach(tr => {tr.querySelector("input").checked = false}); $("#tout_cocher").prop("checked", false); maj()});
+
+            $("#selection_associer").on("click", function() {
+                const valeurs = {categorie: $("#selection_categorie").val(), analytique: $("#selection_analytique").val()};
+                if (!valeurs.categorie && !valeurs.analytique) {toastr.error("Choisissez une catégorie ou un poste analytique"); return}
+                coches().forEach(tr => {
+                    for (const champ in valeurs) {if (valeurs[champ]) {get(tr, champ).value = valeurs[champ]}}
+                    tr.querySelector("input").checked = false;
+                });
+                $("#tout_cocher").prop("checked", false);
+                modifie = true;
+                maj();
+            });
+            $("#appliquer_suggestions").on("click", function() {
+                const terminees = $("#afficher_terminees").prop("checked");
+                lignes.filter(tr => tr.dataset.suggestionCategorie && (terminees || !tr.dataset.terminee) && !get(tr, "categorie").value && !get(tr, "analytique").value).forEach(tr => {
+                    get(tr, "categorie").value = tr.dataset.suggestionCategorie;
+                    get(tr, "analytique").value = tr.dataset.suggestionAnalytique;
+                });
+                modifie = true;
+                maj();
+            });
+
+            $("#form_associations").on("submit", function(event) {
+                const incomplete = lignes.find(tr => !!get(tr, "categorie").value !== !!get(tr, "analytique").value);
+                if (incomplete) {
+                    event.preventDefault();
+                    incomplete.hidden = false;
+                    incomplete.scrollIntoView({block: "center"});
+                    toastr.error("Sélectionnez à la fois une catégorie et un poste analytique");
+                    return;
+                }
+                $("#associations").val(JSON.stringify(Object.fromEntries(lignes.map(tr => [tr.dataset.cle, {categorie: get(tr, "categorie").value, analytique: get(tr, "analytique").value}]))));
+                modifie = false;
+            });
+            window.addEventListener("beforeunload", function(event) {if (modifie) {event.preventDefault()}});
+            maj();
+        });
+    </script>
+{% endblock scripts %}

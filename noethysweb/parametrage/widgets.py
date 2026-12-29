@@ -60,3 +60,20 @@ class Choix_questionnaire(Widget):
     def render(self, name, value, attrs=None, renderer=None):
         context = self.get_context(name, value, attrs)
         return mark_safe(loader.render_to_string(self.template_name, context))
+
+
+class Previsions_budget(Widget):
+    template_name = "parametrage/widgets/previsions_budget.html"
+
+    def get_context(self, name, value, attrs=None):
+        context = dict(self.attrs.items())
+        if attrs is not None:
+            context.update(attrs)
+        context["name"] = name
+        context["value"] = value or "[]"
+        context["blocs"] = [("debit", "Dépenses", "Ajouter une dépense"), ("credit", "Recettes", "Ajouter une recette")]
+        return context
+
+    def render(self, name, value, attrs=None, renderer=None):
+        context = self.get_context(name, value, attrs)
+        return mark_safe(loader.render_to_string(self.template_name, context))

@@ -1,0 +1,591 @@
+{% load static %}
+
+<link rel="stylesheet" type="text/css" href="{% static 'css/calendrier_ouvertures.css' %}">
+<link rel="stylesheet" type="text/css" href="{% static 'css/periodes_reservation.css' %}">
+<link rel="stylesheet" type="text/css" href="{% static 'css/comptabilite.css' %}">
+
+<div class="co-app cpt-app" id="previsions_app">
+
+    <!-- Totaux -->
+    <div class="cpt-cadre">
+        <div class="cpt-chiffres">
+            <div><span>Dépenses prévues</span><b id="previsions_debit"></b><span id="previsions_debit_detail"></span></div>
+            <div><span>Recettes prévues</span><b id="previsions_credit"></b><span id="previsions_credit_detail"></span></div>
+            <div aria-live="polite"><span>Résultat prévu</span><b id="previsions_resultat"></b><span id="previsions_resultat_detail"></span></div>
+        </div>
+    </div>
+
+    <div class="cpt-barre">
+        <button type="button" class="btn btn-default" id="previsions_preremplir"><i class="fa fa-magic margin-r-5"></i>Préremplir les montants</button>
+    </div>
+
+    <!-- Catégories utilisées l'année précédente mais absentes du budget -->
+    <div class="co-alertes mt-0" id="previsions_oublis" hidden><i class="fa fa-info-circle margin-r-5"></i><span></span><button type="button">Ajouter au budget</button></div>
+
+    <div class="cpt-budget-colonnes">
+        {% for type, titre, label_ajouter in blocs %}
+            <div data-type="{{ type }}">
+                <h4>{{ titre }}</h4>
+                <table class="cpt-table">
+                    <thead><tr><th>Catégorie</th><th class="cpt-nombre cpt-realise"></th><th class="cpt-nombre">Prévu</th><th></th></tr></thead>
+                    <tbody></tbody>
+                    <tfoot><tr><td>Total</td><td class="cpt-nombre cpt-realise"></td><td class="cpt-nombre"></td><td></td></tr></tfoot>
+                </table>
+                <button type="button" class="btn btn-default btn-sm mt-2 previsions-ajouter"><i class="fa fa-plus margin-r-5"></i>{{ label_ajouter }}</button>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+<input type="hidden" id="previsions_valeur" name="{{ name }}" value="{{ value }}">
+
+<!-- Préremplir les montants -->
+<div class="modal fade" id="modal_preremplir" tabindex="-1" role="dialog" aria-labelledby="titre_preremplir">
+    <div class="modal-dialog" role="document"><div class="modal-content">
+        <div class="modal-header">
+            <h5 class="modal-title" id="titre_preremplir"><strong>Préremplir les montants</strong></h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+        </div>
+        <div class="modal-body">
+            <div class="mb-3">
+                <label class="form-label" for="preremplir_source">À partir de</label>
+                <select class="form-select" id="preremplir_source">
+                    <option value="realise"></option>
+                    {% for idbudget, nom in budgets %}<option value="{{ idbudget|stringformat:'d' }}">{{ nom }} (montants prévus)</option>{% endfor %}
+                </select>
+                <div class="form-text" id="preremplir_partiel" hidden>L'année n'est pas terminée : ces montants sont partiels.</div>
+            </div>
+            <div class="row">
+                <div class="col-6 mb-3">
+                    <label class="form-label" for="preremplir_evolution">Évolution</label>
+                    <div class="input-group"><input type="text" inputmode="decimal" autocomplete="off" class="form-control" id="preremplir_evolution" value="0"><span class="input-group-text">%</span></div>
+                    <div class="form-text">Laissez 0 pour reprendre les montants à l'identique.</div>
+                </div>
+                <div class="col-6 mb-3">
+                    <label class="form-label" for="preremplir_arrondi">Arrondir</label>
+                    <select class="form-select" id="preremplir_arrondi">
+                        <option value="1">Ne pas arrondir</option>
+                        <option value="100">À l'unité</option>
+                        <option value="1000" selected>À la dizaine</option>
+                        <option value="10000">À la centaine</option>
+                    </select>
+                </div>
+            </div>
+            <span class="form-label d-block" id="titre_preremplir_lignes">Lignes concernées</span>
+            <div role="radiogroup" aria-labelledby="titre_preremplir_lignes">
+                <div class="form-check"><input class="form-check-input" type="radio" id="preremplir_vides" data-lignes="vides" checked><label class="form-check-label" for="preremplir_vides">Uniquement les catégories sans montant ou absentes du budget</label></div>
+                <div class="form-check"><input class="form-check-input" type="radio" id="preremplir_toutes" data-lignes="toutes"><label class="form-check-label" for="preremplir_toutes">Toutes les catégories (remplace les montants saisis)</label></div>
+            </div>
+        </div>
+        <div class="modal-footer justify-content-end">
+            <button type="button" class="btn btn-primary" id="preremplir_valider"><i class="fa fa-check margin-r-5"></i>Préremplir</button>
+            <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class="fa fa-ban margin-r-5"></i>Annuler</button>
+        </div>
+    </div></div>
+</div>
+
+<!-- Source d'une recette -->
+<div class="modal fade" id="modal_source" tabindex="-1" role="dialog" aria-labelledby="titre_source">
+    <div class="modal-dialog modal-lg" role="document"><div class="modal-content co-app cpt-app">
+        <div class="modal-header">
+            <h5 class="modal-title"><strong>Source de la recette : <span id="titre_source"></span></strong></h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+        </div>
+        <div class="modal-body">
+            <div class="cpt-sources" role="radiogroup" aria-label="Source de la recette">
+                <label><input type="radio" class="visually-hidden" data-source="operations"><b><i class="fa fa-pencil margin-r-5"></i>Opérations saisies</b><span>Trésorerie et opérations budgétaires</span></label>
+                <label><input type="radio" class="visually-hidden" data-source="familles"><b><i class="fa fa-users margin-r-5"></i>Recettes familles</b><span>Prestations ou règlements des activités associées</span></label>
+                <label><input type="radio" class="visually-hidden" data-source="calcul"><b><i class="fa fa-calculator margin-r-5"></i>Calcul automatique</b><span>Estimation selon la fréquentation</span></label>
+            </div>
+
+            <p data-si-source="operations" class="mb-0">Le réalisé de cette catégorie est le total des opérations de trésorerie et des opérations budgétaires saisies.</p>
+            <div data-si-source="familles">
+                <p>Le réalisé est calculé d'après les prestations ou les règlements des familles, selon le choix « Recettes familles » du budget. Les activités, adhésions et locations comptées sont celles associées à cette catégorie et à l'un des postes analytiques du budget.</p>
+                {% if url_associations %}<a class="btn btn-default" href="{{ url_associations }}" target="_blank"><i class="fa fa-external-link margin-r-5"></i>Gérer les associations</a>{% endif %}
+            </div>
+
+            <div data-si-source="calcul">
+                <h6 class="cpt-titre">Fréquentation à compter</h6>
+                <div class="row">
+                    <div class="col-md-4 mb-3"><label class="form-label" for="calcul_quantite">Quantité</label><select class="form-select" id="calcul_quantite"></select></div>
+                    <div class="col-md-8 mb-3" data-si-quantite="simple"><label class="form-label" for="calcul_activites">Activités</label><select multiple id="calcul_activites" style="width: 100%;"></select></div>
+                    <div class="col-md-5 mb-3" data-si-quantite="profil"><label class="form-label" for="calcul_profil">Profil Fréquentation CAF</label><select class="form-select" id="calcul_profil"></select></div>
+                    <div class="col-md-3 mb-3" data-si-quantite="profil"><label class="form-label" for="calcul_colonne">Heures à utiliser</label><select class="form-select" id="calcul_colonne"></select></div>
+                </div>
+                <p class="cpt-discret" data-si-quantite="profil">Les activités, les unités, les états et les filtres sont ceux du profil. Seule la période est remplacée par celle du budget.</p>
+                <div data-si-quantite="simple">
+                    <div class="row">
+                        <div class="col-md-6 mb-3"><label class="form-label" for="calcul_unites">Unités</label><select multiple id="calcul_unites" style="width: 100%;"></select>
+                            <div class="form-text" id="aide_calcul_unites">Laissez vide pour toutes les unités. Si des unités se chevauchent (Journée et Repas par exemple), sélectionnez celles à compter.</div></div>
+                        <div class="col-md-6 mb-3"><span class="form-label d-block" id="titre_calcul_etats">États</span><div class="cpt-cases" id="calcul_etats" role="group" aria-labelledby="titre_calcul_etats"></div></div>
+                    </div>
+                    <div class="row" id="calcul_filtres">
+                        <div class="col-md-4 mb-3" data-filtre="regimes"><label class="form-label" for="calcul_regimes">Régimes sociaux</label><select multiple id="calcul_regimes" style="width: 100%;"></select></div>
+                        <div class="col-md-4 mb-3" data-filtre="age"><label class="form-label" for="calcul_age_min">Âge à la date de présence</label>
+                            <div class="input-group"><span class="input-group-text">de</span><input type="text" inputmode="numeric" class="form-control" id="calcul_age_min"><span class="input-group-text">à</span><input type="text" inputmode="numeric" class="form-control" id="calcul_age_max" aria-label="Âge maximum"><span class="input-group-text">ans</span></div></div>
+                        <div class="col-md-4 mb-3" data-filtre="communes"><label class="form-label" for="calcul_communes">Communes de résidence</label><input type="text" class="form-control" id="calcul_communes" autocomplete="off"><div class="form-text">Séparez les communes par des virgules.</div></div>
+                    </div>
+                    <div class="dropdown mb-3">
+                        <button type="button" class="btn btn-default btn-sm dropdown-toggle" id="calcul_ajouter_filtre" data-bs-toggle="dropdown" aria-expanded="false"><i class="fa fa-plus margin-r-5"></i>Ajouter un filtre</button>
+                        <div class="dropdown-menu">
+                            <button type="button" class="dropdown-item" data-ajouter-filtre="regimes">Régime social</button>
+                            <button type="button" class="dropdown-item" data-ajouter-filtre="age">Âge</button>
+                            <button type="button" class="dropdown-item" data-ajouter-filtre="communes">Commune de résidence</button>
+                        </div>
+                    </div>
+                </div>
+
+                <h6 class="cpt-titre">Calcul : quantité × montant unitaire × taux</h6>
+                <div class="row">
+                    <div class="col-md-4 mb-3"><label class="form-label" for="calcul_montant">Montant unitaire</label><div class="input-group"><input type="text" inputmode="decimal" autocomplete="off" class="form-control" id="calcul_montant"><span class="input-group-text">{{ monnaie }}</span></div></div>
+                    <div class="col-md-4 mb-3"><label class="form-label" for="calcul_taux">Taux</label><div class="input-group"><input type="text" inputmode="decimal" autocomplete="off" class="form-control" id="calcul_taux"><span class="input-group-text">%</span></div></div>
+                    <div class="col-md-4 mb-3"><label class="form-label" for="calcul_plafond">Plafond (facultatif)</label><div class="input-group"><input type="text" inputmode="decimal" autocomplete="off" class="form-control" id="calcul_plafond"><span class="input-group-text">{{ monnaie }}</span></div></div>
+                </div>
+                <div class="cpt-estimation" id="calcul_resultats" aria-live="polite"></div>
+            </div>
+            <div class="cpt-discret mt-3" data-si-source="familles calcul"><i class="fa fa-info-circle margin-r-5"></i>Les opérations saisies dans cette catégorie ne seront plus comptées dans le réalisé du budget : le suivi les affichera à titre d'information.</div>
+        </div>
+        <div class="modal-footer justify-content-end">
+            <button type="button" class="btn btn-primary" id="source_valider"><i class="fa fa-check margin-r-5"></i>Valider</button>
+            <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class="fa fa-ban margin-r-5"></i>Annuler</button>
+        </div>
+    </div></div>
+</div>
+
+{{ options_calcul|json_script:"previsions_options" }}
+{{ categories|json_script:"previsions_categories" }}
+{{ monnaie|json_script:"previsions_monnaie" }}
+
+<script>
+$(document).ready(function() {
+    const CATEGORIES = JSON.parse(document.getElementById("previsions_categories").textContent);
+    const MONNAIE = JSON.parse(document.getElementById("previsions_monnaie").textContent);
+    const CSRF = "{{ csrf_token }}" || $("#previsions_valeur").closest("form").find("input[name='csrfmiddlewaretoken']").val();
+    const blocs = {};
+    document.querySelectorAll("#previsions_app [data-type]").forEach(bloc => {blocs[bloc.dataset.type] = bloc});
+    let realise = null;  // {label, partiel, detail, montants, montants_hors_depots, familles: {facture, encaisse}} (montants en centimes par catégorie)
+    const donnees_lignes = new WeakMap();  // Source de chaque ligne : {source, parametres, resume}
+
+    // Les calculs sont faits en centimes pour éviter les erreurs d'arrondi. Renvoie null si le texte n'est pas un montant
+    function centimes(texte) {
+        texte = String(texte || "").replace(/\s/g, "").replace(",", ".");
+        if (!texte) {return 0}
+        return /^[+-]?(\d+\.?\d*|\.\d+)$/.test(texte) ? Math.round(parseFloat(texte) * 100) : null;
+    }
+    function nombre(valeur) {return (Math.abs(valeur) / 100).toLocaleString("fr-FR", {minimumFractionDigits: 2, maximumFractionDigits: 2})}
+    function formater(valeur, signe) {return (valeur < 0 ? "- " : signe && valeur > 0 ? "+ " : "") + nombre(valeur) + " " + MONNAIE}
+    function saisie(valeur) {return (valeur < 0 ? "-" : "") + nombre(valeur)}
+    function convertir(montants) {return Object.fromEntries(Object.entries(montants).map(([id, montant]) => [id, centimes(montant)]))}
+    function get_lignes(type) {return [...blocs[type].querySelectorAll("tbody tr")]}
+    function get_toutes_lignes() {return Object.keys(blocs).flatMap(get_lignes)}
+    function get_categorie(tr) {return tr.querySelector("select").value}
+    function chercher(idcategorie) {return get_toutes_lignes().find(tr => get_categorie(tr) === String(idcategorie))}
+
+    // Réalisé de l'année précédente selon la source. Une recette calculée est comparée aux opérations saisies
+    function avec_familles() {return get_toutes_lignes().some(tr => donnees_lignes.get(tr).source === "familles")}
+    function get_realise(idcategorie, source) {
+        if (!realise || !idcategorie) {return 0}
+        if (source === "familles") {return realise.familles[$("#id_recettes_familles").val()][idcategorie] || 0}
+        return (avec_familles() ? realise.montants_hors_depots : realise.montants)[idcategorie] || 0;
+    }
+    function get_source(idcategorie) {
+        const tr = chercher(idcategorie);
+        return tr ? donnees_lignes.get(tr).source : "operations";
+    }
+
+    function ajouter_ligne(type, idcategorie, montant, donnees) {
+        const tr = document.createElement("tr");
+        tr.innerHTML = "<td><select class='form-select' aria-label='Catégorie'><option value=''>---------</option></select></td><td class='cpt-nombre cpt-discret cpt-realise'></td>" +
+            "<td><input type='text' inputmode='decimal' autocomplete='off' class='form-control' aria-label='Montant prévu'></td>" +
+            "<td><button type='button' class='btn btn-default btn-sm' title='Supprimer la ligne' aria-label='Supprimer la ligne'><i class='fa fa-trash'></i></button></td>";
+        const select = tr.querySelector("select");
+        CATEGORIES.filter(categorie => categorie.type === type).forEach(categorie => select.add(new Option(categorie.nom, categorie.id)));
+        select.value = idcategorie || "";
+        tr.querySelector("input").value = montant || "";
+        donnees_lignes.set(tr, {source: (donnees && donnees.source) || "operations", parametres: (donnees && donnees.parametres) || null, resume: (donnees && donnees.resume) || ""});
+        if (type === "credit") {
+            const div = document.createElement("div");
+            div.className = "cpt-source";
+            div.innerHTML = "<span></span><button type='button' title='Modifier la source' aria-label='Modifier la source de la recette'><i class='fa fa-pencil' aria-hidden='true'></i></button>";
+            select.after(div);
+        }
+        blocs[type].querySelector("tbody").append(tr);
+        return tr;
+    }
+
+    function maj_source_ligne(tr) {
+        const div = tr.querySelector(".cpt-source"), donnees = donnees_lignes.get(tr);
+        if (!div) {return}
+        div.hidden = !get_categorie(tr);
+        const etats = {
+            operations: ["", "fa-pencil", "Opérations saisies"],
+            familles: ["pr-etat pr-etat-avenir", "fa-users", "Familles, " + $("#id_recettes_familles option:selected").text().toLowerCase()],
+            calcul: ["pr-etat pr-etat-consultation", "fa-calculator", "Calcul : " + donnees.resume],
+        };
+        const [classe, icone, texte] = etats[donnees.source], span = div.querySelector("span");
+        span.className = classe || "cpt-discret";
+        span.replaceChildren();
+        if (classe) {
+            const i = document.createElement("i");
+            i.className = "fa " + icone;
+            span.append(i);
+        }
+        span.append(texte);
+    }
+
+    function maj() {
+        const choisies = new Set(get_toutes_lignes().map(get_categorie).filter(id => id));
+        const totaux = {};
+        for (const type in blocs) {
+            let prevu = 0, precedent = 0;
+            get_lignes(type).forEach(tr => {
+                const idcategorie = get_categorie(tr), input = tr.querySelector("input"), montant = centimes(input.value);
+                // Une catégorie ne peut être choisie qu'une fois
+                [...tr.querySelector("select").options].forEach(option => {option.disabled = option.value !== idcategorie && choisies.has(option.value)});
+                input.classList.toggle("is-invalid", montant === null);
+                prevu += montant || 0;
+                const valeur = realise && idcategorie ? get_realise(idcategorie, donnees_lignes.get(tr).source) : null;
+                maj_source_ligne(tr);
+                tr.children[1].textContent = valeur === null ? "" : formater(valeur);
+                precedent += valeur || 0;
+            });
+            totaux[type] = prevu;
+            blocs[type].querySelector("thead .cpt-realise").textContent = realise ? realise.label : "";
+            blocs[type].querySelector("thead .cpt-realise").title = realise ? realise.detail : "";
+            const pied = blocs[type].querySelector("tfoot tr");
+            pied.children[1].textContent = realise ? formater(precedent) : "";
+            pied.children[2].textContent = formater(prevu);
+            $("#previsions_" + type).text(formater(prevu));
+            // L'évolution n'a pas de sens si l'année précédente n'est pas terminée
+            const evolution = realise && !realise.partiel && precedent > 0 ? " (" + formater_pourcentage((prevu - precedent) * 100 / precedent) + ")" : "";
+            $("#previsions_" + type + "_detail").text(realise ? realise.label + " : " + formater(precedent) + evolution : "");
+        }
+        const resultat = totaux.credit - totaux.debit;
+        $("#previsions_resultat").text(formater(resultat, true)).toggleClass("cpt-positif", resultat >= 0).toggleClass("cpt-negatif", resultat < 0);
+        $("#previsions_resultat_detail").text(!resultat ? "budget équilibré" : resultat > 0 ? "excédent" : "déficit");
+
+        // Catégories oubliées
+        const oublis = get_oublis(choisies);
+        $("#previsions_oublis").prop("hidden", !oublis.length).find("span").text(
+            (oublis.length > 1 ? oublis.length + " catégories ont des opérations l'année précédente mais ne sont pas au budget : " : "1 catégorie a des opérations l'année précédente mais n'est pas au budget : ") +
+            oublis.slice(0, 6).map(categorie => categorie.nom + " (" + formater(get_realise(categorie.id, "operations")) + ")").join(", ") + (oublis.length > 6 ? "..." : "."));
+    }
+
+    function formater_pourcentage(valeur) {
+        return (valeur < 0 ? "- " : "+ ") + Math.abs(valeur).toLocaleString("fr-FR", {minimumFractionDigits: 1, maximumFractionDigits: 1}) + " %";
+    }
+
+    function get_oublis(choisies) {
+        return realise ? CATEGORIES.filter(categorie => get_realise(categorie.id, "operations") && !choisies.has(String(categorie.id))) : [];
+    }
+
+    // Valeur transmise au serveur : elle n'est mise à jour qu'après une modification de l'utilisateur
+    function modifier() {
+        maj();
+        $("#previsions_valeur").val(JSON.stringify(get_toutes_lignes().map(tr => ({categorie: get_categorie(tr), montant: tr.querySelector("input").value.trim(), ...donnees_lignes.get(tr)}))));
+    }
+
+    // Retire les lignes vierges avant d'ajouter des catégories
+    function retirer_vierges() {
+        get_toutes_lignes().filter(tr => !get_categorie(tr) && !tr.querySelector("input").value.trim()).forEach(tr => tr.remove());
+    }
+
+    // Initialisation
+    let valeurs = [];
+    try {valeurs = JSON.parse($("#previsions_valeur").val() || "[]")} catch (erreur) {}
+    valeurs.forEach(ligne => {
+        const categorie = CATEGORIES.find(item => String(item.id) === String(ligne.categorie)), montant = centimes(ligne.montant);
+        ajouter_ligne(categorie ? categorie.type : "debit", ligne.categorie, montant === null ? ligne.montant : ligne.montant ? saisie(montant) : "", ligne);
+    });
+    Object.keys(blocs).forEach(type => {if (!get_lignes(type).length) {ajouter_ligne(type)}});
+    maj();
+
+    // Saisie
+    $("#previsions_app").on("input change", "input, select", modifier).on("change", "input", function() {
+        const montant = centimes(this.value);
+        if (this.value.trim() && montant !== null) {this.value = saisie(montant); modifier()}
+    }).on("click", ".cpt-source button", function() {
+        ouvrir_source(this.closest("tr"));
+    }).on("click", "tbody td:last-child button", function() {
+        this.closest("tr").remove();
+        modifier();
+    });
+    $(".previsions-ajouter").on("click", function() {
+        const tr = ajouter_ligne(this.closest("[data-type]").dataset.type);
+        modifier();
+        tr.querySelector("select").focus();
+    });
+    $("#previsions_oublis button").on("click", function() {
+        retirer_vierges();
+        get_oublis(new Set(get_toutes_lignes().map(get_categorie))).forEach(categorie => ajouter_ligne(categorie.type, categorie.id));
+        modifier();
+    });
+
+    // Réalisé de l'année précédente
+    let numero_requete = 0;
+    function charger_realise() {
+        const numero = ++numero_requete;
+        $.ajax({type: "POST", url: "{{ url_realise }}", data: {csrfmiddlewaretoken: CSRF, date_debut: $("#id_date_debut").val(), date_fin: $("#id_date_fin").val(), analytiques: $("#id_analytiques").val() || []}})
+            .done(function(data) {
+                // Seule la dernière demande compte
+                if (numero !== numero_requete) {return}
+                realise = data.realise;
+                if (realise) {
+                    realise.montants = convertir(realise.montants);
+                    realise.montants_hors_depots = convertir(realise.montants_hors_depots);
+                    realise.familles = {facture: convertir(realise.familles.facture), encaisse: convertir(realise.familles.encaisse)};
+                }
+                maj();
+            }).fail(function() {
+                if (numero === numero_requete) {realise = null; maj()}
+            });
+    }
+    let parametres = "";
+    function verifier_parametres() {
+        const nouveaux = JSON.stringify([$("#id_date_debut").val(), $("#id_date_fin").val(), $("#id_analytiques").val()]);
+        if (nouveaux !== parametres) {parametres = nouveaux; charger_realise()}
+    }
+    $("#id_date_debut, #id_date_fin").on("change changeDate", verifier_parametres);
+    $("#id_analytiques").on("change", verifier_parametres);
+    $("#id_recettes_familles").on("change", maj);
+    verifier_parametres();
+
+    // Raccourcis de période
+    $(".cpt-budget-raccourcis button").on("click", function() {
+        [["#id_date_debut", this.dataset.debut], ["#id_date_fin", this.dataset.fin]].forEach(([champ, date]) => {
+            if ($(champ).data("datepicker")) {$(champ).datepicker("update", date)} else {$(champ).val(date)}
+        });
+        verifier_parametres();
+    });
+
+    // Préremplissage
+    const $source = $("#preremplir_source"), $modal = $("#modal_preremplir");
+    function maj_source() {$("#preremplir_partiel").prop("hidden", !($source.val() === "realise" && realise && realise.partiel))}
+    $source.on("change", maj_source);
+    $("[data-lignes]").on("change", function() {$("[data-lignes]").not(this).prop("checked", false)});
+    $("#previsions_preremplir").on("click", function() {
+        const disponible = !!realise && Object.keys(get_montants_realises()).length > 0;
+        const option = $source.find("option[value='realise']")[0];
+        option.textContent = realise ? realise.label + (disponible ? "" : " (aucune opération)") : "Réalisé de l'année précédente (non disponible)";
+        option.disabled = !disponible;
+        if (!disponible && $source.val() !== null && $source.val() !== "realise") {/* un budget est déjà choisi */}
+        else if (!disponible) {$source.val($source.find("option:not(:disabled)").first().val() || null)}
+        $("#preremplir_valider").prop("disabled", !$source.val());
+        maj_source();
+        $modal.modal("show");
+    });
+    // La touche Entrée ne doit pas enregistrer le budget
+    $modal.on("keydown", "input", function(event) {
+        if (event.key === "Enter") {event.preventDefault(); $("#preremplir_valider").trigger("click")}
+    });
+
+    function get_montants_realises() {
+        return Object.fromEntries(CATEGORIES.map(categorie => [categorie.id, get_realise(categorie.id, get_source(categorie.id))]).filter(([id, montant]) => montant));
+    }
+
+    function preremplir(montants) {
+        const evolution = centimes($("#preremplir_evolution").val()), pas = parseInt($("#preremplir_arrondi").val()), toutes = $("#preremplir_toutes").prop("checked");
+        let nbre = 0;
+        retirer_vierges();
+        CATEGORIES.filter(categorie => montants[categorie.id]).forEach(categorie => {
+            const valeur = montants[categorie.id] * (10000 + evolution) / 10000;
+            // Un petit montant n'est pas arrondi à 0
+            const montant = Math.round(valeur / pas) * pas || Math.round(valeur);
+            const tr = chercher(categorie.id);
+            if (!tr) {
+                ajouter_ligne(categorie.type, categorie.id, saisie(montant));
+            } else if (toutes || !centimes(tr.querySelector("input").value)) {
+                tr.querySelector("input").value = saisie(montant);
+            } else {
+                return;
+            }
+            nbre++;
+        });
+        Object.keys(blocs).forEach(type => {if (!get_lignes(type).length) {ajouter_ligne(type)}});
+        modifier();
+        $modal.modal("hide");
+        toastr[nbre ? "success" : "info"](nbre > 1 ? nbre + " montants préremplis" : nbre ? "1 montant prérempli" : "Aucun montant à préremplir");
+    }
+    $("#preremplir_valider").on("click", function() {
+        if (this.disabled) {return}
+        const evolution = centimes($("#preremplir_evolution").val());
+        if (evolution === null || evolution < -10000) {
+            toastr.error("L'évolution n'est pas valide");
+            return;
+        }
+        if ($source.val() === "realise") {
+            preremplir(get_montants_realises());
+            return;
+        }
+        const $bouton = $(this).prop("disabled", true);
+        $.ajax({type: "POST", url: "{{ url_montants }}", data: {csrfmiddlewaretoken: CSRF, idbudget: $source.val()}})
+            .done(data => preremplir(convertir(data.montants)))
+            .fail(() => toastr.error("Les montants de ce budget n'ont pas pu être chargés"))
+            .always(() => $bouton.prop("disabled", false));
+    });
+
+    // ------------------------------ Source d'une recette ------------------------------
+    const OPTIONS = JSON.parse(document.getElementById("previsions_options").textContent);
+    const $modal_source = $("#modal_source");
+    let ligne_source = null, montant_prevu = null, resultat_calcul = null, numero_calcul = 0, minuterie = null, chargement = false;
+
+    function remplir($select, choix) {$select.empty().append(choix.map(([valeur, label]) => new Option(label, valeur)))}
+    remplir($("#calcul_quantite"), OPTIONS.quantites);
+    remplir($("#calcul_colonne"), OPTIONS.colonnes);
+    remplir($("#calcul_profil"), [["", OPTIONS.profils.length ? "Choisir un profil" : "Aucun profil enregistré"], ...OPTIONS.profils]);
+    remplir($("#calcul_activites"), OPTIONS.activites);
+    remplir($("#calcul_regimes"), OPTIONS.regimes);
+    OPTIONS.etats.forEach(([code, label]) => {
+        $("<div class='form-check'><input type='checkbox' class='form-check-input'><label class='form-check-label'></label></div>").appendTo("#calcul_etats")
+            .find("input").attr({id: "calcul_etat_" + code, "data-etat": code}).end().find("label").attr("for", "calcul_etat_" + code).text(label);
+    });
+    $("#calcul_activites, #calcul_regimes, #calcul_unites").select2({language: "fr", width: "100%", dropdownParent: $modal_source, closeOnSelect: false});
+
+    function get_source_modale() {return $("[data-source]:checked").data("source")}
+    function est_profil() {return $("#calcul_quantite").val() === "profil"}
+
+    function maj_modale() {
+        const source = get_source_modale();
+        $("[data-si-source]").each(function() {this.hidden = !this.dataset.siSource.split(" ").includes(source)});
+        $("[data-si-quantite]").each(function() {this.hidden = (this.dataset.siQuantite === "profil") !== est_profil()});
+        $(".cpt-sources label").each(function() {this.classList.toggle("actif", this.querySelector("input").checked)});
+        const visibles = $("#calcul_filtres [data-filtre]:not([hidden])").length;
+        $("[data-ajouter-filtre]").each(function() {this.hidden = !$("#calcul_filtres [data-filtre='" + this.dataset.ajouterFiltre + "']").prop("hidden")});
+        $("#calcul_ajouter_filtre").parent().prop("hidden", visibles === 3);
+    }
+
+    function lire_parametres() {
+        const parametres = {quantite: $("#calcul_quantite").val(), montant: $("#calcul_montant").val(), taux: $("#calcul_taux").val(), plafond: $("#calcul_plafond").val()};
+        if (est_profil()) {return {...parametres, profil: $("#calcul_profil").val(), colonne: $("#calcul_colonne").val()}}
+        return {...parametres, activites: $("#calcul_activites").val(), unites: $("#calcul_unites").val(), etats: $("[data-etat]:checked").map((i, e) => e.dataset.etat).get(),
+            regimes: $("#calcul_regimes").val(), age_min: $("#calcul_age_min").val(), age_max: $("#calcul_age_max").val(), communes: $("#calcul_communes").val()};
+    }
+
+    let numero_unites = 0;
+    function charger_unites(selection) {
+        const numero = ++numero_unites, activites = $("#calcul_activites").val();
+        if (!activites.length) {
+            remplir($("#calcul_unites"), []);
+            $("#calcul_unites").trigger("change.select2");
+            return $.Deferred().resolve();
+        }
+        return $.ajax({type: "POST", url: "{{ url_unites }}", data: {csrfmiddlewaretoken: CSRF, idbudget: {{ idbudget|stringformat:"d" }}, activites: activites}}).done(function(data) {
+            if (numero !== numero_unites) {return}
+            remplir($("#calcul_unites"), data.unites);
+            $("#calcul_unites").val((selection || []).map(String)).trigger("change.select2");
+        });
+    }
+
+    function ouvrir_source(tr) {
+        ligne_source = tr;
+        montant_prevu = null;
+        resultat_calcul = null;
+        const donnees = donnees_lignes.get(tr), parametres = donnees.parametres || {};
+        chargement = true;
+        $("#titre_source").text(tr.querySelector("select").selectedOptions[0].text);
+        $("[data-source]").each(function() {this.checked = this.dataset.source === donnees.source});
+        $("#calcul_quantite").val(parametres.quantite || "heures");
+        $("#calcul_profil").val(parametres.profil || "");
+        $("#calcul_colonne").val(parametres.colonne || "realise");
+        $("#calcul_activites").val((parametres.activites || []).map(String)).trigger("change.select2");
+        $("#calcul_regimes").val((parametres.regimes || []).map(String)).trigger("change.select2");
+        $("[data-etat]").each(function() {this.checked = (parametres.etats || OPTIONS.etats_defaut).includes(this.dataset.etat)});
+        ["age_min", "age_max", "communes"].forEach(cle => $("#calcul_" + cle).val(parametres[cle] === null || parametres[cle] === undefined ? "" : parametres[cle]));
+        ["montant", "taux", "plafond"].forEach(cle => $("#calcul_" + cle).val(String(parametres[cle] || (cle === "taux" ? "100" : "")).replace(".", ",")));
+        const filtres = {regimes: (parametres.regimes || []).length > 0, age: $("#calcul_age_min").val() !== "" || $("#calcul_age_max").val() !== "", communes: !!parametres.communes};
+        $("#calcul_filtres [data-filtre]").each(function() {this.hidden = !filtres[this.dataset.filtre]});
+        maj_modale();
+        $modal_source.modal("show");
+        charger_unites(parametres.unites).always(function() {chargement = false; calculer()});
+    }
+
+    // Estimation : actualisée après chaque modification
+    function calculer() {
+        if (chargement || get_source_modale() !== "calcul") {return}
+        const numero = ++numero_calcul, parametres = lire_parametres();
+        resultat_calcul = null;
+        $("#calcul_resultats").addClass("cpt-chargement");
+        return $.ajax({type: "POST", url: "{{ url_calcul }}", data: {csrfmiddlewaretoken: CSRF, idbudget: {{ idbudget|stringformat:"d" }}, date_debut: $("#id_date_debut").val(), date_fin: $("#id_date_fin").val(), parametres: JSON.stringify(parametres)}})
+            .done(function(data) {
+                if (numero !== numero_calcul) {return}
+                resultat_calcul = data;
+                afficher_resultats(data);
+            }).fail(function() {
+                if (numero !== numero_calcul) {return}
+                resultat_calcul = {incomplet: "L'estimation n'a pas pu être calculée."};
+                afficher_resultats(resultat_calcul);
+            });
+    }
+
+    function afficher_resultats(data) {
+        const $zone = $("#calcul_resultats").removeClass("cpt-chargement").empty();
+        if (data.incomplet) {
+            $("<div class='cpt-discret'></div>").text(data.incomplet).appendTo($zone);
+            return;
+        }
+        if (!data.resultats.length) {$("<div class='cpt-discret'></div>").text("Le budget n'a pas encore commencé : l'estimation sera affichée dans le suivi du budget.").appendTo($zone)}
+        data.resultats.forEach(function(resultat) {
+            const $ligne = $("<div><div></div><div></div></div>").appendTo($zone);
+            $ligne.children().first().text(resultat.titre).append($("<div class='cpt-discret'></div>").text(resultat.detail || ""));
+            if (resultat.erreur) {
+                $ligne.children().first().append($("<div class='cpt-negatif'></div>").text(resultat.erreur));
+                return;
+            }
+            const $montant = $ligne.children().last().append($("<b></b>").text(resultat.texte));
+            const retenu = montant_prevu === resultat.montant;
+            $("<button type='button' class='btn btn-default btn-sm'></button>").html(retenu ? "<i class='fa fa-check margin-r-5'></i>Sera repris comme montant prévu" : "Utiliser comme montant prévu").on("click", function() {
+                montant_prevu = retenu ? null : resultat.montant;
+                afficher_resultats(data);
+            }).appendTo($montant);
+        });
+    }
+
+    function planifier_calcul() {
+        if (chargement) {return}
+        // Le montant repris ne correspond plus au calcul
+        montant_prevu = null;
+        resultat_calcul = null;
+        clearTimeout(minuterie);
+        minuterie = setTimeout(calculer, 500);
+    }
+    $("[data-source]").on("change", function() {
+        $("[data-source]").not(this).prop("checked", false);
+        maj_modale();
+        planifier_calcul();
+    });
+    $("#calcul_quantite").on("change", maj_modale);
+    $("#calcul_activites").on("change", function() {charger_unites($("#calcul_unites").val())});
+    $("[data-ajouter-filtre]").on("click", function() {
+        const $filtre = $("#calcul_filtres [data-filtre='" + this.dataset.ajouterFiltre + "']").prop("hidden", false);
+        maj_modale();
+        $filtre.find("input, select").first().trigger("focus");
+    });
+    $modal_source.on("input change", "[data-si-source='calcul'] input, [data-si-source='calcul'] select", planifier_calcul);
+    $modal_source.on("keydown", "input", function(event) {
+        if (event.key === "Enter" && !$(event.target).hasClass("select2-search__field")) {event.preventDefault()}
+    });
+
+    $("#source_valider").on("click", function() {
+        const source = get_source_modale(), $bouton = $(this);
+        function appliquer(parametres, resume) {
+            donnees_lignes.set(ligne_source, {source: source, parametres: parametres, resume: resume});
+            if (source === "calcul" && montant_prevu !== null) {ligne_source.querySelector("input").value = saisie(centimes(montant_prevu))}
+            modifier();
+            $modal_source.modal("hide");
+        }
+        if (source !== "calcul") {
+            appliquer(null, "");
+            return;
+        }
+        // Les paramètres sont contrôlés par le serveur avant d'être appliqués
+        function terminer() {
+            $bouton.prop("disabled", false);
+            if (!resultat_calcul) {return}
+            if (resultat_calcul.incomplet) {toastr.error(resultat_calcul.incomplet)} else {appliquer(lire_parametres(), resultat_calcul.resume)}
+        }
+        if (resultat_calcul) {terminer(); return}
+        clearTimeout(minuterie);
+        $bouton.prop("disabled", true);
+        $.when(calculer()).always(terminer);
+    });
+});
+</script>

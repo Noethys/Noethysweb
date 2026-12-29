@@ -4475,6 +4475,7 @@ class ComptaBudget(models.Model):
     date_debut = models.DateField(verbose_name="Date de début")
     date_fin = models.DateField(verbose_name="Date de fin")
     analytiques = models.ManyToManyField(ComptaAnalytique, verbose_name="Poste analytiques", related_name="postes_analytiques")
+    recettes_familles = models.CharField(verbose_name="Recettes familles", max_length=50, choices=[("facture", "Facturé"), ("encaisse", "Encaissé")], default="facture")
     structure = models.ForeignKey(Structure, verbose_name="Structure", on_delete=models.PROTECT, blank=True, null=True)
 
     class Meta:
@@ -4491,6 +4492,9 @@ class ComptaCategorieBudget(models.Model):
     budget = models.ForeignKey(ComptaBudget, verbose_name="Budget", on_delete=models.CASCADE)
     categorie = models.ForeignKey(ComptaCategorie, verbose_name="Catégorie", on_delete=models.PROTECT)
     montant = models.DecimalField(verbose_name="Montant", max_digits=10, decimal_places=2, default=0.0)
+    source = models.CharField(verbose_name="Source", max_length=50, choices=[("operations", "Opérations saisies"), ("familles", "Recettes familles"), ("calcul", "Calcul automatique")], default="operations")
+    parametres = models.TextField(verbose_name="Paramètres du calcul", blank=True, null=True)
+    calculs = models.TextField(verbose_name="Derniers calculs de fréquentation", blank=True, null=True)
 
     class Meta:
         db_table = "compta_categories_budget"
@@ -4499,6 +4503,25 @@ class ComptaCategorieBudget(models.Model):
 
     def __str__(self):
         return "Catégorie budgétaire ID%s" % (self.idcategorie_budget or "Nouvelle catégorie budgétaire")
+
+
+class ComptaAssociationRecette(models.Model):
+    """ Catégorie et poste analytique des recettes d'une activité, d'un type d'adhésion ou d'une catégorie de produits loués.
+    Si aucune origine n'est renseignée, l'association concerne les autres prestations (sans activité) """
+    idassociation = models.AutoField(verbose_name="ID", db_column="IDassociation", primary_key=True)
+    activite = models.OneToOneField(Activite, verbose_name="Activité", related_name="association_recette", on_delete=models.CASCADE, blank=True, null=True)
+    type_cotisation = models.OneToOneField(TypeCotisation, verbose_name="Type d'adhésion", related_name="association_recette", on_delete=models.CASCADE, blank=True, null=True)
+    categorie_produit = models.OneToOneField(CategorieProduit, verbose_name="Catégorie de produits", related_name="association_recette", on_delete=models.CASCADE, blank=True, null=True)
+    categorie = models.ForeignKey(ComptaCategorie, verbose_name="Catégorie", on_delete=models.PROTECT)
+    analytique = models.ForeignKey(ComptaAnalytique, verbose_name="Poste analytique", on_delete=models.PROTECT)
+
+    class Meta:
+        db_table = "compta_associations_recettes"
+        verbose_name = "association de recettes"
+        verbose_name_plural = "associations de recettes"
+
+    def __str__(self):
+        return "Association de recettes ID%d" % self.idassociation if self.idassociation else "Nouvelle association de recettes"
 
 
 class TypeQualificationCollaborateur(models.Model):

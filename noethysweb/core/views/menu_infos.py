@@ -172,6 +172,7 @@ COMMANDES = {
     "categories_comptables_liste": ("folder-o", "a", "Classer les opérations par catégorie comptable."),
     "tiers_liste": ("handshake-o", "a", "Gérer les tiers des opérations comptables."),
     "budgets_liste": ("balance-scale", "a", "Définir les budgets prévisionnels."),
+    "recettes_familles": ("users", "a", "Associer les activités, adhésions et locations aux catégories du budget."),
     "releves_bancaires_liste": ("file-text", "a", "Saisir les relevés bancaires pour le rapprochement."),
 
     # Achats
