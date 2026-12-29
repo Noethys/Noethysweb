@@ -1,0 +1,37 @@
+{% extends "core/crud/liste_in_box.html" %}
+{% load static %}
+{% load embed %}
+
+{% block styles %}
+    {{ block.super }}
+    <link rel="stylesheet" type="text/css" href="{% static 'css/calendrier_ouvertures.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/periodes_reservation.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/comptabilite.css' %}">
+{% endblock styles %}
+
+{% block contenu_page %}
+<div class="co-app cpt-app" id="liste_operations">
+    {% embed 'core/box.html' %}
+        {% block box_titre %}{{ box_titre }}{% endblock %}
+        {% block box_introduction %}{{ box_introduction|safe }}{% endblock %}
+        {% block box_contenu %}
+
+            {# Chiffres clés #}
+            <div class="cpt-cadre">
+                <div class="cpt-chiffres">
+                    <div><span>Solde du jour</span><b>{{ chiffres.solde_jour }}</b><span>{{ chiffres.nbre }} compte{{ chiffres.nbre|pluralize }}</span></div>
+                    <div><span>Solde pointé</span><b>{{ chiffres.solde_pointe }}</b><span>d'après les relevés</span></div>
+                    <div><span>Solde final</span><b>{{ chiffres.solde_final }}</b><span>avec les opérations à venir</span></div>
+                    <div><span>Opérations à pointer</span><b>{{ chiffres.nbre_a_pointer }}</b><span>à ce jour</span></div>
+                </div>
+            </div>
+
+            {% embed 'core/crud/liste.html' %}
+            {% endembed %}
+
+        {% endblock box_contenu %}
+    {% endembed %}
+
+    {% include 'comptabilite/widgets/liste_script.html' %}
+</div>
+{% endblock contenu_page %}

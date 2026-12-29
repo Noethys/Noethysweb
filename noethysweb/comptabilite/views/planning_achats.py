@@ -29,7 +29,7 @@ def Get_achats(request):
         else: couleur = "#ffc107"
         resultats.append({
             "id": str(demande.pk),
-            "title": "%s - %s" % (demande.libelle, demande.collaborateur.Get_nom()),
+            "title": " - ".join([texte for texte in (demande.libelle, demande.collaborateur.Get_nom() if demande.collaborateur else None) if texte]) or "Demande d'achats",
             "start": str(demande.date_echeance),
             "end": str(demande.date_echeance),
             "color": couleur,

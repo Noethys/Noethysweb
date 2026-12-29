@@ -71,7 +71,7 @@ SEPARATEURS = {"pointvirgule": ";", "virgule": ",", "tabulation": "\t", "barre":
 
 ENCODAGES = {"utf-8": "utf-8", "utf-8-sig": "utf-8-sig", "cp1252": "cp1252", "iso-8859-15": "iso-8859-15", "ascii": "ascii"}
 
-TYPES_PIECES = {"facture": "Facture", "avoir": "Avoir", "reglement": "Règlement", "depot": "Dépôt"}
+TYPES_PIECES = {"facture": "Facture", "avoir": "Avoir", "reglement": "Règlement", "depot": "Dépôt", "operation": "Opération", "virement": "Virement"}
 
 
 def Colonne(titre="", source="vide", **options):

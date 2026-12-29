@@ -1,0 +1,96 @@
+<script>
+    {% include 'core/csrftoken.html' %}
+
+    // Compte, période et filtre rapide
+    const PERIODE = "{{ periode.code|escapejs }}", FILTRE = "{{ filtre|escapejs }}";
+
+    function changer_liste(periode, filtre) {
+        window.location.href = $("#choix_compte").val() + "?periode=" + encodeURIComponent(periode) + (filtre ? "&filtre=" + filtre : "");
+    }
+
+    // Actualise la liste et les compteurs après une modification
+    function actualiser_liste() {
+        Actualiser_page_liste();
+        fetch(window.location.href).then(reponse => reponse.text()).then(function(page) {
+            const $page = $(new DOMParser().parseFromString(page, "text/html"));
+            ["#liste_operations .cpt-chiffres", "#liste_operations .cpt-filtres .btn-group"].forEach(function(zone) {
+                $(zone).html($page.find(zone).html());
+            });
+        });
+    }
+
+    // Montants au format français : les données d'origine sont conservées pour les exports
+    function formater_montants(api) {
+        ["debit", "credit", "solde", "montant", "solde_jour", "solde_pointe", "solde_final"].forEach(function(code) {
+            const entete = $(api.table().header()).find("th[data-code=" + code + "]")[0] || api.columns().header().toArray().find(th => th.dataset.code === code);
+            if (!entete) {return}
+            const colonne = api.column(entete);
+            colonne.nodes().each(function(cellule) {
+                const montant = parseFloat(cellule.textContent);
+                if (!/^-?\d+\.\d{2}$/.test(cellule.textContent.trim())) {return}
+                cellule.textContent = (montant < 0 ? "- " : "") + Math.abs(montant).toLocaleString("fr-FR", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                cellule.classList.add("cpt-nombre");
+                cellule.classList.toggle("cpt-positif", code === "credit");
+                cellule.classList.toggle("cpt-negatif", code.startsWith("solde") && montant < 0);
+            });
+        });
+    }
+
+    function get_message_erreur(erreur, defaut) {
+        return (erreur.responseJSON && erreur.responseJSON.erreur) || defaut;
+    }
+
+    // Modification par lot
+    function afficher_modifier_lot() {
+        $("#form_modifier_lot").trigger("reset");
+        $("#modal_modifier_lot").modal("show");
+    }
+
+    function valider_modifier_lot() {
+        $("#bouton_valider_lot").prop("disabled", true);
+        $.ajax({
+            type: "POST",
+            url: "{{ url_modifier_lot }}",
+            data: $("#form_modifier_lot").serialize() + "&operations=" + encodeURIComponent(JSON.stringify(get_coches())),
+        }).done(function(data) {
+            $("#modal_modifier_lot").modal("hide");
+            toastr[data.nbre ? "success" : "warning"](data.message);
+            if (data.ignorees) {toastr.warning(data.ignorees, "", {timeOut: 10000})}
+            actualiser_liste();
+        }).fail(erreur => toastr.error(get_message_erreur(erreur, "Les opérations n'ont pas pu être modifiées")))
+          .always(() => $("#bouton_valider_lot").prop("disabled", false));
+    }
+
+    $(document).ready(function() {
+        $("#choix_compte").on("change", () => changer_liste(PERIODE, FILTRE));
+        $("#choix_periode").on("change", function() {
+            $("#form_dates").prop("hidden", this.value !== "perso");
+            if (this.value === "perso") {$("#date_debut").trigger("focus")} else {changer_liste(this.value, FILTRE)}
+        });
+        $("#form_dates").on("submit", function(event) {
+            event.preventDefault();
+            const debut = $("#date_debut").val(), fin = $("#date_fin").val();
+            if (debut > fin) {toastr.error("La date de fin doit être postérieure à la date de début."); return}
+            changer_liste(debut + "_" + fin, FILTRE);
+        });
+        $("#liste_operations").on("click", "[data-filtre]", function() {changer_liste(PERIODE, this.dataset.filtre)});
+        $("#tout_afficher").on("click", event => {event.preventDefault(); changer_liste("tout", FILTRE)});
+
+        // Affichage des lignes
+        const table = $(".datatable").DataTable();
+        function preparer_lignes() {
+            formater_montants(table);
+            $(".datatable td .cpt-pointage-oui, .datatable td .cpt-pointage-non").closest("td").removeClass("nw-al-gauche").addClass("nw-al-centre");
+            const $vide = $(".datatable .nw-liste-vide");
+            if ($vide.length && (FILTRE || $("#choix_periode").length) && !table.search() && !$("#nw_filtres_liste .nw-chip").length) {
+                $vide.find("h3").text(FILTRE ? "Aucun résultat avec ce filtre" : "Aucun résultat sur cette période");
+                $vide.find("p").text("Choisissez une autre période ou un autre filtre pour afficher plus de résultats.");
+            }
+        }
+        table.on("draw", preparer_lignes);
+        preparer_lignes();
+
+        $("#bouton_valider_lot").on("click", valider_modifier_lot);
+        $("#form_modifier_lot").on("submit", event => {event.preventDefault(); valider_modifier_lot()});
+    });
+</script>

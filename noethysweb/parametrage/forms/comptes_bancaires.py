@@ -3,13 +3,17 @@
 #  Noethysweb, application de gestion multi-activités.
 #  Distribué sous licence GNU GPL.
 
+import datetime
+from django.db.models import Max
 from django.forms import ModelForm
 from crispy_forms.helper import FormHelper
 from crispy_forms.layout import Layout, Fieldset
-from crispy_forms.bootstrap import Field
+from crispy_forms.bootstrap import Field, PrependedText
 from core.forms.base import FormulaireBase
+from core.utils import utils_preferences
 from core.utils.utils_commandes import Commandes
-from core.models import CompteBancaire
+from core.models import CompteBancaire, ComptaCloture, ComptaOperation
+from core.widgets import DatePickerWidget
 
 
 class Formulaire(FormulaireBase, ModelForm):
@@ -19,7 +23,10 @@ class Formulaire(FormulaireBase, ModelForm):
                   "cle_rib", "cle_iban", "iban", "bic", "code_ics", "dft_titulaire",
                   "dft_iban", "structure", "adresse_service", "adresse_rue", "adresse_numero",
                   "adresse_batiment", "adresse_etage", "adresse_boite", "adresse_cp",
-                  "adresse_ville", "adresse_pays"]
+                  "adresse_ville", "adresse_pays", "code_compta", "code_journal", "solde_initial", "date_solde_initial"]
+        widgets = {
+            "date_solde_initial": DatePickerWidget(),
+        }
         labels = {
             "numero" : "Numéro de compte",
         }
@@ -46,6 +53,10 @@ class Formulaire(FormulaireBase, ModelForm):
             "bic": "Saisissez le code BIC de la banque. Exemple : BDFEFRPPCCT. Il est indispensable pour les prélèvements.",
             "dft_titulaire": "Uniquement pour les prélèvements au format 'Secteur public DFT' : saisissez le nom du titulaire du compte de dépôt de fonds au Trésor (DFT). Exemple : Régie cantine Ville de Brest.",
             "dft_iban": "Uniquement pour les prélèvements au format 'Secteur public DFT' : saisissez l'IBAN du compte de dépôt de fonds au Trésor (DFT).",
+            "code_compta": "Compte utilisé pour l'export des écritures de trésorerie. Exemple : 512000.",
+            "code_journal": "Journal utilisé pour l'export des écritures de trésorerie. Exemple : BQ.",
+            "solde_initial": "Solde du compte avant la première opération saisie dans la comptabilité. Il est compris dans les soldes, mais pas dans les recettes ni dans le résultat.",
+            "date_solde_initial": "Le solde initial est celui du début de cette journée. Aucune opération de trésorerie ne pourra être saisie à une date antérieure.",
             "structure": "Sélectionnez la structure associée à ce compte. Laissez 'Toutes les structures' pour que ce compte soit disponible dans toutes les structures.",
         }
 
@@ -96,7 +107,36 @@ class Formulaire(FormulaireBase, ModelForm):
                 Field("dft_titulaire"),
                 Field("dft_iban"),
             ),
+            Fieldset("Comptabilité",
+                PrependedText("solde_initial", utils_preferences.Get_symbole_monnaie()),
+                Field("date_solde_initial"),
+                Field("code_compta"),
+                Field("code_journal"),
+            ),
             Fieldset("Structure associée",
                 Field("structure"),
             ),
         )
+
+    def clean(self):
+        solde, date = self.cleaned_data.get("solde_initial"), self.cleaned_data.get("date_solde_initial")
+        if "solde_initial" in self.errors or "date_solde_initial" in self.errors:
+            return self.cleaned_data
+        if solde is not None and not date:
+            self.add_error("date_solde_initial", "Indiquez la date du solde initial.")
+        elif date and solde is None:
+            self.add_error("solde_initial", "Indiquez le solde initial. Saisissez 0 si le compte était vide.")
+        elif date and date > datetime.date.today():
+            self.add_error("date_solde_initial", "Cette date ne peut pas être postérieure à la date du jour.")
+
+        if self.instance.pk and not self.errors:
+            # Les opérations antérieures seraient comptées deux fois
+            nbre = ComptaOperation.objects.filter(compte_id=self.instance.pk, date__lt=date).count() if date else 0
+            if nbre:
+                self.add_error("date_solde_initial", "Ce compte a %s avant cette date. Choisissez une date antérieure." % ("%d opérations" % nbre if nbre > 1 else "une opération"))
+            # Un exercice clos ne doit plus changer
+            ancien = CompteBancaire.objects.filter(pk=self.instance.pk).values_list("solde_initial", "date_solde_initial").first()
+            cloture = ComptaCloture.objects.filter(compte_id=self.instance.pk).aggregate(date=Max("date"))["date"]
+            if cloture and ancien != (solde, date) and any(d and d <= cloture for d in (date, ancien[1])):
+                self.add_error("solde_initial", "Le solde initial ne peut plus être modifié : l'exercice est clos jusqu'au %s." % cloture.strftime("%d/%m/%Y"))
+        return self.cleaned_data

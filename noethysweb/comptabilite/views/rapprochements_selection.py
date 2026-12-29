@@ -9,6 +9,7 @@ from django.http import HttpResponseRedirect
 from core.views.mydatatableview import MyDatatable, columns, helpers
 from core.views import crud
 from core.models import ComptaReleve, ComptaOperation
+from comptabilite.utils import utils_rapprochements
 
 
 class Liste(crud.Page, crud.Liste):
@@ -18,7 +19,7 @@ class Liste(crud.Page, crud.Liste):
     objet_pluriel = "des opérations"
 
     def get_queryset(self):
-        return ComptaOperation.objects.select_related("tiers", "mode").filter(self.Get_filtres("Q"), releve_id__isnull=True)
+        return ComptaOperation.objects.select_related("tiers", "mode").filter(self.Get_filtres("Q"), releve_id__isnull=True, compte__comptareleve=self.kwargs.get("idreleve"))
 
     def get_context_data(self, **kwargs):
         context = super(Liste, self).get_context_data(**kwargs)
@@ -69,13 +70,9 @@ class Liste(crud.Page, crud.Liste):
 
 
 def Enregistrement_operations(idreleve=None, liste_idoperation=[]):
-    # Importation des données
+    # Importation des données : uniquement les opérations non pointées du compte associé au relevé
     releve = ComptaReleve.objects.get(pk=idreleve)
-    nouvelles_operations = ComptaOperation.objects.filter(pk__in=liste_idoperation)
+    nouvelles_operations = list(ComptaOperation.objects.filter(pk__in=liste_idoperation, compte_id=releve.compte_id, releve_id__isnull=True))
 
-    # Modification de l'opération
-    liste_modifications = []
-    for operation in nouvelles_operations:
-        operation.releve = releve
-        liste_modifications.append(operation)
-    ComptaOperation.objects.bulk_update(liste_modifications, ["releve"], batch_size=50)
+    # Modification des opérations
+    utils_rapprochements.Affecter_releve(operations=nouvelles_operations, releve=releve)

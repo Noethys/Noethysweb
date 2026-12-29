@@ -1,0 +1,7 @@
+{# Filtres rapides #}
+<div class="cpt-filtres">
+    <div class="btn-group btn-group-sm flex-wrap" role="group" aria-label="Opérations affichées">
+        {% for item in filtres_rapides %}<button type="button" class="btn {% if item.code == filtre %}btn-primary{% else %}btn-default{% endif %}" data-filtre="{{ item.code }}" aria-pressed="{% if item.code == filtre %}true{% else %}false{% endif %}">{{ item.label }} (<span>{{ item.nbre }}</span>)</button>{% endfor %}
+    </div>
+    {% if nbre_hors_periode %}<span class="cpt-discret">{{ nbre_hors_periode }} autre{{ nbre_hors_periode|pluralize }} {{ nom_element }}{{ nbre_hors_periode|pluralize }} hors de la période. <a href="#" id="tout_afficher">Tout afficher</a></span>{% endif %}
+</div>

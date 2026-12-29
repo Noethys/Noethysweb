@@ -6,8 +6,8 @@
 from django.urls import include, path
 from core.views import toc
 from core.decorators import secure_ajax
-from comptabilite.views import operations_tresorerie, operations_budgetaires, liste_comptes, liste_virements, suivi_budget, suivi_tresorerie, \
-                                rapprochements, rapprochements_selection, achats_demandes, achats_articles, edition_liste_achats, suivi_achats, \
+from comptabilite.views import tableau_bord, cloture_exercice, depots_tresorerie, editions, export_ecritures_tresorerie, operations_tresorerie, operations_recurrentes, rapprochements_import, operations_budgetaires, liste_comptes, liste_virements, suivi_budget, suivi_tresorerie, \
+                                rapprochements, achats_demandes, achats_articles, edition_liste_achats, suivi_achats, \
                                 planning_achats
 
 
@@ -26,6 +26,12 @@ urlpatterns = [
     path('comptabilite/operations_tresorerie/ajouter_credit/<int:categorie>', operations_tresorerie.Ajouter.as_view(type="credit"), name='operations_tresorerie_ajouter_credit'),
     path('comptabilite/operations_tresorerie/modifier/<int:categorie>/<int:pk>', operations_tresorerie.Modifier.as_view(), name='operations_tresorerie_modifier'),
     path('comptabilite/operations_tresorerie/supprimer/<int:categorie>/<int:pk>', operations_tresorerie.Supprimer.as_view(), name='operations_tresorerie_supprimer'),
+    path('comptabilite/operations_recurrentes/liste', operations_recurrentes.Liste.as_view(), name='operations_recurrentes_liste'),
+    path('comptabilite/operations_recurrentes/ajouter_debit', operations_recurrentes.Ajouter.as_view(type="debit"), name='operations_recurrentes_ajouter_debit'),
+    path('comptabilite/operations_recurrentes/ajouter_credit', operations_recurrentes.Ajouter.as_view(type="credit"), name='operations_recurrentes_ajouter_credit'),
+    path('comptabilite/operations_recurrentes/modifier/<int:pk>', operations_recurrentes.Modifier.as_view(), name='operations_recurrentes_modifier'),
+    path('comptabilite/operations_recurrentes/supprimer/<int:pk>', operations_recurrentes.Supprimer.as_view(), name='operations_recurrentes_supprimer'),
+    path('comptabilite/operations_recurrentes/traiter', operations_recurrentes.Traiter.as_view(), name='operations_recurrentes_traiter'),
 
     # Opérations budgétaires
     path('comptabilite/operations_budgetaires/liste', operations_budgetaires.Liste.as_view(), name='operations_budgetaires_liste'),
@@ -37,9 +43,23 @@ urlpatterns = [
 
     # Liste des virements
     path('comptabilite/virements/liste', liste_virements.Liste.as_view(), name='virements_liste'),
+    path('comptabilite/virements/liste/<int:categorie>', liste_virements.Liste.as_view(), name='virements_liste'),
     path('comptabilite/virements/ajouter', liste_virements.Ajouter.as_view(), name='virements_ajouter'),
     path('comptabilite/virements/modifier/<int:pk>', liste_virements.Modifier.as_view(), name='virements_modifier'),
     path('comptabilite/virements/supprimer/<int:pk>', liste_virements.Supprimer.as_view(), name='virements_supprimer'),
+
+    # Clôture d'exercice
+    path('comptabilite/cloture_exercice', cloture_exercice.View.as_view(), name='cloture_exercice'),
+
+    # Reprise des dépôts de règlements
+    path('comptabilite/depots_tresorerie', depots_tresorerie.View.as_view(), name='depots_tresorerie'),
+
+    # Tableau de bord
+    path('comptabilite/tableau_bord', tableau_bord.View.as_view(), name='comptabilite_tableau_bord'),
+
+    # Editions et exports
+    path('comptabilite/editions', editions.View.as_view(), name='editions_comptables'),
+    path('comptabilite/export_ecritures', export_ecritures_tresorerie.View.as_view(), name='export_ecritures_tresorerie'),
 
     # Analyse
     path('comptabilite/suivi_budget', suivi_budget.View.as_view(), name='suivi_budget'),
@@ -48,13 +68,13 @@ urlpatterns = [
 
     # Rapprochement bancaire
     path('comptabilite/rapprochement/liste', rapprochements.Liste.as_view(), name='rapprochements_liste'),
+    path('comptabilite/rapprochement/liste/<int:categorie>', rapprochements.Liste.as_view(), name='rapprochements_liste'),
     path('comptabilite/rapprochement/ajouter', rapprochements.Ajouter.as_view(), name='rapprochements_ajouter'),
     path('comptabilite/rapprochement/modifier/<int:pk>', rapprochements.Modifier.as_view(), name='rapprochements_modifier'),
     path('comptabilite/rapprochement/supprimer/<int:pk>', rapprochements.Supprimer.as_view(), name='rapprochements_supprimer'),
     path('comptabilite/rapprochement/consulter/<int:pk>', rapprochements.Consulter.as_view(), name='rapprochements_consulter'),
-    path('comptabilite/rapprochement/operations/ajouter/<int:idreleve>', rapprochements_selection.Liste.as_view(), name='rapprochements_ajouter_operation'),
-    path('comptabilite/rapprochement/operations/supprimer/<int:idreleve>/<int:pk>', rapprochements.Supprimer_operation.as_view(), name='rapprochements_supprimer_operation'),
-    path('comptabilite/rapprochement/operations/supprimer_plusieurs/<int:idreleve>/<str:listepk>', rapprochements.Supprimer_plusieurs_operations.as_view(), name='rapprochements_supprimer_plusieurs_operations'),
+    path('comptabilite/rapprochement/verrouiller/<int:pk>', rapprochements.Verrouiller.as_view(), name='rapprochements_verrouiller'),
+    path('comptabilite/rapprochement/importer/<int:pk>', rapprochements_import.View.as_view(), name='rapprochements_importer'),
 
     # Achats : Demandes
     path('comptabilite/achats_demandes/liste', achats_demandes.Liste.as_view(), name='achats_demandes_liste'),
@@ -73,7 +93,16 @@ urlpatterns = [
     path('comptabilite/edition_liste_achats', edition_liste_achats.View.as_view(), name='edition_liste_achats'),
 
     # AJAX
-    path('comptabilite/operations_tresorerie/get_form_ventilation', secure_ajax(operations_tresorerie.Get_form_ventilation, "operations_tresorerie_liste"), name='ajax_operations_tresorerie_form_ventilation'),
+    path('comptabilite/operations_tresorerie/infos_tiers', secure_ajax(operations_tresorerie.Get_infos_tiers, "operations_tresorerie_liste"), name='ajax_operations_tresorerie_infos_tiers'),
+    path('comptabilite/operations_tresorerie/detail', secure_ajax(operations_tresorerie.Get_detail, "operations_tresorerie_liste"), name='ajax_operations_tresorerie_detail'),
+    path('comptabilite/operations_tresorerie/modifier_lot', secure_ajax(operations_tresorerie.Modifier_lot, "operations_tresorerie_liste"), name='ajax_operations_tresorerie_modifier_lot'),
+    path('comptabilite/operations_tresorerie/ajouter_document', secure_ajax(operations_tresorerie.Ajouter_document, "operations_tresorerie_liste"), name='ajax_operations_tresorerie_ajouter_document'),
+    path('comptabilite/operations_budgetaires/modifier_lot', secure_ajax(operations_budgetaires.Modifier_lot, "operations_budgetaires_liste"), name='ajax_operations_budgetaires_modifier_lot'),
+    path('comptabilite/editions/apercu', secure_ajax(editions.Apercu, "editions_comptables"), name='ajax_editions_comptables_apercu'),
+    path('comptabilite/editions/generer', secure_ajax(editions.Generer, "editions_comptables"), name='ajax_editions_comptables_generer'),
+    path('comptabilite/export_ecritures/apercu', secure_ajax(export_ecritures_tresorerie.Apercu, "export_ecritures_tresorerie"), name='ajax_export_ecritures_tresorerie_apercu'),
+    path('comptabilite/export_ecritures/exporter', secure_ajax(export_ecritures_tresorerie.Exporter, "export_ecritures_tresorerie"), name='ajax_export_ecritures_tresorerie_exporter'),
+    path('comptabilite/rapprochement/pointer', secure_ajax(rapprochements.Pointer, "rapprochements_liste"), name='ajax_rapprochements_pointer'),
     path('comptabilite/achats_demandes/get_form_article', secure_ajax(achats_demandes.Get_form_article, ("achats_demandes_liste", "planning_achats")), name='ajax_achats_demandes_form_article'),
     path('comptabilite/achats_articles/modifier_achete', secure_ajax(achats_articles.Modifier_achete, "achats_articles_liste"), name='ajax_modifier_article_achete'),
     path('comptabilite/edition_liste_achats/generer_pdf', secure_ajax(edition_liste_achats.Generer_pdf, "edition_liste_achats"), name='ajax_edition_liste_achats_generer_pdf'),

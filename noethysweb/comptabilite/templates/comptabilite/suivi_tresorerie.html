@@ -1,116 +1,100 @@
-{% extends "core/crud/liste_in_box.html" %}
+{% extends "core/page.html" %}
 {% load crispy_forms_tags %}
 {% load static %}
-{% load embed %}
+
+{% block styles %}
+    {{ block.super }}
+    <link rel="stylesheet" type="text/css" href="{% static 'css/calendrier_ouvertures.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/periodes_reservation.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/comptabilite.css' %}">
+{% endblock styles %}
 
 {% block scripts %}
     {{ block.super }}
-    <script type="text/javascript" src="{% static 'lib/moment/moment-with-locales.min.js' %}"></script>
     <script type="text/javascript" src="{% static 'lib/chartjs/chart.umd.min.js' %}"></script>
-    <script type="text/javascript" src="{% static 'lib/chartjs/chartjs-adapter-moment.js' %}"></script>
     <script type="text/javascript" src="{% static 'lib/chartjs/chartjs-plugin-annotation.min.js' %}"></script>
+    <script type="text/javascript" src="{% static 'js/comptabilite_graphiques.js' %}"></script>
 {% endblock scripts %}
 
 {% block contenu_page %}
-    {% embed 'core/box.html' %}
-        {% block box_titre %}{{ box_titre }}{% endblock %}
-        {% block box_introduction %}{{ box_introduction|safe }}{% endblock %}
-        {% block box_contenu %}
 
-            {# Sélection de la catégorie #}
-            <p>
-                <div class="input-group">
-                        <span class="input-group-text">{{ label_categorie }}</span>
-                    <select id="choix_categorie" class="form-select">
-                        {% for code, label in liste_categories %}
-                            <option {% if code == categorie %}selected{% endif %} value="{% if not code %}{% url 'suivi_tresorerie' %}{% else %}{% url 'suivi_tresorerie' categorie=code %}{% endif %}">{{ label }}</option>
-                        {% endfor %}
-                    </select>
+    {% if aucun_compte %}
+        <div class="card"><div class="card-body"><b>Vous devez avoir enregistré au moins un compte bancaire avant de pouvoir suivre la trésorerie !</b></div></div>
+    {% else %}
+
+    <div class="row co-app cpt-app">
+        <div class="col-md-3">
+            <div class="card card-default">
+                <div class="card-header with-border">
+                    <h3 class="card-title"><i class="fa fa-gear margin-r-5"></i> Paramètres</h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse" title="Réduire"><i data-lte-icon="expand" class="fa fa-plus"></i><i data-lte-icon="collapse" class="fa fa-minus"></i></button>
+                    </div>
                 </div>
-            </p>
+                <div class="card-body">
+                    <button type="submit" form="form_parametres" class="btn btn-primary d-block w-100 mb-3" title="Actualiser les résultats"><i class="fa fa-refresh margin-r-5"></i> Actualiser les résultats</button>
+                    {% crispy form_parametres %}
+                </div>
+            </div>
+        </div>
 
-            <script>
-                function On_change_categorie() {
-                    window.location.href=$(this).val();
-                }
-                $(document).ready(function() {
-                    $('#choix_categorie').change(On_change_categorie);
-                });
-            </script>
+        {% if resultats %}
+        <div class="col-md-9">
 
+            {% if resultats.solde_jour_sous_seuil %}
+                <div class="co-alertes mt-0"><i class="fa fa-exclamation-triangle margin-r-5"></i><b>Le solde du jour est inférieur au seuil d'alerte de {{ resultats.seuil }}</b></div>
+            {% elif resultats.alerte %}
+                <div class="co-alertes mt-0"><i class="fa fa-exclamation-triangle margin-r-5"></i><b>Le solde prévu passe sous {{ resultats.seuil }} le {{ resultats.alerte.date|date:"d/m/Y" }}</b> ({{ resultats.alerte.solde }}), d'après les opérations récurrentes et déjà saisies.</div>
+            {% endif %}
 
+            <div class="card card-default">
+                <div class="card-header with-border"><h3 class="card-title"><i class="fa fa-pie-chart margin-r-5"></i> Synthèse</h3></div>
+                <div class="card-body px-0">
+                    <div class="cpt-chiffres">
+                        <div><span>Solde du jour</span><b {% if resultats.solde_jour_sous_seuil %}class="cpt-negatif"{% endif %}>{{ resultats.solde_jour }}</b><span>{{ resultats.nbre_comptes }} compte{{ resultats.nbre_comptes|pluralize }}</span></div>
+                        <div><span>Entrées</span><b>{{ resultats.entrees }}</b><span>{{ resultats.periode }}</span></div>
+                        <div><span>Sorties</span><b>{{ resultats.sorties }}</b><span>différence : {{ resultats.difference }}</span></div>
+                        {% if resultats.avec_previsionnel %}
+                            <div><span>Solde prévu</span><b {% if resultats.solde_prevu_sous_seuil %}class="cpt-negatif"{% endif %}>{{ resultats.solde_prevu }}</b><span>au {{ resultats.date_prevue|date:"d/m/Y" }}{% if resultats.solde_prevu_sous_seuil %}, sous le seuil{% endif %}</span></div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
 
-            {# Chart Inscriptions #}
-            <canvas id="chart_inscriptions" width="400" height="165"></canvas>
-            <script>
-                let data_graphique = {labels: [], valeurs: []}
-                {% for item in donnees %}
-                    data_graphique.labels.push(moment("{{ item.0|date:'Y-m-d' }}"))
-                    data_graphique.valeurs.push(parseFloat({{ item.1 }}))
-                {% endfor %}
+            <div class="card card-default">
+                <div class="card-header with-border"><h3 class="card-title"><i class="fa fa-line-chart margin-r-5"></i> Évolution du solde en fin de mois</h3></div>
+                <div class="card-body">
+                    <div class="cpt-graphique"><canvas id="graphique_soldes" role="img" aria-label="Évolution du solde en fin de mois"></canvas></div>
+                    <div class="co-legende">
+                        <span><i class="cpt-trait"></i>Solde</span>
+                        {% if resultats.avec_previsionnel %}<span><i class="cpt-trait cpt-trait-pointille"></i>Prévisionnel</span>{% endif %}
+                        {% if resultats.seuil %}<span><i class="cpt-trait cpt-trait-seuil"></i>Seuil d'alerte</span>{% endif %}
+                    </div>
+                </div>
+            </div>
 
-                moment.locale('fr');
+            <div class="card card-default">
+                <div class="card-header with-border"><h3 class="card-title"><i class="fa fa-bar-chart margin-r-5"></i> Entrées et sorties par mois</h3></div>
+                <div class="card-body">
+                    <div class="cpt-graphique"><canvas id="graphique_mouvements" role="img" aria-label="Entrées et sorties par mois"></canvas></div>
+                    <div class="co-legende">
+                        <span><i class="co-pastille" style="background: var(--cpt-entrees);"></i>Entrées</span>
+                        <span><i class="co-pastille" style="background: var(--cpt-sorties);"></i>Sorties</span>
+                        {% if resultats.nbre_comptes > 1 %}<span>Les virements entre les comptes sélectionnés ne sont pas comptés</span>{% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
 
-                var ctx_inscriptions = document.getElementById('chart_inscriptions').getContext('2d');
-                var chart_inscriptions = new Chart(ctx_inscriptions, {
-                    type: 'line',
-                    data: {
-                        labels: data_graphique.labels,
-                        datasets: [{
-                            label: data_graphique.labels,
-                            data: data_graphique.valeurs,
-                            stepped: true,
-                        }],
-                    },
-                    options: {
-                        responsive: true,
-                        title: {
-                            display: false
-                        },
-                        scales: {
-                            x: {
-                                type: 'time',
-                                gridLines: {
-                                    display: true
-                                },
-                                time: {
-                                    unit: 'day',
-                                    tooltipFormat: 'D MMM, YYYY',
-                                    displayFormats: {
-                                        day: 'D MMM'
-                                    },
-                                    distribution: 'series'
-                                },
-                            },
-                            y: {
-                                beginAtZero: true
-                            }
-                        },
-                        plugins: {
-                            legend: {
-                                display: false,
-                            },
-                            tooltip: {
-                                enabled: false,
-                            },
-                            annotation: {
-                                annotations: {
-                                    line1: {
-                                        type: "line",
-                                        xMin: moment("{% now "Y-m-d" %}"),
-                                        xMax: moment("{% now "Y-m-d" %}"),
-                                        borderWidth: 1,
-                                        borderColor: "red",
-                                        borderDash: [2, 6],
-                                    }
-                                }
-                            },
-                        },
-                    }
-                });
-            </script>
+        <script>
+        $(document).ready(function() {
+            const donnees = JSON.parse("{{ resultats.graphiques|escapejs }}");
+            Graphique_soldes("graphique_soldes", donnees);
+            Graphique_mouvements("graphique_mouvements", donnees);
+        });
+        </script>
+        {% endif %}
+    </div>
+    {% endif %}
 
-        {% endblock box_contenu %}
-        {% block box_conclusion %}{{ box_conclusion|safe }}{% endblock %}
-    {% endembed %}
 {% endblock contenu_page %}

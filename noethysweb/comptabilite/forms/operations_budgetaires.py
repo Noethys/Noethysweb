@@ -9,10 +9,11 @@ from django.db.models import Q
 from crispy_forms.helper import FormHelper
 from crispy_forms.layout import Layout, Hidden
 from crispy_forms.bootstrap import Field, PrependedText
-from core.models import ComptaOperationBudgetaire, ComptaAnalytique, ComptaCategorie
+from core.models import ComptaOperationBudgetaire, ComptaAnalytique, ComptaCategorie, CompteBancaire
 from core.widgets import DatePickerWidget
 from core.utils import utils_parametres, utils_preferences
 from core.utils.utils_commandes import Commandes
+from comptabilite.utils import utils_cloture
 
 
 class Formulaire(forms.ModelForm):
@@ -31,6 +32,7 @@ class Formulaire(forms.ModelForm):
         idcompte = kwargs.pop("categorie")
         type_operation = kwargs.pop("type", None)
         mode = kwargs.pop("mode")
+        modele = kwargs.pop("modele", None)
 
         super(Formulaire, self).__init__(*args, **kwargs)
         self.helper = FormHelper()
@@ -40,6 +42,13 @@ class Formulaire(forms.ModelForm):
         self.helper.form_class = 'form-horizontal'
         self.helper.label_class = 'col-md-2'
         self.helper.field_class = 'col-md-10'
+
+        # Type
+        if self.instance.pk:
+            type_operation = self.instance.type
+
+        # Compte : celui de la page, dont l'accès a déjà été contrôlé
+        self.fields["compte"].queryset = CompteBancaire.objects.filter(pk=idcompte)
 
         # Date budget
         if not self.instance.pk:
@@ -56,6 +65,11 @@ class Formulaire(forms.ModelForm):
         categories = ComptaCategorie.objects.filter(Q(type=type_operation) & (Q(structure__in=request.user.structures.all()) | Q(structure__isnull=True))).order_by("nom")
         self.fields["categorie"].choices = [(None, "---------")] + [(categorie.pk, categorie.nom) for categorie in categories]
 
+        # Duplication
+        if modele:
+            for champ in ("analytique", "categorie", "libelle", "montant"):
+                self.fields[champ].initial = getattr(modele, champ)
+
         self.helper.layout = Layout(
             Commandes(annuler_url="{{ view.get_success_url }}"),
             Hidden("compte", value=idcompte),
@@ -68,7 +82,8 @@ class Formulaire(forms.ModelForm):
         )
 
     def clean(self):
-        if not self.cleaned_data["montant"]:
+        if not self.cleaned_data.get("montant"):
             self.add_error("montant", "Vous devez saisir un montant.")
             return
+        utils_cloture.Verifier_formulaire(self, self.cleaned_data.get("compte"), "date_budget")
         return self.cleaned_data

@@ -1,57 +1,197 @@
 {% extends "core/box_in_page.html" %}
-{% load crispy_forms_tags %}
 {% load static %}
 {% load embed %}
 
+{% block styles %}
+    {{ block.super }}
+    <link rel="stylesheet" type="text/css" href="{% static 'css/calendrier_ouvertures.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/periodes_reservation.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/comptabilite.css' %}">
+{% endblock styles %}
 
 {% block contenu_page %}
-    <div class="row">
+    <div class="co-app cpt-app">
+        {% embed 'core/box.html' %}
+            {% block box_titre %}{% if releve.verrouille %}<i class="fa fa-lock margin-r-5"></i>{% endif %}{{ box_titre }}{% endblock %}
+            {% block box_introduction %}{{ box_introduction }}{% endblock %}
+            {% block box_contenu %}
 
-        <div class="col-md-12 col-sm-12 col-xs-12">
-            {% embed 'core/box.html' %}
-                {% block box_titre %}{{ box_titre }}{% endblock %}
-                {% block box_introduction %}{{ box_introduction|safe }}{% endblock %}
-                {% block box_contenu %}
-
-                    {# Boutons de commandes #}
-                    <div class="buttonHolder">
-                        <a class="btn btn-danger" href="{% url 'rapprochements_liste' %}"><i class='fa fa-times margin-r-5'></i>Fermer</a>
-                        <a class="btn btn-default" href="{% url 'rapprochements_ajouter_operation' idreleve=releve.pk %}"><i class='fa fa-plus margin-r-5'></i>Ajouter des opérations</a>
+                {# Boutons de commandes #}
+                <div class="cpt-barre">
+                    <a class="btn btn-danger" href="{% url 'rapprochements_liste' %}"><i class="fa fa-times margin-r-5"></i>Fermer</a>
+                    {% if not releve.verrouille %}
+                        <a class="btn btn-default" href="{% url 'rapprochements_importer' pk=releve.pk %}"><i class="fa fa-upload margin-r-5"></i>Importer le fichier de la banque</a>
+                        {% if perms.core.operations_tresorerie_liste %}
+                            <div class="dropdown">
+                                <button type="button" class="btn btn-default dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false"><i class="fa fa-plus margin-r-5"></i>Ajouter une opération</button>
+                                <div class="dropdown-menu">
+                                    <a class="dropdown-item" href="{% url 'operations_tresorerie_ajouter_debit' categorie=releve.compte_id %}?releve={{ releve.pk }}">Au débit</a>
+                                    <a class="dropdown-item" href="{% url 'operations_tresorerie_ajouter_credit' categorie=releve.compte_id %}?releve={{ releve.pk }}">Au crédit</a>
+                                </div>
+                            </div>
+                        {% endif %}
                         <a class="btn btn-default" href="{% url 'rapprochements_modifier' pk=releve.pk %}"><i class="fa fa-pencil margin-r-5"></i>Modifier les paramètres</a>
+                    {% endif %}
+                    {% if est_dernier %}<a class="btn btn-default" href="{% url 'rapprochements_ajouter' %}?suivant={{ releve.pk }}"><i class="fa fa-forward margin-r-5"></i>Relevé suivant</a>{% endif %}
+                    <form method="post" action="{% url 'rapprochements_verrouiller' pk=releve.pk %}" id="form_verrouiller">
+                        <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+                        <input type="hidden" name="action" value="{% if releve.verrouille %}deverrouiller{% else %}verrouiller{% endif %}">
+                        {% if releve.verrouille %}
+                            <button type="button" class="btn btn-default" id="bouton_verrouiller"><i class="fa fa-unlock margin-r-5"></i>Déverrouiller le relevé</button>
+                        {% else %}
+                            <button type="button" class="btn btn-default" id="bouton_verrouiller"><i class="fa fa-lock margin-r-5"></i>Verrouiller le relevé</button>
+                        {% endif %}
+                    </form>
+                </div>
+
+                {# Soldes #}
+                <div class="cpt-cadre">
+                    <div class="cpt-chiffres" aria-live="polite">
+                        <div><span>Solde de début</span><b id="stat_solde_debut"></b><span>au {{ releve.date_debut|date:"d/m/Y" }}</span></div>
+                        <div><span>Opérations pointées</span><b><span id="stat_nbre" style="display: inline; font: inherit; color: inherit;"></span></b><span id="stat_mouvements"></span></div>
+                        <div><span>Solde pointé</span><b id="stat_solde_pointe"></b><span>calculé</span></div>
+                        <div><span>Solde de fin du relevé</span><b id="stat_solde_fin"></b><span>au {{ releve.date_fin|date:"d/m/Y" }}</span></div>
+                        <div><span>Écart restant</span><b id="stat_ecart"></b><span id="stat_ecart_detail"></span></div>
                     </div>
+                </div>
 
-                    {# Paramètres du relevé #}
-                    <div class="card bg-light d-flex flex-fill mb-0 mt-3">
-                        <div class="card-body p-3">
-                            <div class="row">
-                                <div class="col-8">
-                                    <h2 class="lead"><b>{{ releve.nom }}</b></h2>
-                                </div>
-                                <div class="col-4">
-                                    <ul class="ms-4 mb-0 fa-ul text-muted">
-                                        <li class="small"><span><i class="fa fa-xs fa-calendar-times-o"></i></span> Date début : {{ releve.date_debut|date }}</li>
-                                        <li class="small"><span><i class="fa fa-xs fa-calendar-times-o"></i></span> Date fin : {{ releve.date_fin|date }}</li>
-                                        <li class="small"><span><i class="fa fa-xs fa-bank"></i></span> Compte : {{ releve.compte.nom }}</li>
-                                    </ul>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="card-footer">
-                            <div class="row text-center">
-                                <div class="col-12">{{ stats|safe }}</div>
-                            </div>
-                        </div>
+                {# Opérations #}
+                <div class="cpt-filtres">
+                    <div class="btn-group btn-group-sm" role="group" aria-label="Opérations affichées">
+                        <button type="button" class="btn btn-primary" data-filtre="toutes">Toutes (<span id="nbre_toutes"></span>)</button>
+                        <button type="button" class="btn btn-default" data-filtre="a_pointer">À pointer (<span id="nbre_a_pointer"></span>)</button>
+                        <button type="button" class="btn btn-default" data-filtre="pointees">Pointées (<span id="nbre_pointees"></span>)</button>
                     </div>
+                    <input type="search" class="form-control form-control-sm" id="recherche" placeholder="Rechercher..." aria-label="Rechercher une opération">
+                    <span class="cpt-discret">{{ releve.compte.nom }}{% if not releve.verrouille %}, opérations non pointées jusqu'au {{ releve.date_fin|date:"d/m/Y" }}{% endif %}</span>
+                </div>
+                {% if nbre_masquees %}
+                    <div class="co-alertes mt-0">
+                        <i class="fa fa-info-circle margin-r-5"></i>{{ nbre_masquees }} opération{{ nbre_masquees|pluralize }} plus ancienne{{ nbre_masquees|pluralize }} à pointer {{ nbre_masquees|pluralize:"n'est pas affichée,ne sont pas affichées" }}.
+                        <a class="btn btn-default btn-sm ms-2" href="?limite={{ limite_suivante|stringformat:'d' }}">Afficher {{ nbre_suivantes }} de plus</a>
+                    </div>
+                {% endif %}
+                <div class="cpt-defilement">
+                    <table class="cpt-table" id="table_operations">
+                        <thead>
+                            <tr>
+                                <th style="width: 40px;"><input type="checkbox" class="form-check-input" id="tout_cocher" aria-label="Tout cocher" {% if releve.verrouille %}disabled{% endif %}></th>
+                                <th>Date</th><th>Libellé</th><th>Tiers</th><th>Mode</th><th>N° pièce</th><th class="cpt-nombre">Débit</th><th class="cpt-nombre">Crédit</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for operation in operations %}
+                                <tr data-operation="{{ operation.pk }}" {% if operation.releve_id %}class="cpt-pointee"{% endif %}>
+                                    <td><input type="checkbox" class="form-check-input" aria-label="Pointer {{ operation.libelle }}" {% if operation.releve_id %}checked{% endif %} {% if releve.verrouille %}disabled{% endif %}></td>
+                                    <td>{{ operation.date|date:"d/m/Y" }}</td>
+                                    <td>{{ operation.libelle }}</td>
+                                    <td>{{ operation.tiers.nom|default_if_none:"" }}</td>
+                                    <td>{{ operation.mode.label|default_if_none:"" }}</td>
+                                    <td>{{ operation.num_piece|default_if_none:"" }}</td>
+                                    <td class="cpt-nombre">{% if operation.type == "debit" %}{{ operation.montant|floatformat:"2g" }}{% endif %}</td>
+                                    <td class="cpt-nombre">{% if operation.type == "credit" %}{{ operation.montant|floatformat:"2g" }}{% endif %}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    <div class="co-vide" id="aucune_operation" hidden>Aucune opération à afficher</div>
+                </div>
 
-                    {# Liste des opérations #}
-                    {% embed 'core/crud/liste.html' %}
-                    {% endembed %}
-
-                {% endblock box_contenu %}
-                {% block box_conclusion %}{{ box_conclusion }}{% endblock %}
-            {% endembed %}
-        </div>
-
+            {% endblock box_contenu %}
+        {% endembed %}
     </div>
 
+    {{ stats|json_script:"stats" }}
+
+    <script>
+    {% include 'core/csrftoken.html' %}
+
+    $(document).ready(function() {
+        const VERROUILLE = {{ releve.verrouille|yesno:"true,false" }};
+        const lignes = [...document.querySelectorAll("#table_operations tbody tr")];
+        const NBRE_MASQUEES = {{ nbre_masquees|default:0|stringformat:"d" }};
+        let filtre = "toutes";
+        let equilibre = false;
+
+        function case_de(ligne) {return ligne.querySelector("input")}
+
+        function maj_stats(stats) {
+            equilibre = stats.equilibre;
+            $("#stat_solde_debut").text(stats.solde_debut);
+            $("#stat_mouvements").text(stats.mouvements);
+            $("#stat_solde_pointe").text(stats.solde_pointe);
+            $("#stat_solde_fin").text(stats.solde_fin || "À renseigner");
+            $("#stat_ecart").text(stats.ecart || "-").toggleClass("cpt-negatif", !!stats.ecart && !stats.equilibre).toggleClass("cpt-positif", stats.equilibre);
+            $("#stat_ecart_detail").text(stats.equilibre ? "Relevé équilibré" : (stats.ecart ? "Doit être à 0 pour verrouiller" : "Renseignez le solde de fin"));
+            if (!VERROUILLE) {$("#bouton_verrouiller").prop("disabled", !equilibre)}
+        }
+
+        function maj_affichage() {
+            const texte = $("#recherche").val().trim().toLowerCase();
+            const pointees = lignes.filter(ligne => case_de(ligne).checked).length;
+            $("#stat_nbre").text(pointees + " sur " + (lignes.length + NBRE_MASQUEES));
+            $("#nbre_toutes").text(lignes.length + NBRE_MASQUEES);
+            $("#nbre_pointees").text(pointees);
+            $("#nbre_a_pointer").text(lignes.length + NBRE_MASQUEES - pointees);
+            let visibles = [];
+            lignes.forEach(ligne => {
+                const coche = case_de(ligne).checked;
+                ligne.classList.toggle("cpt-pointee", coche);
+                ligne.hidden = (filtre === "pointees" && !coche) || (filtre === "a_pointer" && coche) || (!!texte && !ligne.textContent.toLowerCase().includes(texte));
+                if (!ligne.hidden) {visibles.push(ligne)}
+            });
+            $("#aucune_operation").prop("hidden", visibles.length > 0);
+            const cochees = visibles.filter(ligne => case_de(ligne).checked).length;
+            $("#tout_cocher").prop("checked", visibles.length > 0 && cochees === visibles.length).prop("indeterminate", cochees > 0 && cochees < visibles.length);
+        }
+
+        // Les envois se succèdent pour que les soldes affichés soient toujours ceux du dernier clic
+        let envois = Promise.resolve();
+        function pointer(selection, coche) {
+            if (VERROUILLE || !selection.length) {return}
+            selection.forEach(ligne => {case_de(ligne).checked = coche});
+            maj_affichage();
+            envois = envois.then(() => $.ajax({
+                type: "POST",
+                url: "{% url 'ajax_rapprochements_pointer' %}",
+                data: {idreleve: {{ releve.pk }}, operations: JSON.stringify(selection.map(ligne => parseInt(ligne.dataset.operation))), pointer: coche},
+            }).then(data => maj_stats(data.stats), function(erreur) {
+                selection.forEach(ligne => {case_de(ligne).checked = !coche});
+                maj_affichage();
+                toastr.error((erreur.responseJSON && erreur.responseJSON.erreur) || "Le pointage n'a pas pu être enregistré");
+                return $.Deferred().resolve();
+            }));
+        }
+
+        $("#table_operations tbody").on("click", "tr", function(event) {
+            const coche = event.target.type === "checkbox" ? event.target.checked : !case_de(this).checked;
+            pointer([this], coche);
+        });
+        $("#tout_cocher").on("change", function() {
+            const coche = this.checked;
+            pointer(lignes.filter(ligne => !ligne.hidden && case_de(ligne).checked !== coche), coche);
+        });
+        $("[data-filtre]").on("click", function() {
+            filtre = this.dataset.filtre;
+            $("[data-filtre]").removeClass("btn-primary").addClass("btn-default");
+            $(this).removeClass("btn-default").addClass("btn-primary");
+            maj_affichage();
+        });
+        $("#recherche").on("input", maj_affichage);
+
+        $("#bouton_verrouiller").on("click", function() {
+            bootbox.dialog({
+                title: VERROUILLE ? "Déverrouiller le relevé" : "Verrouiller le relevé",
+                message: VERROUILLE ? "Les opérations de ce relevé pourront de nouveau être modifiées. Confirmez-vous le déverrouillage ?" : "Les opérations pointées sur ce relevé ne pourront plus être modifiées ni supprimées. Confirmez-vous le verrouillage ?",
+                buttons: {
+                    ok: {label: "<i class='fa fa-check'></i> Confirmer", className: "btn-primary", callback: function() {envois.then(() => $("#form_verrouiller").submit())}},
+                    cancel: {label: "<i class='fa fa-ban'></i> Annuler", className: "btn-danger"},
+                }
+            });
+        });
+
+        maj_stats(JSON.parse(document.getElementById("stats").textContent));
+        maj_affichage();
+    });
+    </script>
 {% endblock contenu_page %}

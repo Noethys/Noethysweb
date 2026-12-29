@@ -43,7 +43,7 @@ class Formulaire(FormulaireBase, forms.Form):
                 commandes_principales=[HTML(
                     """<a type='button' class="btn btn-primary margin-r-5" onclick="generer_pdf()" title="Génération du PDF"><i class='fa fa-file-pdf-o margin-r-5'></i>Générer le PDF</a>"""),
                 ]),
-            Fieldset("Sélection des individus",
+            Fieldset("Sélection des achats",
                 Field("fournisseurs"),
                 Field("periode"),
                 Field("achete"),

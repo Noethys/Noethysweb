@@ -1,0 +1,187 @@
+{% extends "core/page.html" %}
+{% load crispy_forms_tags %}
+{% load static %}
+
+{% block styles %}
+    {{ block.super }}
+    <link rel="stylesheet" type="text/css" href="{% static 'css/calendrier_ouvertures.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/periodes_reservation.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/comptabilite.css' %}">
+{% endblock styles %}
+
+{% block scripts %}
+    {{ block.super }}
+    <script type="text/javascript" src="{% static 'lib/chartjs/chart.umd.min.js' %}"></script>
+    <script type="text/javascript" src="{% static 'lib/chartjs/chartjs-plugin-annotation.min.js' %}"></script>
+    <script type="text/javascript" src="{% static 'js/comptabilite_graphiques.js' %}"></script>
+{% endblock scripts %}
+
+{% block contenu_page %}
+<div class="co-app cpt-app">
+
+    {# Boutons de commandes #}
+    {% if compte_defaut %}
+        <div class="cpt-barre">
+            {% if perms.core.operations_tresorerie_liste %}
+                <a class="btn btn-primary" href="{% url 'operations_tresorerie_ajouter_debit' categorie=compte_defaut.pk %}"><i class="fa fa-plus margin-r-5"></i>Ajouter un débit</a>
+                <a class="btn btn-default" href="{% url 'operations_tresorerie_ajouter_credit' categorie=compte_defaut.pk %}"><i class="fa fa-plus margin-r-5"></i>Ajouter un crédit</a>
+            {% endif %}
+            {% if perms.core.virements_liste %}<a class="btn btn-default" href="{% url 'virements_ajouter' %}"><i class="fa fa-exchange margin-r-5"></i>Ajouter un virement</a>{% endif %}
+            {% if tresorerie %}<button type="button" class="btn btn-default" data-bs-toggle="modal" data-bs-target="#modal_parametres" title="Comptes, prévisionnel et seuil d'alerte"><i class="fa fa-gear margin-r-5"></i>Paramètres</button>{% endif %}
+        </div>
+    {% else %}
+        <div class="co-alertes mt-0"><i class="fa fa-info-circle margin-r-5"></i>Aucun compte bancaire n'est accessible. Créez-en un dans le menu Paramétrage > Comptes bancaires.</div>
+    {% endif %}
+
+    {# Chiffres clés #}
+    {% if tresorerie %}
+        <div class="card">
+            <div class="card-body px-0">
+                <div class="cpt-chiffres">
+                    <div><span>Solde du jour</span><b {% if tresorerie.solde_jour_sous_seuil %}class="cpt-negatif"{% endif %}>{{ tresorerie.solde_jour }}</b><span>{{ tresorerie.nbre_comptes }} compte{{ tresorerie.nbre_comptes|pluralize }}{% if tresorerie.solde_jour_sous_seuil %}, sous le seuil de {{ tresorerie.seuil }}{% endif %}</span></div>
+                    <div><span>Entrées du mois</span><b>{{ tresorerie.entrees_mois }}</b><span>mois précédent : {{ tresorerie.entrees_mois_precedent }}</span></div>
+                    <div><span>Sorties du mois</span><b>{{ tresorerie.sorties_mois }}</b><span>mois précédent : {{ tresorerie.sorties_mois_precedent }}</span></div>
+                    {% if tresorerie.avec_previsionnel %}
+                        <div><span>Solde prévu au {{ tresorerie.date_prevue|date:"d/m/Y" }}</span><b {% if tresorerie.solde_prevu_sous_seuil %}class="cpt-negatif"{% endif %}>{{ tresorerie.solde_prevu }}</b><span>{% if tresorerie.solde_prevu_sous_seuil %}sous le seuil de {{ tresorerie.seuil }}{% else %}opérations récurrentes et à venir{% endif %}</span></div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    <div class="row cpt-blocs">
+
+        {# À traiter #}
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header"><h2 class="card-title"><i class="fa fa-bell-o margin-r-5"></i> À traiter</h2></div>
+                <div class="card-body">
+                    {% for tache in taches %}
+                        <div class="cpt-tache"><i class="fa fa-{{ tache.icone }}"></i><div><b>{{ tache.titre }}</b><span>{{ tache.detail }}</span></div><a class="btn btn-default btn-sm" href="{{ tache.url }}">{{ tache.bouton }}</a></div>
+                    {% empty %}
+                        <div class="co-vide"><i class="fa fa-check margin-r-5"></i>Rien à traiter</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        {# Comptes #}
+        {% if comptes %}
+            <div class="col-lg-6">
+                <div class="card">
+                    <div class="card-header"><h2 class="card-title"><i class="fa fa-bank margin-r-5"></i> Comptes</h2></div>
+                    <div class="card-body cpt-defilement">
+                        <table class="cpt-table">
+                            <thead><tr><th>Compte</th><th class="cpt-nombre">Solde du jour</th><th class="cpt-nombre">Solde pointé</th><th>Dernier relevé</th></tr></thead>
+                            <tbody>
+                                {% for ligne in comptes %}
+                                    <tr>
+                                        <td>{% if perms.core.operations_tresorerie_liste %}<a href="{% url 'operations_tresorerie_liste' categorie=ligne.compte.pk %}">{{ ligne.compte.nom }}</a>{% else %}{{ ligne.compte.nom }}{% endif %}</td>
+                                        <td class="cpt-nombre">{{ ligne.solde_jour }}</td>
+                                        <td class="cpt-nombre">{{ ligne.solde_pointe }}</td>
+                                        <td>{% if ligne.releve %}{{ ligne.releve.nom }} <span class="pr-etat {% if ligne.releve.verrouille %}pr-etat-ouverte{% else %}pr-etat-consultation{% endif %}">{% if ligne.releve.verrouille %}Verrouillé{% else %}En cours{% endif %}</span>{% endif %}</td>
+                                    </tr>
+                                {% endfor %}
+                                {% if comptes|length > 1 %}<tr class="cpt-total-ligne"><td>Total</td><td class="cpt-nombre">{{ total_comptes.solde_jour }}</td><td class="cpt-nombre">{{ total_comptes.solde_pointe }}</td><td></td></tr>{% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        {# Évolution du solde #}
+        {% if tresorerie %}
+            <div class="col-lg-6">
+                <div class="card">
+                    <div class="card-header"><h2 class="card-title"><i class="fa fa-line-chart margin-r-5"></i> Évolution du solde</h2></div>
+                    <div class="card-body">
+                        {% if tresorerie.alerte %}<div class="co-alertes mt-0"><i class="fa fa-exclamation-triangle margin-r-5"></i>Le solde prévu passe sous {{ tresorerie.seuil }} le {{ tresorerie.alerte.date|date:"d/m/Y" }}.</div>{% endif %}
+                        <div class="cpt-graphique"><canvas id="graphique_soldes" role="img" aria-label="Évolution du solde en fin de mois"></canvas></div>
+                        <div class="co-legende">
+                            <span><i class="cpt-trait"></i>Solde en fin de mois</span>
+                            {% if tresorerie.avec_previsionnel %}<span><i class="cpt-trait cpt-trait-pointille"></i>Prévisionnel</span>{% endif %}
+                            {% if tresorerie.seuil %}<span><i class="cpt-trait cpt-trait-seuil"></i>Seuil d'alerte</span>{% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        {# Budgets #}
+        {% if budgets is not None %}
+            <div class="col-lg-6">
+                <div class="card">
+                    <div class="card-header"><h2 class="card-title"><i class="fa fa-tasks margin-r-5"></i> Budgets en cours</h2></div>
+                    <div class="card-body">
+                        {% for ligne in budgets|slice:":5" %}
+                            {% for jauge in ligne.jauges %}
+                                <a class="cpt-jauge-ligne" href="{% url 'suivi_budget' %}?budget={{ ligne.budget.pk }}">
+                                    <p><span>{{ jauge.label }}</span><span {% if jauge.depassements %}class="cpt-negatif"{% endif %}>{% if jauge.depassements %}<i class="fa fa-exclamation-triangle margin-r-5"></i>{% endif %}{{ jauge.pourcentage|floatformat:1 }} %{% if jauge.depassements %}, {{ jauge.depassements|length }} catégorie{{ jauge.depassements|length|pluralize }} dépassée{{ jauge.depassements|length|pluralize }}{% endif %}</span></p>
+                                    <div class="cpt-jauge {% if jauge.depassements %}cpt-depasse{% endif %}"><i style="width: {{ jauge.largeur }}%;"></i><u style="left: min({{ ligne.ecoule }}%, calc(100% - 2px));"></u></div>
+                                </a>
+                            {% endfor %}
+                        {% empty %}
+                            <div class="co-vide">Aucun budget ne couvre la date du jour</div>
+                        {% endfor %}
+                        {% if budgets %}<div class="co-legende"><span><i class="cpt-repere"></i>Part de la période écoulée</span></div>{% endif %}
+                        {% if budgets|length > 5 %}<a href="{% url 'suivi_budget' %}">Voir les autres budgets</a>{% endif %}
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        {# Dernières opérations #}
+        {% if operations is not None %}
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header"><h2 class="card-title"><i class="fa fa-list margin-r-5"></i> Dernières opérations</h2></div>
+                    <div class="card-body cpt-defilement">
+                        <table class="cpt-table">
+                            <thead><tr><th>Date</th><th>Libellé</th><th>Tiers</th><th>Compte</th><th class="cpt-nombre">Montant</th></tr></thead>
+                            <tbody>
+                                {% for ligne in operations %}
+                                    <tr><td>{{ ligne.operation.date|date:"d/m/Y" }}</td><td>{{ ligne.operation.libelle }}</td><td>{{ ligne.operation.tiers.nom|default_if_none:"" }}</td><td>{{ ligne.operation.compte.nom }}</td><td class="cpt-nombre">{{ ligne.montant }}</td></tr>
+                                {% empty %}
+                                    <tr><td colspan="5" class="co-vide">Aucune opération</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+{% if tresorerie %}
+    <script>
+        $(document).ready(function() {
+            Graphique_soldes("graphique_soldes", JSON.parse("{{ tresorerie.graphiques|escapejs }}"));
+        });
+    </script>
+{% endif %}
+
+{# Paramètres #}
+{% if form_parametres %}
+    <div class="modal fade" id="modal_parametres" tabindex="-1" aria-labelledby="titre_modal_parametres" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5" id="titre_modal_parametres">Paramètres</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Ces réglages concernent les chiffres clés et la courbe du solde. Ils s'appliquent aussi à la page Suivi de la trésorerie.</p>
+                    {% crispy form_parametres %}
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" form="form_parametres" class="btn btn-primary"><i class="fa fa-check margin-r-5"></i>Enregistrer</button>
+                    <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class="fa fa-ban margin-r-5"></i>Annuler</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% if form_parametres.errors %}<script>$(document).ready(() => bootstrap.Modal.getOrCreateInstance(document.getElementById("modal_parametres")).show());</script>{% endif %}
+{% endif %}
+{% endblock contenu_page %}

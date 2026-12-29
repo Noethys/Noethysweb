@@ -1,0 +1,175 @@
+{% extends "core/box_in_page.html" %}
+{% load static %}
+{% load embed %}
+
+{% block styles %}
+    {{ block.super }}
+    <link rel="stylesheet" type="text/css" href="{% static 'css/calendrier_ouvertures.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/periodes_reservation.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/comptabilite.css' %}">
+{% endblock styles %}
+
+{% block contenu_page %}
+    <div class="co-app cpt-app">
+        {% embed 'core/box.html' %}
+            {% block box_titre %}{{ box_titre }}{% endblock %}
+            {% block box_introduction %}{{ box_introduction }}{% endblock %}
+            {% block box_contenu %}
+
+                {# Envoi du fichier #}
+                <form method="post" enctype="multipart/form-data" id="form_fichier">
+                    <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+                    <input type="file" name="fichier" id="fichier" accept=".ofx,.qfx,.csv,.txt" hidden>
+                </form>
+
+                <div class="cpt-barre">
+                    {% if lignes %}
+                        <button type="button" class="btn btn-primary" id="bouton_valider"><i class="fa fa-check margin-r-5"></i><span></span></button>
+                        <button type="button" class="btn btn-default" id="bouton_fichier"><i class="fa fa-upload margin-r-5"></i>Changer de fichier</button>
+                    {% else %}
+                        <button type="button" class="btn btn-primary" id="bouton_fichier"><i class="fa fa-folder-open-o margin-r-5"></i>Sélectionner le fichier</button>
+                    {% endif %}
+                    <a class="btn btn-danger" href="{% url 'rapprochements_consulter' pk=releve.pk %}"><i class="fa fa-ban margin-r-5"></i>Annuler</a>
+                </div>
+
+                {% if not lignes %}
+                    <p class="cpt-discret mb-0">{{ releve.nom }}, {{ releve.compte.nom }}. Seules les opérations du {{ releve.date_debut|date:"d/m/Y" }} au {{ releve.date_fin|date:"d/m/Y" }} seront reprises.</p>
+                {% else %}
+                    <p class="cpt-discret"><i class="fa fa-file-text-o margin-r-5"></i>{{ nom_fichier }}, {{ lignes|length }} ligne{{ lignes|length|pluralize }}{% if nbre_ignorees %}, {{ nbre_ignorees }} hors de la période du relevé (non reprise{{ nbre_ignorees|pluralize }}){% endif %}{% if solde is not None %}, solde final lu dans le fichier : {{ solde_texte }}{% endif %}</p>
+
+                    <form method="post" id="form_lignes">
+                        <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+                        <input type="hidden" name="lignes">
+                        {% if solde is not None %}<input type="hidden" name="solde" value="{{ solde|stringformat:'s' }}">{% endif %}
+                    </form>
+
+                    <div class="cpt-defilement">
+                        <table class="cpt-table" id="table_lignes">
+                            <thead>
+                                <tr>
+                                    <th style="width: 40px;"><input type="checkbox" class="form-check-input" id="tout_cocher" aria-label="Tout cocher"></th>
+                                    <th>Date</th><th>Libellé de la banque</th><th class="cpt-nombre">Montant</th><th></th><th>Opération Noethysweb</th><th>État</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for ligne in lignes %}
+                                    <tr data-valeur="{{ ligne.valeur }}" data-etat="{{ ligne.etat }}" {% if ligne.operation %}data-idoperation="{{ ligne.operation.pk }}"{% endif %}>
+                                        <td><input type="checkbox" class="form-check-input cpt-case" aria-label="Reprendre {{ ligne.libelle }}" {% if ligne.coche %}checked{% endif %} {% if ligne.etat == "pointee" or ligne.etat == "clos" or ligne.etat == "anterieur" %}disabled{% endif %}></td>
+                                        <td>{{ ligne.date|date:"d/m/Y" }}</td>
+                                        <td>{{ ligne.libelle }}</td>
+                                        <td class="cpt-nombre">{{ ligne.montant_texte }}</td>
+                                        <td class="cpt-fleche"><i class="fa fa-long-arrow-right"></i></td>
+                                        <td>
+                                            {% if ligne.operation %}
+                                                {{ ligne.operation.libelle }} <span class="cpt-discret">{{ ligne.operation.date|date:"d/m/Y" }}</span>
+                                            {% else %}
+                                                <div class="cpt-choix">
+                                                    {% if ligne.candidats %}
+                                                        <select class="form-select form-select-sm cpt-operation" aria-label="Opération correspondante">
+                                                            <option value="">{{ ligne.candidats|length }} opération{{ ligne.candidats|length|pluralize }} possible{{ ligne.candidats|length|pluralize }} : à choisir</option>
+                                                            {% for candidat in ligne.candidats %}<option value="{{ candidat.pk }}">{{ candidat.date|date:"d/m/Y" }} - {{ candidat.libelle }}</option>{% endfor %}
+                                                            <option value="creer">Créer une nouvelle opération</option>
+                                                        </select>
+                                                    {% endif %}
+                                                    <select class="form-select form-select-sm cpt-creation cpt-categorie" aria-label="Catégorie" {% if ligne.candidats %}hidden{% endif %}>
+                                                        <option value="">Créer : choisir la catégorie</option>
+                                                        {% if ligne.type == "credit" %}
+                                                            {% for categorie in categories_credit %}<option value="{{ categorie.pk }}" {% if ligne.habitude.categorie == categorie.pk %}selected{% endif %}>{{ categorie.nom }}</option>{% endfor %}
+                                                        {% else %}
+                                                            {% for categorie in categories_debit %}<option value="{{ categorie.pk }}" {% if ligne.habitude.categorie == categorie.pk %}selected{% endif %}>{{ categorie.nom }}</option>{% endfor %}
+                                                        {% endif %}
+                                                    </select>
+                                                    <select class="form-select form-select-sm cpt-creation cpt-analytique" aria-label="Poste analytique" {% if ligne.candidats %}hidden{% endif %}>
+                                                        <option value="">Poste analytique</option>
+                                                        {% for analytique in analytiques %}<option value="{{ analytique.pk }}" {% if ligne.habitude.analytique == analytique.pk or analytiques|length == 1 %}selected{% endif %}>{{ analytique.nom }}</option>{% endfor %}
+                                                    </select>
+                                                </div>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if ligne.etat == "trouvee" %}<span class="pr-etat pr-etat-ouverte"><i class="fa fa-check"></i>Trouvée</span>
+                                            {% elif ligne.etat == "pointee" %}<span class="pr-etat"><i class="fa fa-check"></i>Déjà pointée</span>
+                                            {% elif ligne.etat == "clos" %}<span class="pr-etat"><i class="fa fa-lock"></i>Exercice clos</span>
+                                            {% elif ligne.etat == "anterieur" %}<span class="pr-etat"><i class="fa fa-lock"></i>Avant le solde initial</span>
+                                            {% elif ligne.etat == "confirmer" %}<span class="pr-etat pr-etat-consultation"><i class="fa fa-question"></i>À confirmer</span>
+                                            {% else %}<span class="pr-etat pr-etat-avenir"><i class="fa fa-plus"></i>À créer</span>{% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    {% if absentes %}
+                        <div class="co-alertes">
+                            <i class="fa fa-info-circle margin-r-5"></i>{{ absentes|length }} opération{{ absentes|length|pluralize }} enregistrée{{ absentes|length|pluralize }} {{ absentes|length|pluralize:"est absente,sont absentes" }} du fichier et {{ absentes|length|pluralize:"restera,resteront" }} à pointer :
+                            <ul>
+                                {% for absente in absentes|slice:":10" %}<li>{{ absente.operation.date|date:"d/m/Y" }} : {{ absente.operation.libelle }}, {{ absente.montant }}</li>{% endfor %}
+                                {% if absentes|length > 10 %}<li>et d'autres, visibles dans le rapprochement.</li>{% endif %}
+                            </ul>
+                        </div>
+                    {% endif %}
+                {% endif %}
+
+            {% endblock box_contenu %}
+        {% endembed %}
+    </div>
+
+    <script>
+    $(document).ready(function() {
+        $("#bouton_fichier").on("click", () => $("#fichier").click());
+        $("#fichier").on("change", function() {if (this.files.length) {$("#form_fichier").submit()}});
+
+        const lignes = [...document.querySelectorAll("#table_lignes tbody tr")];
+        if (!lignes.length) {return}
+        const cases = lignes.map(ligne => ligne.querySelector(".cpt-case")).filter(coche => !coche.disabled);
+
+        function maj() {
+            const nbre = cases.filter(coche => coche.checked).length;
+            $("#bouton_valider").prop("disabled", !nbre).find("span").text(nbre > 1 ? "Valider " + nbre + " lignes" : (nbre ? "Valider 1 ligne" : "Aucune ligne cochée"));
+            $("#tout_cocher").prop("checked", nbre > 0 && nbre === cases.length).prop("indeterminate", nbre > 0 && nbre < cases.length);
+        }
+
+        // Choix faits sur une ligne : la ligne est cochée dès qu'elle est complète
+        $("#table_lignes").on("change", "select", function() {
+            const $ligne = $(this).closest("tr"), $operation = $ligne.find(".cpt-operation");
+            const creation = !$operation.length || $operation.val() === "creer";
+            $ligne.find(".cpt-creation").prop("hidden", !creation);
+            $ligne.find(".cpt-case").prop("checked", creation ? !!($ligne.find(".cpt-categorie").val() && $ligne.find(".cpt-analytique").val()) : !!$operation.val());
+            maj();
+        });
+        $(cases).on("change", maj);
+        $("#tout_cocher").on("change", function() {cases.forEach(coche => {coche.checked = this.checked}); maj()});
+
+        $("#bouton_valider").on("click", function() {
+            const resultats = [], utilisees = new Set();
+            for (const ligne of lignes) {
+                const coche = ligne.querySelector(".cpt-case");
+                if (!coche.checked || coche.disabled) {continue}
+                const valeur = JSON.parse(ligne.dataset.valeur);
+                const operation = $(ligne).find(".cpt-operation").val();
+                if (ligne.dataset.idoperation || (operation && operation !== "creer")) {
+                    valeur.idoperation = ligne.dataset.idoperation || operation;
+                    if (utilisees.has(valeur.idoperation)) {
+                        toastr.error("La même opération est associée à plusieurs lignes : " + valeur.libelle);
+                        return;
+                    }
+                    utilisees.add(valeur.idoperation);
+                } else {
+                    valeur.categorie = $(ligne).find(".cpt-categorie").val();
+                    valeur.analytique = $(ligne).find(".cpt-analytique").val();
+                    if (operation === "" || !valeur.categorie || !valeur.analytique) {
+                        toastr.error("Complétez ou décochez la ligne : " + valeur.libelle);
+                        return;
+                    }
+                }
+                resultats.push(valeur);
+            }
+            $(this).prop("disabled", true);
+            $("#form_lignes [name=lignes]").val(JSON.stringify(resultats));
+            $("#form_lignes").submit();
+        });
+        maj();
+    });
+    </script>
+{% endblock contenu_page %}

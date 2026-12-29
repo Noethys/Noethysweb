@@ -1,0 +1,108 @@
+/*  Copyright (c) 2019-2026 Ivan LUCAS.
+    Noethysweb, application de gestion multi-activités.
+    Distribué sous licence GNU GPL.
+    Comptabilité : rapprochement bancaire, ventilation, opérations récurrentes, suivi du budget et de la trésorerie.
+    Complète calendrier_ouvertures.css (variables --co-*) et periodes_reservation.css (variables --pr-* et .pr-etat) */
+
+.cpt-app {--cpt-pointee: #f3faf5; --cpt-positif: #17683a; --cpt-negatif: #a93226; --cpt-entrees: #3c8dbc; --cpt-sorties: #c77d12;}
+.dark-mode .cpt-app {--cpt-pointee: #2c4636; --cpt-positif: #9fe0b7; --cpt-negatif: #ff9d92; --cpt-entrees: #5ba8d4; --cpt-sorties: #e0a040;}
+.cpt-app .card-title {font-weight: 600;}
+.cpt-app .cpt-discret, .cpt-discret {color: var(--co-discret, #5a6268); font-size: 13px;}
+.cpt-app .cpt-positif {color: var(--cpt-positif);}
+.cpt-app .cpt-negatif {color: var(--cpt-negatif);}
+
+/* Barre de boutons */
+.cpt-barre {display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 16px;}
+.cpt-barre form {display: inline;}
+
+/* Chiffres clés */
+.cpt-chiffres {display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px 0;}
+.cpt-chiffres > div {padding: 2px 18px; border-left: 1px solid var(--co-bordure); margin-left: -1px;}
+.cpt-chiffres span {display: block; font-size: 13px; color: var(--co-discret);}
+.cpt-chiffres b {display: block; margin: 2px 0; font-size: 21px; line-height: 1.3; font-weight: 600; white-space: nowrap;}
+.cpt-chiffres {overflow: hidden;}
+.cpt-cadre {border: 1px solid var(--co-bordure); border-radius: 5px; padding: 14px 0; margin-bottom: 14px;}
+
+/* Tableaux */
+.cpt-defilement {overflow-x: auto;}
+.cpt-table {width: 100%;}
+.cpt-table th, .cpt-table td {padding: 8px 10px; vertical-align: middle; border-bottom: 1px solid var(--co-bordure, #dee2e6);}
+.cpt-table th {background: var(--co-fond-doux, #f4f6f8); font-size: 14px; white-space: nowrap;}
+.cpt-table .cpt-nombre {text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums;}
+.cpt-table .cpt-pointee td {background: var(--cpt-pointee);}
+.cpt-table tr[data-operation] {cursor: pointer;}
+.cpt-filtres {display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 10px;}
+.cpt-filtres input[type=search] {max-width: 240px;}
+.cpt-fleche {color: var(--co-separation); width: 26px;}
+.cpt-choix {display: flex; gap: 8px; min-width: 340px;}
+
+/* Ventilation */
+.cpt-ventilation td {padding: 6px 8px; min-width: 110px;}
+.cpt-ventilation td:last-child {width: 50px; min-width: 0;}
+.cpt-ventilation input.cpt-montant {text-align: right;}
+.cpt-ventilation-pied {display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 12px;}
+.cpt-ventilation-pied .cpt-total {margin-left: auto;}
+
+/* Liste des opérations */
+.cpt-entete-liste {display: grid; grid-template-columns: minmax(220px, 5fr) minmax(220px, 4fr) auto; gap: 12px; margin-bottom: 16px;}
+.cpt-dates {display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 16px;}
+.cpt-dates[hidden] {display: none;}
+.cpt-dates label {margin: 0;}
+.cpt-dates input {width: 150px;}
+.cpt-export {display: none;}
+.cpt-ligne2 {display: block; font-size: 13px; color: var(--co-discret, #5a6268);}
+.cpt-ouvrir {padding: 0; border: 0; background: none; color: inherit; font-weight: 600; text-align: left;}
+.cpt-pointage-complet {color: var(--cpt-positif);}
+.cpt-pointage-oui {color: var(--cpt-positif); font-size: 16px;}
+.cpt-pointage-non {color: var(--co-discret);}
+#liste_operations .datatable tbody tr:not(.cpt-ligne-detail) > td {cursor: pointer;}
+#liste_operations .datatable td.cpt-nombre {white-space: nowrap; font-variant-numeric: tabular-nums;}
+#liste_operations .datatable td.cpt-positif {color: var(--cpt-positif);}
+#liste_operations .datatable td.cpt-negatif {color: var(--cpt-negatif);}
+#liste_operations .datatable tr.cpt-ouverte > td, #liste_operations .datatable tr.cpt-ligne-detail > td {background: var(--co-fond-doux);}
+.cpt-detail-operation {display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px 32px; padding: 6px 12px 10px; text-align: left;}
+.cpt-detail-operation .cpt-table td:not(.cpt-nombre), .cpt-detail-operation .cpt-table th:not(.cpt-nombre) {text-align: left;}
+.cpt-detail-operation p {margin-bottom: 4px;}
+.cpt-detail-operation p .cpt-discret {margin-right: 6px;}
+@media (max-width: 991px) {.cpt-entete-liste {grid-template-columns: 1fr;}}
+
+/* Justificatifs */
+.cpt-joindre {opacity: .5;}
+.cpt-joindre:hover, .cpt-joindre:focus-visible {opacity: 1;}
+.datatable tr.cpt-depot > td {box-shadow: inset 0 2px 0 #3c8dbc, inset 0 -2px 0 #3c8dbc !important;}
+
+/* Budget */
+.cpt-jauge {position: relative; min-width: 130px; height: 8px; border-radius: 4px; background: var(--co-ferme, #f0f1f3);}
+.cpt-jauge i {display: block; height: 100%; border-radius: 4px; background: var(--co-primaire, #3c8dbc);}
+.cpt-jauge.cpt-depasse i {background: var(--co-complet, #c9473b);}
+.cpt-jauge u {position: absolute; top: -3px; width: 2px; height: 14px; background: var(--co-texte, #212529);}
+.cpt-budget td.cpt-categorie:first-child {cursor: pointer;}
+.cpt-budget td.cpt-detail {font-size: 13px; color: var(--co-discret);}
+.cpt-repere {display: inline-block; width: 2px; height: 12px; margin-right: 6px; background: var(--co-texte); vertical-align: -1px;}
+
+/* Trésorerie */
+.cpt-graphique {position: relative; height: 260px;}
+.cpt-trait {display: inline-block; width: 16px; margin-right: 6px; border-top: 2px solid var(--cpt-entrees); vertical-align: 4px;}
+.cpt-trait-pointille {border-top-style: dashed;}
+.cpt-trait-seuil {border-top: 2px dashed var(--cpt-negatif);}
+
+/* Tableau de bord */
+.cpt-blocs .card {height: calc(100% - 16px);}
+.cpt-tache {display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--co-bordure);}
+.cpt-tache:first-child {padding-top: 0;}
+.cpt-tache:last-child {border-bottom: 0; padding-bottom: 0;}
+.cpt-tache > i {width: 22px; text-align: center; font-size: 17px; color: var(--co-discret);}
+.cpt-tache > div {flex: 1; min-width: 0;}
+.cpt-tache span {display: block; font-size: 13px; color: var(--co-discret);}
+.cpt-jauge-ligne {display: block; margin-bottom: 14px; color: inherit;}
+.cpt-jauge-ligne p {display: flex; justify-content: space-between; gap: 12px; margin: 0 0 5px;}
+
+/* Editions */
+.cpt-table .cpt-section td {background: var(--cpt-entrees); color: #fff; font-weight: 600;}
+.dark-mode .cpt-table .cpt-section td {background: #2f5f80;}
+.cpt-table .cpt-total-ligne td {background: var(--co-fond-doux); font-weight: 600;}
+.cpt-table td.cpt-texte {white-space: pre-line;}
+.cpt-parametres label {font-weight: 500;}
+.cpt-parametres .form-group, .cpt-parametres .mb-3 {margin-bottom: 14px !important;}
+.cpt-chargement {opacity: .5;}
+.cpt-fichier {max-height: 320px; overflow: auto; padding: 8px; border: 1px solid var(--co-bordure); border-radius: 4px; font-size: 12px;}

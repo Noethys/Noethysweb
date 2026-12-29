@@ -1,0 +1,15 @@
+{% load crispy_forms_tags %}
+{% load embed %}
+
+{# Modification des opérations cochées #}
+{% embed 'core/modal.html' %}
+    {% block modal_id %}modal_modifier_lot{% endblock %}
+    {% block modal_titre %}Modifier les opérations cochées{% endblock %}
+    {% block modal_body %}
+        {% crispy form_lot %}
+        <div class="modal-footer px-0 pb-0">
+            <button type="button" class="btn btn-primary" id="bouton_valider_lot"><i class="fa fa-check margin-r-5"></i>Valider</button>
+            <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class="fa fa-ban margin-r-5"></i>Annuler</button>
+        </div>
+    {% endblock %}
+{% endembed %}

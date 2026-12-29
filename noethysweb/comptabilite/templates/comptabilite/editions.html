@@ -1,0 +1,104 @@
+{% extends "core/box_in_page.html" %}
+{% load crispy_forms_tags %}
+{% load static %}
+{% load embed %}
+
+{% block styles %}
+    {{ block.super }}
+    <link rel="stylesheet" type="text/css" href="{% static 'css/calendrier_ouvertures.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/periodes_reservation.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/comptabilite.css' %}">
+{% endblock styles %}
+
+{% block contenu_page %}
+<div class="co-app cpt-app">
+    {% embed 'core/box.html' %}
+        {% block box_theme %}card-outline card-lightblue{% endblock %}
+        {% block box_titre %}{{ box_titre }}{% endblock %}
+        {% block box_introduction %}{{ box_introduction }}{% endblock %}
+        {% block box_contenu %}
+            <div class="cpt-barre">
+                <button type="button" class="btn btn-primary" onclick="generer('pdf')"><i class="fa fa-file-pdf-o margin-r-5"></i>Générer le PDF</button>
+                <button type="button" class="btn btn-default" onclick="generer('xlsx')"><i class="fa fa-file-excel-o margin-r-5"></i>Exporter vers Excel</button>
+                <button type="button" class="btn btn-default" onclick="actualiser_apercu()"><i class="fa fa-refresh margin-r-5"></i>Actualiser l'aperçu</button>
+                <a class="btn btn-danger" href="{% url 'comptabilite_toc' %}"><i class="fa fa-times margin-r-5"></i>Fermer</a>
+            </div>
+            <div class="row">
+                <div class="col-lg-3 cpt-parametres">{% crispy form %}</div>
+                <div class="col-lg-9" id="zone_apercu" aria-live="polite"></div>
+            </div>
+        {% endblock %}
+    {% endembed %}
+</div>
+
+{% include 'core/modal_pdf.html' %}
+
+<script>
+    {% include 'core/csrftoken.html' %}
+
+    const EDITIONS = JSON.parse("{{ editions|escapejs }}");
+    let requete_apercu = null, minuterie = null;
+
+    // Affiche uniquement les paramètres du document choisi
+    function maj_champs() {
+        const code = $("#id_document").val();
+        const specifiques = new Set(Object.values(EDITIONS).flatMap(edition => edition.champs));
+        specifiques.forEach(champ => $("#div_id_" + champ).toggle(EDITIONS[code].champs.includes(champ)));
+        // Paramètres utiles à un seul type de comparaison
+        if (code === "budget_previsionnel") {
+            $("#div_id_budget_compare").toggle($("#id_comparaison_budget").val() === "budget");
+            $("#div_id_inclure_budgetaires").toggle($("#id_comparaison_budget").val() === "realise");
+        }
+        $("#id_orientation").val(code === "compte_resultat" && $("#id_colonnes").val() === "mois" ? "paysage" : EDITIONS[code].orientation);
+    }
+
+    function actualiser_apercu() {
+        clearTimeout(minuterie);
+        if (requete_apercu) {requete_apercu.abort()}
+        const $zone = $("#zone_apercu").addClass("cpt-chargement");
+        requete_apercu = $.ajax({
+            type: "POST",
+            url: "{% url 'ajax_editions_comptables_apercu' %}",
+            data: $("#form_parametres").serialize(),
+        }).done(data => $zone.html(data.html).removeClass("cpt-chargement"))
+          .fail(function(erreur, statut) {
+              if (statut === "abort") {return}
+              $zone.removeClass("cpt-chargement").empty().append($("<div class='co-alertes mt-0'></div>").text((erreur.responseJSON && erreur.responseJSON.erreur) || "Erreur lors du calcul de l'aperçu"));
+          });
+    }
+
+    function generer(format) {
+        // Sans animation : la fenêtre ne pourrait pas être refermée si la réponse arrive pendant son ouverture
+        bootbox.dialog({message: "<p class='text-center mb-0'><i class='fa fa-spin fa-cog'></i> <b>Génération du document en cours</b><br><br>Veuillez patienter...</p>", closeButton: false, animate: false});
+        $.ajax({
+            type: "POST",
+            url: "{% url 'ajax_editions_comptables_generer' %}",
+            data: $("#form_parametres").serialize() + "&format=" + format,
+        }).done(function(data) {
+            if (format === "pdf") {
+                charge_pdf(data);
+            } else {
+                $("#download").attr("href", data.nom_fichier);
+                document.getElementById("download").click();
+            }
+        }).fail(erreur => toastr.error((erreur.responseJSON && erreur.responseJSON.erreur) || "Erreur lors de la génération du document"))
+          .always(() => bootbox.hideAll());
+    }
+
+    $(document).ready(function() {
+        maj_champs();
+        $("#id_document, #id_comparaison_budget").on("change", maj_champs);
+        // La situation de trésorerie présente par défaut tous les comptes côte à côte
+        $("#id_document").on("change", function() {if (this.value === "situation_tresorerie") {$("#id_compte").val("")}});
+        // Une colonne par mois : le format paysage est nécessaire
+        $("#id_colonnes").on("change", function() {$("#id_orientation").val(this.value === "mois" ? "paysage" : "portrait")});
+        $("#form_parametres").on("submit", event => {event.preventDefault(); actualiser_apercu()});
+        $("#form_parametres").on("change", ":input", function() {
+            if (this.id === "id_orientation") {return}
+            clearTimeout(minuterie);
+            minuterie = setTimeout(actualiser_apercu, 300);
+        });
+        actualiser_apercu();
+    });
+</script>
+{% endblock contenu_page %}

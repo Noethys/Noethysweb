@@ -1,0 +1,26 @@
+<h2 class="h4">{{ document.titre }}</h2>
+<p class="cpt-discret">{{ document.sous_titre }}</p>
+{% if document.chiffres %}
+    <div class="cpt-cadre">
+        <div class="cpt-chiffres">
+            {% for chiffre in document.chiffres %}<div><span>{{ chiffre.label }}</span><b {% if chiffre.etat %}class="cpt-{{ chiffre.etat }}"{% endif %}>{{ chiffre.valeur }}</b><span>{{ chiffre.detail }}</span></div>{% endfor %}
+        </div>
+    </div>
+{% endif %}
+<div class="cpt-defilement">
+    <table class="cpt-table">
+        <thead><tr>{% for colonne in document.colonnes %}<th {% if colonne.format != "texte" %}class="cpt-nombre"{% endif %}>{{ colonne.titre }}</th>{% endfor %}</tr></thead>
+        <tbody>
+            {% for ligne in lignes %}
+                {% if ligne.type == "section" %}
+                    <tr class="cpt-section"><td colspan="{{ document.colonnes|length }}">{{ ligne.cellules.0.texte }}</td></tr>
+                {% else %}
+                    <tr {% if ligne.type == "total" %}class="cpt-total-ligne"{% endif %}>{% for cellule in ligne.cellules %}<td class="{% if cellule.nombre %}cpt-nombre{% else %}cpt-texte{% endif %}">{{ cellule.texte }}</td>{% endfor %}</tr>
+                {% endif %}
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% if tronque %}<p class="cpt-discret mt-2 mb-0">Seules les {{ nbre_max }} premières lignes sont affichées. Le PDF et le fichier Excel contiennent toutes les lignes.</p>{% endif %}
+{% if document.observations %}<h3 class="h6 mt-3">Observations</h3><p class="cpt-texte mb-0">{{ document.observations|linebreaksbr }}</p>{% endif %}
+{% for note in document.notes %}<p class="cpt-discret mt-2 mb-0"><i class="fa fa-info-circle margin-r-5"></i>{{ note }}</p>{% endfor %}

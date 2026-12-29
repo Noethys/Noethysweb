@@ -84,7 +84,7 @@
                                     <span class="product-description">Pour {{ demande.collaborateur.Get_nom }}</span>
                                     <span class="product-description {% if demande.Get_delai_restant <= 3 %}text-danger{% endif %}">
                                         {% if demande.Get_delai_restant <= 3 %}<i class="fa fa-exclamation-triangle"></i>{% endif %}
-                                        A acheter dans {{ demande.Get_delai_restant }} jours
+                                        {% with delai=demande.Get_delai_restant %}{% if delai < 0 %}En retard de {{ delai|cut:'-' }} jour{{ delai|cut:'-'|pluralize }}{% elif delai == 0 %}A acheter aujourd'hui{% else %}A acheter dans {{ delai }} jour{{ delai|pluralize }}{% endif %}{% endwith %}
                                     </span>
                                 </div>
                             </li>

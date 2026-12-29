@@ -13,8 +13,8 @@ from crispy_forms.utils import render_crispy_form
 # Seuls formulaires utilisables par ce widget (attribut module_form des widgets Select_avec_commandes_advanced) :
 # nom du champ à afficher et permissions dont l'une au moins est nécessaire (page de paramétrage ou page contenant le widget)
 MODULES_AUTORISES = {
-    "parametrage.forms.tiers": ("nom", ("tiers_liste", "operations_tresorerie_liste")),
-    "parametrage.forms.modes_reglements": ("label", ("modes_reglements_liste", "operations_tresorerie_liste")),
+    "parametrage.forms.tiers": ("nom", ("tiers_liste", "operations_tresorerie_liste", "operations_recurrentes_liste")),
+    "parametrage.forms.modes_reglements": ("label", ("modes_reglements_liste", "operations_tresorerie_liste", "operations_recurrentes_liste")),
     "parametrage.forms.achats_fournisseurs": ("nom", ("achats_fournisseurs_liste", "achats_articles_liste", "achats_demandes_liste", "planning_achats")),
     "parametrage.forms.achats_categories": ("nom", ("achats_categories_liste", "achats_articles_liste", "achats_demandes_liste", "planning_achats")),
     "parametrage.forms.comptes_comptables": ("nom", ("comptes_comptables_liste", "categories_comptables_liste")),

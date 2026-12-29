@@ -490,18 +490,30 @@ def GetMenuPrincipal(organisateur=None, user=None, force_permissions=False):
     # ------------------------------------ Comptabilité ------------------------------------
     menu_comptabilite = menu.Add(code="comptabilite_toc", titre="Comptabilité", icone="line-chart")
 
+    # Vue d'ensemble
+    menu_comptabilite_synthese = menu_comptabilite.Add(titre="Vue d'ensemble")
+    menu_comptabilite_synthese.Add(code="comptabilite_tableau_bord", titre="Synthèse comptable", icone="file-text-o")
+
     # Trésorerie
     menu_comptabilite_tresorerie = menu_comptabilite.Add(titre="Trésorerie")
     menu_comptabilite_tresorerie.Add(code="comptabilite_liste_comptes", titre="Liste des comptes", icone="file-text-o")
     menu_comptabilite_tresorerie.Add(code="operations_tresorerie_liste", titre="Liste des opérations de trésorerie", icone="file-text-o")
+    menu_comptabilite_tresorerie.Add(code="operations_recurrentes_liste", titre="Liste des opérations récurrentes", icone="file-text-o")
+    menu_comptabilite_tresorerie.Add(code="depots_tresorerie", titre="Reprise des dépôts de règlements", icone="file-text-o")
     menu_comptabilite_tresorerie.Add(code="virements_liste", titre="Liste des virements", icone="file-text-o")
     menu_comptabilite_tresorerie.Add(code="rapprochements_liste", titre="Rapprochement bancaire", icone="file-text-o")
     menu_comptabilite_tresorerie.Add(code="suivi_tresorerie", titre="Suivi de la trésorerie", icone="file-text-o")
+    menu_comptabilite_tresorerie.Add(code="cloture_exercice", titre="Clôture d'exercice", icone="file-text-o")
 
     # Budget
     menu_comptabilite_budget = menu_comptabilite.Add(titre="Budget")
     menu_comptabilite_budget.Add(code="operations_budgetaires_liste", titre="Liste des opérations budgétaires", icone="file-text-o")
     menu_comptabilite_budget.Add(code="suivi_budget", titre="Suivi du budget", icone="file-text-o")
+
+    # Editions
+    menu_comptabilite_editions = menu_comptabilite.Add(titre="Éditions et exports")
+    menu_comptabilite_editions.Add(code="editions_comptables", titre="Éditions comptables", icone="file-text-o")
+    menu_comptabilite_editions.Add(code="export_ecritures_tresorerie", titre="Exporter les écritures de trésorerie", icone="file-text-o")
 
     # Achats
     menu_comptabilite_achats = menu_comptabilite.Add(titre="Gestion des achats")

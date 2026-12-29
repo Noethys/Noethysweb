@@ -1,0 +1,37 @@
+{% extends "core/crud/liste_in_box.html" %}
+{% load static %}
+{% load embed %}
+
+{% block styles %}
+    {{ block.super }}
+    <link rel="stylesheet" type="text/css" href="{% static 'css/calendrier_ouvertures.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/periodes_reservation.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/comptabilite.css' %}">
+{% endblock styles %}
+
+{% block contenu_page %}
+<div class="co-app cpt-app" id="liste_operations">
+    {% embed 'core/box.html' %}
+        {% block box_titre %}{{ box_titre }}{% endblock %}
+        {% block box_introduction %}{{ box_introduction|safe }}{% endblock %}
+        {% block box_contenu %}
+
+            {% if liste_categories %}
+                <div class="cpt-entete-liste">
+                    {% include 'comptabilite/widgets/liste_choix.html' %}
+                    <div><a class="btn btn-success" href="{% url url_ajouter %}"><i class="fa fa-plus margin-r-5"></i>Ajouter un relevé</a></div>
+                </div>
+                {% include 'comptabilite/widgets/liste_filtres.html' %}
+            {% else %}
+                <p><b>Vous devez avoir enregistré au moins un compte bancaire.</b></p>
+            {% endif %}
+
+            {% embed 'core/crud/liste.html' %}
+            {% endembed %}
+
+        {% endblock box_contenu %}
+    {% endembed %}
+
+    {% include 'comptabilite/widgets/liste_script.html' %}
+</div>
+{% endblock contenu_page %}

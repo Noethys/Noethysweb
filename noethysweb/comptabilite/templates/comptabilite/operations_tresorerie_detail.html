@@ -1,0 +1,30 @@
+{% load l10n %}
+<div class="cpt-detail-operation">
+    <div>
+        {% if operation.virement %}
+            <p><span class="cpt-discret">Virement interne</span> {{ operation.virement.compte_debit.nom }} &rarr; {{ operation.virement.compte_credit.nom }}</p>
+        {% elif ventilations %}
+            <table class="cpt-table">
+                <thead><tr><th>Catégorie</th><th>Poste analytique</th><th>Budget</th><th class="cpt-nombre">Montant</th></tr></thead>
+                <tbody>
+                    {% for ligne in ventilations %}
+                        <tr><td>{{ ligne.ventilation.categorie.nom }}{% if ligne.ventilation.libelle %}<span class="cpt-ligne2">{{ ligne.ventilation.libelle }}</span>{% endif %}</td><td>{{ ligne.ventilation.analytique.nom }}</td><td>{{ ligne.ventilation.date_budget|date:"d/m/Y" }}</td><td class="cpt-nombre">{{ ligne.montant }}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p><i class="fa fa-exclamation-triangle margin-r-5"></i>Cette opération n'est pas ventilée : elle n'apparaît ni dans le budget ni dans le compte de résultat.</p>
+        {% endif %}
+    </div>
+    <div>
+        {% if protection %}<p><i class="fa fa-lock margin-r-5"></i>Non modifiable : {{ protection }}</p>{% endif %}
+        {% if operation.num_piece %}<p><span class="cpt-discret">N° de pièce</span> {{ operation.num_piece }}</p>{% endif %}
+        {% if operation.ref_piece %}<p><span class="cpt-discret">Référence</span> {{ operation.ref_piece }}</p>{% endif %}
+        <p><span class="cpt-discret">Relevé</span> {% if operation.releve %}{% if perms.core.rapprochements_liste %}<a href="{% url 'rapprochements_consulter' pk=operation.releve_id %}">{{ operation.releve.nom }}</a>{% else %}{{ operation.releve.nom }}{% endif %}{% else %}Non pointée{% endif %}</p>
+        {% if operation.document %}<p><span class="cpt-discret">Justificatif</span> <a href="{{ operation.document.url }}" target="_blank" rel="noopener">Ouvrir le document</a></p>{% endif %}
+        {% if operation.depot %}<p><span class="cpt-discret">Dépôt de règlements</span> {% if perms.core.depots_reglements_liste %}<a href="{% url 'depots_reglements_consulter' pk=operation.depot_id %}">{{ operation.depot.nom }}</a>{% else %}{{ operation.depot.nom }}{% endif %}</p>{% endif %}
+        {% if operation.recurrence %}<p><span class="cpt-discret">Opération récurrente</span> {{ operation.recurrence.libelle }}</p>{% endif %}
+        {% if operation.observations %}<p><span class="cpt-discret">Observations</span> {{ operation.observations|linebreaksbr }}</p>{% endif %}
+        <p><span class="cpt-discret">ID</span> {{ operation.pk|unlocalize }}</p>
+    </div>
+</div>

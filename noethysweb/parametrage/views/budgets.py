@@ -3,10 +3,13 @@
 #  Noethysweb, application de gestion multi-activités.
 #  Distribué sous licence GNU GPL.
 
+import re
+from dateutil.relativedelta import relativedelta
+from django.db import transaction
 from django.urls import reverse_lazy, reverse
 from core.views.mydatatableview import MyDatatable, columns, helpers
 from core.views import crud
-from core.models import ComptaBudget
+from core.models import ComptaBudget, ComptaCategorieBudget
 from parametrage.forms.budgets import Formulaire, FORMSET_CATEGORIES
 
 
@@ -16,6 +19,7 @@ class Page(crud.Page):
     url_ajouter = "budgets_ajouter"
     url_modifier = "budgets_modifier"
     url_supprimer = "budgets_supprimer"
+    url_dupliquer = "budgets_dupliquer"
     description_liste = "Les budgets permettent de comparer les dépenses et les recettes prévues avec les opérations réellement enregistrées dans la comptabilité, sur une période donnée et par poste analytique."
     description_saisie = "Saisissez le nom du budget, sa période et les postes analytiques suivis, puis cliquez sur le bouton Enregistrer."
     objet_singulier = "un budget"
@@ -70,7 +74,7 @@ class Liste(Page, crud.Liste):
 
     class datatable_class(MyDatatable):
         filtres = ["idbudget", "nom", "observations", "date_debut", "date_fin"]
-        actions = columns.TextColumn("Actions", sources=None, processor='Get_actions_standard')
+        actions = columns.TextColumn("Actions", sources=None, processor='Get_actions_speciales')
 
         class Meta:
             structure_template = MyDatatable.structure_template
@@ -80,6 +84,14 @@ class Liste(Page, crud.Liste):
                 "date_debut": helpers.format_date("%d/%m/%Y"),
                 "date_fin": helpers.format_date("%d/%m/%Y"),
             }
+
+        def Get_actions_speciales(self, instance, *args, **kwargs):
+            view = kwargs["view"]
+            return self.Create_boutons_actions([
+                self.Create_bouton_modifier(url=reverse(view.url_modifier, args=[instance.pk])),
+                self.Create_bouton_dupliquer(url=reverse(view.url_dupliquer, args=[instance.pk])),
+                self.Create_bouton_supprimer(url=reverse(view.url_supprimer, args=[instance.pk])),
+            ])
 
 
 class Ajouter(Page, crud.Ajouter):
@@ -92,3 +104,25 @@ class Modifier(Page, crud.Modifier):
 
 class Supprimer(Page, crud.Supprimer):
     pass
+
+
+class Dupliquer(Page, crud.Dupliquer):
+    """ Reconduit un budget sur l'année suivante """
+    def post(self, request, **kwargs):
+        budget = self.model.objects.get(pk=kwargs["pk"])
+        categories, analytiques = list(ComptaCategorieBudget.objects.filter(budget=budget)), list(budget.analytiques.all())
+
+        # Les années présentes dans le nom sont décalées : Budget 2026 devient Budget 2027
+        nom = re.sub(r"\b20\d\d\b", lambda annee: str(int(annee.group()) + 1), budget.nom)
+        with transaction.atomic():
+            budget.pk = None
+            budget.nom = nom if nom != budget.nom else ("Copie de %s" % budget.nom)[:200]
+            budget.date_debut += relativedelta(years=1)
+            budget.date_fin += relativedelta(years=1)
+            budget.save()
+            budget.analytiques.set(analytiques)
+            for categorie in categories:
+                categorie.pk, categorie.budget = None, budget
+                categorie.save()
+
+        return self.Redirection(url=reverse(self.url_modifier, args=[budget.pk]) if "dupliquer_ouvrir" in request.POST else None)

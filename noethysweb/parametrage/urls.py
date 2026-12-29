@@ -231,6 +231,7 @@ urlpatterns = [
     path('parametrage/budgets/ajouter', budgets.Ajouter.as_view(), name='budgets_ajouter'),
     path('parametrage/budgets/modifier/<int:pk>', budgets.Modifier.as_view(), name='budgets_modifier'),
     path('parametrage/budgets/supprimer/<int:pk>', budgets.Supprimer.as_view(), name='budgets_supprimer'),
+    path('parametrage/budgets/dupliquer/<int:pk>', budgets.Dupliquer.as_view(), name='budgets_dupliquer'),
 
     # Relevés bancaires
     path('parametrage/releves_bancaires/liste', releves_bancaires.Liste.as_view(), name='releves_bancaires_liste'),

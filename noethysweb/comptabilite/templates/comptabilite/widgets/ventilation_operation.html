@@ -1,139 +1,210 @@
 {% load static %}
-{% load embed %}
 
-<table class="table table-bordered">
-    <thead>
-        <tr class="text-center">
-            <th>Date budget</th>
-            <th>Analytique</th>
-            <th>Catégorie</th>
-            <th>Montant</th>
-            <th style="width: 90px;">Actions</th>
-        </tr>
-    </thead>
-    <tbody id="contenu_tableau">
-    </tbody>
-</table>
+<link rel="stylesheet" type="text/css" href="{% static 'css/calendrier_ouvertures.css' %}">
+<link rel="stylesheet" type="text/css" href="{% static 'css/periodes_reservation.css' %}">
+<link rel="stylesheet" type="text/css" href="{% static 'css/comptabilite.css' %}">
 
-<input type="text" id="ventilation" name="ventilation" hidden>
-
-<button type="button" class="btn btn-success btn-sm" onclick="Ajouter_ventilation()"><i class="fa fa-plus"></i> Ajouter une ligne</button>
-
-{# Modal ventilation #}
-{% embed 'core/modal.html' %}
-    {% block modal_id %}modal_ventilation{% endblock %}
-    {% block modal_titre %}{% endblock %}
-    {% block modal_classe %}modal-lg{% endblock %}
-    {% block modal_body %}
-        <div id="id_div_form_ventilation">
-        </div>
-        <div class="buttonHolder">
-            <div class="modal-footer" style="padding-bottom:0px;padding-right:0px;padding-left:0px;">
-                <button type="button" class="btn btn-primary" onclick="valider_form_ventilation()"><i class="fa fa-check margin-r-5"></i>Valider</button>
-                <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><i class='fa fa-ban margin-r-5'></i>Annuler</button>
-            </div>
-        </div>
-    {% endblock %}
-{% endembed %}
+<div class="co-app cpt-app" id="ventilation_app">
+    <div class="cpt-defilement">
+        <table class="cpt-table cpt-ventilation">
+            <thead>
+                <tr>
+                    {% if avec_dates %}<th title="La ligne apparaîtra sur le budget dont la période contient cette date">Date budget</th>{% endif %}
+                    <th>Poste analytique</th>
+                    <th>Catégorie</th>
+                    <th class="cpt-nombre">Montant</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody id="ventilation_lignes"></tbody>
+        </table>
+    </div>
+    <div class="cpt-ventilation-pied">
+        <button type="button" class="btn btn-default btn-sm" id="ventilation_ajouter"><i class="fa fa-plus margin-r-5"></i>Ajouter une ligne</button>
+        <span class="cpt-total">Ventilé : <b id="ventilation_total"></b></span>
+        <span class="pr-etat" id="ventilation_reste" role="status"></span>
+    </div>
+</div>
+<input type="hidden" id="ventilation" name="{{ name }}">
 
 <script>
+$(document).ready(function() {
+    const AVEC_DATES = {{ avec_dates|yesno:"true,false" }};
+    const URL_TIERS = "{{ url_tiers }}";
+    const ANALYTIQUES = JSON.parse("{{ analytiques|escapejs }}");
+    const CATEGORIES = JSON.parse("{{ categories|escapejs }}");
+    const ANALYTIQUE_DEFAUT = "{{ analytique_defaut }}";
+    const lignes = document.getElementById("ventilation_lignes");
+    const $montant = $("#id_montant"), $date = $("#id_date");
 
-    var valeurs = JSON.parse("{{ value|escapejs }}");
-    var dict_analytiques = JSON.parse("{{ analytiques|escapejs }}");
-    var dict_categories = JSON.parse("{{ categories|escapejs }}");
+    // Les calculs sont faits en centimes pour éviter les erreurs d'arrondi
+    function centimes(texte) {
+        const valeur = parseFloat(String(texte || "0").replace(/\s/g, "").replace(",", "."));
+        return isNaN(valeur) ? 0 : Math.round(valeur * 100);
+    }
+    function formater(valeur) {return (valeur / 100).toLocaleString("fr-FR", {minimumFractionDigits: 2}) + " €"}
+    function en_iso(date) {const p = String(date || "").split("/"); return p.length === 3 ? p[2] + "-" + p[1] + "-" + p[0] : ""}
+    function en_fr(date) {const p = String(date || "").split("-"); return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : ""}
 
-    $(document).ready(function() {
-        maj_tableau();
-    })
-
-    function maj_tableau() {
-        var html = "";
-        $.each(valeurs, function (index, dict_ventilation) {
-            var colonnes = [];
-            colonnes.push("<input name='ventilation' value='" + JSON.stringify(dict_ventilation) + "' hidden>");
-            colonnes.push("<td>" + dict_ventilation["date_budget"].split('-').reverse().join('/') + "</td>");
-            colonnes.push("<td>" + dict_analytiques[dict_ventilation["analytique"]] + "</td>");
-            colonnes.push("<td>" + dict_categories[dict_ventilation["categorie"]] + "</td>");
-            colonnes.push("<td>" + parseFloat(dict_ventilation["montant"]).toFixed(2) + "</td>");
-            html += "<tr class='text-center'>" + colonnes.join() + "<td>";
-            html += "<a type='button' class='btn btn-default btn-xs' onclick='Modifier_ventilation(" + index + ")' title='Modifier'><i class='fa fa-fw fa-pencil'></i></a> ";
-            html += "<a type='button' class='btn btn-default btn-xs' onclick='Supprimer_ventilation(" + index + ")' title='Supprimer'><i class='fa fa-fw fa-trash'></i></a>";
-            html += "</td>";
-        })
-        $("#contenu_tableau").html(html)
-        $("#ventilation").val(JSON.stringify(valeurs))
+    function creer_select(choix, valeur, classe, label) {
+        const select = document.createElement("select");
+        select.className = "form-select " + classe;
+        select.setAttribute("aria-label", label);
+        select.add(new Option("---------", ""));
+        choix.forEach(([pk, nom]) => select.add(new Option(nom, pk)));
+        select.value = valeur || "";
+        if (select.selectedIndex < 0) {select.value = ""}
+        return select;
     }
 
-    function Ajouter_ventilation() {
-        $('#modal_ventilation .modal-title').html("Ajouter une ventilation");
-        get_form_ventilation("ajouter", null)
+    function creer_input(valeur, classe, label) {
+        const input = document.createElement("input");
+        input.type = "text";
+        input.autocomplete = "off";
+        input.className = "form-control " + classe;
+        input.setAttribute("aria-label", label);
+        input.value = valeur || "";
+        return input;
     }
 
-    function Modifier_ventilation(index) {
-        $('#modal_ventilation .modal-title').html("Modifier une ventilation");
-        get_form_ventilation("modifier", index)
+    // Tant que les montants n'ont pas été saisis à la main, ils suivent le montant de l'opération selon la part de chaque ligne
+    let automatique = true;
+
+    function ajouter_ligne(ligne) {
+        const tr = document.createElement("tr");
+        tr.dataset.idventilation = ligne.idventilation || "";
+        tr.dataset.part = ligne.part === undefined ? "" : ligne.part;
+        const cellules = [];
+        if (AVEC_DATES) {
+            const date = creer_input(en_fr(ligne.date_budget) || $date.val(), "cpt-date", "Date budget");
+            // La date suit celle de l'opération tant qu'elle est identique
+            $(date).datepicker({autoclose: true, language: "fr", format: "dd/mm/yyyy", todayHighlight: true,
+                templates: {leftArrow: '<i class="fa fa-chevron-left"></i>', rightArrow: '<i class="fa fa-chevron-right"></i>'}}).on("changeDate", maj);
+            cellules.push(date);
+        }
+        cellules.push(creer_select(ANALYTIQUES, ligne.analytique || (lignes.lastElementChild ? lignes.lastElementChild.querySelector(".cpt-analytique").value : ANALYTIQUE_DEFAUT), "cpt-analytique", "Poste analytique"));
+        cellules.push(creer_select(CATEGORIES, ligne.categorie, "cpt-categorie", "Catégorie"));
+        const montant = creer_input(ligne.montant, "cpt-montant", "Montant");
+        montant.inputMode = "decimal";
+        montant.addEventListener("input", () => {automatique = false});
+        cellules.push(montant);
+        const bouton = document.createElement("button");
+        bouton.type = "button";
+        bouton.className = "btn btn-default btn-sm";
+        bouton.title = "Supprimer la ligne";
+        bouton.innerHTML = "<i class='fa fa-trash'></i>";
+        bouton.addEventListener("click", () => {tr.remove(); automatique = automatique && lignes.children.length < 2; if (automatique && lignes.children.length) {lignes.children[0].dataset.part = 1} repartir()});
+        cellules.push(bouton);
+        cellules.forEach(cellule => {const td = document.createElement("td"); td.append(cellule); tr.append(td)});
+        lignes.append(tr);
     }
 
-    function Supprimer_ventilation(index) {
-        bootbox.dialog({
-            title: "Confirmation",
-            message: "Confirmez-vous la suppression de cette ventilation ?",
-            buttons: {
-                ok: {
-                    label: "<i class='fa fa-trash'></i> Supprimer",
-                    className: 'btn-warning',
-                    callback: function(){
-                        valeurs.splice(index, 1);
-                        maj_tableau();
-                    }
-                },
-                cancel: {
-                    label: "<i class='fa fa-ban'></i> Annuler",
-                    className: 'btn-danger',
+    function repartir() {
+        if (automatique && lignes.children.length) {
+            const total = centimes($montant.val());
+            let reste = total;
+            [...lignes.children].forEach((tr, index, toutes) => {
+                const part = index === toutes.length - 1 ? reste : Math.round(total * parseFloat(tr.dataset.part || 0));
+                reste -= part;
+                tr.querySelector(".cpt-montant").value = part ? (part / 100).toFixed(2) : "";
+            });
+        }
+        maj();
+    }
+
+    function maj() {
+        let total = 0;
+        const valeurs = [...lignes.children].map(tr => {
+            const montant = centimes(tr.querySelector(".cpt-montant").value);
+            total += montant;
+            return {
+                idventilation: tr.dataset.idventilation,
+                date_budget: AVEC_DATES ? en_iso(tr.querySelector(".cpt-date").value) : "",
+                analytique: tr.querySelector(".cpt-analytique").value,
+                categorie: tr.querySelector(".cpt-categorie").value,
+                montant: (montant / 100).toFixed(2),
+            };
+        });
+        $("#ventilation").val(JSON.stringify(valeurs));
+        const reste = centimes($montant.val()) - total;
+        $("#ventilation_total").text(formater(total));
+        $("#ventilation_reste").toggleClass("pr-etat-ouverte", !reste).toggleClass("pr-etat-consultation", !!reste)
+            .text(reste < 0 ? "Dépassement : " + formater(-reste) : "Reste à ventiler : " + formater(reste));
+    }
+
+    function charger(ventilation) {
+        lignes.replaceChildren();
+        ventilation.forEach(ajouter_ligne);
+    }
+
+    // Initialisation
+    const valeurs = JSON.parse("{{ value|default:'[]'|escapejs }}");
+    if (valeurs.length) {
+        automatique = false;
+        charger(valeurs);
+        maj();
+    } else {
+        ajouter_ligne({part: 1});
+        repartir();
+    }
+
+    $("#ventilation_ajouter").on("click", function() {
+        // Le montant proposé est le reste à ventiler
+        const total = [...lignes.querySelectorAll(".cpt-montant")].reduce((somme, input) => somme + centimes(input.value), 0);
+        const reste = centimes($montant.val()) - total;
+        automatique = false;
+        ajouter_ligne({date_budget: en_iso($date.val()), montant: reste ? (reste / 100).toFixed(2) : ""});
+        maj();
+    });
+    $(lignes).on("input change", "input, select", maj);
+    $montant.on("input change", repartir);
+
+    // La date du budget suit la date de l'opération, sauf si elle a été modifiée
+    let date_precedente = $date.val();
+    $date.on("change changeDate", function() {
+        const date = $(this).val();
+        if (AVEC_DATES && date && date !== date_precedente) {
+            lignes.querySelectorAll(".cpt-date").forEach(input => {if (input.value === date_precedente || !input.value) {$(input).datepicker("update", date)}});
+            date_precedente = date;
+            maj();
+        }
+    });
+
+    // Reprise de la dernière opération du tiers
+    if (URL_TIERS) {
+        const $aide = $("<div class='form-text' id='aide_tiers'></div>").insertAfter($("#id_tiers").closest(".input-group"));
+        let libelle_repris = "";
+        $("#id_tiers").on("change", function() {
+            $aide.empty();
+            if (!this.value) {return}
+            $.get(URL_TIERS, {idtiers: this.value, type: $("input[name='type']").val()}, function(data) {
+                const operation = data.operation;
+                if (!operation) {return}
+                // On ne remplace jamais ce qui a été saisi par l'utilisateur
+                const repris = [];
+                const $libelle = $("#id_libelle");
+                if (!$libelle.val() || $libelle.val() === libelle_repris) {
+                    $libelle.val(operation.libelle);
+                    libelle_repris = operation.libelle;
+                    repris.push("libellé");
                 }
-            }
-        });
-    }
-
-    function get_form_ventilation(action, index) {
-        $.ajax({
-            url: "{% url 'ajax_operations_tresorerie_form_ventilation' %}",
-            type: "POST",
-            data: {
-                csrfmiddlewaretoken: "{{ csrf_token }}",
-                action: action,
-                valeur: JSON.stringify(valeurs[index]),
-                index: index,
-                date_operation: $("#id_date").val(),
-                type_operation: $("input[name='type']").val()
-            },
-            success: function (data) {
-                $("#ventilation_tresorerie_form").remove();
-                $("#id_div_form_ventilation").append(data['form_html']);
-                $("#modal_ventilation").modal("show");
-            }
-        });
-    }
-
-    function valider_form_ventilation() {
-        $.ajax({
-            type: "POST",
-            url: "{% url 'ajax_operations_tresorerie_form_ventilation' %}",
-            data: $("#ventilation_tresorerie_form").serialize(),
-            datatype: "json",
-            success: function(data){
-                $("#modal_ventilation").modal("hide");
-                if (data.index) {
-                    valeurs[data.index] = data.valeur;
-                } else {
-                    valeurs.push(data.valeur);
+                if (operation.mode && !$("#id_mode").val()) {
+                    $("#id_mode").val(operation.mode).trigger("change");
+                    repris.push("mode");
                 }
-                maj_tableau();
-            },
-            error: function(data) {
-                toastr.error(data.responseJSON.erreur);
-            }
+                const vierge = [...lignes.querySelectorAll(".cpt-categorie")].every(select => !select.value);
+                if ((vierge || lignes.dataset.reprise) && automatique && operation.ventilation.length) {
+                    const total = centimes(operation.montant);
+                    charger(operation.ventilation.map(ligne => ({analytique: ligne.analytique, categorie: ligne.categorie, date_budget: en_iso($date.val()), part: total ? centimes(ligne.montant) / total : 0})));
+                    lignes.dataset.reprise = "1";
+                    repartir();
+                    repris.push("ventilation");
+                }
+                if (repris.length) {
+                    $aide.html("<i class='fa fa-magic margin-r-5'></i>").append(document.createTextNode("Repris de la dernière opération de ce tiers (" + operation.date + ") : " + repris.join(", ") + "."));
+                }
+            });
         });
     }
-
+});
 </script>

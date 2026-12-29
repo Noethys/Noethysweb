@@ -1,0 +1,54 @@
+<div class="cpt-cadre">
+    <div class="cpt-chiffres">
+        <div><span>Écritures</span><b>{{ controle.nbre_pieces }}</b><span>{{ controle.nbre_lignes }} ligne{{ controle.nbre_lignes|pluralize }}</span></div>
+        <div><span>Total débit</span><b>{{ controle.total_debit }}</b></div>
+        <div><span>Total crédit</span><b>{{ controle.total_credit }}</b><span>{% if controle.equilibre %}équilibré{% else %}déséquilibré{% endif %}</span></div>
+        <div><span>Lignes sans compte</span><b {% if controle.nbre_sans_compte %}class="cpt-negatif"{% endif %}>{{ controle.nbre_sans_compte }}</b><span>{% if controle.nbre_sans_compte %}à compléter avant l'export{% endif %}</span></div>
+    </div>
+</div>
+{% if controle.nbre_depots %}
+    <p class="cpt-discret"><i class="fa fa-info-circle margin-r-5"></i>{% if controle.depots_exclus %}{{ controle.nbre_depots }} opération{{ controle.nbre_depots|pluralize }} issue{{ controle.nbre_depots|pluralize }} de dépôts de règlements {{ controle.nbre_depots|pluralize:"est exclue,sont exclues" }} de l'export.{% else %}{{ controle.nbre_depots }} opération{{ controle.nbre_depots|pluralize }} {{ controle.nbre_depots|pluralize:"provient,proviennent" }} de dépôts de règlements. Si vous exportez déjà les règlements depuis le menu Facturation, cochez « Exclure les dépôts de règlements repris ».{% endif %}</p>
+{% endif %}
+{% for erreur in erreurs %}<div class="co-alertes mt-0"><i class="fa fa-exclamation-triangle margin-r-5"></i>{{ erreur }}</div>{% endfor %}
+{% if controle.anomalies %}
+    <div class="co-alertes mt-0">
+        <i class="fa fa-exclamation-triangle margin-r-5"></i><b>Comptes comptables manquants</b>
+        <ul class="mb-0">
+            {% for anomalie in controle.anomalies|slice:":15" %}
+                <li>
+                    {% if anomalie.type == "categorie" %}Catégorie {{ anomalie.objet.nom }} ({{ anomalie.nbre }} ligne{{ anomalie.nbre|pluralize }}).{% if perms.core.categories_comptables_liste %} <a href="{% url 'categories_comptables_modifier' pk=anomalie.objet.pk %}">Compléter la catégorie</a>{% endif %}
+                    {% elif anomalie.type == "banque" %}Compte bancaire {{ anomalie.objet.nom }}.{% if perms.core.comptes_bancaires_liste %} <a href="{% url 'comptes_bancaires_modifier' pk=anomalie.objet.pk %}">Compléter le compte bancaire</a>{% endif %}
+                    {% elif anomalie.type == "operation" %}Opération sans ventilation du {{ anomalie.objet.date|date:"d/m/Y" }} : {{ anomalie.objet.libelle }}.{% if perms.core.operations_tresorerie_liste %} <a href="{% url 'operations_tresorerie_modifier' categorie=anomalie.objet.compte_id pk=anomalie.objet.pk %}">Compléter l'opération</a>{% endif %}
+                    {% else %}Virements internes : renseignez le compte dans les paramètres.{% endif %}
+                </li>
+            {% endfor %}
+            {% if controle.anomalies|length > 15 %}<li>et {{ controle.anomalies|length|add:"-15" }} autre(s).</li>{% endif %}
+        </ul>
+    </div>
+{% endif %}
+{% if not controle.nbre_lignes %}
+    <div class="co-vide">Aucune écriture sur cette période</div>
+{% else %}
+    <div class="cpt-defilement">
+        <table class="cpt-table">
+            <thead><tr><th>Journal</th><th>Date</th><th>Compte</th><th>Pièce</th><th>Libellé</th><th class="cpt-nombre">Débit</th><th class="cpt-nombre">Crédit</th><th>Analytique</th></tr></thead>
+            <tbody>
+                {% for ligne in controle.lignes %}
+                    <tr><td>{{ ligne.journal }}</td><td>{{ ligne.date|date:"d/m/Y" }}</td><td title="{{ ligne.compte_libelle }}">{% if ligne.compte %}{{ ligne.compte }}{% else %}<span class="cpt-negatif"><i class="fa fa-exclamation-triangle margin-r-5"></i>Manquant</span>{% endif %}</td><td>{{ ligne.piece }}</td><td>{{ ligne.libelle }}</td><td class="cpt-nombre">{{ ligne.debit_texte }}</td><td class="cpt-nombre">{{ ligne.credit_texte }}</td><td>{{ ligne.analytique }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if controle.nbre_lignes > controle.nbre_affichees %}<p class="cpt-discret mt-2 mb-0">{{ controle.nbre_affichees }} premières lignes sur {{ controle.nbre_lignes }}</p>{% endif %}
+    <details class="mt-3">
+        <summary>Voir le contenu du fichier</summary>
+        {% if fichier.apercu.type == "tableau" %}
+            <div class="cpt-defilement mt-2"><table class="cpt-table">
+                {% if fichier.apercu.entete %}<thead><tr>{% for titre in fichier.apercu.entete %}<th>{{ titre }}</th>{% endfor %}</tr></thead>{% endif %}
+                <tbody>{% for ligne in fichier.apercu.lignes %}<tr>{% for valeur in ligne %}<td>{{ valeur }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+            </table></div>
+        {% else %}
+            <pre class="cpt-fichier mt-2 mb-0">{{ fichier.apercu.texte }}</pre>
+        {% endif %}
+    </details>
+{% endif %}

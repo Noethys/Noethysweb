@@ -1,0 +1,167 @@
+{% extends "core/page.html" %}
+{% load crispy_forms_tags %}
+{% load static %}
+{% load l10n %}
+
+{% block styles %}
+    {{ block.super }}
+    <link rel="stylesheet" type="text/css" href="{% static 'css/calendrier_ouvertures.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/periodes_reservation.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/comptabilite.css' %}">
+{% endblock styles %}
+
+{% block contenu_page %}
+<form method="post" id="form_depots" class="co-app cpt-app" action="?onglet={{ onglet }}">
+    {% csrf_token %}
+
+    {# Dépôts modifiés depuis la reprise #}
+    {% if ecarts %}
+        <div class="card">
+            <div class="card-header"><h2 class="card-title"><i class="fa fa-exclamation-triangle margin-r-5"></i>Dépôts modifiés depuis leur reprise</h2></div>
+            <div class="card-body">
+                <div class="cpt-defilement">
+                    <table class="cpt-table">
+                        <thead><tr><th>Date</th><th>Dépôt</th><th class="cpt-nombre">Montant du dépôt</th><th class="cpt-nombre">Montant de l'opération</th><th>Remarque</th><th class="cpt-nombre">Actions</th></tr></thead>
+                        <tbody>
+                            {% for depot in ecarts %}
+                                <tr>
+                                    <td>{{ depot.date|date:"d/m/Y" }}</td>
+                                    <td><b>{{ depot.nom }}</b>{% if depot.compte_id != depot.operation_tresorerie.compte_id %}<br><span class="cpt-discret">Compte changé : {{ depot.operation_tresorerie.compte.nom }} &rarr; {{ depot.compte.nom }}</span>{% endif %}</td>
+                                    <td class="cpt-nombre">{{ depot.total_formate }}</td>
+                                    <td class="cpt-nombre">{{ depot.montant_operation }}</td>
+                                    <td>{% if depot.blocage %}{{ depot.blocage }}{% elif depot.operation_tresorerie.releve %}Opération déjà pointée sur « {{ depot.operation_tresorerie.releve.nom }} »{% endif %}</td>
+                                    <td class="cpt-nombre">
+                                        {% if not depot.blocage %}
+                                            <input type="hidden" name="montant_{{ depot.pk|unlocalize }}" value="{{ depot.total|unlocalize }}">
+                                            <button type="submit" name="action" value="maj_{{ depot.pk|unlocalize }}" class="btn btn-primary btn-sm">Mettre à jour l'opération</button>
+                                        {% endif %}
+                                        {% if perms.core.operations_tresorerie_liste %}<a class="btn btn-default btn-sm" href="{% url 'operations_tresorerie_modifier' categorie=depot.operation_tresorerie.compte_id pk=depot.operation_tresorerie.pk %}">Ouvrir l'opération</a>{% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    <div class="card">
+        <div class="card-body">
+            <p>Cochez les dépôts à inscrire en trésorerie : une opération au crédit est créée pour chacun, avec la catégorie et le poste analytique choisis. Vous pourrez ensuite modifier la ventilation dans l'opération.</p>
+            {% crispy form %}
+
+            <div class="cpt-barre">
+                {% if onglet == "reprendre" and depots %}
+                    <button type="submit" name="action" value="reprendre" id="bouton_reprendre" class="btn btn-primary" disabled><i class="fa fa-download margin-r-5"></i><span>Reprendre les dépôts cochés</span></button>
+                {% endif %}
+                <button type="submit" name="action" value="actualiser" class="btn btn-default"><i class="fa fa-refresh margin-r-5"></i>Actualiser la liste</button>
+                <a class="btn btn-danger" href="{% url 'comptabilite_toc' %}"><i class="fa fa-times margin-r-5"></i>Fermer</a>
+            </div>
+
+            <ul class="nav nav-tabs mb-3">
+                {% for item in onglets %}
+                    <li class="nav-item"><a class="nav-link {% if item.code == onglet %}active{% endif %}" {% if item.code == onglet %}aria-current="page"{% endif %} href="?onglet={{ item.code }}">{{ item.label }} ({{ item.nbre }})</a></li>
+                {% endfor %}
+            </ul>
+
+            {% if depots %}
+                <div class="cpt-defilement">
+                    <table class="cpt-table">
+                        <thead>
+                            <tr>
+                                {% if onglet == "reprendre" %}<th><input type="checkbox" id="tout_cocher" aria-label="Tout cocher"></th>{% endif %}
+                                <th>Date</th><th>Dépôt</th><th>Compte</th><th class="cpt-nombre">Règlements</th><th class="cpt-nombre">Montant</th>
+                                {% if onglet == "reprendre" %}<th>Opération de trésorerie</th>{% elif onglet == "repris" %}<th>Opération</th><th>Relevé</th>{% endif %}
+                                <th class="cpt-nombre">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for depot in depots %}
+                                <tr>
+                                    {% if onglet == "reprendre" %}
+                                        <td>
+                                            {% if depot.total > 0 and not depot.clos or depot.correspondances %}
+                                                <input type="checkbox" class="cocher_depot" name="depots" value="{{ depot.pk|unlocalize }}" data-montant="{{ depot.total|unlocalize }}" aria-label="Reprendre {{ depot.nom }}">
+                                                <input type="hidden" name="montant_{{ depot.pk|unlocalize }}" value="{{ depot.total|unlocalize }}">
+                                            {% endif %}
+                                        </td>
+                                    {% endif %}
+                                    <td>{{ depot.date|date:"d/m/Y" }}</td>
+                                    <td>{% if perms.core.depots_reglements_liste %}<a href="{% url 'depots_reglements_consulter' pk=depot.pk %}"><b>{{ depot.nom }}</b></a>{% else %}<b>{{ depot.nom }}</b>{% endif %}{% if not depot.verrouillage %} <span class="cpt-discret" title="Des règlements peuvent encore être ajoutés ou retirés"><i class="fa fa-unlock"></i> non verrouillé</span>{% endif %}</td>
+                                    <td>{{ depot.compte.nom }}</td>
+                                    <td class="cpt-nombre">{{ depot.nbre }}</td>
+                                    <td class="cpt-nombre">{{ depot.total_formate }}</td>
+                                    {% if onglet == "reprendre" %}
+                                        <td>
+                                            {% if depot.total < 0 %}
+                                                <span class="cpt-discret">Montant négatif : à saisir à la main</span>
+                                            {% elif depot.correspondances %}
+                                                <select name="operation_{{ depot.pk|unlocalize }}" class="form-select form-select-sm choix_operation" aria-label="Opération de trésorerie pour {{ depot.nom }}">
+                                                    {% for operation in depot.correspondances %}
+                                                        <option value="{{ operation.pk|unlocalize }}" {% if operation.pk == depot.correspondance %}selected{% endif %}>Relier à : {{ operation.libelle }} ({{ operation.date|date:"d/m/Y" }})</option>
+                                                    {% endfor %}
+                                                    {% if not depot.clos %}<option value="" {% if not depot.correspondance %}selected{% endif %}>Créer une nouvelle opération</option>{% endif %}
+                                                </select>
+                                                <span class="cpt-discret"><i class="fa fa-info-circle"></i> Une opération du même montant existe déjà</span>
+                                            {% elif depot.clos %}
+                                                <span class="cpt-discret"><i class="fa fa-lock"></i> Exercice clos ou date antérieure au solde initial : aucune opération ne peut être créée</span>
+                                            {% else %}
+                                                Nouvelle opération
+                                            {% endif %}
+                                        </td>
+                                        <td class="cpt-nombre"><button type="submit" name="action" value="ignorer_{{ depot.pk|unlocalize }}" class="btn btn-default btn-sm" title="Ne plus proposer ce dépôt">Ignorer</button></td>
+                                    {% elif onglet == "repris" %}
+                                        <td>{% if perms.core.operations_tresorerie_liste %}<a href="{% url 'operations_tresorerie_modifier' categorie=depot.operation_tresorerie.compte_id pk=depot.operation_tresorerie.pk %}">{{ depot.operation_tresorerie.libelle }}</a>{% else %}{{ depot.operation_tresorerie.libelle }}{% endif %}, {{ depot.operation_tresorerie.date|date:"d/m/Y" }}</td>
+                                        <td>{{ depot.operation_tresorerie.releve.nom|default:"Non pointée" }}</td>
+                                        <td class="cpt-nombre"><button type="submit" name="action" value="delier_{{ depot.pk|unlocalize }}" class="btn btn-default btn-sm" title="Retire le lien sans supprimer l'opération">Délier</button></td>
+                                    {% else %}
+                                        <td class="cpt-nombre"><button type="submit" name="action" value="retablir_{{ depot.pk|unlocalize }}" class="btn btn-default btn-sm">Rétablir</button></td>
+                                    {% endif %}
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="cpt-discret mb-0">{% if onglet == "reprendre" %}Aucun dépôt à reprendre sur cette période.{% elif onglet == "repris" %}Aucun dépôt repris sur cette période.{% else %}Aucun dépôt ignoré sur cette période.{% endif %}</p>
+            {% endif %}
+        </div>
+    </div>
+</form>
+
+<script>
+    $(document).ready(function() {
+        const monnaie = "{{ monnaie|escapejs }}";
+        const $cases = $(".cocher_depot");
+
+        // Nombre et total des dépôts cochés
+        function maj_selection() {
+            const cochees = $cases.filter(":checked").get();
+            const total = cochees.reduce((somme, element) => somme + Math.round(parseFloat(element.dataset.montant) * 100), 0) / 100;
+            const texte = cochees.length > 1 ? "Reprendre les " + cochees.length + " dépôts cochés" : (cochees.length ? "Reprendre le dépôt coché" : "Reprendre les dépôts cochés");
+            const montant = cochees.length ? " (" + total.toLocaleString("fr-FR", {minimumFractionDigits: 2, maximumFractionDigits: 2}) + " " + monnaie + ")" : "";
+            $("#bouton_reprendre").prop("disabled", !cochees.length).find("span").text(texte + montant);
+            $("#tout_cocher").prop({checked: cochees.length && cochees.length === $cases.length, indeterminate: cochees.length > 0 && cochees.length < $cases.length});
+        }
+
+        $cases.on("change", maj_selection);
+        $("#tout_cocher").on("change", function() {$cases.prop("checked", this.checked); maj_selection()});
+        maj_selection();
+
+        // Entrée dans un champ : actualise la liste au lieu de lancer la première action du formulaire
+        $("#form_depots").on("keydown", "input", function(event) {
+            if (event.key === "Enter") {event.preventDefault(); $("button[value=actualiser]").trigger("click")}
+        });
+
+        // La catégorie et le poste sont nécessaires si au moins une opération est à créer
+        $("#bouton_reprendre").on("click", function(event) {
+            const creation = $cases.filter(":checked").get().some(element => !$("[name=operation_" + element.value + "]").val());
+            if (creation && !($("#id_categorie").val() && $("#id_analytique").val())) {
+                event.preventDefault();
+                toastr.error("Choisissez la catégorie et le poste analytique des opérations à créer.");
+            }
+        });
+    });
+</script>
+{% endblock contenu_page %}

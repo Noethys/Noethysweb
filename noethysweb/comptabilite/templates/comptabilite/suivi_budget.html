@@ -3,11 +3,17 @@
 {% load static %}
 {% load embed %}
 
+{% block styles %}
+    {{ block.super }}
+    <link rel="stylesheet" type="text/css" href="{% static 'css/calendrier_ouvertures.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/periodes_reservation.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/comptabilite.css' %}">
+{% endblock styles %}
 
 {% block contenu_page %}
 
-    <div class="row">
-        <div class="col-md-3" >
+    <div class="row co-app cpt-app">
+        <div class="col-md-3">
 
             <!-- Paramètres -->
             <div class="card card-default">
@@ -26,80 +32,119 @@
         </div>
 
         <div class="col-md-9">
+            {% if not resultats %}
+                <div class="card"><div class="card-body co-vide">Sélectionnez un budget puis cliquez sur Actualiser les résultats.</div></div>
+            {% else %}
 
-            <div class="card card-default">
-                <div class="card-header with-border">
-                    <h3 class="card-title"><i class="fa fa-caret-square-o-right margin-r-5"></i> Résultats</h3>
-                    <div class="card-tools">
-                        <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse" title="Réduire"><i data-lte-icon="expand" class="fa fa-plus"></i><i data-lte-icon="collapse" class="fa fa-minus"></i></button>
+                <!-- Synthèse -->
+                <div class="card card-default">
+                    <div class="card-header with-border">
+                        <h3 class="card-title"><i class="fa fa-pie-chart margin-r-5"></i> {{ budget.nom }}</h3>
+                        {% if perms.core.editions_comptables %}<div class="card-tools"><a class="btn btn-default btn-sm" href="{% url 'editions_comptables' %}?document=budget_previsionnel&budget_edite={{ budget.pk }}"><i class="fa fa-print margin-r-5"></i>Budget prévisionnel</a></div>{% endif %}
+                    </div>
+                    <div class="card-body px-0">
+                        <div class="cpt-chiffres">
+                            <div><span>Dépenses</span><b>{{ resultats.depenses }}</b><span>{{ resultats.depenses_detail }}</span></div>
+                            <div><span>Recettes</span><b>{{ resultats.recettes }}</b><span>{{ resultats.recettes_detail }}</span></div>
+                            <div><span>Résultat</span><b class="{% if resultats.resultat_positif %}cpt-positif{% else %}cpt-negatif{% endif %}">{{ resultats.resultat }}</b><span>prévu : {{ resultats.resultat_prevu }}</span></div>
+                            <div><span>Dépassements</span><b {% if resultats.depassements %}class="cpt-negatif"{% endif %}>{% if resultats.depassements %}{{ resultats.depassements|length }} catégorie{{ resultats.depassements|length|pluralize }}{% else %}Aucun{% endif %}</b><span>{{ resultats.depassements|slice:":3"|join:", " }}{% if resultats.depassements|length > 3 %}...{% endif %}</span></div>
+                        </div>
                     </div>
                 </div>
-                <div class="card-body">
 
-                    <script>
-                        var contenu_table = JSON.parse('{{ liste_lignes|escapejs }}');
-                    </script>
+                {% if resultats.nbre_non_budgetees %}
+                    <div class="co-alertes mt-0"><i class="fa fa-info-circle margin-r-5"></i>{{ resultats.nbre_non_budgetees }} catégorie{{ resultats.nbre_non_budgetees|pluralize }} non budgétée{{ resultats.nbre_non_budgetees|pluralize }} {{ resultats.nbre_non_budgetees|pluralize:"comporte,comportent" }} des opérations et {{ resultats.nbre_non_budgetees|pluralize:"n'est pas comptée,ne sont pas comptées" }} ici. Cochez « Inclure les catégories non budgétées » pour {{ resultats.nbre_non_budgetees|pluralize:"l',les " }}afficher.</div>
+                {% endif %}
 
-                    <style>
-                        .case_regroupement, td.case_regroupement, th.case_regroupement {
-                            background-color: var(--si-opaque-creux, #efefef);
-                            font-weight: bold;
-                        }
-                    </style>
+                <!-- Détail -->
+                <div class="card card-default cpt-budget">
+                    <div class="card-header with-border">
+                        <h3 class="card-title"><i class="fa fa-caret-square-o-right margin-r-5"></i> Détail par catégorie</h3>
+                    </div>
+                    <div class="card-body">
 
-                    <table id="table" class="table-sm" data-tree-show-field='label'>
-                        <thead>
-                            <tr>
-                                <th data-field="label" data-escape="true" data-halign="center" data-align="left" data-cell-style="formate_case">Catégorie budgétaire</th>
-                                <th data-field="realise" data-halign="center" data-align="right" data-formatter="formate_montant" data-cell-style="formate_case">Réalisé</th>
-                                <th data-field="budgete" data-halign="center" data-align="right" data-formatter="formate_montant" data-cell-style="formate_case">Budgété</th>
-                                <th data-field="pourcentage" data-halign="center" data-align="right" data-formatter="formate_pourcentage" data-cell-style="formate_case">%</th>
-                                <th data-field="ecart" data-halign="center" data-align="right" data-formatter="formate_montant_avec_signe" data-cell-style="formate_case">Ecart</th>
-                            </tr>
-                        </thead>
-                    </table>
+                        <script>
+                            var contenu_table = JSON.parse('{{ resultats.liste_lignes|escapejs }}');
+                            var affiche_pagination = false;
+                        </script>
 
-                    <script>
-                        function formate_case(value, row, index) {
-                            if (row.regroupement === true) {
-                                return {classes: 'case_regroupement'};
-                            };
-                            return {};
-                        };
+                        <table id="table" class="table-sm" data-tree-show-field='label'>
+                            <thead>
+                                <tr>
+                                    <th data-field="label" data-escape="true" data-halign="center" data-align="left" data-cell-style="formate_case">Catégorie budgétaire</th>
+                                    <th data-field="realise" data-halign="center" data-align="right" data-formatter="formate_montant" data-cell-style="formate_case">Réalisé</th>
+                                    <th data-field="budgete" data-halign="center" data-align="right" data-formatter="formate_montant" data-cell-style="formate_case">Budgété</th>
+                                    <th data-field="avancement" data-halign="center" data-align="left" data-formatter="formate_avancement" data-cell-style="formate_case">Avancement</th>
+                                    <th data-field="pourcentage" data-halign="center" data-align="right" data-formatter="formate_pourcentage" data-cell-style="formate_case">%</th>
+                                    <th data-field="ecart" data-halign="center" data-align="right" data-formatter="formate_montant_avec_signe" data-cell-style="formate_case">Écart</th>
+                                    {% if resultats.comparaison %}
+                                        <th data-field="comparaison" data-halign="center" data-align="right" data-formatter="formate_montant" data-cell-style="formate_case" title="Réalisé au {{ resultats.date_comparaison|date:'d/m/Y' }}">{{ resultats.comparaison.nom }}</th>
+                                    {% endif %}
+                                </tr>
+                            </thead>
+                        </table>
 
-                        function formate_montant(value, row, index) {
-                            try {
-                                return value.toFixed(2);
-                            } catch (error) {
-                                return ""
-                            };
-                        };
+                        <div class="co-legende">
+                            <span><i class="cpt-repere"></i>Part de la période écoulée ({{ resultats.ecoule|floatformat:"-1" }} %)</span>
+                            <span><i class="co-pastille" style="background: var(--co-complet);"></i>Budget dépassé</span>
+                            {% if resultats.comparaison %}<span>{{ resultats.comparaison.nom }} : réalisé au {{ resultats.date_comparaison|date:"d/m/Y" }}</span>{% endif %}
+                            <span>Cliquez sur une catégorie pour afficher ses opérations</span>
+                        </div>
 
-                        function formate_montant_avec_signe(value, row, index) {
-                            var signe = value > 0 ? "+" : "";
-                            try {
-                                return signe + value.toFixed(2);
-                            } catch (error) {
-                                return ""
-                            };
-                        };
+                        <script>
+                            function formate_case(value, row, index) {
+                                return {classes: row.regroupement === true ? 'case_regroupement' : (row.categorie ? 'cpt-categorie' : 'cpt-detail')};
+                            }
 
-                        function formate_pourcentage(value, row, index) {
-                            try {
-                                return value.toFixed(1) + " %";
-                            } catch (error) {
-                                return ""
-                            };
-                        };
+                            function formate_nombre(value) {
+                                return value.toLocaleString("fr-FR", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                            }
 
-                    </script>
+                            function formate_montant(value, row, index) {
+                                return typeof value === "number" ? formate_nombre(value) : "";
+                            }
 
+                            function formate_montant_avec_signe(value, row, index) {
+                                if (typeof value !== "number") {return ""}
+                                var texte = (value > 0 ? "+" : "") + formate_nombre(value);
+                                return row.depasse ? "<i class='fa fa-exclamation-triangle cpt-negatif margin-r-5' title='Budget dépassé'></i>" + texte : texte;
+                            }
+
+                            function formate_pourcentage(value, row, index) {
+                                return typeof value === "number" ? value.toLocaleString("fr-FR", {minimumFractionDigits: 1, maximumFractionDigits: 1}) + " %" : "";
+                            }
+
+                            function formate_avancement(value, row, index) {
+                                if (!row.categorie) {return ""}
+                                if (row.non_budgetee) {return "<span class='cpt-discret'>Non budgétée</span>"}
+                                var largeur = Math.max(0, Math.min(100, row.pourcentage || 0));
+                                return "<div class='cpt-jauge" + (row.depasse ? " cpt-depasse" : "") + "'><i style='width: " + largeur + "%'></i><u style='left: min({{ resultats.ecoule|stringformat:'.1f' }}%, calc(100% - 2px))'></u></div>";
+                            }
+
+                            // Les opérations sont repliées à l'affichage. Les catégories ouvertes le restent quand le tableau est redessiné (redimensionnement, tri...)
+                            var categories_ouvertes = new Set();
+                            $("#table").on("reset-view.bs.table", function() {
+                                var $table = $(this);
+                                $table.find("td.cpt-categorie:first-child").each(function() {
+                                    var $ligne = $(this).parent();
+                                    if (!categories_ouvertes.has($ligne.treegrid("getNodeId"))) {$ligne.treegrid("collapse")}
+                                });
+                            }).on("click", "td.cpt-categorie:first-child", function(event) {
+                                var $ligne = $(this).parent();
+                                if (!$(event.target).hasClass("treegrid-expander")) {$ligne.treegrid("toggle")}
+                                var action = $ligne.treegrid("isExpanded") ? "add" : "delete";
+                                categories_ouvertes[action]($ligne.treegrid("getNodeId"));
+                            });
+                        </script>
+
+                    </div>
                 </div>
-            </div>
-
+            {% endif %}
         </div>
     </div>
 
-    {% include 'core/widgets/bootstrap-table.html' %}
+    {% if resultats %}
+        {% include 'core/widgets/bootstrap-table.html' %}
+    {% endif %}
 
 {% endblock contenu_page %}

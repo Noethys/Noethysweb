@@ -1,0 +1,20 @@
+{# Choix du compte et de la période d'une liste d'opérations (voir views/liste_par_compte.py) #}
+<div class="input-group">
+    <label class="input-group-text" for="choix_compte">Compte</label>
+    <select id="choix_compte" class="form-select">
+        {% if liste_categories|length > 1 or tous_comptes %}<option value="{% url url_liste categorie=0 %}" {% if tous_comptes %}selected{% endif %}>Tous les comptes</option>{% endif %}
+        {% for code, label in liste_categories %}
+            <option value="{% url url_liste categorie=code %}" {% if code == categorie and not tous_comptes %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+    </select>
+</div>
+{% if choix_periodes %}
+<div class="input-group">
+    <label class="input-group-text" for="choix_periode">Période</label>
+    <select id="choix_periode" class="form-select">
+        {% for code, label in choix_periodes %}<option value="{{ code }}" {% if code == periode.code %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        {% if choix_budgets %}<optgroup label="Budgets">{% for code, label in choix_budgets %}<option value="{{ code }}" {% if code == periode.code %}selected{% endif %}>{{ label }}</option>{% endfor %}</optgroup>{% endif %}
+        <option value="perso" {% if periode.perso %}selected{% endif %}>Dates au choix</option>
+    </select>
+</div>
+{% endif %}

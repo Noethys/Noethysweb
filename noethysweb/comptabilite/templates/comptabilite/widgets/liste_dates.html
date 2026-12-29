@@ -1,0 +1,5 @@
+<form class="cpt-dates" id="form_dates" {% if not periode.perso %}hidden{% endif %}>
+    <label for="date_debut">Du</label><input type="date" class="form-control form-control-sm" id="date_debut" value="{{ periode.debut|date:'Y-m-d' }}" required>
+    <label for="date_fin">au</label><input type="date" class="form-control form-control-sm" id="date_fin" value="{{ periode.fin|date:'Y-m-d' }}" required>
+    <button type="submit" class="btn btn-primary btn-sm">Afficher</button>
+</form>

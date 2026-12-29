@@ -1,0 +1,74 @@
+{% extends "core/page.html" %}
+{% load crispy_forms_tags %}
+{% load static %}
+{% load l10n %}
+
+{% block styles %}
+    {{ block.super }}
+    <link rel="stylesheet" type="text/css" href="{% static 'css/calendrier_ouvertures.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/periodes_reservation.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/comptabilite.css' %}">
+{% endblock styles %}
+
+{% block contenu_page %}
+<form method="post" id="form_cloture" class="co-app cpt-app">
+    {% csrf_token %}
+    <input type="hidden" name="action" id="action" value="controler">
+    <div class="card">
+        <div class="card-body">
+            <p>Après la clôture, les opérations, virements et opérations budgétaires datés jusqu'à la date choisie ne peuvent plus être ajoutés, modifiés ni supprimés. Le pointage sur les relevés et l'ajout de justificatifs restent possibles.</p>
+            {% if comptes %}
+                <div class="row"><div class="col-md-4">{% crispy form %}</div></div>
+                <div class="cpt-barre">
+                    <button type="button" class="btn btn-primary" id="bouton_cloturer"><i class="fa fa-lock margin-r-5"></i>Clôturer les comptes cochés</button>
+                    <button type="submit" class="btn btn-default"><i class="fa fa-refresh margin-r-5"></i>Contrôler à cette date</button>
+                    <a class="btn btn-danger" href="{% url 'comptabilite_toc' %}"><i class="fa fa-times margin-r-5"></i>Fermer</a>
+                </div>
+                <div class="cpt-defilement">
+                    <table class="cpt-table">
+                        <thead><tr><th style="width: 40px;"></th><th>Compte</th><th class="cpt-nombre">Solde au {{ date|date:"d/m/Y" }}</th><th>Points à vérifier au {{ date|date:"d/m/Y" }}</th><th>Clôture actuelle</th><th class="cpt-nombre">Actions</th></tr></thead>
+                        <tbody>
+                            {% for compte in comptes %}
+                                <tr>
+                                    <td><input type="checkbox" class="form-check-input cocher_compte" name="comptes" value="{{ compte.pk|unlocalize }}" aria-label="Clôturer {{ compte.nom }}" {% if compte.deja_clos %}disabled{% else %}checked{% endif %}></td>
+                                    <td><b>{{ compte.nom }}</b></td>
+                                    <td class="cpt-nombre">{{ compte.solde }}</td>
+                                    <td>{% if compte.deja_clos %}<span class="cpt-discret">Déjà clos à cette date</span>{% else %}{% for controle in compte.controles %}<div><i class="fa fa-exclamation-triangle margin-r-5"></i>{{ controle }}</div>{% empty %}<span class="cpt-positif"><i class="fa fa-check margin-r-5"></i>Rien à signaler</span>{% endfor %}{% endif %}</td>
+                                    <td>{% if compte.cloture %}<i class="fa fa-lock margin-r-5"></i>Clos jusqu'au {{ compte.cloture.date|date:"d/m/Y" }}<br><span class="cpt-discret">Le {{ compte.cloture.date_saisie|date:"d/m/Y" }}{% if compte.cloture.utilisateur %} par {{ compte.cloture.utilisateur }}{% endif %}</span>{% else %}<span class="cpt-discret">Aucune</span>{% endif %}</td>
+                                    <td class="cpt-nombre">{% if compte.cloture %}<button type="button" class="btn btn-default btn-sm bouton_rouvrir" data-idcloture="{{ compte.cloture.pk|unlocalize }}" data-compte="{{ compte.nom }}"><i class="fa fa-unlock margin-r-5"></i>Rouvrir</button>{% endif %}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <p class="cpt-discret mt-3 mb-0">Les points à vérifier n'empêchent pas la clôture. Corrigez-les avant de clôturer si nécessaire, car vous ne pourrez plus le faire ensuite.</p>
+            {% else %}
+                <p class="mb-0"><b>Aucun compte bancaire n'est accessible.</b></p>
+            {% endif %}
+        </div>
+    </div>
+</form>
+
+<script>
+    $(document).ready(function() {
+        function confirmer(titre, message, action) {
+            bootbox.dialog({
+                title: titre,
+                message: $("<div></div>").text(message).html(),
+                buttons: {
+                    ok: {label: "<i class='fa fa-check'></i> Confirmer", className: "btn-primary", callback: function() {$("#action").val(action); $("#form_cloture").trigger("submit")}},
+                    cancel: {label: "<i class='fa fa-ban'></i> Annuler", className: "btn-danger"},
+                }
+            });
+        }
+        $("#bouton_cloturer").on("click", function() {
+            const nbre = $(".cocher_compte:checked").length;
+            if (!nbre) {toastr.error("Cochez au moins un compte."); return}
+            confirmer("Clôturer l'exercice", (nbre > 1 ? nbre + " comptes seront clos" : "1 compte sera clos") + " jusqu'au " + $("#id_date").val() + ". Les opérations de cette période ne seront plus modifiables. Confirmez-vous la clôture ?", "cloturer");
+        });
+        $(".bouton_rouvrir").on("click", function() {
+            confirmer("Rouvrir l'exercice", "La dernière clôture du compte « " + this.dataset.compte + " » sera annulée et ses opérations redeviendront modifiables. Confirmez-vous ?", "rouvrir_" + this.dataset.idcloture);
+        });
+    });
+</script>
+{% endblock contenu_page %}

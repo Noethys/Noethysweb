@@ -1,0 +1,54 @@
+{% extends "core/crud/liste_in_box.html" %}
+{% load static %}
+{% load embed %}
+
+{% block styles %}
+    {{ block.super }}
+    <link rel="stylesheet" type="text/css" href="{% static 'css/calendrier_ouvertures.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/periodes_reservation.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/comptabilite.css' %}">
+{% endblock styles %}
+
+{% block contenu_page %}
+    {% if echeances %}
+        <div class="co-app cpt-app">
+            <div class="card">
+                <div class="card-header"><h2 class="card-title"><i class="fa fa-clock-o margin-r-5"></i>Échéances à enregistrer</h2></div>
+                <div class="card-body">
+                    <div class="cpt-barre">
+                        <form method="post" action="{% url 'operations_recurrentes_traiter' %}" class="form_traiter">
+                            <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+                            <button type="submit" name="action" value="tout" class="btn btn-primary"><i class="fa fa-check margin-r-5"></i>{% if nbre_echeances > 1 %}Enregistrer les {{ nbre_echeances }} échéances{% else %}Enregistrer l'échéance{% endif %}</button>
+                        </form>
+                    </div>
+                    <div class="cpt-defilement">
+                        <table class="cpt-table">
+                            <thead><tr><th>Échéance</th><th>Libellé</th><th>Tiers</th><th>Compte</th><th class="cpt-nombre">Montant</th><th class="cpt-nombre">Actions</th></tr></thead>
+                            <tbody>
+                                {% for echeance in echeances %}
+                                    <tr>
+                                        <td>{{ echeance.recurrence.prochaine_echeance|date:"d/m/Y" }}{% if echeance.nbre > 1 %} <span class="cpt-discret">+ {{ echeance.nbre|add:"-1" }} en attente</span>{% endif %}</td>
+                                        <td><b>{{ echeance.recurrence.libelle }}</b></td>
+                                        <td>{{ echeance.recurrence.tiers.nom|default_if_none:"" }}</td>
+                                        <td>{{ echeance.recurrence.compte.nom }}</td>
+                                        <td class="cpt-nombre">{{ echeance.montant }}</td>
+                                        <td class="cpt-nombre">
+                                            <form method="post" action="{% url 'operations_recurrentes_traiter' %}" class="form_traiter">
+                                                <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+                                                <input type="hidden" name="idrecurrence" value="{{ echeance.recurrence.pk }}">
+                                                <input type="hidden" name="echeance" value="{{ echeance.recurrence.prochaine_echeance|date:'Y-m-d' }}">
+                                                <button type="submit" name="action" value="enregistrer" class="btn btn-primary btn-sm"><i class="fa fa-check margin-r-5"></i>Enregistrer</button>
+                                                <button type="submit" name="action" value="ignorer" class="btn btn-default btn-sm">Ignorer</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+    {{ block.super }}
+{% endblock contenu_page %}

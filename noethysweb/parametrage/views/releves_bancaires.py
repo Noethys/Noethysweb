@@ -8,11 +8,14 @@ from django.db.models import Count
 from core.views.mydatatableview import MyDatatable, columns, helpers
 from core.views import crud
 from core.models import ComptaReleve
+from core.utils import utils_structures
 from parametrage.forms.releves_bancaires import Formulaire
+from comptabilite.utils.utils_rapprochements import Protection_verrouillage
 
 
 class Page(crud.Page):
     model = ComptaReleve
+    chemin_structure = "compte__structure"
     url_liste = "releves_bancaires_liste"
     url_ajouter = "releves_bancaires_ajouter"
     url_modifier = "releves_bancaires_modifier"
@@ -30,7 +33,7 @@ class Liste(Page, crud.Liste):
     model = ComptaReleve
 
     def get_queryset(self):
-        return ComptaReleve.objects.filter(self.Get_filtres("Q")).annotate(nbre_operations=Count("comptaoperation"))
+        return ComptaReleve.objects.select_related("compte").filter(self.Get_filtres("Q"), utils_structures.Get_condition(self.request.user, "compte__structure")).annotate(nbre_operations=Count("comptaoperation"))
 
     def get_context_data(self, **kwargs):
         context = super(Liste, self).get_context_data(**kwargs)
@@ -47,7 +50,7 @@ class Liste(Page, crud.Liste):
         class Meta:
             structure_template = MyDatatable.structure_template
             columns = ["idreleve", "nom", "date_debut", "date_fin", "compte", "nbre_operations", "actions"]
-            ordering = ["date_debut"]
+            ordering = ["-date_debut"]
             processors = {
                 "date_debut": helpers.format_date("%d/%m/%Y"),
                 "date_fin": helpers.format_date("%d/%m/%Y"),
@@ -58,9 +61,9 @@ class Ajouter(Page, crud.Ajouter):
     form_class = Formulaire
 
 
-class Modifier(Page, crud.Modifier):
+class Modifier(Protection_verrouillage, Page, crud.Modifier):
     form_class = Formulaire
 
 
-class Supprimer(Page, crud.Supprimer):
+class Supprimer(Protection_verrouillage, Page, crud.Supprimer):
     pass

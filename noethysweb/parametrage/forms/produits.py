@@ -10,7 +10,7 @@ from crispy_forms.helper import FormHelper
 from crispy_forms.layout import Layout, Fieldset, HTML
 from crispy_forms.bootstrap import Field
 from core.forms.base import FormulaireBase
-from core.models import Produit, Tarif, QuestionnaireQuestion, QuestionnaireReponse
+from core.models import Produit, TarifProduit, QuestionnaireQuestion, QuestionnaireReponse
 from core.utils.utils_commandes import Commandes
 from core.widgets import Crop_image, ColorPickerWidget
 from core.utils import utils_images
@@ -63,7 +63,7 @@ class Formulaire(FormulaireBase, ModelForm):
             if self.instance.montant:
                 self.fields['type_tarification'].initial = "SIMPLE"
             else:
-                liste_tarifs = Tarif.objects.filter(produit=self.instance)
+                liste_tarifs = TarifProduit.objects.filter(produit=self.instance)
                 if len(liste_tarifs):
                     self.fields['type_tarification'].initial = "AVANCE"
                     self.fields['type_tarification'].disabled = True

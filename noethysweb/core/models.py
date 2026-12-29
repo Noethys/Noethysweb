@@ -9,6 +9,7 @@ from django.core.validators import MinValueValidator, MaxValueValidator
 from django.templatetags.static import static
 from django.conf import settings
 from django.contrib.auth.models import AbstractUser, UserManager
+from dateutil.relativedelta import relativedelta
 from django_resized import ResizedImageField
 from django_cryptography.fields import encrypt
 from django.utils.translation import gettext_lazy as _
@@ -574,6 +575,10 @@ class CompteBancaire(models.Model):
     adresse_cp = models.CharField(verbose_name="Code postal", max_length=16, blank=True, null=True)
     adresse_ville = models.CharField(verbose_name="Ville", max_length=35, blank=True, null=True)
     adresse_pays = models.CharField(verbose_name="Code pays", max_length=10, default="FR", blank=True, null=True)
+    code_compta = models.CharField(verbose_name="Compte comptable", max_length=50, blank=True, null=True)
+    code_journal = models.CharField(verbose_name="Code journal", max_length=50, blank=True, null=True)
+    solde_initial = models.DecimalField(verbose_name="Solde initial", max_digits=10, decimal_places=2, blank=True, null=True)
+    date_solde_initial = models.DateField(verbose_name="Date du solde initial", blank=True, null=True)
 
     class Meta:
         db_table = 'comptes_bancaires'
@@ -3042,6 +3047,7 @@ class Depot(models.Model):
     observations = models.TextField(verbose_name="Observations", blank=True, null=True)
     code_compta = models.CharField(verbose_name="Code comptable", max_length=200, blank=True, null=True)
     montant = models.DecimalField(verbose_name="Montant", max_digits=10, decimal_places=2, default=0.0, blank=True, null=True)
+    ignorer_tresorerie = models.BooleanField(verbose_name="Ne pas reprendre en trésorerie", default=False)
 
     class Meta:
         db_table = 'depots'
@@ -4281,6 +4287,9 @@ class ComptaReleve(models.Model):
     date_debut = models.DateField(verbose_name="Date de début")
     date_fin = models.DateField(verbose_name="Date de fin")
     compte = models.ForeignKey(CompteBancaire, verbose_name="Compte bancaire", on_delete=models.PROTECT)
+    solde_debut = models.DecimalField(verbose_name="Solde de début", max_digits=10, decimal_places=2, blank=True, null=True)
+    solde_fin = models.DecimalField(verbose_name="Solde de fin", max_digits=10, decimal_places=2, blank=True, null=True)
+    verrouille = models.BooleanField(verbose_name="Verrouillé", default=False)
 
     class Meta:
         db_table = "compta_releves"
@@ -4289,6 +4298,29 @@ class ComptaReleve(models.Model):
 
     def __str__(self):
         return self.nom if self.nom else "Nouveau relevé"
+
+    def delete(self, *args, **kwargs):
+        # Un virement dont l'opération n'est plus pointée sur ce relevé ne doit pas être supprimé avec le relevé
+        ComptaVirement.objects.filter(releve_debit=self).exclude(operation_debit__releve=self).update(releve_debit=None)
+        ComptaVirement.objects.filter(releve_credit=self).exclude(operation_credit__releve=self).update(releve_credit=None)
+        return super().delete(*args, **kwargs)
+
+
+class ComptaCloture(models.Model):
+    """ Clôture d'exercice d'un compte bancaire : la plus récente s'applique, les précédentes sont conservées """
+    idcloture = models.AutoField(verbose_name="ID", db_column="IDcloture", primary_key=True)
+    compte = models.ForeignKey(CompteBancaire, verbose_name="Compte bancaire", on_delete=models.CASCADE)
+    date = models.DateField(verbose_name="Clos jusqu'au")
+    date_saisie = models.DateTimeField(verbose_name="Date de saisie", auto_now_add=True)
+    utilisateur = models.ForeignKey(Utilisateur, verbose_name="Utilisateur", on_delete=models.SET_NULL, blank=True, null=True)
+
+    class Meta:
+        db_table = "compta_clotures"
+        verbose_name = "clôture d'exercice"
+        verbose_name_plural = "clôtures d'exercice"
+
+    def __str__(self):
+        return "Clôture ID%d" % self.idcloture if self.idcloture else "Nouvelle clôture"
 
 
 class ComptaVirement(models.Model):
@@ -4313,6 +4345,65 @@ class ComptaVirement(models.Model):
         return "Virement ID%d" % self.idvirement
 
 
+class ComptaRecurrence(models.Model):
+    FREQUENCES = [("mensuelle", "Chaque mois"), ("trimestrielle", "Chaque trimestre"), ("annuelle", "Chaque année")]
+    NBRE_MOIS = {"mensuelle": 1, "trimestrielle": 3, "annuelle": 12}
+
+    idrecurrence = models.AutoField(verbose_name="ID", db_column="IDrecurrence", primary_key=True)
+    type = models.CharField(verbose_name="Type", max_length=50, choices=[("debit", "Débit"), ("credit", "Crédit")])
+    compte = models.ForeignKey(CompteBancaire, verbose_name="Compte bancaire", on_delete=models.PROTECT)
+    libelle = models.CharField(verbose_name="Libellé", max_length=200)
+    tiers = models.ForeignKey(ComptaTiers, verbose_name="Tiers", on_delete=models.PROTECT, blank=True, null=True)
+    mode = models.ForeignKey(ModeReglement, verbose_name="Mode de règlement", on_delete=models.PROTECT, blank=True, null=True)
+    montant = models.DecimalField(verbose_name="Montant", max_digits=10, decimal_places=2, default=0.0)
+    frequence = models.CharField(verbose_name="Fréquence", max_length=50, choices=FREQUENCES, default="mensuelle")
+    date_debut = models.DateField(verbose_name="Première échéance")
+    date_fin = models.DateField(verbose_name="Date de fin", blank=True, null=True)
+    derniere_echeance = models.DateField(verbose_name="Dernière échéance traitée", blank=True, null=True)
+    prochaine_echeance = models.DateField(verbose_name="Prochaine échéance", blank=True, null=True)
+    observations = models.TextField(verbose_name="Observations", blank=True, null=True)
+
+    class Meta:
+        db_table = "compta_recurrences"
+        verbose_name = "opération récurrente"
+        verbose_name_plural = "opérations récurrentes"
+
+    def __str__(self):
+        return self.libelle or "Nouvelle opération récurrente"
+
+    def save(self, *args, **kwargs):
+        # La prochaine échéance est toujours déduite de la dernière échéance traitée
+        self.prochaine_echeance = next(self.Get_echeances(), None)
+        super().save(*args, **kwargs)
+
+    def Get_echeances(self, date_max=None):
+        """ Renvoie les échéances non traitées, dans l'ordre. Calculées depuis la première échéance pour conserver les fins de mois """
+        rang = 0
+        while True:
+            echeance = self.date_debut + relativedelta(months=self.NBRE_MOIS[self.frequence] * rang)
+            if (self.date_fin and echeance > self.date_fin) or (date_max and echeance > date_max) or echeance.year > 2200:
+                return
+            if not self.derniere_echeance or echeance > self.derniere_echeance:
+                yield echeance
+            rang += 1
+
+
+class ComptaRecurrenceVentilation(models.Model):
+    idventilation = models.AutoField(verbose_name="ID", db_column="IDventilation", primary_key=True)
+    recurrence = models.ForeignKey(ComptaRecurrence, verbose_name="Opération récurrente", related_name="ventilations", on_delete=models.CASCADE)
+    categorie = models.ForeignKey(ComptaCategorie, verbose_name="Catégorie", on_delete=models.PROTECT)
+    analytique = models.ForeignKey(ComptaAnalytique, verbose_name="Analytique", on_delete=models.PROTECT)
+    montant = models.DecimalField(verbose_name="Montant", max_digits=10, decimal_places=2, default=0.0)
+
+    class Meta:
+        db_table = "compta_recurrences_ventilation"
+        verbose_name = "ventilation d'une opération récurrente"
+        verbose_name_plural = "ventilations d'opérations récurrentes"
+
+    def __str__(self):
+        return "Ventilation récurrente ID%s" % self.idventilation
+
+
 class ComptaOperation(models.Model):
     idoperation = models.AutoField(verbose_name="ID", db_column="IDoperation", primary_key=True)
     type = models.CharField(verbose_name="Type", max_length=50, choices=[("debit", "Débit"), ("credit", "Crédit")])
@@ -4327,6 +4418,8 @@ class ComptaOperation(models.Model):
     montant = models.DecimalField(verbose_name="Montant", max_digits=10, decimal_places=2, default=0.0)
     observations = models.TextField(verbose_name="Observations", blank=True, null=True)
     virement = models.ForeignKey(ComptaVirement, verbose_name="Virement", on_delete=models.CASCADE, blank=True, null=True)
+    recurrence = models.ForeignKey(ComptaRecurrence, verbose_name="Opération récurrente", on_delete=models.SET_NULL, blank=True, null=True)
+    depot = models.OneToOneField(Depot, verbose_name="Dépôt de règlements", related_name="operation_tresorerie", on_delete=models.PROTECT, blank=True, null=True)
     document = models.FileField(verbose_name="Document", upload_to=get_uuid_path, blank=True, null=True)
 
     class Meta:
@@ -5229,7 +5322,9 @@ class AchatDemande(models.Model):
 
     def Maj_etat(self):
         stats = AchatArticle.objects.filter(demande=self).aggregate(nbre=Count("idarticle"), nbre_achetes=Count("idarticle", filter=Q(achete=True)))
-        if stats["nbre"] == stats["nbre_achetes"]:
+        if not stats["nbre"]:
+            pourcentage = 0
+        elif stats["nbre"] == stats["nbre_achetes"]:
             pourcentage = 100
         else:
             pourcentage = stats["nbre_achetes"] * 100 / stats["nbre"]

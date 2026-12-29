@@ -18,6 +18,10 @@ def Modifier_achete(request):
     article = AchatArticle.objects.get(pk=idarticle)
     article.achete = not article.achete
     article.save()
+
+    # MAJ de l'état de la demande
+    if article.demande:
+        article.demande.Maj_etat()
     return JsonResponse({"succes": True})
 
 

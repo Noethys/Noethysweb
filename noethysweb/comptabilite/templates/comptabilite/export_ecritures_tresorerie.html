@@ -1,0 +1,128 @@
+{% extends "core/box_in_page.html" %}
+{% load crispy_forms_tags %}
+{% load static %}
+{% load embed %}
+
+{% block styles %}
+    {{ block.super }}
+    <link rel="stylesheet" type="text/css" href="{% static 'css/calendrier_ouvertures.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/periodes_reservation.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/comptabilite.css' %}">
+{% endblock styles %}
+
+{% block contenu_page %}
+<div class="co-app cpt-app">
+    {% embed 'core/box.html' %}
+        {% block box_theme %}card-outline card-lightblue{% endblock %}
+        {% block box_titre %}{{ box_titre }}{% endblock %}
+        {% block box_introduction %}{{ box_introduction }}{% endblock %}
+        {% block box_contenu %}
+            <div class="cpt-barre">
+                <button type="button" class="btn btn-primary" onclick="exporter()"><i class="fa fa-bolt margin-r-5"></i>Exporter</button>
+                <button type="button" class="btn btn-default" onclick="actualiser_apercu()"><i class="fa fa-eye margin-r-5"></i>Aperçu</button>
+                <a class="btn btn-danger" href="{% url 'comptabilite_toc' %}"><i class="fa fa-times margin-r-5"></i>Fermer</a>
+            </div>
+            {% crispy form %}
+        {% endblock %}
+    {% endembed %}
+</div>
+
+{# Lien de téléchargement du fichier d'export #}
+<a id="download" download aria-hidden="true" tabindex="-1"></a>
+
+<script>
+    {% include 'core/csrftoken.html' %}
+
+    const PRESETS = JSON.parse("{{ presets|escapejs }}");
+    const CHAMPS_FORMAT = JSON.parse("{{ champs_format|escapejs }}");
+    let requete_apercu = null, minuterie = null;
+
+    // Affiche uniquement les options utiles au type de fichier et au mode des montants
+    function maj_champs_format() {
+        const type_fichier = $("#id_type_fichier").val(), mode_montants = $("#id_mode_montants").val();
+        const afficher = (champs, visible) => champs.forEach(champ => $("#div_id_" + champ).parent().toggle(visible));
+        afficher(["separateur", "qualificateur"], type_fichier === "csv");
+        afficher(["encodage", "fin_ligne", "separateur_decimal"], type_fichier !== "xlsx");
+        afficher(["entete"], type_fichier !== "fixe");
+        afficher(["montants_zero"], mode_montants === "debit_credit");
+        afficher(["lettre_debit", "lettre_credit"], mode_montants === "montant_sens");
+    }
+
+    // Applique un préréglage : format du fichier et colonnes
+    function appliquer_preset() {
+        const preset = PRESETS.find(preset => preset.code === $("#preset_export").val());
+        if (!preset) {return}
+        CHAMPS_FORMAT.forEach(function(champ) {
+            const valeur = preset.parametres[champ];
+            $("#id_" + champ).val(typeof valeur === "boolean" ? (valeur ? "True" : "False") : valeur);
+        });
+        // Prévient aussi l'éditeur de colonnes (colonnes de largeur fixe)
+        $("#id_type_fichier").trigger("change");
+        Colonnes_export_compta_remplacer(preset.parametres.colonnes);
+        toastr.success("Préréglage « " + preset.label + " » appliqué");
+        $("#preset_export").val("");
+    }
+
+    // Profil de configuration : fonctions appelées par le widget
+    function get_parametres_profil() {return $("#form_parametres").serialize()}
+    function appliquer_profil(idprofil) {$("#form_parametres").submit()}
+
+    function actualiser_apercu() {
+        clearTimeout(minuterie);
+        if (requete_apercu) {requete_apercu.abort()}
+        const $zone = $("#zone_apercu").addClass("cpt-chargement");
+        const ouvert = $zone.find("details").prop("open");
+        requete_apercu = $.ajax({
+            type: "POST",
+            url: "{% url 'ajax_export_ecritures_tresorerie_apercu' %}",
+            data: $("#form_parametres").serialize(),
+        }).done(function(data) {
+            $zone.html(data.html).removeClass("cpt-chargement").find("details").prop("open", !!ouvert);
+        }).fail(function(erreur, statut) {
+            if (statut === "abort") {return}
+            $zone.removeClass("cpt-chargement").empty().append($("<div class='co-alertes mt-0'></div>").text((erreur.responseJSON && erreur.responseJSON.erreur) || "Erreur lors du calcul de l'aperçu"));
+        });
+    }
+
+    function exporter(confirmation) {
+        // Sans animation : la fenêtre ne pourrait pas être refermée si la réponse arrive pendant son ouverture
+        bootbox.dialog({message: "<p class='text-center mb-0'><i class='fa fa-spin fa-cog'></i> <b>Génération de l'export en cours</b><br><br>Veuillez patienter...</p>", closeButton: false, animate: false});
+        $.ajax({
+            type: "POST",
+            url: "{% url 'ajax_export_ecritures_tresorerie_exporter' %}",
+            data: $("#form_parametres").serialize() + (confirmation ? "&confirmation=1" : ""),
+        }).done(function(data) {
+            bootbox.hideAll();
+            if (data.confirmation) {
+                bootbox.dialog({
+                    title: "Comptes comptables manquants",
+                    message: data.confirmation,
+                    buttons: {
+                        ok: {label: "<i class='fa fa-check'></i> Exporter quand même", className: "btn-primary", callback: function() {exporter(true)}},
+                        cancel: {label: "<i class='fa fa-ban'></i> Annuler", className: "btn-danger"},
+                    }
+                });
+                return;
+            }
+            $("#download").attr("href", data.nom_fichier);
+            document.getElementById("download").click();
+        }).fail(function(erreur) {
+            bootbox.hideAll();
+            toastr.error((erreur.responseJSON && erreur.responseJSON.erreur) || "Erreur lors de l'export");
+        });
+    }
+
+    $(document).ready(function() {
+        PRESETS.forEach(preset => $("#preset_export").append($("<option>").val(preset.code).text(preset.label)));
+        $("#preset_export").on("change", appliquer_preset);
+        $(document).on("change", "#id_type_fichier, #id_mode_montants", maj_champs_format);
+        maj_champs_format();
+        $("#form_parametres").on("change", ":input", function() {
+            if (this.id === "preset_export" || this.name === "profil") {return}
+            clearTimeout(minuterie);
+            minuterie = setTimeout(actualiser_apercu, 400);
+        });
+        actualiser_apercu();
+    });
+</script>
+{% endblock contenu_page %}

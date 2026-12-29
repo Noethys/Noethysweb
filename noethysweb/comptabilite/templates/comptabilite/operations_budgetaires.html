@@ -1,0 +1,54 @@
+{% extends "core/crud/liste_in_box.html" %}
+{% load static %}
+{% load embed %}
+
+{% block styles %}
+    {{ block.super }}
+    <link rel="stylesheet" type="text/css" href="{% static 'css/calendrier_ouvertures.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/periodes_reservation.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/comptabilite.css' %}">
+{% endblock styles %}
+
+{% block contenu_page %}
+<div class="co-app cpt-app" id="liste_operations">
+    {% embed 'core/box.html' %}
+        {% block box_titre %}{{ box_titre }}{% endblock %}
+        {% block box_introduction %}{{ box_introduction|safe }}{% endblock %}
+        {% block box_contenu %}
+
+            {% if liste_categories %}
+                <p>Ces opérations comptent dans le suivi du budget et le compte de résultat, sans mouvement sur le compte bancaire.</p>
+
+                <div class="cpt-entete-liste">
+                    {% include 'comptabilite/widgets/liste_choix.html' %}
+                    {% if not tous_comptes %}
+                        <div class="btn-group">
+                            <a class="btn btn-success" href="{% url 'operations_budgetaires_ajouter_debit' categorie=categorie %}" title="Ajouter une dépense"><i class="fa fa-plus margin-r-5"></i>Débit</a>
+                            <a class="btn btn-default" href="{% url 'operations_budgetaires_ajouter_credit' categorie=categorie %}" title="Ajouter une recette"><i class="fa fa-plus margin-r-5"></i>Crédit</a>
+                        </div>
+                    {% endif %}
+                </div>
+                {% include 'comptabilite/widgets/liste_dates.html' %}
+
+                {# Chiffres clés #}
+                <div class="cpt-cadre">
+                    <div class="cpt-chiffres">
+                        <div><span>Dépenses</span><b>{{ chiffres.depenses }}</b><span>{{ chiffres.nbre_depenses }} opération{{ chiffres.nbre_depenses|pluralize }}</span></div>
+                        <div><span>Recettes</span><b class="cpt-positif">{{ chiffres.recettes }}</b><span>{{ chiffres.nbre_recettes }} opération{{ chiffres.nbre_recettes|pluralize }}</span></div>
+                        <div><span>Effet sur le résultat</span><b class="{% if chiffres.difference_negative %}cpt-negatif{% else %}cpt-positif{% endif %}">{{ chiffres.difference }}</b><span>{% if periode.budget and perms.core.suivi_budget %}<a href="{% url 'suivi_budget' %}?budget={{ periode.budget.pk }}">Voir le suivi de ce budget</a>{% else %}{{ periode.label }}{% endif %}</span></div>
+                    </div>
+                </div>
+
+                {% include 'comptabilite/widgets/liste_filtres.html' %}
+            {% endif %}
+
+            {% embed 'core/crud/liste.html' %}
+            {% endembed %}
+
+        {% endblock box_contenu %}
+    {% endembed %}
+
+    {% include 'comptabilite/widgets/liste_modifier_lot.html' %}
+    {% include 'comptabilite/widgets/liste_script.html' %}
+</div>
+{% endblock contenu_page %}

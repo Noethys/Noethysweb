@@ -1,48 +1,17 @@
-# -*- coding: utf-8 -*-
-#  Copyright (c) 2019-2021 Ivan LUCAS.
-#  Noethysweb, application de gestion multi-activités.
-#  Distribué sous licence GNU GPL.
-
-import datetime
-from django import forms
-from django.forms import ModelForm
-from crispy_forms.helper import FormHelper
-from crispy_forms.layout import Layout, Fieldset
-from crispy_forms.bootstrap import Field
-from core.forms.base import FormulaireBase
-from core.utils.utils_commandes import Commandes
-from core.models import ComptaReleve
-from core.widgets import DatePickerWidget
+from parametrage.forms.releves_bancaires import Formulaire as Formulaire_releve
+from comptabilite.utils import utils_compta, utils_rapprochements
 
 
-class Formulaire(FormulaireBase, ModelForm):
-    class Meta:
-        model = ComptaReleve
-        fields = "__all__"
-        widgets = {
-            "date_debut": DatePickerWidget(),
-            "date_fin": DatePickerWidget(),
-        }
+class Formulaire(Formulaire_releve):
+    url_annuler = "{% url 'rapprochements_liste' %}"
+    ajouter = False
 
     def __init__(self, *args, **kwargs):
+        precedent = kwargs.pop("precedent", None)
         super(Formulaire, self).__init__(*args, **kwargs)
-        self.helper = FormHelper()
-        self.helper.form_id = 'rapprochements_form'
-        self.helper.form_method = 'post'
-
-        self.helper.form_class = 'form-horizontal'
-        self.helper.label_class = 'col-md-2'
-        self.helper.field_class = 'col-md-10'
-
-        # Affichage
-        self.helper.layout = Layout(
-            Commandes(annuler_url="{% url 'rapprochements_liste' %}", ajouter=False),
-            Fieldset("Généralités",
-                Field("nom"),
-                Field("compte"),
-            ),
-            Fieldset("Période",
-                Field("date_debut"),
-                Field("date_fin"),
-            ),
-        )
+        if precedent:
+            for champ, valeur in utils_rapprochements.Get_valeurs_suivantes(precedent).items():
+                self.fields[champ].initial = valeur
+            # Le solde de début reste vide : il suit ainsi les corrections éventuelles du relevé précédent
+            if precedent.solde_fin is not None:
+                self.fields["solde_debut"].help_text = "Laissez vide pour reprendre automatiquement le solde de fin de '%s' : %s." % (precedent.nom, utils_compta.Formate(precedent.solde_fin))

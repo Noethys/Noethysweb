@@ -116,6 +116,8 @@ ICONES_RUBRIQUES = {
     "Ventilation": "sliders",
     "Opérations": "exchange",
     "Outils": "wrench",
+    "Vue d'ensemble": "tachometer",
+    "Éditions et exports": "print",
     "Gestion des achats": "shopping-basket",
     "Trésorerie": "university",
     "Budget": "pie-chart",
@@ -518,8 +520,14 @@ COMMANDES = {
 
     # ------------------------------------ Comptabilité ------------------------------------
 
+    "comptabilite_tableau_bord": ("tachometer", "s", "Voir les soldes, les budgets et ce qui reste à traiter."),
+    "editions_comptables": ("print", "e", "Éditer le journal, le compte de résultat ou le bilan d'une action."),
+    "export_ecritures_tresorerie": ("share-square-o", "a", "Transmettre les écritures de trésorerie à un logiciel de comptabilité."),
     "comptabilite_liste_comptes": ("university", "l", "Consulter les comptes et leur solde."),
     "operations_tresorerie_liste": ("exchange", "a", "Saisir les recettes et dépenses de trésorerie."),
+    "operations_recurrentes_liste": ("repeat", "a", "Gérer les loyers, salaires, assurances et autres opérations répétées."),
+    "depots_tresorerie": ("download", "a", "Créer les opérations de trésorerie à partir des dépôts de règlements des familles."),
+    "cloture_exercice": ("lock", "a", "Empêcher toute modification des opérations d'un exercice terminé."),
     "operations_budgetaires_liste": ("balance-scale", "a", "Saisir les opérations budgétaires."),
     "virements_liste": ("arrows-h", "a", "Saisir les virements entre comptes."),
     "suivi_tresorerie": ("line-chart", "s", "Suivre l'évolution de la trésorerie."),

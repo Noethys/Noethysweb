@@ -1,0 +1,156 @@
+{% extends "core/crud/liste_in_box.html" %}
+{% load crispy_forms_tags %}
+{% load static %}
+{% load embed %}
+
+{% block styles %}
+    {{ block.super }}
+    <link rel="stylesheet" type="text/css" href="{% static 'css/calendrier_ouvertures.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/periodes_reservation.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/comptabilite.css' %}">
+{% endblock styles %}
+
+{% block contenu_page %}
+<div class="co-app cpt-app" id="liste_operations">
+    {% embed 'core/box.html' %}
+        {% block box_titre %}{{ box_titre }}{% endblock %}
+        {% block box_introduction %}{{ box_introduction|safe }}{% endblock %}
+        {% block box_contenu %}
+
+            {% if liste_categories %}
+                {# Compte, période et boutons d'ajout #}
+                <div class="cpt-entete-liste">
+                    {% include 'comptabilite/widgets/liste_choix.html' %}
+                    <div class="btn-group">
+                        {% if not tous_comptes %}
+                            <a class="btn btn-success" href="{% url 'operations_tresorerie_ajouter_debit' categorie=categorie %}" title="Ajouter une dépense"><i class="fa fa-plus margin-r-5"></i>Débit</a>
+                            <a class="btn btn-default" href="{% url 'operations_tresorerie_ajouter_credit' categorie=categorie %}" title="Ajouter une recette"><i class="fa fa-plus margin-r-5"></i>Crédit</a>
+                        {% endif %}
+                        {% if perms.core.virements_liste %}<a class="btn btn-default" href="{% url 'virements_ajouter' %}" title="Ajouter un virement entre deux comptes"><i class="fa fa-exchange margin-r-5"></i>Virement</a>{% endif %}
+                    </div>
+                </div>
+                {% include 'comptabilite/widgets/liste_dates.html' %}
+
+                {% if nbre_recurrentes %}
+                    <p><a href="{% url 'operations_recurrentes_liste' %}"><i class="fa fa-repeat margin-r-5"></i><b>{{ nbre_recurrentes }} opération{{ nbre_recurrentes|pluralize }} récurrente{{ nbre_recurrentes|pluralize }} à enregistrer</b></a></p>
+                {% endif %}
+
+                {% if proposer_solde_initial %}
+                    <div class="co-alertes mt-0"><i class="fa fa-info-circle margin-r-5"></i>Ce compte n'a pas encore d'opération. S'il n'était pas vide au départ, commencez par saisir son solde initial{% if perms.core.comptes_bancaires_liste %} : <a href="{% url 'comptes_bancaires_modifier' pk=categorie %}">ouvrir les paramètres du compte</a>{% else %} dans Paramétrage > Comptes bancaires{% endif %}.</div>
+                {% endif %}
+
+                {# Chiffres clés #}
+                <div class="cpt-cadre">
+                    <div class="cpt-chiffres">
+                        <div><span>Solde du jour</span><b>{{ chiffres.solde_jour }}</b><span>avec les opérations à venir : {{ chiffres.solde_final }}</span></div>
+                        <div><span>Solde pointé</span><b>{{ chiffres.solde_pointe }}</b><span>{% if tous_comptes %}tous les comptes{% else %}d'après les relevés{% endif %}</span></div>
+                        <div><span>Entrées de la période</span><b class="cpt-positif">{{ chiffres.entrees }}</b><span>{{ chiffres.nbre_entrees }} opération{{ chiffres.nbre_entrees|pluralize }}{% if tous_comptes %}, hors virements internes{% endif %}</span></div>
+                        <div><span>Sorties de la période</span><b>{{ chiffres.sorties }}</b><span>{{ chiffres.nbre_sorties }} opération{{ chiffres.nbre_sorties|pluralize }}, différence : <span class="{% if chiffres.difference_negative %}cpt-negatif{% else %}cpt-positif{% endif %}" style="display: inline; white-space: nowrap;">{{ chiffres.difference }}</span></span></div>
+                    </div>
+                </div>
+
+                {% include 'comptabilite/widgets/liste_filtres.html' %}
+            {% endif %}
+
+            {% embed 'core/crud/liste.html' %}
+            {% endembed %}
+
+        {% endblock box_contenu %}
+    {% endembed %}
+
+    {% include 'comptabilite/widgets/liste_modifier_lot.html' %}
+
+    <input type="file" id="fichier_justificatif" accept="{{ extensions_justificatif }}" hidden>
+
+    {% include 'comptabilite/widgets/liste_script.html' %}
+    <script>
+        // Détail d'une opération sous sa ligne
+        function basculer_detail(tr) {
+            const ligne = $(".datatable").DataTable().row(tr);
+            if (!ligne.data()) {return}
+            const ouvert = ligne.child.isShown();
+            $(tr).toggleClass("cpt-ouverte", !ouvert).find(".cpt-ouvrir").attr("aria-expanded", !ouvert);
+            if (ouvert) {ligne.child.hide(); return}
+            if (ligne.child()) {ligne.child.show(); return}
+            ligne.child("<span class='cpt-discret'>Chargement…</span>", "cpt-ligne-detail").show();
+            $.ajax({
+                type: "POST",
+                url: "{% url 'ajax_operations_tresorerie_detail' %}",
+                data: {idoperation: parseInt(ligne.data()[1])},
+            }).done(data => ligne.child().find("td").html(data.html))
+              .fail(erreur => ligne.child().find("td").text(get_message_erreur(erreur, "Le détail n'a pas pu être chargé")));
+        }
+
+        // Justificatifs
+        let idoperation_justificatif = null;
+
+        function choisir_justificatif(idoperation) {
+            idoperation_justificatif = idoperation;
+            $("#fichier_justificatif").val("").trigger("click");
+        }
+
+        function envoyer_justificatif(idoperation, fichier, remplacer) {
+            const donnees = new FormData();
+            donnees.append("idoperation", idoperation);
+            donnees.append("fichier", fichier);
+            donnees.append("remplacer", remplacer ? "1" : "0");
+            $.ajax({
+                type: "POST",
+                url: "{% url 'ajax_operations_tresorerie_ajouter_document' %}",
+                data: donnees,
+                processData: false,
+                contentType: false,
+            }).done(function() {
+                toastr.success("Justificatif enregistré");
+                actualiser_liste();
+            }).fail(erreur => toastr.error(get_message_erreur(erreur, "Le justificatif n'a pas pu être enregistré")));
+        }
+
+        $(document).ready(function() {
+            // Un clic sur une ligne affiche son détail au lieu d'ouvrir la page de modification
+            document.querySelector(".datatable tbody").addEventListener("click", function(event) {
+                const tr = event.target.closest("tr");
+                if (!tr || tr.classList.contains("cpt-ligne-detail") || tr.closest(".cpt-detail-operation")) {return}
+                const libelle = event.target.closest(".cpt-ouvrir");
+                if (!libelle && event.target.closest("a, button, input, select, label, [onclick], [role=button], td.select-checkbox, td.nw-col-actions, td.dataTables_empty")) {return}
+                if (!libelle && window.getSelection().toString()) {return}
+                event.stopPropagation();
+                basculer_detail(tr);
+            }, true);
+            $("#fichier_justificatif").on("change", function() {
+                if (this.files.length) {envoyer_justificatif(idoperation_justificatif, this.files[0], false)}
+            });
+
+            // Dépôt d'un fichier sur une ligne de la liste
+            const contient_fichier = event => [...(event.originalEvent.dataTransfer.types || [])].includes("Files");
+            const $corps = $(".datatable tbody");
+            $corps.on("dragover", "tr", function(event) {
+                if (!contient_fichier(event)) {return}
+                event.preventDefault();
+                $corps.find("tr.cpt-depot").not(this).removeClass("cpt-depot");
+                $(this).addClass("cpt-depot");
+            }).on("dragleave", "tr", function(event) {
+                if (!this.contains(event.originalEvent.relatedTarget)) {$(this).removeClass("cpt-depot")}
+            }).on("drop", "tr", function(event) {
+                if (!contient_fichier(event)) {return}
+                event.preventDefault();
+                $(this).removeClass("cpt-depot");
+                const ligne = $(".datatable").DataTable().row(this).data();
+                const fichiers = event.originalEvent.dataTransfer.files;
+                if (!ligne || !fichiers.length) {return}
+                if (fichiers.length > 1) {toastr.error("Déposez un seul fichier par opération."); return}
+                const idoperation = parseInt(ligne[1]), fichier = fichiers[0];
+                if (!$(this).find("[data-justificatif]").length) {envoyer_justificatif(idoperation, fichier, false); return}
+                bootbox.dialog({
+                    title: "Remplacer le justificatif",
+                    message: "Cette opération a déjà un justificatif. Souhaitez-vous le remplacer ? L'ancien fichier sera supprimé.",
+                    buttons: {
+                        ok: {label: "<i class='fa fa-check'></i> Remplacer", className: "btn-primary", callback: function() {envoyer_justificatif(idoperation, fichier, true)}},
+                        cancel: {label: "<i class='fa fa-ban'></i> Annuler", className: "btn-danger"},
+                    }
+                });
+            });
+        });
+    </script>
+</div>
+{% endblock contenu_page %}

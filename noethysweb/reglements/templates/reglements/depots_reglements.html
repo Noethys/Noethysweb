@@ -44,6 +44,9 @@
                                         <li class="small"><span><i class="fa fa-xs fa-calendar-times-o"></i></span> Date : {{ depot.date }}</li>
                                         <li class="small"><span><i class="fa fa-xs fa-calendar-times-o"></i></span> Compte : {{ depot.compte.nom }}</li>
                                         <li class="small"><span><i class="fa fa-xs fa-calendar-times-o"></i></span> Code compta : {{ depot.code_compta|default:"Non" }}</li>
+                                        {% if perms.core.operations_tresorerie_liste and depot.operation_tresorerie %}
+                                            <li class="small"><span><i class="fa fa-xs fa-exchange"></i></span> Trésorerie : <a href="{% url 'operations_tresorerie_modifier' categorie=depot.operation_tresorerie.compte_id pk=depot.operation_tresorerie.pk %}">repris le {{ depot.operation_tresorerie.date }}</a></li>
+                                        {% endif %}
                                     </ul>
                                 </div>
                             </div>
