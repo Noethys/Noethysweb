@@ -32,8 +32,12 @@
                         <div class="co-alertes"><i class="fa fa-exclamation-triangle margin-r-5" aria-hidden="true"></i> Le tarif demandé ne peut pas évoluer automatiquement : il n'est plus en vigueur ou son type ne le permet pas.</div>
                     {% endif %}
                     {% if tarifs %}
+                        <div class="ta-application">
+                            <i class="fa fa-calendar" aria-hidden="true"></i>
+                            <label for="id_date">Les nouveaux tarifs s'appliquent à partir du</label>
+                            {{ form.date }}
+                        </div>
                         <div class="ta-parametres">
-                            <div class="ta-param-date"><label for="id_date">À partir du</label>{{ form.date }}</div>
                             <div><label for="ta_mode">Évolution</label>
                                 <select class="form-select nw-fleche" id="ta_mode"><option value="POURCENTAGE">En pourcentage</option><option value="MONTANT">En montant fixe</option></select>
                             </div>

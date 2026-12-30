@@ -50,10 +50,8 @@ def Dupliquer_tarif(tarif=None, valeurs={}, montants={}):
 
 
 def Get_date_defaut():
-    """ Prochaine rentrée scolaire """
-    aujourdhui = datetime.date.today()
-    date = datetime.date(aujourdhui.year, 9, 1)
-    return date if date > aujourdhui else datetime.date(aujourdhui.year + 1, 9, 1)
+    """ 1er janvier de l'année à venir """
+    return datetime.date(datetime.date.today().year + 1, 1, 1)
 
 
 def Get_champs_montants(tarif):

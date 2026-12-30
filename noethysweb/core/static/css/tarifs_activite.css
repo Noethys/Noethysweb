@@ -76,6 +76,11 @@
 .ta-controle.ta-probleme {background: var(--pr-consultation-fond); color: var(--pr-consultation-texte);}
 
 /* ---------------- Evolution ---------------- */
+.ta-application {display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 16px 0; padding: 16px 18px; border-left: 5px solid var(--co-primaire); border-radius: 6px; background: var(--pr-avenir-fond); color: var(--co-texte);}
+.ta-application > i {font-size: 26px; color: var(--co-primaire);}
+.ta-application label {margin: 0; font-size: 17px; font-weight: 700;}
+.ta-application .input-group {width: 175px;}
+.ta-application input {font-size: 16px; font-weight: 700;}
 .ta-parametres {display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px 14px; margin: 16px 0; padding: 14px 16px; border: 1px solid var(--co-bordure); border-radius: 6px;}
 .ta-parametres label {margin-bottom: 4px; font-weight: 500;}
 .ta-parametres p {grid-column: 1 / -1; margin: 0; font-size: 12.5px; color: var(--co-discret);}

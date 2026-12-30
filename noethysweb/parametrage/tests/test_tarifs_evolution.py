@@ -28,6 +28,11 @@ class Evolutions(Base_tarifs):
         super().setUp()
         self.url_evolution = reverse("activites_tarifs_evolution", args=[self.activite.pk])
 
+    def test_date_defaut(self):
+        """ 1er janvier de l'année à venir par défaut """
+        self.Creer()
+        self.assertEqual(self.client.get(self.url_evolution).context["form"]["date"].value(), datetime.date(AN, 1, 1))
+
     def Envoyer(self, *tarifs, date="01/09/%d" % AN, coef=decimal.Decimal("1.1"), **kwargs):
         evolution = Evolution(self.activite.pk)
         saisie = {tarif.pk: {montant["cle"]: str(round(decimal.Decimal(montant["valeur"]) * coef, 3)).replace(".", ",") for montant in evolution.tarifs[tarif.pk].montants_evolution} for tarif in tarifs}
