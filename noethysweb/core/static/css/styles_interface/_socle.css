@@ -167,6 +167,28 @@ body.style-perso .app-main .input-group-text, body.style-perso .modal .input-gro
 body.style-perso .select2-container--default .select2-selection--single,
 body.style-perso .select2-container--default .select2-selection--multiple { border-color: var(--si-trait-fort) !important; border-radius: var(--si-arrondi-petit) !important; }
 
+/* Editeur de texte Summernote : il porte les classes .card et .card-header, mais il se présente comme un champ et non comme un cadre */
+body.style-perso .note-editor.card { border: 1px solid var(--si-trait-fort); border-radius: var(--si-arrondi-petit); box-shadow: none; }
+body.style-perso .note-editor.card.fullscreen { border-radius: 0; background-color: var(--si-opaque); }
+body.style-perso .note-editor.card > .note-toolbar.card-header { padding: 0 0 5px 5px; border-bottom: 1px solid var(--si-trait-fort); border-radius: calc(var(--si-arrondi-petit) - 1px) calc(var(--si-arrondi-petit) - 1px) 0 0; background: var(--si-creux) !important; }
+body.style-perso .note-editor.card > .note-statusbar { border-top-color: var(--si-trait-fort); border-radius: 0 0 calc(var(--si-arrondi-petit) - 1px) calc(var(--si-arrondi-petit) - 1px); background-color: var(--si-creux); }
+body.style-perso .note-editor .note-statusbar .note-icon-bar { border-top-color: var(--si-discret); }
+body.style-perso :is(.note-editor, .note-popover) .btn-light {
+    --bs-btn-color: var(--si-texte);
+    --bs-btn-bg: var(--si-cadre);
+    --bs-btn-border-color: var(--si-trait-fort);
+    --bs-btn-hover-color: var(--si-titre);
+    --bs-btn-hover-bg: var(--si-opaque-creux);
+    --bs-btn-hover-border-color: var(--si-trait-fort);
+    --bs-btn-active-color: var(--si-titre);
+    --bs-btn-active-bg: color-mix(in srgb, var(--si-accent) 22%, var(--si-opaque));
+    --bs-btn-active-border-color: var(--si-trait-fort);
+    border-color: var(--si-trait-fort);
+}
+/* Le menu déroulant suit le bouton dans le code : le bouton reste pourtant le dernier visible du groupe */
+body.style-perso .note-btn-group > .note-btn:has(+ .dropdown-menu) { border-top-right-radius: var(--si-arrondi-petit); border-bottom-right-radius: var(--si-arrondi-petit); }
+body.style-perso.dark-mode .note-modal .btn-close { color: var(--si-titre); filter: none; text-shadow: none; }
+
 
 /* ------------------------------------------------ 7. Listes et tableaux ------------------------------------------------ */
 /* Listes DataTables et bootstrap-table : elles ont déjà leurs propres variables */
@@ -286,7 +308,6 @@ body.style-perso.dark-mode td.day:is(.day-start, .day-end) .day-content { color:
 body.style-perso.dark-mode .pl-btn-anomalies:hover:not(:disabled) { background: #6b5316; }
 body.style-perso.dark-mode .btn-outil.active { background: var(--si-opaque-creux); color: var(--si-titre); }
 body.style-perso.dark-mode .pl-titre-menu:hover { color: var(--si-accent); }
-body.style-perso.dark-mode .note-palette .btn:hover { color: #1f2d3d; }
 
 /* Calendriers : jours des autres mois et jour en cours */
 body.style-perso.dark-mode :is(.daterangepicker, .datepicker) :is(td.off, td.old, td.new, span.old, span.new, td.off .jour, td.old .jour, td.new .jour):not(.in-range) { color: color-mix(in srgb, var(--si-discret) 75%, transparent); }
