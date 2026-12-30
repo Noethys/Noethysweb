@@ -22,6 +22,8 @@ from core.utils import utils_texte, utils_historique, utils_dates, utils_formule
 
 # Champs dont seuls les 4 derniers caractères sont mémorisés dans l'historique et les logs
 CHAMPS_IBAN = ("iban", "dft_iban")
+# Champs dont la valeur n'est jamais mémorisée dans l'historique et les logs
+CHAMPS_SECRETS = ("motdepasse", "token", "token_api_particulier", "secret", "internet_mdp")
 from core.models import FiltreListe, Parametre, Consommation, Inscription, Scolarite, Individu, LISTE_ETATS_CONSO, QuestionnaireReponse, Cotisation, Rattachement
 
 # Catégorie des paramètres qui mémorisent le mode de combinaison des filtres de chaque liste
@@ -463,6 +465,8 @@ class BaseView():
                             valeur_champ = getattr(form.instance, nom_champ)
                             if nom_champ in CHAMPS_IBAN:
                                 valeur_champ = utils_texte.Masquer_iban(valeur_champ)
+                            if nom_champ in CHAMPS_SECRETS:
+                                valeur_champ = "(masqué)" if valeur_champ else ""
                             details.append("%s=%s" % (label_champ, valeur_champ))
                         except:
                             pass

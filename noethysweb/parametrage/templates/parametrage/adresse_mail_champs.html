@@ -1,0 +1,126 @@
+<input type="hidden" id="am_idadresse" value="{{ form.instance.pk|default:'' }}" disabled>
+
+<fieldset>
+    <legend>Moteur d'expédition</legend>
+    <div class="am-moteurs" role="radiogroup" aria-label="Moteur d'expédition">
+        {% for moteur in form.moteurs %}
+            <div>
+                <input type="radio" class="visually-hidden" name="moteur" id="am_moteur_{{ moteur.code }}" value="{{ moteur.code }}" {% if form.moteur.value == moteur.code %}checked{% endif %}>
+                <label for="am_moteur_{{ moteur.code }}"><i class="fa {{ moteur.icone }}" aria-hidden="true"></i> <b>{{ moteur.label }}</b><small>{{ moteur.aide }}</small></label>
+            </div>
+        {% endfor %}
+    </div>
+    {% for erreur in form.moteur.errors %}<small class="am-erreur">{{ erreur }}</small>{% endfor %}
+</fieldset>
+
+<fieldset>
+    <legend>Expéditeur</legend>
+    <div class="am-ligne">
+        <label for="id_adresse">Adresse d'envoi*</label>
+        <div class="am-champ">{{ form.adresse }}</div>
+        {% for erreur in form.adresse.errors %}<small class="am-erreur">{{ erreur }}</small>{% endfor %}
+    </div>
+    <div class="am-ligne">
+        <label for="id_nom_adresse">Nom affiché</label>
+        <div class="am-champ">{{ form.nom_adresse }}</div>
+        <small>Les destinataires verront : <b id="am_expediteur"></b></small>
+        {% for erreur in form.nom_adresse.errors %}<small class="am-erreur">{{ erreur }}</small>{% endfor %}
+    </div>
+</fieldset>
+
+<fieldset class="am-section" data-moteurs="smtp" hidden>
+    <legend>Connexion au serveur</legend>
+    <div class="am-ligne">
+        <span class="am-label" id="am_label_messagerie">Messagerie</span>
+        <div class="am-champ am-messageries" role="group" aria-labelledby="am_label_messagerie">
+            {% for messagerie in form.messageries %}<button type="button">{{ messagerie.label }}</button>{% endfor %}<button type="button">Autre</button>
+        </div>
+        <small id="am_aide_messagerie">Remplit automatiquement le serveur, la sécurité et le port.</small>
+    </div>
+    <div class="am-ligne">
+        <label for="id_hote">Serveur*</label>
+        <div class="am-champ">{{ form.hote }} <label for="id_port">Port*</label> <span class="am-court">{{ form.port }}</span></div>
+        {% for erreur in form.hote.errors %}<small class="am-erreur">{{ erreur }}</small>{% endfor %}
+        {% for erreur in form.port.errors %}<small class="am-erreur">{{ erreur }}</small>{% endfor %}
+    </div>
+    <div class="am-ligne">
+        <span class="am-label" id="am_label_securite">Sécurité</span>
+        <div class="am-champ">
+            <div class="am-segment" role="radiogroup" aria-labelledby="am_label_securite">
+                {% for code, label in form.fields.securite.choices %}<input type="radio" class="visually-hidden" name="securite" id="am_securite_{{ code }}" value="{{ code }}" {% if form.securite.value == code %}checked{% endif %}><label for="am_securite_{{ code }}">{{ label }}</label>{% endfor %}
+            </div>
+        </div>
+    </div>
+    <div class="am-ligne">
+        <label for="id_utilisateur">Utilisateur</label>
+        <div class="am-champ">{{ form.utilisateur }}</div>
+        <small>Souvent identique à l'adresse d'envoi.</small>
+        {% for erreur in form.utilisateur.errors %}<small class="am-erreur">{{ erreur }}</small>{% endfor %}
+    </div>
+    {% include "parametrage/adresse_mail_secret.html" with champ=form.motdepasse %}
+</fieldset>
+
+<fieldset class="am-section" data-moteurs="microsoft365" hidden>
+    <legend>Application Microsoft Entra ID</legend>
+    <div class="am-ligne">
+        <label for="id_tenant_id">ID de l'annuaire*</label>
+        <div class="am-champ">{{ form.tenant_id }}</div>
+        {% for erreur in form.tenant_id.errors %}<small class="am-erreur">{{ erreur }}</small>{% endfor %}
+    </div>
+    <div class="am-ligne">
+        <label for="id_client_id">ID d'application*</label>
+        <div class="am-champ">{{ form.client_id }}</div>
+        {% for erreur in form.client_id.errors %}<small class="am-erreur">{{ erreur }}</small>{% endfor %}
+    </div>
+    {% include "parametrage/adresse_mail_secret.html" with champ=form.client_secret obligatoire=True %}
+    <div class="am-ligne">
+        <details class="am-aide">
+            <summary>Comment obtenir ces informations ?</summary>
+            <p>Ces étapes sont à réaliser par l'administrateur de votre messagerie, dans le centre d'administration Microsoft Entra :</p>
+            <ol>
+                <li>Inscriptions d'applications &gt; Nouvelle inscription : créez une application, puis copiez l'ID d'application (client) et l'ID de l'annuaire (locataire).</li>
+                <li>Autorisations d'API &gt; Microsoft Graph &gt; Autorisations d'application : ajoutez Mail.Send, puis accordez le consentement administrateur.</li>
+                <li>Certificats et secrets &gt; Nouveau secret client : copiez la valeur du secret, qui n'est affichée qu'une seule fois.</li>
+                <li>Recommandé : limitez l'application à la seule boîte aux lettres d'envoi.</li>
+            </ol>
+        </details>
+    </div>
+</fieldset>
+
+<fieldset class="am-section" data-moteurs="brevo mailjet" hidden>
+    <legend>Compte</legend>
+    {% include "parametrage/adresse_mail_secret.html" with champ=form.cle_api obligatoire=True %}
+    <div class="am-section" data-moteurs="mailjet" hidden>{% include "parametrage/adresse_mail_secret.html" with champ=form.cle_secrete obligatoire=True %}</div>
+</fieldset>
+
+<fieldset>
+    <legend>Limite et options</legend>
+    <div class="am-ligne am-section" data-moteurs="smtp microsoft365" hidden>
+        <span class="am-label" id="am_label_limite">Limiter l'envoi</span>
+        <div class="am-champ">
+            <div class="am-segment" role="radiogroup" aria-labelledby="am_label_limite">
+                {% for code, label in form.fields.envoi_lot.choices %}<input type="radio" class="visually-hidden" name="envoi_lot" id="am_envoi_lot_{{ code }}" value="{{ code }}" {% if form.envoi_lot.value == code %}checked{% endif %}><label for="am_envoi_lot_{{ code }}">{{ label }}</label>{% endfor %}
+            </div>
+            <div class="am-champ" id="am_limite"><label for="id_nbre_mails">Envoyer</label> <span class="am-court">{{ form.nbre_mails }}</span> <label for="id_duree_pause">emails, puis attendre</label> <span class="am-court">{{ form.duree_pause }}</span> <span>secondes</span></div>
+        </div>
+        <small>Utile si votre messagerie impose une limite d'envoi.</small>
+        {% for erreur in form.nbre_mails.errors %}<small class="am-erreur">{{ erreur }}</small>{% endfor %}
+        {% for erreur in form.duree_pause.errors %}<small class="am-erreur">{{ erreur }}</small>{% endfor %}
+    </div>
+    <div class="am-ligne"><label class="am-case">{{ form.lien_desinscription }} Insérer un lien de désinscription dans les mails groupés</label></div>
+    <div class="am-ligne"><label class="am-case">{{ form.actif }} Adresse activée</label></div>
+</fieldset>
+
+<fieldset id="am_verification" data-url="{% url 'ajax_envoyer_mail_test' %}">
+    <legend>Vérification</legend>
+    <div class="am-test">
+        <label for="am_destination">Envoyer un email de test</label>
+        <small>Teste les paramètres affichés, sans les enregistrer.</small>
+        <div class="am-champ">
+            <input type="email" class="form-control" id="am_destination" value="{{ request.user.email|default:'' }}" placeholder="Adresse de destination">
+            <button type="button" class="btn btn-default" id="am_envoyer_test"><i class="fa fa-send-o margin-r-5" aria-hidden="true"></i> Envoyer le test</button>
+        </div>
+        <p id="am_resultat" role="status" hidden></p>
+    </div>
+</fieldset>
+{{ form.messageries|json_script:"am_messageries" }}

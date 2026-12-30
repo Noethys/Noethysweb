@@ -1,0 +1,62 @@
+/*  Copyright (c) 2019-2026 Ivan LUCAS.
+    Noethysweb, application de gestion multi-activités.
+    Distribué sous licence GNU GPL.
+    Adresses d'expédition d'emails (liste et formulaire).
+    Complète calendrier_ouvertures.css (variables --co-*) et periodes_reservation.css (variables --pr-*, .pr-etat et .pr-option) */
+
+/* ---------------- Liste ---------------- */
+.am-adresse {display: flex; align-items: center; gap: 10px; text-align: left;}
+.am-adresse > i {display: flex; flex: none; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 8px; background: var(--pr-avenir-fond); color: var(--pr-avenir-texte); font-size: 16px;}
+.am-adresse b {display: block; font-weight: 600;}
+.am-adresse small, .am-detail {display: block; font-size: 12.5px; color: var(--si-discret, var(--pr-discret));}
+.am-inutilisee {font-size: 13px; color: var(--pr-consultation-texte);}
+
+/* ---------------- Formulaire ---------------- */
+#adresses_mail_form [hidden] {display: none !important;}
+#adresses_mail_form small {font-size: 12.5px; color: var(--co-discret);}
+#adresses_mail_form .am-erreur {color: var(--co-texte-complet); font-weight: 600;}
+.am-moteurs {display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 18px;}
+.am-moteurs > div {position: relative; display: flex;}
+.am-moteurs label {flex: 1; margin: 0; padding: 11px 13px; border: 1px solid var(--co-bordure); border-radius: 6px; background: var(--co-fond); font-weight: 400; cursor: pointer;}
+.am-moteurs label:hover {border-color: var(--co-primaire);}
+.am-moteurs input:checked + label {border-color: var(--co-primaire); box-shadow: inset 0 0 0 1px var(--co-primaire); background: var(--pr-avenir-fond);}
+.am-moteurs input:focus-visible + label, .am-segment input:focus-visible + label {outline: 2px solid var(--co-texte); outline-offset: 2px;}
+.am-moteurs i {margin-right: 4px; color: var(--co-primaire);}
+.am-moteurs b {font-size: 15px;}
+.am-moteurs small {display: block; margin-top: 3px; line-height: 1.35;}
+.am-ligne {display: grid; grid-template-columns: 190px minmax(0, 1fr); align-items: center; gap: 4px 16px; margin-bottom: 13px;}
+.am-ligne > * {grid-column: 2;}
+.am-ligne > label:not(.am-case), .am-ligne > .am-label {grid-column: 1; margin: 0; text-align: right; font-weight: 500;}
+.am-champ {display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-width: 0;}
+.am-champ > .form-control {flex: 1 1 200px; width: auto; min-width: 0;}
+.am-champ label {margin: 0; font-weight: 400;}
+.am-court {width: 90px;}
+.am-case {margin: 0; font-weight: 400;}
+.am-case input {margin: 0 6px 0 0 !important; vertical-align: -1px;}
+.am-messageries {gap: 6px;}
+.am-messageries button {padding: 3px 12px; border: 1px solid var(--co-bordure); border-radius: 20px; background: var(--co-fond); color: var(--co-texte); font-size: 13px;}
+.am-messageries button:hover {border-color: var(--co-primaire);}
+.am-messageries button.active {border-color: var(--co-primaire); box-shadow: inset 0 0 0 1px var(--co-primaire); font-weight: 600;}
+.am-messageries button:focus-visible {outline: 2px solid var(--co-texte); outline-offset: 2px;}
+.am-segment {position: relative; display: inline-flex; flex-wrap: wrap; border: 1px solid var(--co-bordure); border-radius: 4px;}
+.am-segment label {padding: 7px 14px; border-right: 1px solid var(--co-bordure); background: var(--co-fond); cursor: pointer;}
+.am-segment label:last-child {border-right: 0;}
+.am-segment input:checked + label {background: var(--co-primaire); color: #ffffff;}
+.am-verrou {flex: 1 1 200px; padding: 7px 12px; border: 1px solid var(--co-bordure); border-radius: 4px; background: var(--co-fond-doux); color: var(--co-discret);}
+.am-verrou i {margin-right: 5px;}
+.am-aide summary {color: var(--co-primaire); cursor: pointer;}
+.dark-mode .am-aide summary {color: #9fd3f0;}
+.am-aide p {margin: 8px 0;}
+.am-aide ol {margin: 0; padding-left: 20px;}
+.am-test {padding: 14px 16px; border: 1px solid var(--co-bordure); border-radius: 6px;}
+.am-test > label {display: block; margin: 0; font-weight: 600;}
+.am-test .am-champ {margin-top: 8px;}
+.am-test .form-control {max-width: 360px;}
+#am_resultat {margin: 10px 0 0 0; padding: 8px 12px; border-radius: 5px; background: var(--co-fond-doux); overflow-wrap: anywhere;}
+#am_resultat.am-succes {background: var(--pr-ouverte-fond); color: var(--pr-ouverte-texte);}
+#am_resultat.am-echec {background: var(--co-oubli); color: var(--co-texte);}
+
+@media (max-width: 767.98px) {
+    .am-ligne {grid-template-columns: minmax(0, 1fr);}
+    .am-ligne > *, .am-ligne > label:not(.am-case), .am-ligne > .am-label {grid-column: 1; text-align: left;}
+}

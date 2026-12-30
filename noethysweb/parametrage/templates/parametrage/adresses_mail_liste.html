@@ -1,0 +1,8 @@
+{% extends "core/crud/liste_in_box.html" %}
+{% load static %}
+
+{% block styles %}
+    {{ block.super }}
+    <link rel="stylesheet" type="text/css" href="{% static 'css/periodes_reservation.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/adresses_mail.css' %}">
+{% endblock styles %}

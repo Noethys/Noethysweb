@@ -276,11 +276,11 @@ class AdresseMail(models.Model):
     adresse = encrypt(models.EmailField(verbose_name="Adresse d'envoi", max_length=300, help_text="Saisissez l'adresse mail utilisée."))
     motdepasse = encrypt(models.CharField(verbose_name="Mot de passe", max_length=300, blank=True, null=True, help_text="Saisissez le mot de passe de la messagerie."))
     hote = encrypt(models.CharField(verbose_name="Hôte", max_length=300, blank=True, null=True, help_text="Saisissez le nom de l'hôte de la messagerie (Ex: smtp.orange.fr, smtp.gmail.com...)."))
-    port = models.IntegerField(verbose_name="Port", blank=True, null=True, help_text="Saisissez le numéro de port (Ex: 995, 465...)")
+    port = models.IntegerField(verbose_name="Port", blank=True, null=True, help_text="Saisissez le numéro de port (Ex: 465, 587...)")
     use_ssl = models.BooleanField(verbose_name="SSL", default=False, help_text="Cochez cette case si la messagerie exige le protocole SSL.")
     use_tls = models.BooleanField(verbose_name="TLS", default=False, help_text="Cochez cette case si la messagerie exige le protocole TLS.")
     utilisateur = encrypt(models.CharField(verbose_name="Utilisateur", max_length=300, blank=True, null=True, help_text="Saisissez le nom d'utilisateur (Souvent identique à l'adresse mail)."))
-    nom_adresse = models.CharField(verbose_name="Adresse affichée", max_length=300, blank=True, null=True, help_text="Saisissez le nom ou l'adresse que vous souhaitez voir apparaître dans le client de messagerie du destinataire.")
+    nom_adresse = models.CharField(verbose_name="Nom affiché", max_length=300, blank=True, null=True, help_text="Saisissez le nom que verront les destinataires à côté de l'adresse d'envoi (Ex: Service enfance).")
     moteur = models.CharField(verbose_name="Moteur", max_length=200, choices=[("smtp", "SMTP"), ("microsoft365", "Microsoft 365 (OAuth)"), ("mailjet", "Mailjet"), ("brevo", "Brevo"), ("console", "Console")], help_text="Sélectionnez un moteur d'expédition.")
     parametres = models.CharField(verbose_name="Paramètres", max_length=500, blank=True, null=True)
     actif = models.BooleanField(verbose_name="Actif", default=True, help_text="Décochez la case pour désactiver cette adresse.")
@@ -298,10 +298,18 @@ class AdresseMail(models.Model):
 
     def Get_parametre(self, nom=""):
         try:
-            dict_parametres = {param.split("==")[0]: param.split("==")[1] for param in self.parametres.split("##")}
-            return dict_parametres[nom]
+            return self.Get_parametres()[nom]
         except:
             return None
+
+    def Get_parametres(self):
+        """ Paramètres du moteur sous forme de dictionnaire. Une valeur peut contenir == (Ex : clé API) """
+        return dict(parametre.split("==", 1) for parametre in (self.parametres or "").split("##") if "==" in parametre)
+
+    def Get_expediteur(self):
+        """ Expéditeur vu par les destinataires : "Service enfance" <enfance@mairie.fr> ou l'adresse seule """
+        nom = " ".join((self.nom_adresse or "").replace('"', "'").replace("\\", " ").split())
+        return '"%s" <%s>' % (nom, self.adresse) if nom else self.adresse
 
 
 class ConfigurationSMS(models.Model):

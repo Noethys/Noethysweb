@@ -6,7 +6,6 @@
 import logging
 logger = logging.getLogger(__name__)
 from django.utils.translation import gettext as _
-from django.core import mail as djangomail
 from django.core.mail import EmailMultiAlternatives
 from django.template import loader
 from django.contrib.sites.shortcuts import get_current_site
@@ -14,6 +13,7 @@ from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
 from core.models import AdresseMail, Organisateur
 from core.utils import utils_portail
+from outils.utils import utils_adresse_exp
 
 
 def Envoyer_email(utilisateur=None, domain_override=None,
@@ -47,33 +47,8 @@ def Envoyer_email(utilisateur=None, domain_override=None,
         logger.debug("Erreur : Pas d'adresse d'expédition paramétrée pour l'envoi du mail.")
         return _("L'envoi de l'email a échoué. Merci de signaler cet incident à l'organisateur.")
 
-    # Backend CONSOLE (Par défaut)
-    backend = 'django.core.mail.backends.console.EmailBackend'
-    backend_kwargs = {}
-
-    # Backend SMTP
-    if adresse_exp.moteur == "smtp":
-        backend = 'django.core.mail.backends.smtp.EmailBackend'
-        backend_kwargs = {"host": adresse_exp.hote, "port": adresse_exp.port, "username": adresse_exp.utilisateur,
-                          "password": adresse_exp.motdepasse, "use_tls": adresse_exp.use_tls}
-
-    # Backend MAILJET
-    if adresse_exp.moteur == "mailjet":
-        backend = 'anymail.backends.mailjet.EmailBackend'
-        backend_kwargs = {"api_key": adresse_exp.Get_parametre("api_key"), "secret_key": adresse_exp.Get_parametre("api_secret"), }
-
-    # Backend BREVO
-    if adresse_exp.moteur == "brevo":
-        backend = 'anymail.backends.sendinblue.EmailBackend'
-        backend_kwargs = {"api_key": adresse_exp.Get_parametre("api_key")}
-
-    # Backend MICROSOFT 365 (API Graph + OAuth2)
-    if adresse_exp.moteur == "microsoft365":
-        backend = 'outils.utils.backend_microsoft365.EmailBackend'
-        backend_kwargs = {"tenant_id": adresse_exp.Get_parametre("tenant_id"), "client_id": adresse_exp.Get_parametre("client_id"), "client_secret": adresse_exp.motdepasse}
-
     # Création de la connexion
-    connection = djangomail.get_connection(backend=backend, fail_silently=False, **backend_kwargs)
+    connection = utils_adresse_exp.Get_connexion(adresse_exp)
     try:
         connection.open()
     except Exception as err:
@@ -85,7 +60,7 @@ def Envoyer_email(utilisateur=None, domain_override=None,
     objet = ''.join(objet.splitlines())
 
     text_content = loader.render_to_string(nom_template_texte, context)
-    message = EmailMultiAlternatives(subject=objet, body=text_content, from_email=adresse_exp.adresse, to=[adresse or utilisateur.famille.mail], connection=connection)
+    message = EmailMultiAlternatives(subject=objet, body=text_content, from_email=adresse_exp.Get_expediteur(), to=[adresse or utilisateur.famille.mail], connection=connection)
 
     if nom_template_html is not None:
         html_content = loader.render_to_string(nom_template_html, context)

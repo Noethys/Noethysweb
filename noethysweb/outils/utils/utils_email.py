@@ -8,7 +8,6 @@ from urllib.parse import urlparse
 logger = logging.getLogger(__name__)
 from django.urls import reverse_lazy, reverse
 from django.conf import settings
-from django.core import mail as djangomail
 from django.core import signing
 from django.core.cache import cache
 from django.core.mail import EmailMultiAlternatives
@@ -17,6 +16,7 @@ from django.db.models import Q
 from django.contrib import messages
 from core.models import Mail, Organisateur, Famille
 from core.utils import utils_dates, utils_historique, utils_texte
+from outils.utils import utils_adresse_exp
 from outils.utils.utils_email_images import EmailAvecImages
 
 
@@ -39,49 +39,12 @@ def Envoyer_model_mail(idmail=None, request=None):
     # Importation de l'email
     mail = Mail.objects.prefetch_related('destinataires', 'pieces_jointes').select_related("adresse_exp").get(pk=idmail)
 
-    # Backend CONSOLE (Par défaut)
-    backend = 'django.core.mail.backends.console.EmailBackend'
-    backend_kwargs = {}
-
-    # Backend SMTP
-    if mail.adresse_exp.moteur == "smtp":
-        backend = 'django.core.mail.backends.smtp.EmailBackend'
-        backend_kwargs = {
-            "host": mail.adresse_exp.hote, "port": mail.adresse_exp.port, "username": mail.adresse_exp.utilisateur,
-            "password": mail.adresse_exp.motdepasse,
-            "use_tls": mail.adresse_exp.use_tls, #"use_ssl": mail.adresse_exp.use_ssl,
-        }
-
-    # Backend MAILJET
-    if mail.adresse_exp.moteur == "mailjet":
-        backend = 'anymail.backends.mailjet.EmailBackend'
-        backend_kwargs = {
-            "api_key": mail.adresse_exp.Get_parametre("api_key"),
-            "secret_key": mail.adresse_exp.Get_parametre("api_secret"),
-        }
-
-    # Backend BREVO
-    if mail.adresse_exp.moteur == "brevo":
-        backend = 'anymail.backends.sendinblue.EmailBackend'
-        backend_kwargs = {
-            "api_key": mail.adresse_exp.Get_parametre("api_key"),
-        }
-
-    # Backend MICROSOFT 365 (API Graph + OAuth2)
-    if mail.adresse_exp.moteur == "microsoft365":
-        backend = 'outils.utils.backend_microsoft365.EmailBackend'
-        backend_kwargs = {
-            "tenant_id": mail.adresse_exp.Get_parametre("tenant_id"),
-            "client_id": mail.adresse_exp.Get_parametre("client_id"),
-            "client_secret": mail.adresse_exp.motdepasse,
-        }
-
     # Recherche si envoi par lot activé
     nbre_mails_lot = mail.adresse_exp.Get_parametre("nbre_mails")
     duree_pause = mail.adresse_exp.Get_parametre("duree_pause")
 
     # Création de la connexion
-    connection = djangomail.get_connection(backend=backend, fail_silently=False, **backend_kwargs)
+    connection = utils_adresse_exp.Get_connexion(mail.adresse_exp)
     try:
         connection.open()
     except Exception as err:
@@ -194,7 +157,7 @@ def Envoyer_model_mail(idmail=None, request=None):
             headers = {"List-Unsubscribe-Post": "List-Unsubscribe=One-Click", "List-Unsubscribe": url_desinscription}
 
         # Création du message
-        message = EmailAvecImages(subject=objet, body=utils_texte.Textify(html), from_email=mail.adresse_exp.adresse, to=[destinataire.adresse], connection=connection, headers=headers)
+        message = EmailAvecImages(subject=objet, body=utils_texte.Textify(html), from_email=mail.adresse_exp.Get_expediteur(), to=[destinataire.adresse], connection=connection, headers=headers)
         message.attach_alternative(html, "text/html")
 
         # Création des images intégrées (compatible Django < 6 et >= 6)
@@ -243,54 +206,31 @@ def Envoyer_model_mail(idmail=None, request=None):
     return liste_envois_succes
 
 
-def Envoyer_mail_test(request=None, dict_options={}):
-    """ Pour tester une adresse d'expédition en envoyant un mail de test """
+def Envoyer_mail_test(adresse_exp=None, destination=""):
+    """ Pour tester une adresse d'expédition en envoyant un mail de test. Renvoie (succès, message) """
+    if settings.MODE_DEMO:
+        return False, "Vous ne pouvez pas envoyer d'emails en mode démo."
+
     logger.debug("Envoi d'un email de test...")
-
-    # Backend CONSOLE (Par défaut)
-    backend = 'django.core.mail.backends.console.EmailBackend'
-    backend_kwargs = {}
-
-    # Backend SMTP
-    if dict_options["moteur"] == "smtp":
-        backend = 'django.core.mail.backends.smtp.EmailBackend'
-        backend_kwargs = {"host": dict_options["hote"], "port": dict_options["port"], "username": dict_options["utilisateur"], "password": dict_options["motdepasse"], "use_tls": dict_options["use_tls"]}
-
-    # Backend MAILJET
-    if dict_options["moteur"] == "mailjet":
-        backend = 'anymail.backends.mailjet.EmailBackend'
-        backend_kwargs = {"api_key": dict_options["cle_api"], "secret_key": dict_options["cle_secrete"],}
-
-    # Backend BREVO
-    if dict_options["moteur"] == "brevo":
-        backend = 'anymail.backends.sendinblue.EmailBackend'
-        backend_kwargs = {"api_key": dict_options["cle_api"]}
-
-    # Backend MICROSOFT 365 (API Graph + OAuth2)
-    if dict_options["moteur"] == "microsoft365":
-        backend = 'outils.utils.backend_microsoft365.EmailBackend'
-        backend_kwargs = {"tenant_id": dict_options["tenant_id"], "client_id": dict_options["client_id"], "client_secret": dict_options["client_secret"]}
-
-    # Création de la connexion
-    connection = djangomail.get_connection(backend=backend, fail_silently=False, **backend_kwargs)
+    connection = utils_adresse_exp.Get_connexion(adresse_exp, timeout=15)
     try:
         connection.open()
-        logger.debug("Connexion au serveur de messagerie réussi...")
     except Exception as err:
-        return "Connexion impossible au serveur de messagerie : %s" % err
+        logger.debug("Email de test : connexion impossible : %s" % err)
+        return False, "Connexion impossible au serveur de messagerie. %s" % utils_adresse_exp.Traduire_erreur(err)
 
-    # Création du message
-    message = EmailMultiAlternatives(subject="Test de messagerie", body="Ceci est un message test.", from_email=dict_options["adresse"], to=[dict_options["adresse_destination"]], connection=connection)
-
-    # Envoie le mail
     try:
-        resultat = message.send()
-        logger.debug("Email envoyé...")
+        message = EmailMultiAlternatives(subject="Test de messagerie", body="Ceci est un message test.", from_email=adresse_exp.Get_expediteur(), to=[destination], connection=connection)
+        nbre_envois = message.send()
     except Exception as err:
-        resultat = err
+        logger.debug("Email de test : envoi impossible : %s" % err)
+        return False, "L'envoi a échoué. %s" % utils_adresse_exp.Traduire_erreur(err)
+    finally:
+        connection.close()
 
-    connection.close()
-    return "Message envoyé avec succès." if resultat else resultat
+    if not nbre_envois:
+        return False, "Le message n'a pas été envoyé."
+    return True, "Email de test envoyé à %s. Vérifiez sa réception, y compris dans les indésirables." % destination
 
 
 def Generation_lien_desinscription(request=None, idfamille=None, adresse=None):
