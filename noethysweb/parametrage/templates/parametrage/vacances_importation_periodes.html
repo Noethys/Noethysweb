@@ -1,0 +1,22 @@
+{% if erreur %}
+    <div class="co-alertes"><i class="fa fa-exclamation-triangle margin-r-5" aria-hidden="true"></i> Le calendrier officiel ne répond pas pour le moment. <button type="button" class="vi-reessayer">Réessayer</button></div>
+{% else %}
+    {% if date_copie %}
+        <div class="co-alertes"><i class="fa fa-info-circle margin-r-5" aria-hidden="true"></i> Le calendrier officiel ne répond pas pour le moment : les périodes affichées proviennent de la copie du {{ date_copie|date:"d/m/Y" }}. <button type="button" class="vi-reessayer">Réessayer</button></div>
+    {% endif %}
+    {% for zone in zones %}
+        <fieldset class="vi-zone" data-zone="{{ zone.code }}" aria-label="Périodes de la zone {{ zone.code }}" hidden disabled>
+            {% for annee in zone.annees %}
+                {% include "parametrage/vacances_importation_annee.html" %}
+            {% empty %}
+                <div class="co-vide">Aucune période à venir n'est publiée pour cette zone.</div>
+            {% endfor %}
+            {% if zone.anciennes %}
+                <details class="vi-anciennes">
+                    <summary>Années précédentes{% if zone.nbre_anciennes %} ({{ zone.nbre_anciennes }} période{{ zone.nbre_anciennes|pluralize }} à importer ou à corriger, décochée{{ zone.nbre_anciennes|pluralize }}){% else %} (tout est enregistré){% endif %}</summary>
+                    {% for annee in zone.anciennes %}{% include "parametrage/vacances_importation_annee.html" %}{% endfor %}
+                </details>
+            {% endif %}
+        </fieldset>
+    {% endfor %}
+{% endif %}

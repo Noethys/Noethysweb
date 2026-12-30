@@ -1,8 +1,13 @@
 {% extends "core/box_in_page.html" %}
-{% load crispy_forms_tags %}
 {% load embed %}
 {% load static %}
 
+{% block styles %}
+    {{ block.super }}
+    <link rel="stylesheet" type="text/css" href="{% static 'css/calendrier_ouvertures.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/periodes_reservation.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/vacances_importation.css' %}">
+{% endblock styles %}
 
 {% block contenu_page %}
 {% embed 'core/box.html' %}
@@ -11,78 +16,27 @@
     {% block box_introduction %}{{ box_introduction|safe }}{% endblock %}
 
     {% block box_contenu %}
-
-        <form method="post">
+        <form method="post" class="co-app" id="vi_form" autocomplete="off">
             {% csrf_token %}
 
-            {# Commandes #}
-            <div style="margin-bottom: 20px;">
-                <button type="submit" class="btn btn-primary"><i class="fa fa-download margin-r-5"></i>Importer</button>
-                <a class="btn btn-danger" href="{% url 'vacances_liste' %}"><i class="fa fa-ban margin-r-5"></i>Annuler</a>
+            <div class="vi-commandes">
+                <button type="submit" class="btn btn-primary" id="vi_importer" disabled><i class="fa fa-download margin-r-5" aria-hidden="true"></i> <span>Importer</span></button>
+                <a class="btn btn-danger" href="{% url 'vacances_liste' %}"><i class="fa fa-ban margin-r-5" aria-hidden="true"></i> Annuler</a>
             </div>
 
-            {# Sélection de la zone #}
-            <div style="margin-bottom: 20px;">
-                <div class="form-check form-check-inline nw-natif">
-                    <input class="form-check-input" type="radio" name="choix_zone" id="radio_A" value="A" {% if zone == 'A' %}checked{% endif %}>
-                    <label class="form-check-label" for="radio_A" >Zone A</label>
-                </div>
-                <div class="form-check form-check-inline nw-natif">
-                    <input class="form-check-input" type="radio" name="choix_zone" id="radio_B" value="B" {% if zone == 'B' %}checked{% endif %}>
-                    <label class="form-check-label" for="radio_B">Zone B</label>
-                </div>
-                <div class="form-check form-check-inline nw-natif">
-                    <input class="form-check-input" type="radio" name="choix_zone" id="radio_C" value="C" {% if zone == 'C' %}checked{% endif %}>
-                    <label class="form-check-label" for="radio_C">Zone C</label>
-                </div>
+            <div class="vi-zones" role="radiogroup" aria-label="Zone scolaire">
+                {% for code, academies in zones.items %}
+                    <div>
+                        <input type="radio" class="visually-hidden" name="zone" id="vi_zone_{{ code }}" value="{{ code }}" {% if code == zone %}checked{% endif %}>
+                        <label for="vi_zone_{{ code }}"><b>Zone {{ code }}</b>{% if code == zone_organisateur %} <span class="pr-etat pr-etat-avenir">Votre zone</span>{% endif %}<small>{{ academies }}</small></label>
+                    </div>
+                {% endfor %}
             </div>
 
-            {% if zone_organisateur %}
-                <div class="alert alert-warning">
-                    <i class="icon fa fa-info-circle"></i>La zone scolaire de l'organisateur est <b>{{ zone_organisateur }}</b>
-                </div>
-            {% endif %}
-
-            {% if erreur %}
-                <div class="alert alert-danger">
-                    <i class="icon fa fa-exclamation-triangle"></i>Le calendrier scolaire n'a pas pu être téléchargé depuis data.gouv.fr. Veuillez réessayer dans quelques instants.
-                </div>
-            {% endif %}
-
-            {# Liste des périodes à importer #}
-            <table class="table table-sm">
-                <tbody>
-                    {% for item in items %}
-                        <tr>
-                            <td><input type="checkbox" name="items" value="{{ item.cle }}" checked /></td>
-                            <td>{{ item.annee }}</td>
-                            <td>{{ item.nom }}</td>
-                            <td>{{ item.date_debut|date:"l j F Y"|title }}</td>
-                            <td>{{ item.date_fin|date:"l j F Y"|title }}</td>
-                        </tr>
-                    {% empty %}
-                        {% if not erreur %}Aucune donnée à importer...{% endif %}
-                    {% endfor %}
-                </tbody>
-            </table>
-
+            <div id="vi_attente" class="co-attente" role="status"><i class="fa fa-spinner fa-spin margin-r-5" aria-hidden="true"></i> Lecture du calendrier officiel en cours...</div>
+            <div id="vi_periodes"></div>
         </form>
-
-        <script>
-            $(document).ready(function() {
-                $('input[name=choix_zone]').on('change', function (event) {
-                    var box = bootbox.dialog({
-                        message: "<p class='text-center mb-0'><i class='fa fa-spin fa-cog'></i> <b>Recherche des périodes</b><br><br>Veuillez patienter...</p>",
-                        closeButton: false
-                    });
-                    if ($(this).val() === "A") {window.location.href = "{% url 'vacances_importation' 'a' %}";}
-                    if ($(this).val() === "B") {window.location.href = "{% url 'vacances_importation' 'b' %}";}
-                    if ($(this).val() === "C") {window.location.href = "{% url 'vacances_importation' 'c' %}";}
-                });
-            });
-        </script>
-
+        <script src="{% static 'js/vacances_importation.js' %}"></script>
     {% endblock %}
-
 {% endembed %}
 {% endblock contenu_page %}

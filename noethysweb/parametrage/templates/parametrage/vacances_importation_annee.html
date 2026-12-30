@@ -1,0 +1,19 @@
+<section class="vi-annee">
+    <header>
+        {% if annee.nbre %}<input type="checkbox" class="form-check-input vi-tout" aria-label="Tout cocher ou décocher - Année scolaire {{ annee.label }}">{% endif %}
+        <h3>Année scolaire {{ annee.label }}</h3> <span>{{ annee.resume }}</span>
+    </header>
+    {% for periode in annee.periodes %}
+        <label class="vi-periode{% if periode.etat == 'enregistree' %} vi-enregistree{% endif %}">
+            {% if periode.etat == "enregistree" %}<i class="vi-vide"></i>{% else %}<input type="checkbox" class="form-check-input" name="items" value="{{ periode.cle }}" data-etat="{{ periode.etat }}" {% if not annee.terminee %}checked{% endif %}>{% endif %}
+            <b>{{ periode.nom }}</b>
+            <span>{{ periode.dates }}{% if periode.etat == "corriger" %}<small class="vi-avant">Enregistrée du {{ periode.vacance.date_debut|date:"d/m/Y" }} au {{ periode.vacance.date_fin|date:"d/m/Y" }}</small>{% endif %}</span>
+            <small>{{ periode.nbre_jours }} jours</small>
+            <span>
+                {% if periode.etat == "nouvelle" %}<span class="pr-etat pr-etat-avenir">À importer</span>
+                {% elif periode.etat == "corriger" %}<span class="pr-etat pr-etat-consultation"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i>Dates à corriger</span>
+                {% else %}<span class="pr-etat pr-etat-ouverte"><i class="fa fa-check" aria-hidden="true"></i>Déjà enregistrée</span>{% endif %}
+            </span>
+        </label>
+    {% endfor %}
+</section>

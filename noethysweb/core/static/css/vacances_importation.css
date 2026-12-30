@@ -1,0 +1,41 @@
+/*  Copyright (c) 2019-2026 Ivan LUCAS.
+    Noethysweb, application de gestion multi-activités.
+    Distribué sous licence GNU GPL.
+    Importation des périodes de vacances depuis internet.
+    Complète calendrier_ouvertures.css et periodes_reservation.css */
+
+.vi-commandes {display: flex; flex-wrap: wrap; gap: 6px;}
+
+/* Zones */
+.vi-zones {display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; margin: 16px 0 0 0;}
+.vi-zones > div {position: relative; display: flex;}
+.vi-zones label {flex: 1; margin: 0; padding: 11px 14px; border: 1px solid var(--co-bordure); border-radius: 6px; background: var(--co-fond); font-weight: 400; cursor: pointer;}
+.vi-zones label:hover {border-color: var(--co-primaire);}
+.vi-zones input:checked + label {border-color: var(--co-primaire); box-shadow: inset 0 0 0 1px var(--co-primaire); background: var(--pr-avenir-fond);}
+.vi-zones input:focus-visible + label {outline: 2px solid var(--co-texte); outline-offset: 2px;}
+.vi-zones b {margin-right: 6px; font-size: 16px;}
+.vi-zones small {display: block; margin-top: 3px; font-size: 12.5px; line-height: 1.35; color: var(--co-discret);}
+.vi-zones .pr-etat {background: var(--co-fond);}
+
+/* Périodes */
+.vi-zone {min-width: 0; margin: 0; padding: 0; border: 0;}
+.vi-annee {margin-top: 16px; border: 1px solid var(--co-bordure); border-radius: 6px; overflow: hidden;}
+.vi-annee > header {display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 9px 14px; background: var(--co-fond-doux);}
+.vi-annee > header h3 {margin: 0; font-size: 16px; font-weight: 700;}
+.vi-annee > header span {font-size: 13px; color: var(--co-discret);}
+.vi-annee input[type=checkbox] {flex: none; margin: 0;}
+.vi-periode {display: grid; grid-template-columns: 1em 120px minmax(0, 1fr) 70px 175px; align-items: center; gap: 4px 12px; margin: 0; padding: 11px 14px; border-top: 1px solid var(--co-bordure); font-weight: 400; cursor: pointer;}
+.vi-periode:hover {background: var(--co-fond-doux);}
+.vi-periode b {font-weight: 600;}
+.vi-periode > small {font-size: 13px; color: var(--co-discret);}
+.vi-periode .vi-avant {display: block; font-size: 12.5px; color: var(--pr-consultation-texte);}
+.vi-enregistree, .vi-enregistree:hover {background: none; color: var(--co-discret); cursor: default;}
+.vi-anciennes {margin-top: 16px;}
+.vi-anciennes > summary {padding: 9px 14px; border: 1px solid var(--co-bordure); border-radius: 6px; color: var(--co-discret); cursor: pointer;}
+.vi-anciennes > summary:hover {color: var(--co-texte);}
+
+@media (max-width: 767.98px) {
+    .vi-periode {grid-template-columns: 1em minmax(0, 1fr) auto;}
+    .vi-periode > span:nth-of-type(1) {grid-column: 2 / -1; grid-row: 2;}
+    .vi-periode > small {display: none;}
+}
