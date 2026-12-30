@@ -1,3 +1,21 @@
+Version 1.3.8.5 (30/12/2026) :
+
+Nouveautés
+- Paramétrage > Budgets : recettes calculées automatiquement d'après les prestations ou les règlements des familles
+- Paramétrage > Budgets : recettes estimées selon la fréquentation (heures, journées enfants, consommations ou profil Fréquentation CAF), ex. prestation de service CAF ou subvention communale
+- Paramétrage > Recettes familles : association des activités, adhésions et locations aux catégories budgétaires, avec suggestions
+
+Améliorations
+- Paramétrage > Budgets : nouvelle saisie des montants prévus avec résultat prévisionnel et préremplissage d'après un autre budget ou l'année précédente
+- Comptabilité > Suivi du budget : détail des recettes automatiques et comparaison entre facturé et encaissé
+- Paramétrage > Adresses d'expédition d'emails : nouvelle présentation de la liste avec les structures, utilisateurs et activités qui utilisent chaque adresse
+- Paramétrage > Périodes de vacances : nouvelle présentation de l'import depuis internet avec état de chaque période et correction des dates déjà enregistrées
+
+Corrections
+- Paramétrage > Activités > Tarifs : la saisie des montants était impossible dans le tableau
+- Paramétrage > Périodes de vacances : l'import utilise une seconde source ou la dernière copie si le calendrier officiel ne répond pas
+- Paramétrage > Adresses d'expédition
+
 Version 1.3.8.4 (29/12/2026) :
 
 Nouveautés
