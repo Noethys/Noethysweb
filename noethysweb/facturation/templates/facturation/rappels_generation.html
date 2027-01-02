@@ -1,227 +1,558 @@
-{% extends "core/box_in_page.html" %}
+{% extends "core/page.html" %}
 {% load crispy_forms_tags %}
 {% load static %}
-{% load embed %}
 
 
 {% block styles %}
     {{ block.super }}
-
+    {% include 'facturation/assistant_generation_styles.html' %}
     <style>
-        .div_table_rappels {
-            display: inline-block;
-            height: 400px;
-            overflow-y: scroll;
-            width: 100%;
-            border: solid 1px var(--si-trait, #e5e5e5);
-        }
-        .table_rappels th, td{
-            /*font-size: 12px;*/
-            padding: 5px;
-        }
-        .table_rappels th {
-            background-color: var(--si-opaque-creux, #f1f1f1);
-            font-weight: bold;
-            text-align: center;
-            vertical-align: middle;
-        }
-        #table_rappels td {
-            vertical-align: middle;
-        }
-        .montant {
-            text-align: right;
-        }
-
+        .gf_choix {border: 1px solid var(--gf-trait); border-radius: 6px; overflow: hidden}
+        .gf_choix label {display: flex; align-items: baseline; gap: 11px; padding: 10px 14px; margin: 0; font-weight: 400; border-top: 1px solid var(--gf-trait); cursor: pointer}
+        .gf_choix label:first-child {border-top: 0}
+        .gf_choix label:has(input:checked) {background: var(--gf-teinte)}
+        .gf_choix input {flex: none; position: relative; top: 2px; margin: 0}
+        .gf_choix b {display: block; font-weight: 600}
+        .gf_choix .description {font-size: 13.5px; color: var(--gf-discret)}
+        .gf_pastille {display: inline-block; flex: none; width: 10px; height: 10px; border-radius: 50%; margin-right: 7px}
+        .gf_lettre {display: flex; align-items: center; min-width: 200px; max-width: 280px}
+        .gf_t tr.det .gf_dt th {padding: 3px 26px 3px 0 !important; background: none; font-weight: 400; color: var(--gf-discret)}
     </style>
 {% endblock styles %}
 
 
-
 {% block contenu_page %}
-{% embed 'core/box.html' %}
-    {% block box_theme %}card-outline card-lightblue{% endblock %}
-    {% block box_titre %}{{ box_titre }}{% endblock %}
-    {% block box_introduction %}{{ box_introduction|safe }}{% endblock %}
+    {{ config|json_script:"gf_config" }}
 
-    {% block box_contenu %}
+    <div class="card card-outline card-lightblue gf" id="gf_assistant">
 
-        <div id="div_form">
-            {% crispy form %}
+        <div class="card-header">
+            <ol class="gf_etapes" aria-label="Étapes de l'assistant">
+                <li><button type="button" data-etape="1" class="active" aria-current="step"><span class="n">1</span>Paramètres</button></li>
+                <li><button type="button" data-etape="2" disabled><span class="n">2</span>Sélection des lettres</button></li>
+                <li><button type="button" data-etape="3" disabled><span class="n">3</span>Lettres générées</button></li>
+            </ol>
         </div>
 
-        <div id="div_loader_recherche" style="display: none;text-align: center;margin: 50px;" class="text-primary">
-            <h4><i class='fa fa-spinner fa-spin'></i> <strong>Recherche des rappels en cours</strong></h4>
-            <p>Veuillez patienter...</p>
+        <div class="card-body">
+
+            {% if aucun_modele %}
+                <div class="alert alert-warning"><i class="fa fa-warning margin-r-5" aria-hidden="true"></i>Vous devez d'abord créer un modèle de lettre de rappel depuis le menu Paramétrage > <a href="{% url 'modeles_rappels_liste' %}">Modèles de lettres de rappel</a>.</div>
+            {% endif %}
+
+            <div class="gf_attente" id="gf_attente" role="status">
+                <h4><i class="fa fa-spinner fa-spin margin-r-5" aria-hidden="true"></i><strong id="gf_attente_texte"></strong></h4>
+                <p class="mb-0">Veuillez patienter...</p>
+            </div>
+
+            {# ---------- Étape 1 : Paramètres ---------- #}
+            <section class="gf_etape active" data-etape="1" aria-label="Paramètres">
+                <div class="gf_cols">
+                    <form id="form_rappels_generation" method="post" autocomplete="off">
+                        {% csrf_token %}
+                        {{ form.media }}
+
+                        <div class="gf_rub" style="margin-top: 0;">Impayés à relancer</div>
+                        <div class="gf_grille">
+                            <div>
+                                {{ form.date_reference|as_crispy_field }}
+                                <div class="gf_puces" id="gf_dates" role="group" aria-label="Dates proposées"></div>
+                            </div>
+                        </div>
+                        <div id="div_id_impayes" style="margin-top: 18px;">
+                            <span class="form-label" id="gf_label_impayes">{{ form.impayes.label }}</span>
+                            <div class="gf_choix" role="radiogroup" aria-labelledby="gf_label_impayes">
+                                {% for choix in choix_impayes %}
+                                    <label><input type="radio" name="impayes" value="{{ choix.code }}" {% if form.impayes.value == choix.code %}checked{% endif %}><span><b>{{ choix.label }}</b><span class="description">{{ choix.description }}</span></span></label>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <div style="margin-top: 18px;">{{ form.activites|as_crispy_field }}</div>
+
+                        <div class="gf_rub">Lettres de rappel</div>
+                        <div class="gf_grille">
+                            <div>{{ form.date_emission|as_crispy_field }}</div>
+                            <div>
+                                {{ form.selection_familles|as_crispy_field }}
+                                <div style="margin-top: 12px;">{{ form.famille|as_crispy_field }}{{ form.periode|as_crispy_field }}{{ form.lot_factures|as_crispy_field }}</div>
+                            </div>
+                            <div class="gf_large">
+                                {{ form.lot_rappels|as_crispy_field }}
+                                <div class="gf_puces" id="gf_lots" role="group" aria-label="Lots proposés"></div>
+                                <div class="gf_lot_info" id="gf_lot_info" role="status"></div>
+                            </div>
+                        </div>
+
+                        <details class="gf_options" id="gf_options">
+                            <summary><i class="fa fa-chevron-right" aria-hidden="true"></i><span class="t">Plus d'options</span><span class="r" id="gf_resume_options"></span></summary>
+                            <div class="corps">{{ form.categories|as_crispy_field }}</div>
+                        </details>
+                    </form>
+
+                    <aside class="gf_recap" id="gf_recap" aria-live="polite" aria-label="Résumé">
+                        <div class="haut"><div class="gros" id="gf_recap_nbre">–</div><div id="gf_recap_total"></div></div>
+                        <div class="corps" id="gf_recap_lettres"></div>
+                        <div class="gf_note" id="gf_recap_recents" style="display: none;"><i class="fa fa-history" aria-hidden="true"></i><div id="gf_recap_recents_texte"></div></div>
+                    </aside>
+                </div>
+            </section>
+
+            {# ---------- Étape 2 : Sélection des lettres ---------- #}
+            <section class="gf_etape" data-etape="2" aria-label="Sélection des lettres">
+                {% include "facturation/rappels_generation_selection.html" %}
+            </section>
+
+            {# ---------- Étape 3 : Lettres générées ---------- #}
+            <section class="gf_etape" data-etape="3" aria-label="Lettres générées">
+                {% include "facturation/rappels_generation_actions.html" %}
+            </section>
+
         </div>
 
-        <div id="div_loader_generation" style="display: none;text-align: center;margin: 50px;" class="text-primary">
-            <h4><i class='fa fa-spinner fa-spin margin-r-5'></i> <strong>Génération des rappels en cours</strong></h4>
-            <p>Veuillez patienter...</p>
+        <div class="gf_bas" id="gf_bas">
+            <a class="btn btn-danger" id="gf_annuler" href="{% url 'facturation_toc' %}"><i class="fa fa-ban margin-r-5" aria-hidden="true"></i>Annuler</a>
+            <button type="button" class="btn btn-default" data-visible="2" id="gf_precedent"><i class="fa fa-arrow-left margin-r-5" aria-hidden="true"></i>Paramètres</button>
+            <span style="flex: 1;"></span>
+            <button type="button" class="btn btn-primary" data-visible="1" id="gf_suivant">Suivant : sélection des lettres<i class="fa fa-arrow-right ms-2" aria-hidden="true"></i></button>
+            <button type="button" class="btn btn-default" data-visible="2" id="gf_apercu"><i class="fa fa-file-pdf-o margin-r-5" aria-hidden="true"></i>Aperçu PDF des lettres cochées</button>
+            <button type="button" class="btn btn-success" data-visible="2" id="gf_generer"><i class="fa fa-check margin-r-5" aria-hidden="true"></i><span></span></button>
+            <a class="btn btn-default" data-visible="3" href="{% url 'rappels_generation' %}"><i class="fa fa-refresh margin-r-5" aria-hidden="true"></i>Nouvelle génération</a>
+            <a class="btn btn-primary" data-visible="3" href="{% url 'liste_rappels' %}"><i class="fa fa-list margin-r-5" aria-hidden="true"></i>Liste des lettres de rappel</a>
         </div>
+    </div>
 
-        <div id="div_selection_rappels" style="display: none;">
-        </div>
-
-        <div id="div_actions_rappels" style="display: none;">
-        </div>
-
-    {% endblock %}
-
-{% endembed %}
+    {% include 'core/modal_pdf.html' %}
 {% endblock contenu_page %}
 
 
 {% block scripts %}
     {{ block.super }}
-    <script nonce="{% csp_nonce %}" type="text/javascript" src="{% static 'lib/freeze-table/js/freeze-table.min.js' %}"></script>
-
     <script nonce="{% csp_nonce %}">
-    var maj_lot_checkboxes = false;
+    $(document).ready(function () {
+        {% include 'core/csrftoken.html' %}
 
-        function init_page_parametres() {
+        var CONFIG = JSON.parse(document.getElementById("gf_config").textContent);
+        var URLS = {
+            resume: "{% url 'ajax_generation_rappels_resume' %}",
+            recherche: "{% url 'ajax_recherche_rappels' %}",
+            generation: "{% url 'ajax_generation_rappels' %}",
+            apercu: "{% url 'ajax_generation_rappels_previsualisation' %}",
+            lots: "{% url 'ajax_modifier_lot_rappels' %}",
+            famille: "{% url 'famille_resume' idfamille=0 %}"
+        };
+        var PAR_PAGE = 100;
+        var $form = $("#form_rappels_generation");
+        var etat = {etape: 1, occupe: false, rappels: [], modeles: [], filtre: "toutes", page: 1, ouvertes: {}, lots: []};
 
-            $("#form_rappels_generation").on('submit', function (event) {
-                event.preventDefault();
-                $("#div_form").hide();
-                $("#div_loader_recherche").show();
-                $("#box_introduction").html("")
-                $.ajax({
-                    type: "POST",
-                    url: "{% url 'ajax_recherche_rappels' %}",
-                    data: $("#form_rappels_generation").serialize(),
-                    datatype: "json",
-                    success: function(data){
-                        $("#div_selection_rappels").html(data);
-                        $("#div_selection_rappels").show();
-                        $("#div_loader_recherche").hide();
-                        maj_bouton_generer(get_rappels_cochees().length);
-                        $("#box_introduction").html("Sélectionnez les lettres de rappel à générer et cliquez sur le bouton Générer les rappels.");
-                        init_page_selection();
-                    },
-                    error: function(data) {
-                        $("#div_form").html(data.html);
-                        $("#div_form").show();
-                        $("#div_loader_recherche").hide();
-                        $("#box_introduction").html("<span class='text-red'>" + data.responseJSON.erreur + "</span>");
-                        toastr.error(data.responseJSON.erreur);
-                    }
-                });
+        // ---------------------------------------- Outils ----------------------------------------
+
+        function Echapper(texte) {
+            return $("<div>").text(texte === null || texte === undefined ? "" : String(texte)).html().replace(/"/g, "&quot;");
+        }
+        function Normaliser(texte) {
+            return String(texte || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[\s\-']+/g, " ").trim().toUpperCase();
+        }
+        function Montant(valeur) {
+            return valeur.toLocaleString("fr-FR", {minimumFractionDigits: 2, maximumFractionDigits: 2}) + " " + CONFIG.monnaie;
+        }
+        function Pluriel(nbre, singulier, pluriel) {
+            return nbre.toLocaleString("fr-FR") + " " + (nbre > 1 ? (pluriel || singulier + "s") : singulier);
+        }
+        function Somme(liste, champ) {
+            return liste.reduce(function (total, element) {return total + Math.round(element[champ] * 100)}, 0) / 100;
+        }
+        function Message_erreur(data) {
+            return (data && data.responseJSON && data.responseJSON.erreur) || "Une erreur s'est produite. Veuillez réessayer.";
+        }
+        function Donnees_form(extra) {
+            return $form.serialize() + (extra ? "&" + $.param(extra) : "");
+        }
+
+        // ---------------------------------------- Navigation ----------------------------------------
+
+        function Aller_etape(numero) {
+            etat.etape = numero;
+            $(".gf_etape").removeClass("active").filter("[data-etape='" + numero + "']").addClass("active");
+            $(".gf_etapes button").each(function () {
+                var n = parseInt($(this).data("etape"));
+                $(this).toggleClass("active", n === numero).toggleClass("valide", n < numero)
+                    .prop("disabled", numero === 3 || n > numero + 1 || n === 3).attr("aria-current", n === numero ? "step" : null)
+                    .find(".n").html(n < numero ? "<i class='fa fa-check' aria-hidden='true'></i>" : n);
             });
+            $("#gf_bas [data-visible]").each(function () {$(this).toggle($(this).data("visible") === numero)});
+            $("#gf_annuler").toggle(numero < 3);
+            window.scrollTo(0, 0);
+        }
 
-        };
+        // Affiche ou masque le message d'attente à la place de l'étape en cours
+        function Attendre(texte) {
+            etat.occupe = !!texte;
+            $("#gf_attente_texte").text(texte || "");
+            $("#gf_attente").toggle(etat.occupe);
+            $(".gf_etape.active").css("display", etat.occupe ? "none" : "");
+            $("#gf_bas").css("visibility", etat.occupe ? "hidden" : "");
+            $(".gf_etapes").css("pointer-events", etat.occupe ? "none" : "");
+        }
 
-        function init_page_selection() {
-            $("#div_table_rappels").freezeTable({
-                'scrollable': true,
+        function Effacer_erreurs() {
+            $form.find(".gf_erreur").remove();
+        }
+        function Afficher_erreurs(erreurs) {
+            Effacer_erreurs();
+            Aller_etape(1);
+            Object.keys(erreurs).forEach(function (champ) {
+                var $champ = $("#div_id_" + champ);
+                if (!$champ.length) {toastr.error(erreurs[champ].join(" ")); return}
+                $("<div class='gf_erreur' role='alert'></div>").text(erreurs[champ].join(" ")).appendTo($champ);
+                if ($champ.closest("#gf_options").length) {$("#gf_options").prop("open", true)}
             });
+            var $premiere = $form.find(".gf_erreur").first();
+            if ($premiere.length) {$premiere.closest("[id^=div_id_]")[0].scrollIntoView({block: "center"})}
+        }
+        function Traiter_erreur(data) {
+            Attendre(null);
+            if (data.responseJSON && data.responseJSON.erreurs) {Afficher_erreurs(data.responseJSON.erreurs)}
+            toastr.error(Message_erreur(data));
+        }
 
-            $('.check_rappel').on('change', function () {
-                if (maj_lot_checkboxes == false) {
-                    maj_bouton_generer(get_rappels_cochees().length);
-                };
-            });
+        $(".gf_etapes button").on("click", function () {
+            var numero = parseInt($(this).data("etape"));
+            if (numero === etat.etape) {return}
+            if (numero === 1) {Aller_etape(1); Actualiser_resume()} else {Rechercher()}
+        });
+        $("#gf_precedent").on("click", function () {Aller_etape(1); Actualiser_resume()});
+        $("#gf_suivant").on("click", Rechercher);
+        $form.on("submit", function (event) {event.preventDefault(); Rechercher()});
 
-        };
+        // ---------------------------------------- Étape 1 : paramètres ----------------------------------------
 
-        function maj_bouton_generer(nbre_rappels) {
-            $("#bouton_generer_rappels").text("Générer les " + nbre_rappels + " lettres de rappel sélectionnées")
-        };
-        function tout_cocher() {
-            maj_lot_checkboxes = true;
-            $(".check_rappel").each(function (index) {
-                $(this).prop("checked", true);
+        // Raccourcis de date de référence : aujourd'hui et fin des deux mois précédents
+        [{nom: "Aujourd'hui", date: moment()}].concat([1, 2].map(function (nbre) {
+            var date = moment().startOf("month").subtract(nbre, "months").endOf("month");
+            return {nom: "Fin " + date.toDate().toLocaleDateString("fr-FR", {month: "long"}), date: date};
+        })).forEach(function (raccourci) {
+            $("<button type='button' class='gf_puce'></button>").text(raccourci.nom).data("date", raccourci.date.format("DD/MM/YYYY")).appendTo("#gf_dates").on("click", function () {
+                $("#id_date_reference").datepicker("setDate", $(this).data("date"));
+                Actualiser_raccourcis();
             });
-            maj_lot_checkboxes = false;
-            maj_bouton_generer(get_rappels_cochees().length);
-        };
-        function tout_decocher() {
-            maj_lot_checkboxes = true;
-            $(".check_rappel").each(function (index) {
-                $(this).prop("checked", false);
-            });
-            maj_lot_checkboxes = false;
-            maj_bouton_generer(get_rappels_cochees().length);
-        };
-        function cocher_montant() {
-            maj_lot_checkboxes = true;
-            $(".check_rappel").each(function (index) {
-                $(this).prop("checked", false);
-                if (parseFloat(this.dataset.solde) >= parseFloat($("#id_montant").val())) {$(this).prop("checked", true)};
-            });
-            maj_lot_checkboxes = false;
-            maj_bouton_generer(get_rappels_cochees().length);
-        };
-        function get_rappels_cochees() {
-            var liste_rappels = [];
-            $(".check_rappel").each(function (index) {
-                var idfamille = parseInt($(this).val());
-                if (($(this).prop("checked")) && (!(liste_rappels.includes(idfamille)))) {
-                    var idtexte = $("#choix_modele_" + idfamille).val();
-                    liste_rappels.push([idfamille, idtexte]);
-                }
-            });
-            return liste_rappels;
-        };
-
-        function revenir_page_parametres() {
-            $("#div_selection_rappels").hide();
-            $("#div_actions_rappels").hide();
-            $("#div_form").show();
-            $("#box_introduction").html("{{ box_introduction|safe }}");
-        };
-
-        function generation_rappels() {
-            bootbox.dialog({
-                title: "Confirmation",
-                message: "Confirmez-vous la génération des rappels sélectionnés ?",
-                buttons: {
-                    ok: {
-                        label: "<i class='fa fa-check'></i> Valider",
-                        className: 'btn-primary',
-                        callback: function(){
-                            generer()
-                        }
-                    },
-                    cancel: {
-                        label: "<i class='fa fa-ban'></i> Annuler",
-                        className: 'btn-danger',
-                    }
-                }
-            });
-        };
-
-        function generer() {
-            $('input[name=liste_rappels_json]').val(JSON.stringify(get_rappels_cochees()));
-            $("#div_selection_rappels").hide();
-            $("#div_loader_generation").show();
-            $("#box_introduction").html("")
-            $.ajax({
-                type: "POST",
-                url: "{% url 'ajax_generation_rappels' %}",
-                data: $("#form_rappels_generation").serialize(),
-                datatype: "json",
-                success: function(data){
-                    $("#div_actions_rappels").html(data);
-                    $("#div_actions_rappels").show();
-                    $("#div_loader_generation").hide();
-                    $("#box_introduction").html("Les lettres de rappel ont été générées avec succès.");
-                    init_page_selection();
-                },
-                error: function(data) {
-                    $("#box_introduction").html("Une erreur a été rencontrée durant la génération : " + data.responseJSON.erreur);
-                    $("#div_loader_generation").hide();
-                    toastr.error(data.responseJSON.erreur);
-                }
-            });
-        };
-
-        $(document).ready(function() {
-            init_page_parametres();
         });
 
+        // Lots proposés (calculés avec le résumé) : sélectionnés s'ils existent, sinon créés
+        function Chercher_lot(proposition) {
+            return $("#id_lot_rappels option").filter(function () {
+                return proposition.id ? $(this).val() === String(proposition.id) : $(this).val() && $(this).text().trim().toUpperCase() === proposition.nom.toUpperCase();
+            }).first();
+        }
+        function Dessiner_lots() {
+            var selection = $("#id_lot_rappels").val(), $lots = $("#gf_lots").empty();
+            etat.lots.forEach(function (proposition) {
+                var $option = Chercher_lot(proposition), actif = $option.length > 0 && $option.val() === selection;
+                if (proposition.id && !$option.length) {return}
+                var icone = !$option.length ? "fa-plus" : proposition.type === "dernier" ? "fa-history" : null;
+                $("<button type='button' class='gf_puce'></button>").data("proposition", proposition).toggleClass("on", actif).attr("aria-pressed", actif)
+                    .text($option.length ? proposition.nom : "Créer « " + proposition.nom + " »")
+                    .attr("title", (proposition.type === "dernier" ? "Dernier lot utilisé : " : "") + proposition.nom)
+                    .prepend(icone ? "<i class='fa " + icone + " margin-r-5' aria-hidden='true'></i>" : "").appendTo($lots);
+            });
+            if (selection) {$("<button type='button' class='gf_puce' title='Ne pas associer de lot'>Aucun</button>").appendTo($lots)}
+        }
+        $("#gf_lots").on("click", "button", function () {
+            var proposition = $(this).data("proposition");
+            if (!proposition) {$("#id_lot_rappels").val("").trigger("change"); return}
+            var $option = Chercher_lot(proposition);
+            if ($option.length) {$("#id_lot_rappels").val($option.val()).trigger("change"); return}
+            $("#gf_lots button").prop("disabled", true);
+            $.ajax({type: "POST", url: URLS.lots, data: {action: "ajouter", valeur: proposition.nom, donnees_extra: "{}"}, dataType: "json"}).done(function (data) {
+                $("#id_lot_rappels").append($("<option>").val(data.id).text(data.valeur)).val(data.id).trigger("change");
+            }).fail(function (data) {
+                toastr.error(Message_erreur(data));
+                Dessiner_lots();
+            });
+        });
+
+        function Actualiser_raccourcis() {
+            // Date de référence
+            var reference = $("#id_date_reference").val();
+            $("#gf_dates .gf_puce").each(function () {
+                var actif = $(this).data("date") === reference;
+                $(this).toggleClass("on", actif).attr("aria-pressed", actif);
+            });
+            // Lot
+            Dessiner_lots();
+            // Sélection des familles
+            var selection_familles = $("#id_selection_familles").val();
+            $("#div_id_famille").toggle(selection_familles === "FAMILLE");
+            $("#div_id_periode").toggle(selection_familles === "SANS_PRESTATION");
+            $("#div_id_lot_factures").toggle(selection_familles === "ABSENT_LOT_FACTURES");
+            // Résumé des options
+            var categories = $("#id_categories option"), choisies = categories.filter(":selected");
+            $("#gf_resume_options").text(choisies.length === categories.length ? "Toutes les catégories de prestations" : choisies.map(function () {return $(this).text()}).get().join(", ") || "Aucune catégorie de prestations");
+        }
+
+        // Résumé des impayés à relancer
+        var requete_resume = null, minuterie_resume = null;
+        function Actualiser_resume() {
+            if (requete_resume) {requete_resume.abort()}
+            $("#gf_recap").addClass("charge");
+            requete_resume = $.ajax({type: "POST", url: URLS.resume, data: Donnees_form(), dataType: "json"}).done(function (data) {
+                $("#gf_recap").removeClass("charge");
+                etat.lots = data.lot.propositions;
+                Dessiner_lots();
+                $("#gf_lot_info").text(data.lot.nbre ? "Ce lot contient déjà " + Pluriel(data.lot.nbre, "lettre") + "." : "");
+                $("#gf_recap_recents").toggle(data.nbre_recents > 0);
+                $("#gf_recap_lettres").toggle(data.nbre > 0);
+                if (data.incomplet) {$("#gf_recap_nbre").text("–"); $("#gf_recap_total").text(data.incomplet); return}
+                $("#gf_recap_nbre").text(data.nbre ? Pluriel(data.nbre, "famille") : "Aucune famille");
+                var aucune_activite = !$("#div_id_activites .div_table_activites:not(.masquer) input:checked").length;
+                $("#gf_recap_total").text(data.nbre ? Montant(data.total) + " à relancer" : aucune_activite ? "Cochez les activités à relancer." : "Aucun impayé à relancer.");
+                var maxi = Math.max.apply(null, data.lettres.map(function (l) {return l.nbre}).concat([1]));
+                $("#gf_recap_lettres").html(data.lettres.map(function (l) {
+                    return "<div class='gf_act'><div class='l'><span>" + Echapper(l.nom) + "</span><b>" + l.nbre + "</b></div><div class='b'><i style='width: " + Math.round(100 * l.nbre / maxi) + "%; background: " + Echapper(l.couleur) + "'></i></div></div>";
+                }).join(""));
+                $("#gf_recap_recents_texte").text(Pluriel(data.nbre_recents, "famille a déjà été relancée", "familles ont déjà été relancées") + " il y a moins de " + Pluriel(data.jours_relance, "jour") +
+                    (data.nbre_recents > 1 ? ". Elles seront décochées" : ". Elle sera décochée") + " à l'étape suivante.");
+            }).fail(function (data) {
+                if (data.statusText === "abort") {return}
+                $("#gf_recap").removeClass("charge");
+                $("#gf_recap_nbre").text("–"); $("#gf_recap_total").text("Le résumé n'a pas pu être calculé."); $("#gf_recap_lettres").empty(); $("#gf_recap_recents").hide();
+            });
+        }
+        $form.on("change changeDate", function (event) {
+            $(event.target).closest("[id^=div_id_]").find(".gf_erreur").remove();
+            if (event.target.id === "id_lot_rappels") {$("#gf_lot_info").empty()}
+            Actualiser_raccourcis();
+            clearTimeout(minuterie_resume);
+            minuterie_resume = setTimeout(Actualiser_resume, 400);
+        });
+
+        // ---------------------------------------- Étape 2 : sélection des lettres ----------------------------------------
+
+        function Rechercher() {
+            if (etat.occupe) {return}
+            var choix = {};
+            etat.rappels.forEach(function (f) {choix[f.idfamille] = {coche: f.manuel ? f.coche : null, modele: f.modele_manuel ? f.modele : null}});
+            Effacer_erreurs();
+            Attendre("Recherche des impayés en cours");
+            $.ajax({type: "POST", url: URLS.recherche, data: Donnees_form(), dataType: "json"}).done(function (data) {
+                Attendre(null);
+                if (!data.rappels.length) {toastr.warning("Aucune lettre de rappel à générer avec ces paramètres"); Aller_etape(1); return}
+                etat.modeles = data.modeles;
+                // Les choix faits à la main sont conservés si l'utilisateur est revenu aux paramètres
+                etat.rappels = data.rappels.map(function (f) {
+                    var precedent = choix[f.idfamille];
+                    if (precedent && precedent.coche !== null) {f.manuel = true; f.coche = precedent.coche}
+                    if (precedent && precedent.modele !== null) {f.modele_manuel = true; f.modele = precedent.modele}
+                    f.cle = Normaliser(f.famille);
+                    return f;
+                });
+                etat.filtre = "toutes"; etat.page = 1; etat.ouvertes = {};
+                $("#gf_recherche").val("");
+                $("#gf_modeles").html(etat.modeles.map(function (m) {
+                    return "<li><button type='button' class='dropdown-item' data-modele='" + m.id + "'>" + Pastille(m) + Echapper(m.nom) + "</button></li>";
+                }).join(""));
+                Appliquer_seuils();
+                Aller_etape(2);
+            }).fail(Traiter_erreur);
+        }
+
+        function Get_modele(id) {
+            return etat.modeles.find(function (m) {return m.id === id});
+        }
+        function Pastille(modele) {
+            return "<span class='gf_pastille' style='background: " + Echapper(modele.couleur) + "' aria-hidden='true'></span>";
+        }
+        function Get_seuil(id) {
+            return parseFloat($(id).val()) || 0;
+        }
+        function Sous_minimum(f) {
+            return f.solde < Get_seuil("#gf_montant_minimum");
+        }
+        function Est_recent(f) {
+            return f.dernier_rappel !== null && f.dernier_rappel.jours < Get_seuil("#gf_jours_relance");
+        }
+        function Appliquer_seuils() {
+            etat.rappels.forEach(function (f) {if (!f.manuel) {f.coche = !Sous_minimum(f) && !Est_recent(f)}});
+            Dessiner_selection();
+        }
+        function Get_cochees() {
+            return etat.rappels.filter(function (f) {return f.coche});
+        }
+
+        function Get_filtres() {
+            return [{code: "toutes", label: "Toutes", test: function () {return true}}].concat(etat.modeles.map(function (m) {
+                return {code: "modele" + m.id, label: m.nom, modele: m, facultatif: true, test: function (f) {return f.modele === m.id}};
+            }), [
+                {code: "relancees", label: "Déjà relancées", test: function (f) {return f.dernier_rappel !== null}},
+                {code: "decochees", label: "Décochées", test: function (f) {return !f.coche}}
+            ]);
+        }
+        function Get_affichees() {
+            var mots = Normaliser($("#gf_recherche").val()).split(" ").filter(Boolean);
+            var filtre = Get_filtres().find(function (x) {return x.code === etat.filtre});
+            return etat.rappels.filter(function (f) {
+                return filtre.test(f) && mots.every(function (mot) {return f.cle.indexOf(mot) !== -1});
+            });
+        }
+
+        function Dessiner_totaux() {
+            var cochees = Get_cochees(), nbre_cochees = cochees.length;
+            $("#gf_total_nbre").text(nbre_cochees);
+            $("#gf_total_sur").text("sur " + etat.rappels.length);
+            $("#gf_total_solde").text(Montant(Somme(cochees, "solde")));
+            $("#gf_total_retard").text(nbre_cochees ? Pluriel(Math.max.apply(null, cochees.map(function (f) {return f.retard})), "jour") : "–");
+            $("#gf_total_relancees").text(cochees.filter(function (f) {return f.dernier_rappel}).length);
+            $("#gf_total_sans_email").text(cochees.filter(function (f) {return !f.email}).length);
+            $("#gf_generer span").text(nbre_cochees > 1 ? "Générer les " + nbre_cochees + " lettres" : nbre_cochees ? "Générer la lettre" : "Générer les lettres");
+            $("#gf_generer, #gf_apercu, #gf_changer_lettre").prop("disabled", !nbre_cochees);
+            $("#gf_filtres").html(Get_filtres().map(function (x) {
+                var actif = x.code === etat.filtre, nbre = etat.rappels.filter(x.test).length;
+                if (x.facultatif && !nbre && !actif) {return ""}
+                return "<button type='button' class='gf_puce" + (actif ? " on" : "") + "' aria-pressed='" + actif + "' data-filtre='" + x.code + "'>" + (x.modele ? Pastille(x.modele) : "") + Echapper(x.label) + " " + nbre + "</button>";
+            }).join(""));
+            var affichees = Get_affichees(), nbre = affichees.filter(function (f) {return f.coche}).length;
+            $("#gf_tout_cocher").prop("checked", nbre > 0 && nbre === affichees.length).prop("indeterminate", nbre > 0 && nbre < affichees.length);
+        }
+
+        function Ligne_rappel(f) {
+            var ouverte = !!etat.ouvertes[f.idfamille], nom = Echapper(f.famille), dernier = "<span class='zero'>–</span>";
+            if (f.dernier_rappel) {
+                dernier = "<span title='" + Echapper(f.dernier_rappel.modele) + "'>Le " + f.dernier_rappel.date + "</span> " + (Est_recent(f)
+                    ? "<span class='gf_b al'>" + (f.dernier_rappel.jours > 0 ? "il y a " + Pluriel(f.dernier_rappel.jours, "jour") : "à la même date") + "</span>"
+                    : "<span class='gf_b nt'>" + Echapper(f.dernier_rappel.modele) + "</span>");
+            }
+            var html = "<tr data-id='" + f.idfamille + "' class='" + (f.coche ? "" : "off") + "'>" +
+                "<td><input type='checkbox' class='gf_coche' aria-label='Générer la lettre de " + nom + "'" + (f.coche ? " checked" : "") + "></td>" +
+                "<td><button type='button' class='ch gf_detail' aria-expanded='" + ouverte + "' title='Afficher le détail des impayés'><i class='fa fa-fw fa-chevron-" + (ouverte ? "down" : "right") + "' aria-hidden='true'></i></button>" + nom +
+                (Sous_minimum(f) ? " <span class='gf_b nt'>Sous le montant minimal</span>" : "") + "</td>" +
+                "<td class='m'><b>" + Montant(f.solde) + "</b></td><td class='m'>" + Pluriel(f.retard, "jour") + "</td><td>" + dernier + "</td>" +
+                "<td><div class='gf_lettre'>" + Pastille(Get_modele(f.modele)) + "<select class='form-select form-select-sm gf_modele' aria-label='Lettre à envoyer à " + nom + "'>" + etat.modeles.map(function (m) {
+                    return "<option value='" + m.id + "'" + (m.id === f.modele ? " selected" : "") + ">" + Echapper(m.nom) + "</option>";
+                }).join("") + "</select></div></td>" +
+                "<td class='text-nowrap'>" + (f.email ? "<i class='fa fa-fw fa-envelope-o' aria-hidden='true'></i> Oui" : "<span class='zero'>Aucune adresse</span>") + "</td>" +
+                "<td class='m'><button type='button' class='btn btn-default btn-xs gf_pdf' title='Aperçu PDF de la lettre'><i class='fa fa-fw fa-file-pdf-o' aria-hidden='true'></i></button> " +
+                "<a class='btn btn-default btn-xs' href='" + URLS.famille.replace(/0(?=\D*$)/, f.idfamille) + "' target='_blank' title='Ouvrir la fiche famille dans un nouvel onglet'><i class='fa fa-fw fa-users' aria-hidden='true'></i></a></td></tr>";
+            if (ouverte) {
+                html += "<tr class='det'><td colspan='8'><table class='gf_dt'><tr><th scope='col'>Facture</th><th scope='col'>Période</th><th scope='col'>Échéance</th><th scope='col' class='m'>Retard</th><th scope='col' class='m'>Montant</th><th scope='col' class='m'>Reste dû</th></tr>" + f.detail.map(function (d) {
+                    return "<tr><td>" + (d.numero ? "N° " + Echapper(d.numero) : "Non facturé") + "</td><td>" + d.periode + "</td><td>" + (d.echeance || "–") + "</td><td class='m'>" + Pluriel(d.retard, "jour") + "</td><td class='m'>" + Montant(d.total) + "</td><td class='m'><b>" + Montant(d.reste) + "</b></td></tr>";
+                }).join("") + "</table></td></tr>";
+            }
+            return html;
+        }
+        function Dessiner_selection() {
+            var rappels = Get_affichees(), nbre_pages = Math.max(1, Math.ceil(rappels.length / PAR_PAGE));
+            etat.page = Math.min(etat.page, nbre_pages);
+            var debut = (etat.page - 1) * PAR_PAGE, page = rappels.slice(debut, debut + PAR_PAGE);
+            $("#gf_corps").html(page.map(Ligne_rappel).join("") || "<tr><td colspan='8' class='text-center zero'>Aucune lettre ne correspond à la recherche</td></tr>");
+            $("#gf_pagination").toggle(nbre_pages > 1);
+            $("#gf_page_texte").text((debut + 1) + " à " + (debut + page.length) + " sur " + rappels.length);
+            $("#gf_page_moins").prop("disabled", etat.page === 1);
+            $("#gf_page_plus").prop("disabled", etat.page === nbre_pages);
+            Dessiner_totaux();
+        }
+
+        $("#gf_recherche").on("input", function () {etat.page = 1; Dessiner_selection()});
+        $("#gf_filtres").on("click", "button", function () {etat.filtre = $(this).data("filtre"); etat.page = 1; Dessiner_selection()});
+        $("#gf_montant_minimum, #gf_jours_relance").on("input", Appliquer_seuils);
+        $("#gf_page_moins").on("click", function () {etat.page -= 1; Dessiner_selection()});
+        $("#gf_page_plus").on("click", function () {etat.page += 1; Dessiner_selection()});
+        $("#gf_tout_cocher").on("change", function () {
+            var coche = this.checked;
+            Get_affichees().forEach(function (f) {f.coche = coche; f.manuel = true});
+            Dessiner_selection();
+        });
+        $("#gf_modeles").on("click", "button", function () {
+            var modele = parseInt($(this).data("modele"));
+            Get_cochees().forEach(function (f) {f.modele = modele; f.modele_manuel = true});
+            Dessiner_selection();
+        });
+        function Get_rappel(element) {
+            var id = parseInt($(element).closest("tr").data("id"));
+            return etat.rappels.find(function (f) {return f.idfamille === id});
+        }
+        $("#gf_corps").on("change", ".gf_coche", function () {
+            var rappel = Get_rappel(this);
+            rappel.coche = this.checked; rappel.manuel = true;
+            $(this).closest("tr").toggleClass("off", !rappel.coche);
+            Dessiner_totaux();
+        }).on("change", ".gf_modele", function () {
+            var rappel = Get_rappel(this);
+            rappel.modele = parseInt(this.value); rappel.modele_manuel = true;
+            $(this).siblings(".gf_pastille").css("background", Get_modele(rappel.modele).couleur);
+            Dessiner_totaux();
+        }).on("click", ".gf_detail", function () {
+            var id = Get_rappel(this).idfamille;
+            etat.ouvertes[id] = !etat.ouvertes[id];
+            Dessiner_selection();
+            $("#gf_corps tr[data-id='" + id + "'] .gf_detail").trigger("focus");
+        }).on("click", ".gf_pdf", function () {
+            Apercu_pdf($(this), [Get_rappel(this)]);
+        });
+
+        // Aperçu PDF
+        function Get_donnees_selection(rappels) {
+            return {liste_rappels_json: JSON.stringify(rappels.map(function (f) {return [f.idfamille, f.modele]}))};
+        }
+        function Apercu_pdf($bouton, rappels) {
+            var $icone = $bouton.find(".fa");
+            $bouton.prop("disabled", true);
+            $icone.removeClass("fa-file-pdf-o").addClass("fa-spinner fa-spin");
+            $.ajax({type: "POST", url: URLS.apercu, data: Donnees_form(Get_donnees_selection(rappels)), dataType: "json"}).done(function (data) {
+                charge_pdf(data);
+            }).fail(Traiter_erreur).always(function () {
+                $bouton.prop("disabled", false);
+                $icone.removeClass("fa-spinner fa-spin").addClass("fa-file-pdf-o");
+            });
+        }
+        $("#gf_apercu").on("click", function () {Apercu_pdf($(this), Get_cochees())});
+
+        // ---------------------------------------- Génération ----------------------------------------
+
+        $("#gf_generer").on("click", function () {
+            var cochees = Get_cochees();
+            bootbox.dialog({
+                title: "Confirmation",
+                message: "Confirmez-vous la génération de <b>" + Pluriel(cochees.length, "lettre") + "</b> de rappel pour un total de <b>" + Montant(Somme(cochees, "solde")) + "</b> ?",
+                buttons: {
+                    ok: {label: "<i class='fa fa-check'></i> Valider", className: "btn-primary", callback: function () {Generer()}},
+                    cancel: {label: "<i class='fa fa-ban'></i> Annuler", className: "btn-danger"}
+                }
+            });
+        });
+        function Generer() {
+            if (etat.occupe) {return}
+            var donnees = Get_donnees_selection(Get_cochees());
+            donnees.montant_minimum = Get_seuil("#gf_montant_minimum");
+            donnees.jours_relance = Get_seuil("#gf_jours_relance");
+            Attendre("Génération des lettres de rappel en cours");
+            $.ajax({type: "POST", url: URLS.generation, data: Donnees_form(donnees), dataType: "json"}).done(function (data) {
+                Attendre(null);
+                Dessiner_resultats(data);
+                Aller_etape(3);
+            }).fail(Traiter_erreur);
+        }
+
+        // ---------------------------------------- Étape 3 : lettres générées ----------------------------------------
+
+        function Dessiner_resultats(data) {
+            var rappels = data.rappels, nbre = rappels.length, nbre_email = rappels.filter(function (f) {return f.email}).length, nbre_sans = nbre - nbre_email;
+            var infos = ["N° " + rappels[0].numero + (nbre > 1 ? " à " + rappels[nbre - 1].numero : ""), Montant(Somme(rappels, "solde")) + " à recouvrer"];
+            if (data.lot) {infos.push("lot « " + data.lot + " »")}
+            $("#gf_bilan_titre").text(nbre > 1 ? Pluriel(nbre, "lettre") + " de rappel générées" : "1 lettre de rappel générée");
+            $("#gf_bilan_infos").text(infos.join(" · "));
+            $("#gf_bilan_ecartees").toggle(data.nbre_ecartees > 0).text(Pluriel(data.nbre_ecartees, "lettre cochée n'a pas été générée", "lettres cochées n'ont pas été générées") + " car les impayés ont été réglés entre-temps.");
+            $("#gf_nbre_email").text(!nbre_email ? "Aucune famille n'a d'adresse email" : Pluriel(nbre_email, "famille a", "familles ont") + " une adresse email" + (nbre_sans ? ", " + nbre_sans + (nbre_sans > 1 ? " n'en ont pas" : " n'en a pas") : ""));
+            $("#gf_corps_resultats").html(rappels.map(function (f) {
+                return "<tr><td>" + f.numero + "</td><td>" + Echapper(f.famille) + "</td><td>" + Pastille(f) + Echapper(f.modele) + "</td><td>" + (f.email ? "Oui" : "<span class='zero'>Aucune adresse</span>") + "</td><td class='m'><b>" + Montant(f.solde) + "</b></td></tr>";
+            }).join(""));
+        }
+
+        // ---------------------------------------- Initialisation ----------------------------------------
+
+        if (CONFIG.montant_minimum) {$("#gf_montant_minimum").val(CONFIG.montant_minimum)}
+        $("#gf_jours_relance").val(CONFIG.jours_relance);
+        Aller_etape(1);
+        Actualiser_raccourcis();
+        Actualiser_resume();
+    });
     </script>
-
-
 {% endblock scripts %}
-
-

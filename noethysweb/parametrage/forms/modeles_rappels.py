@@ -24,8 +24,8 @@ class Formulaire(FormulaireBase, ModelForm):
         fields = "__all__"
         help_texts = {
             "label": "Saisissez le nom du modèle de lettre de rappel. Exemples : 1er rappel, Relance avant contentieux...",
-            "retard_min": "Saisissez le nombre minimal de jours de retard à partir duquel ce modèle est proposé. Exemple : 15.",
-            "retard_max": "Saisissez le nombre maximal de jours de retard jusqu'auquel ce modèle est proposé. Exemple : 30.",
+            "retard_min": "Le nombre minimal de jours de retard détermine l'ordre d'envoi des lettres : le modèle qui a le plus petit nombre est envoyé en premier, puis le suivant à chaque relance. Exemple : 15.",
+            "retard_max": "Nombre maximal de jours de retard, donné à titre indicatif. Exemple : 30.",
             "titre": "Saisissez le titre de la lettre de rappel. Exemple : Rappel de paiement.",
         }
 

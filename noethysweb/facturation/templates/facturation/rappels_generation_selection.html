@@ -1,62 +1,54 @@
-{% load static %}
+{# Génération des lettres de rappel - Étape 2 : Sélection des lettres à générer (les lignes sont dessinées par rappels_generation.html) #}
 
-
-<div class="buttonHolder commandes">
-    <button id="bouton_generer_rappels" type="button" class="btn btn-primary" onclick="generation_rappels()" title="Générer les rappels"><i class="fa fa-check margin-r-5"></i>Générer les lettres de rappel sélectionnées</button>
-    <a class="btn btn-danger" href="{% url 'facturation_toc' %}"><i class='fa fa-ban margin-r-5'></i>Annuler</a>
-    <button type="button" class="btn btn-default" onclick="revenir_page_parametres()" title="Revenir aux paramètres"><i class="fa fa-reply margin-r-5"></i>Revenir aux paramètres</button>
+<div class="gf_kpis">
+    <div><div class="l">Lettres cochées</div><div class="v"><span id="gf_total_nbre"></span> <span id="gf_total_sur" style="font-size: 14px; font-weight: 400;"></span></div></div>
+    <div><div class="l">Reste dû</div><div class="v" id="gf_total_solde"></div></div>
+    <div><div class="l">Retard le plus ancien</div><div class="v" id="gf_total_retard"></div></div>
+    <div><div class="l">Déjà relancées</div><div class="v" id="gf_total_relancees"></div></div>
+    <div><div class="l">Sans adresse email</div><div class="v" id="gf_total_sans_email"></div></div>
 </div>
 
-<div class="btn-toolbar mb-2">
-    <div class="btn-group me-2 btn-group-sm">
-        <button type="button" class="btn btn-default" onclick="tout_cocher()" ><i class="fa fa-check-square-o"></i> Tout cocher</button>
-        <button type="button" class="btn btn-default" onclick="tout_decocher()"><i class="fa fa-square-o"></i> Tout décocher</button>
-    </div>
-    <div class="input-group">
-            <button type="button" class="btn btn-default btn-sm" onclick="cocher_montant()"><i class="fa fa-check-square-o"></i> Cocher si solde supérieur ou égal à</button>
-        <input type="number" style="width: 100px;" name="montant" value="0.00" step="0.01" class="numberinput form-control form-control-sm" id="id_montant">
+<div class="gf_outils">
+    <input type="search" class="form-control form-control-sm" id="gf_recherche" placeholder="Rechercher une famille..." aria-label="Rechercher une famille" style="width: 220px;">
+    <div class="gf_puces" style="margin: 0;" id="gf_filtres" role="group" aria-label="Filtrer la liste"></div>
+</div>
+
+<div class="gf_outils">
+    <label class="gf_seuil mb-0" title="Les lettres cochées ou décochées à la main ne sont pas modifiées">Décocher si reste dû inférieur à
+        <input type="number" id="gf_montant_minimum" class="form-control form-control-sm" min="0" step="0.01" placeholder="0" style="width: 90px; text-align: right;"> {{ config.monnaie }}
+    </label>
+    <label class="gf_seuil mb-0" title="Les lettres cochées ou décochées à la main ne sont pas modifiées">ou si relancée depuis moins de
+        <input type="number" id="gf_jours_relance" class="form-control form-control-sm" min="0" step="1" placeholder="0" style="width: 70px; text-align: right;"> jours
+    </label>
+    <span style="flex: 1;"></span>
+    <div class="dropdown">
+        <button type="button" class="btn btn-default btn-sm dropdown-toggle" id="gf_changer_lettre" data-bs-toggle="dropdown" aria-expanded="false">Changer la lettre des familles cochées</button>
+        <ul class="dropdown-menu dropdown-menu-end" id="gf_modeles"></ul>
     </div>
 </div>
 
-<div id="div_table_rappels" class="div_table_rappels margin-bottom">
-    <table id="table_rappels" class="table table-bordered table_rappels">
-
+<div class="table-responsive">
+    <table class="gf_t">
         <thead>
             <tr>
-                <th>Famille</th>
-                <th>Dernière prestation</th>
-                <th>Jours de retard</th>
-                <th>Solde</th>
-                <th>Modèle de lettre</th>
+                <th scope="col" style="width: 34px;"><input type="checkbox" id="gf_tout_cocher" aria-label="Cocher ou décocher les lettres affichées" title="Cocher ou décocher les lettres affichées"></th>
+                <th scope="col">Famille</th>
+                <th scope="col" class="m">Reste dû</th>
+                <th scope="col" class="m">Retard</th>
+                <th scope="col">Dernier rappel</th>
+                <th scope="col">Lettre à envoyer</th>
+                <th scope="col">Email</th>
+                <th scope="col"><span class="visually-hidden">Actions</span></th>
             </tr>
         </thead>
-
-        <tbody>
-            {% for rappel in rappels %}
-                <tr>
-                    <td>
-                        <div class="form-inline">
-                            <input class="check_rappel" type="checkbox" data-solde="{{ rappel.solde }}" value="{{ rappel.IDfamille }}" checked>
-                            <span style="margin-left:5px;margin-right:20px;">{{ rappel.nom_famille }}</span>
-                        </div>
-                    </td>
-                    <td style="text-align: center;">{{ rappel.date_max }}</td>
-                    <td style="text-align: center;">{{ rappel.jours_retard }}</td>
-                    <td style="text-align: center;">{{ rappel.solde_num|montant }}</td>
-                    <td style="text-align: center;">
-                        <select id="choix_modele_{{ rappel.IDfamille }}" class="form-select">
-                            {% for modele in modeles %}
-                                <option {% if modele.retard_min <= rappel.jours_retard and rappel.jours_retard <= modele.retard_max %}selected{% endif %} value="{{ modele.pk }}">{{ modele.label }}</option>
-                            {% endfor %}
-                        </select>
-                    </td>
-                </tr>
-            {% endfor %}
-        </tbody>
-
+        <tbody id="gf_corps"></tbody>
     </table>
 </div>
 
-
-{# Affichage des messages en mémoire #}
-{% include 'core/messages.html' %}
+<div class="gf_pagination" id="gf_pagination">
+    <span id="gf_page_texte"></span>
+    <div class="btn-group btn-group-sm">
+        <button type="button" class="btn btn-default" id="gf_page_moins" title="Page précédente"><i class="fa fa-chevron-left" aria-hidden="true"></i></button>
+        <button type="button" class="btn btn-default" id="gf_page_plus" title="Page suivante"><i class="fa fa-chevron-right" aria-hidden="true"></i></button>
+    </div>
+</div>

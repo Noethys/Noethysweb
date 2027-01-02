@@ -1,64 +1,41 @@
-{% load static %}
+{# Génération des lettres de rappel - Étape 3 : Lettres générées (les données sont insérées par rappels_generation.html) #}
 
+<div class="gf_fin">
+    <i class="fa fa-check-circle" aria-hidden="true"></i>
+    <div><h4 id="gf_bilan_titre"></h4><div id="gf_bilan_infos"></div></div>
+</div>
 
-<style>
-    .div_table_rappels {
-        display: inline-block;
-        height: 300px;
-        overflow-y: scroll;
-        width: 100%;
-        border: solid 1px var(--si-trait, #e5e5e5);
-    }
-    .actions {
-        margin: 5px;
-    }
-</style>
+<div class="alert alert-warning" id="gf_bilan_ecartees" style="display: none;"></div>
 
-<div id="div_table_rappels" class="div_table_rappels margin-bottom">
-    <table id="table_rappels" class="table table-bordered table_rappels">
+<div class="gf_rub" style="margin-top: 0;">Étapes suivantes</div>
+<p class="gf_intro">Les lettres qui viennent d'être générées y sont déjà sélectionnées.</p>
+<ol class="gf_suite">
+    <li>
+        <span class="ic"><i class="fa fa-envelope-o" aria-hidden="true"></i></span>
+        <div class="tx"><b>Envoyer par email</b><span id="gf_nbre_email"></span></div>
+        <a class="btn btn-default" href="{% url 'rappels_email' %}" target="_blank">Envoyer</a>
+    </li>
+    <li>
+        <span class="ic"><i class="fa fa-print" aria-hidden="true"></i></span>
+        <div class="tx"><b>Imprimer</b><span>Toutes les lettres, ou seulement celles que vous cochez</span></div>
+        <a class="btn btn-default" href="{% url 'rappels_impression' %}" target="_blank">Imprimer</a>
+    </li>
+</ol>
 
-        <thead>
-            <tr>
-                <th>Famille</th>
-                <th>Numéro</th>
-                <th>Solde</th>
-            </tr>
-        </thead>
-
-        <tbody>
-            {% for rappel in rappels %}
+<details class="gf_options">
+    <summary><i class="fa fa-chevron-right" aria-hidden="true"></i><span class="t">Voir les lettres générées</span><span class="r">Numéro, famille, modèle et reste dû de chaque lettre</span></summary>
+    <div class="table-responsive">
+        <table class="gf_t">
+            <thead>
                 <tr>
-                    <td>{{ rappel.famille.nom }}</td>
-                    <td><center>{{ rappel.numero }}</center></td>
-                    <td class="montant">{{ rappel.solde|montant }}</td>
+                    <th scope="col">Numéro</th>
+                    <th scope="col">Famille</th>
+                    <th scope="col">Lettre</th>
+                    <th scope="col">Email</th>
+                    <th scope="col" class="m">Reste dû</th>
                 </tr>
-            {% endfor %}
-        </tbody>
-
-    </table>
-</div>
-
-
-<div>
-    Que souhaitez-vous faire maintenant ?
-</div>
-<div style="margin: 10px;">
-    <a class="btn btn-app actions" href="{% url 'rappels_email' %}" target="_blank"><i class="fa fa-envelope-o"></i> Envoyer par Email</a>
-    <i class="fa fa-caret-right actions"></i>
-    <a class="btn btn-app actions" href="{% url 'rappels_impression' %}" target="_blank"><i class="fa fa-print"></i> Imprimer</a>
-</div>
-<div style="font-size: 11px;color: #7a869d;">
-    <ul>
-        <li>Il est conseillé d'effectuer ces actions dans l'ordre indiqué par les flèches noires.</li>
-        <li>Ces actions sont également accessibles depuis le menu Facturation.</li>
-        <li>Les rappels qui viennent d'être générés sont automatiquement sélectionnés.</li>
-    </ul>
-</div>
-
-<div class="buttonHolder pull-right">
-    <a class="btn btn-default" href="{% url 'facturation_toc' %}">Revenir au menu Facturation</a>
-</div>
-
-
-{# Affichage des messages en mémoire #}
-{% include 'core/messages.html' %}
+            </thead>
+            <tbody id="gf_corps_resultats"></tbody>
+        </table>
+    </div>
+</details>

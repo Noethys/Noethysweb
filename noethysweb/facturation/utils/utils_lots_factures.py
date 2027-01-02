@@ -3,11 +3,11 @@
 #  Noethysweb, application de gestion multi-activités.
 #  Distribué sous licence GNU GPL.
 
-""" Propositions de noms de lots de factures (menu Facturation > Génération des factures) """
+""" Propositions de noms de lots de factures et de lots de rappels (menu Facturation) """
 
 import re, datetime, calendar
 from django.db.models import Max
-from core.models import LotFactures, Facture, Vacance
+from core.models import LotFactures, LotRappels, Facture, Vacance
 from core.utils.utils_dates import LISTE_MOIS
 
 NBRE_MAX_PROPOSITIONS = 3
@@ -130,7 +130,20 @@ def Get_propositions(date_debut, date_fin, activites=[], nom_selection=None):
     if lots:
         propositions.append({"nom": lots[0].nom, "type": "dernier", "id": lots[0].pk})
 
-    # Suppression des doublons
+    return Supprimer_doublons(propositions)
+
+
+def Get_propositions_rappels(date_emission):
+    """ Renvoie les noms de lots de rappels à proposer pour le mois d'émission des lettres """
+    dernier_lot = LotRappels.objects.annotate(dernier_rappel=Max("rappel__pk")).filter(dernier_rappel__isnull=False).order_by("-dernier_rappel").first()
+    nom_habituel = Transposer_nom(dernier_lot.nom, date_emission) if dernier_lot else None
+    propositions = [{"nom": nom_habituel or "Rappels %s %d" % (LISTE_MOIS[date_emission.month - 1], date_emission.year), "type": "periode"}]
+    if dernier_lot:
+        propositions.append({"nom": dernier_lot.nom, "type": "dernier", "id": dernier_lot.pk})
+    return Supprimer_doublons(propositions)
+
+
+def Supprimer_doublons(propositions=[]):
     resultats, noms = [], set()
     for proposition in propositions:
         proposition["nom"] = proposition["nom"].strip()[:LONGUEUR_MAX_NOM]
