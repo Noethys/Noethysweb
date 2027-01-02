@@ -113,6 +113,7 @@ urlpatterns = [
 
     # AJAX
     path('facturation/modifier_lot_factures', secure_ajax(factures_generation.Modifier_lot_factures, ("lots_factures_liste", "factures_generation", "factures_modifier", "liste_factures", "famille_factures_modifier")), name='ajax_modifier_lot_factures'),
+    path('facturation/generation_factures_resume', secure_ajax(factures_generation.Get_resume, "factures_generation"), name='ajax_generation_factures_resume'),
     path('facturation/recherche_factures', secure_ajax(factures_generation.Recherche_factures, "factures_generation"), name='ajax_recherche_factures'),
     path('facturation/generation_factures', secure_ajax(factures_generation.Generation_factures, "factures_generation"), name='ajax_generation_factures'),
     path('facturation/generation_factures_previsualisation', secure_ajax(factures_generation.Previsualisation_pdf, "factures_generation"), name='ajax_generation_factures_previsualisation'),

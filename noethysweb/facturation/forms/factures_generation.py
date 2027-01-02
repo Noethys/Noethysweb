@@ -5,14 +5,11 @@
 
 import datetime
 from django import forms
-from django.contrib import messages
 from django.db.models import Max
 from django.conf import settings
+from django.utils.html import format_html
 from crispy_forms.helper import FormHelper
-from crispy_forms.layout import Layout, Fieldset, HTML, Hidden
-from crispy_forms.bootstrap import Field
 from core.forms.select2 import Select2MultipleWidget, Select2Widget
-from core.utils.utils_commandes import Commandes
 from core.widgets import DatePickerWidget, DateRangePickerWidget, Select_avec_commandes, SelectionActivitesWidget
 from core.models import LotFactures, PrefixeFacture, Facture, Famille, FactureRegie
 from core.forms.base import FormulaireBase
@@ -55,20 +52,26 @@ class Formulaire(FormulaireBase, forms.Form):
     regie = forms.ModelChoiceField(label="Régie", queryset=FactureRegie.objects.all().order_by("nom"), required=False,
         help_text="Sélectionnez la régie à associer aux factures qui vont être générées. "
                   "Si vous ne sélectionnez aucune régie ici, Noethysweb utilisera automatiquement "
-                  "la régie associée à l'activité de chaque facture, si elle est renseignée.")
+                  "la régie associée aux activités de chaque facture, si elle est renseignée. Si les activités d'une facture "
+                  "ont des régies différentes, la régie de l'activité au montant le plus élevé est retenue.")
 
     def __init__(self, *args, **kwargs):
         self.request = kwargs.pop('request', None)
         idfamille = kwargs.pop('idfamille', None)
         super(Formulaire, self).__init__(*args, **kwargs)
 
+        # Les champs sont placés un par un dans le template (labels au-dessus des champs)
         self.helper = FormHelper()
-        self.helper.form_id = 'form_factures_generation'
-        self.helper.form_method = 'post'
+        self.helper.form_tag = False
 
-        self.helper.form_class = 'form-horizontal'
-        self.helper.label_class = 'col-md-2'
-        self.helper.field_class = 'col-md-10'
+        # L'aide de chaque champ est affichée dans une infobulle à côté du label
+        for field in self.fields.values():
+            if field.help_text:
+                field.label = format_html("{} <i class='fa fa-question-circle-o gf_aide' title='{}' aria-hidden='true'></i>", field.label, field.help_text)
+
+        # Période : le mois dernier
+        fin_mois_dernier = datetime.date.today().replace(day=1) - datetime.timedelta(days=1)
+        self.fields["periode"].initial = "%s;%s" % (fin_mois_dernier.replace(day=1), fin_mois_dernier)
 
         # Prochain numéro
         self.fields["prochain_numero"].initial = Calc_prochain_numero()
@@ -87,61 +90,14 @@ class Formulaire(FormulaireBase, forms.Form):
             self.fields["selection_familles"].initial = "FAMILLE"
             self.fields["famille"].initial = idfamille
 
-        self.helper.layout = Layout(
-            Commandes(annuler_url="{% url 'facturation_toc' %}", enregistrer_label="<i class='fa fa-search margin-r-5'></i>Rechercher des factures à générer", ajouter=False),
-            Hidden('liste_factures_json', value=""),
-            Hidden('montant_minimum', value=""),
-            Fieldset('Généralités',
-                Field('periode'),
-                Field('lot_factures'),
-                Field('prefixe'),
-                Field('prochain_numero'),
-                Field('date_emission'),
-                Field('date_echeance'),
-                Field('observations'),
-            ),
-            Fieldset('Activités',
-                Field('activites'),
-            ),
-            Fieldset('Options',
-                Field('categories'),
-                Field('inclure_cotisations_si_conso'),
-                Field('prestations_anterieures'),
-                Field('date_limite_paiement'),
-                Field('regie'),
-                Field('selection_familles'),
-                Field('famille'),
-            ),
-            HTML(EXTRA_SCRIPT),
-        )
-
     def clean(self):
         # Sélection des familles
-        if self.cleaned_data["selection_familles"] == "FAMILLE" and not self.cleaned_data["famille"]:
+        if self.cleaned_data.get("selection_familles") == "FAMILLE" and not self.cleaned_data.get("famille"):
             self.add_error('famille', "Vous devez sélectionner une famille dans la liste")
-            return
 
-        # Avertissements
-        # if not self.cleaned_data["lot_factures"]:
-        #     messages.add_message(self.request, messages.INFO, "Remarque : Vous n'avez pas sélectionné de lot de factures")
-        # if not self.cleaned_data["date_echeance"]:
-        #     messages.add_message(self.request, messages.INFO, "Remarque : Vous n'avez pas sélectionné de date d'échéance")
+        # Prochain numéro
+        prochain_numero = self.cleaned_data.get("prochain_numero")
+        if prochain_numero and not prochain_numero.isdecimal():
+            self.add_error('prochain_numero', "Vous devez saisir un nombre entier")
 
         return self.cleaned_data
-
-
-EXTRA_SCRIPT = """
-<script nonce='{% csp_nonce %}'>
-
-// validite_type
-function On_change_selection_familles() {
-    $('#div_id_famille').hide();
-    if($(this).val() == 'FAMILLE') {$('#div_id_famille').show()};
-}
-$(document).ready(function() {
-    $('#id_selection_familles').change(On_change_selection_familles);
-    On_change_selection_familles.call($('#id_selection_familles').get(0));
-});
-
-</script>
-"""
