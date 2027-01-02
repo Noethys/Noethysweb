@@ -166,6 +166,7 @@
                 if (this.name) {valeurs[this.name] = $(this).prop("checked")};
             } else {
                 if (this.name) {valeurs[this.name] = $(this).val()};
+                if (this.name === "critere_choix") {valeurs["label_critere_choix"] = $(this).find("option:selected").text()};
             };
         });
         $.ajax({
