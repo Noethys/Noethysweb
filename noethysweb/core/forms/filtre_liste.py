@@ -443,7 +443,7 @@ class Formulaire(FormulaireBase, forms.Form):
 
 
 EXTRA_HTML = """
-<script>
+<script nonce='{%% csp_nonce %%}'>
 
     var dict_types = JSON.parse("%s");
     var dict_champs = JSON.parse("%s");

@@ -93,8 +93,8 @@
 
 {% block scripts %}
     {{ block.super }}
-    <script type="text/javascript" src="{% static 'js/inscriptions_listes.js' %}"></script>
-    <script>
+    <script nonce="{% csp_nonce %}" type="text/javascript" src="{% static 'js/inscriptions_listes.js' %}"></script>
+    <script nonce="{% csp_nonce %}">
         $(document).ready(function () {
             var $activites = $("#ia_activites"), ouvert = false, modifie = false;
             $activites.select2({language: "fr", width: "100%", placeholder: "Toutes les activités", closeOnSelect: false});

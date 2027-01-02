@@ -121,7 +121,7 @@
 {% endembed %}
 
 
-<script>
+<script nonce="{% csp_nonce %}">
 $(function () {
     var $input = $("#{{ id }}");
     var catalogue = JSON.parse('{{ catalogue|escapejs }}');

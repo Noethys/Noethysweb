@@ -126,7 +126,7 @@ class Formulaire_options(FormulaireBase, forms.Form):
 
 
 EXTRA_SCRIPT = """
-<script>
+<script nonce='{% csp_nonce %}'>
 
 // Date début
 function On_change_date_debut() {

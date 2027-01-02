@@ -176,7 +176,7 @@
 
         <div class="options-pied">Vos choix sont enregistrés automatiquement.</div>
 
-        <script>
+        <script nonce="{% csp_nonce %}">
         $(document).ready(function() {
 
             function memorise_option(nom, valeur) {

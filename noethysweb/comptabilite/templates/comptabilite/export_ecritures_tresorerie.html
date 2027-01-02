@@ -30,7 +30,7 @@
 {# Lien de téléchargement du fichier d'export #}
 <a id="download" download aria-hidden="true" tabindex="-1"></a>
 
-<script>
+<script nonce="{% csp_nonce %}">
     {% include 'core/csrftoken.html' %}
 
     const PRESETS = JSON.parse("{{ presets|escapejs }}");

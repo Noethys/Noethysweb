@@ -143,6 +143,7 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'csp.middleware.CSPMiddleware',
+    'noethysweb.csp_nonce_media.CSPNonceMediaMiddleware',
     'noethysweb.middleware.CustomMiddleware',
 ]
 
@@ -164,6 +165,10 @@ TEMPLATES = [
                 'django.template.context_processors.media',
                 'core.context_processors.url_root',
                 'core.context_processors.monnaie',
+            ],
+            # Rend {% csp_nonce %} disponible dans tous les templates sans {% load %}
+            'builtins': [
+                'core.templatetags.csp_tags',
             ],
         },
     },
@@ -233,6 +238,11 @@ STORAGE_PIECE_COLLABORATEUR = "django.core.files.storage.FileSystemStorage"
 CRISPY_ALLOWED_TEMPLATE_PACKS = "bootstrap5"
 CRISPY_TEMPLATE_PACK = 'bootstrap5'
 
+# Select2 : fichiers locaux fournis par Django (django-select2 7.x les charge par défaut depuis cdnjs)
+SELECT2_JS = "admin/js/vendor/select2/select2.full.min.js"
+SELECT2_CSS = "admin/css/vendor/select2/select2.min.css"
+SELECT2_I18N_PATH = "admin/js/vendor/select2/i18n"
+
 # Summernote
 SUMMERNOTE_THEME = 'bs5'
 # Sécurité : l'envoi d'images par l'éditeur est réservé aux utilisateurs connectés (sinon n'importe qui peut déposer des fichiers sur le serveur)
@@ -288,6 +298,23 @@ LOGGING = {
             'class': 'django.utils.log.AdminEmailHandler',
             'include_html': True,
         },
+        'csp_file': {
+            'level': 'INFO',
+            'class': 'logging.handlers.RotatingFileHandler',
+            'formatter': 'complet',
+            'filename': os.path.join(BASE_DIR, 'csp_report.log'),
+            'backupCount': 5,
+            'maxBytes': 5242880,  # 5 MB
+            'encoding': 'utf-8',
+        },
+    },
+    'loggers': {
+        # Violations CSP (phase de migration) : fichier dédié csp_report.log.
+        'csp.violations': {
+            'handlers': ['csp_file', 'console'],
+            'level': 'INFO',
+            'propagate': False,
+        },
     },
     'root': {
         'handlers': ['console', 'file', 'mail_admins'],
@@ -295,48 +322,12 @@ LOGGING = {
     },
 }
 
-CSP_DEFAULT_SRC = (
-    "'self'",
-    "https://data.geopf.fr/",
-    "https://particulier.api.gouv.fr/",
-)
-
-CSP_IMG_SRC = (
-    "'self'",
-    "data:",
-    "https://*.openstreetmap.org",
-    "https://data.geopf.fr/",
-    "https://particulier.api.gouv.fr/",
-)
-
-CSP_FONT_SRC = (
-    "'self'",
-    "data:",
-    "https://fonts.gstatic.com",
-)
-
-CSP_STYLE_SRC = (
-    "'self'",
-    "'unsafe-inline'",
-    "https://fonts.googleapis.com",
-    "https://cdnjs.cloudflare.com",
-)
-
-CSP_SCRIPT_SRC = (
-    "'self'",
-    "'unsafe-inline'",
-    "https://ajax.googleapis.com",
-    "https://cdnjs.cloudflare.com",
-)
-
-CSP_FRAME_SRC = (
-    "'self'",
-    "https://www.youtube.com",
-)
-
-CSP_FRAME_ANCESTORS = (
-    "'self'",
-)
+# Migration du script-src vers les nonces :
+#   True  -> politique STRICTE en report-only (test sans rien casser) ; le bloquant
+#            conserve 'unsafe-inline' sur script-src.
+#   False -> politique STRICTE appliquée (plus de 'unsafe-inline' sur script-src).
+# Peut être redéfini par instance dans settings_production.py (la politique est calculée après son chargement).
+CSP_MIGRATION_NONCE = True
 
 # Chargement des settings génériques
 try:
@@ -349,6 +340,70 @@ try:
     from .settings_production import *
 except:
     print("Settings en production non trouvés : Utilisation des settings par défaut.")
+
+# === Content Security Policy ===
+# Politique unique, compatible django-csp 3.x ET 4.x (donc Django jusqu'à 6).
+# La version de django-csp installée décide du format émis (aiguillage ci-dessous).
+# A placer APRES le chargement de settings_production.py, qui peut redéfinir URL_ROOT,
+# CSP_MIGRATION_NONCE, ou la politique elle-même (elle est alors conservée).
+from importlib.metadata import version as _pkg_version
+
+# Chemin de l'endpoint de report (préfixé par URL_ROOT si défini), pour collecter
+# les violations pendant la phase report-only. Voir noethysweb/csp_report.py.
+_CSP_REPORT_URI = ("/%s/csp-report/" % URL_ROOT.strip("/")) if URL_ROOT.strip("/") else "/csp-report/"
+
+# Directives communes (script-src est géré à part, selon la phase).
+_CSP_BASE = {
+    "default-src": ("'self'", "https://data.geopf.fr/", "https://particulier.api.gouv.fr/"),
+    "img-src": ("'self'", "data:", "blob:", "https://*.openstreetmap.org",
+                "https://data.geopf.fr/", "https://particulier.api.gouv.fr/"),
+    "font-src": ("'self'", "data:"),
+    "style-src": ("'self'", "'unsafe-inline'"),
+    "script-src-attr": ("'unsafe-inline'",),  # conserve les gestionnaires inline (onclick=...)
+    "frame-src": ("'self'", "https://www.youtube.com"),
+    "frame-ancestors": ("'self'",),
+}
+# Origines autorisées pour les scripts (hors 'unsafe-inline'/nonce, ajoutés selon la phase).
+# Aucun CDN : les librairies JS/CSS doivent être hébergées dans core/static/lib.
+_CSP_SCRIPT_HOSTS = ("'self'",)
+
+try:
+    _CSP_MAJOR = int(_pkg_version("django-csp").split(".")[0])
+except Exception:
+    _CSP_MAJOR = 3
+
+if _CSP_MAJOR >= 4:
+    # --- django-csp 4.x : format dictionnaire ---
+    from csp.constants import NONCE
+
+    def _csp4(script_src, report_uri=None):
+        directives = {k: list(v) for k, v in _CSP_BASE.items()}
+        directives["script-src"] = list(script_src)
+        if report_uri:
+            directives["report-uri"] = [report_uri]
+        return {"DIRECTIVES": directives}
+
+    if "CONTENT_SECURITY_POLICY" in globals():
+        pass  # Politique définie dans settings_production.py
+    elif CSP_MIGRATION_NONCE:
+        CONTENT_SECURITY_POLICY = _csp4((*_CSP_SCRIPT_HOSTS, "'unsafe-inline'"))
+        CONTENT_SECURITY_POLICY_REPORT_ONLY = _csp4(
+            (*_CSP_SCRIPT_HOSTS, NONCE, "'strict-dynamic'"), report_uri=_CSP_REPORT_URI)
+    else:
+        CONTENT_SECURITY_POLICY = _csp4(
+            (*_CSP_SCRIPT_HOSTS, NONCE, "'strict-dynamic'"), report_uri=_CSP_REPORT_URI)
+else:
+    # --- django-csp 3.x : réglages CSP_* ---
+    for _directive, _valeur in _CSP_BASE.items():
+        globals().setdefault("CSP_" + _directive.upper().replace("-", "_"), _valeur)
+    CSP_REPORT_URI = (_CSP_REPORT_URI,)
+    if "CSP_SCRIPT_SRC" in globals():
+        pass  # Politique définie dans settings_production.py
+    elif CSP_MIGRATION_NONCE:
+        CSP_SCRIPT_SRC = (*_CSP_SCRIPT_HOSTS, "'unsafe-inline'")
+    else:
+        CSP_SCRIPT_SRC = (*_CSP_SCRIPT_HOSTS, "'strict-dynamic'")
+        CSP_INCLUDE_NONCE_IN = ("script-src",)
 
 # Modification pour prendre en compte URL_ROOT
 _URL_ROOT_STRIPPED = URL_ROOT.strip("/")

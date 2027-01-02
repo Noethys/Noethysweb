@@ -27,7 +27,7 @@
 
 {% endif %}
 
-<script>
+<script nonce="{% csp_nonce %}">
     $(document).ready(function() {
         $('#modal_saisir_quantite').on('show.bs.modal', function () {
             $('#saisie_quantite_supprimer').hide();

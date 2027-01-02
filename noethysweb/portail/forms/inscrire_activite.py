@@ -130,7 +130,7 @@ class Formulaire(FormulaireBase, ModelForm):
             Field("individu"),
             HTML("<div class='row'><div class='offset-md-2 col-md-10' id='bloc_non_eligibles' aria-live='polite'></div></div>"),
             Div(id="form_extra"),
-            HTML("<script>var eligibilites = %s;</script>" % json.dumps(eligibilites)),
+            HTML("<script nonce='{%% csp_nonce %%}'>var eligibilites = %s;</script>" % json.dumps(eligibilites)),
             HTML(EXTRA_SCRIPT),
             Commandes(enregistrer_label="<i class='fa fa-send margin-r-5'></i>%s" % _("Envoyer la demande d'inscription"), annuler_url="{% url 'portail_activites' %}", ajouter=False, aide=False, css_class="pull-right"),
         )
@@ -146,7 +146,7 @@ class Formulaire(FormulaireBase, ModelForm):
         return cleaned_data
 
 EXTRA_SCRIPT = """
-<script>
+<script nonce='{% csp_nonce %}'>
 
 // Actualise le form extra en fonction de l'activité sélectionnée
 function On_change_activite() {

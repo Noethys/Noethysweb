@@ -5,6 +5,7 @@
 
 {% block styles %}
     {{ block.super }}
+    {{ medias_formulaires.css }}
     <link rel="stylesheet" href="{% static 'lib/bs-stepper/bs-stepper.min.css' %}">
     <style>
         .error {
@@ -24,6 +25,11 @@
         }
     </style>
 {% endblock styles %}
+
+{% block scripts %}
+    {{ block.super }}
+    {{ medias_formulaires.js }}
+{% endblock scripts %}
 
 {% block contenu_page %}
 {% embed 'core/box.html' with box_introduction=False %}
@@ -59,7 +65,7 @@
                         <div id="stepper-sondage" class="bs-stepper">
                             <div class="bs-stepper-header" role="tablist" aria-label="Étapes du sondage">
                                 {% for page, form in pages %}
-                                    <div class="step" data-bs-target="#page-{{ page.ordre }}">
+                                    <div class="step" data-target="#page-{{ page.ordre }}">
                                         <button type="button" class="step-trigger" role="tab" id="tab-page-{{ page.ordre }}"
                                                 aria-selected="{% if forloop.first %}true{% else %}false{% endif %}" aria-controls="page-{{ page.ordre }}"
                                                 tabindex="{% if forloop.first %}0{% else %}-1{% endif %}">
@@ -100,9 +106,9 @@
                             </div>
                         </div>
 
-                        <script type="text/javascript" src="{% static 'lib/bs-stepper/bs-stepper.min.js' %}"></script>
+                        <script nonce="{% csp_nonce %}" type="text/javascript" src="{% static 'lib/bs-stepper/bs-stepper.min.js' %}"></script>
 
-                        <script>
+                        <script nonce="{% csp_nonce %}">
                             var stepper1Node = document.querySelector('#stepper-sondage')
                             var stepper1 = new Stepper(document.querySelector('#stepper-sondage'), {
                                 animation: true
@@ -125,10 +131,10 @@
             </div>
         </form>
 
-        <script type="text/javascript" src="{% static 'lib/jquery-validation/jquery.validate.min.js' %}"></script>
-        <script type="text/javascript" src="{% static 'lib/jquery-validation/localization/messages_fr.min.js' %}"></script>
+        <script nonce="{% csp_nonce %}" type="text/javascript" src="{% static 'lib/jquery-validation/jquery.validate.min.js' %}"></script>
+        <script nonce="{% csp_nonce %}" type="text/javascript" src="{% static 'lib/jquery-validation/localization/messages_fr.min.js' %}"></script>
 
-        <script>
+        <script nonce="{% csp_nonce %}">
             {# Submit du formulaire #}
             $("#form_sondage").on("submit", function(event) {
                 if (!(validation_questions())) {

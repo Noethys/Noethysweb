@@ -194,7 +194,7 @@
         {% endblock %}
     {% endembed %}
 
-    <script>
+    <script nonce="{% csp_nonce %}">
         $(function() {
             var lignes_action = [];
 

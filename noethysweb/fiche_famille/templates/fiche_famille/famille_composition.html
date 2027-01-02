@@ -1,8 +1,8 @@
 {% load static %}
 {% load embed %}
 
-<script src="{% static 'lib/css-element-queries/ResizeSensor.js' %}"></script>
-<script src="{% static 'lib/css-element-queries/ElementQueries.js' %}"></script>
+<script nonce="{% csp_nonce %}" src="{% static 'lib/css-element-queries/ResizeSensor.js' %}"></script>
+<script nonce="{% csp_nonce %}" src="{% static 'lib/css-element-queries/ElementQueries.js' %}"></script>
 
 <style>
 
@@ -655,7 +655,7 @@
 </div>
 
 
-<script>
+<script nonce="{% csp_nonce %}">
 
     {# Affichage responsive de la composition #}
     new ResizeSensor(jQuery('#row_composition'), function(){

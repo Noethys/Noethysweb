@@ -100,5 +100,5 @@
     {% endembed %}
 
     {{ donnees|json_script:"co_donnees" }}
-    <script src="{% static 'js/calendrier_ouvertures.js' %}"></script>
+    <script nonce="{% csp_nonce %}" src="{% static 'js/calendrier_ouvertures.js' %}"></script>
 {% endblock %}

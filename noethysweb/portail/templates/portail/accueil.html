@@ -352,7 +352,7 @@
             </div>
         </div>
 
-        <script>
+        <script nonce="{% csp_nonce %}">
         document.addEventListener('DOMContentLoaded', function() {
             {# AdminLTE 4 : $('#modal_popup').modal('show') → bootstrap.Modal natif #}
             var modalEl = document.getElementById('modal_popup');

@@ -8,8 +8,8 @@
 {% endblock styles %}
 
 {% block scripts %}
-    <script type="text/javascript" src="{% static 'lib/clusterize/clusterize.min.js' %}"></script>
-    <script type="text/javascript" src="{% static 'lib/freeze-table/js/freeze-table.min.js' %}"></script>
+    <script nonce="{% csp_nonce %}" type="text/javascript" src="{% static 'lib/clusterize/clusterize.min.js' %}"></script>
+    <script nonce="{% csp_nonce %}" type="text/javascript" src="{% static 'lib/freeze-table/js/freeze-table.min.js' %}"></script>
 {% endblock scripts %}
 
 {% block contenu_page %}
@@ -68,8 +68,21 @@
     {# Ajout de la modal sélection des activités #}
     <div id="div_modal_selection_activites"></div>
 
-<script>
+<script nonce="{% csp_nonce %}">
+
+    // Données : remplies depuis les attributs data- du <thead> à chaque rafraîchissement
+    // (plus de <script nonce="{% csp_nonce %}"> exécuté dans le fragment AJAX → CSP stricte OK).
+    var periode_json = {};
+    var activites_json = {};
+
     $(document).ready(function() {
+
+        // Accès au détail des consommations du jour (délégué, lié une seule fois ici)
+        $(document).on("dblclick", "#table-suivi .ouvert:not(.total)", function() {
+            var id = $(this).attr('id');
+            window.open("{% url 'detail_consommations' donnee='xxx' %}".replace("xxx", id), "_blank");
+            return false;
+        });
 
         // Bouton MAJ affichage
         $("#bouton_maj_affichage").on('click', function(event) {
@@ -150,6 +163,12 @@
             },
             success: function (data) {
                 $("#table-suivi").html(data);
+                var json_thead = $("#table-suivi thead");
+                if (json_thead.attr("data-periode-json") !== undefined) {
+                    periode_json = JSON.parse(json_thead.attr("data-periode-json"));
+                    Set_periode(periode_json);
+                    activites_json = JSON.parse(json_thead.attr("data-activites-json"));
+                }
                 $("#table_suivi").freezeTable({
                     'scrollBar': true,
                 });

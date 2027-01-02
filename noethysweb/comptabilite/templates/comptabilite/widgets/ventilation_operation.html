@@ -27,7 +27,7 @@
 </div>
 <input type="hidden" id="ventilation" name="{{ name }}">
 
-<script>
+<script nonce="{% csp_nonce %}">
 $(document).ready(function() {
     const AVEC_DATES = {{ avec_dates|yesno:"true,false" }};
     const URL_TIERS = "{{ url_tiers }}";

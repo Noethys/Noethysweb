@@ -12,7 +12,7 @@
 
 {% block scripts %}
     {{ block.super }}
-    <script type="text/javascript" src="{% static 'lib/chartjs/ancienne_version/Chart.bundle.min.js' %}"></script>
+    <script nonce="{% csp_nonce %}" type="text/javascript" src="{% static 'lib/chartjs/ancienne_version/Chart.bundle.min.js' %}"></script>
 {% endblock scripts %}
 
 {% block detail_activite %}
@@ -79,7 +79,7 @@
             {% block box_contenu %}
                 <div class="ra-canvas"><canvas id="chart_inscriptions" role="img" aria-label="Évolution du nombre d'inscrits"></canvas></div>
                 {{ resume.evolution|json_script:"donnees_evolution" }}
-                <script>
+                <script nonce="{% csp_nonce %}">
                     window.addEventListener("load", function () {
                         var donnees = JSON.parse(document.getElementById("donnees_evolution").textContent);
                         var texte = getComputedStyle(document.querySelector(".co-app")).getPropertyValue("--co-discret");

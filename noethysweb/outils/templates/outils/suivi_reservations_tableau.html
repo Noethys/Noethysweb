@@ -3,7 +3,7 @@
 {% load embed %}
 
 
-<tbody>
+<tbody data-periode-historique="{{ periode_historique }}" data-activites-json="{{ activites_reservations_json }}" data-periode-reservations="{{ periode_reservations }}">
     {% for historique in data_suivi_reservations %}
         <tr>
             <td>
@@ -24,11 +24,7 @@
     {% endfor %}
 </tbody>
 
-<script>
-    var periode_historique = JSON.parse('{{ periode_historique }}');
-    var activites_reservations_json = JSON.parse('{{ activites_reservations_json|escapejs }}');
-    var periode_reservations = '{{ periode_reservations }}';
-</script>
+<!-- Données déplacées vers les attributs data- du <tbody>, lues par suivi_reservations.html (CSP stricte) -->
 
 <style>
     #table-suivi_reservations td {

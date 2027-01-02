@@ -51,8 +51,8 @@ class Formulaire(FormulaireBase, forms.Form):
 FRISE_HTML = """
 {% load static %}
 <div class="form-group row"><div class="col-md-2"></div><div class="col-md-10"><div id="frise_modeles" hidden></div></div></div>
-<script src="{% static 'js/frise_modeles_planning.js' %}"></script>
-<script>
+<script nonce='{% csp_nonce %}' src="{% static 'js/frise_modeles_planning.js' %}"></script>
+<script nonce='{% csp_nonce %}'>
     $(document).ready(function() {
         function Dates_formulaire() {
             var texte = $("#id_periode").val() || "";

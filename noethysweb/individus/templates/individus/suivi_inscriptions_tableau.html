@@ -13,7 +13,7 @@
         <th>Refus</th>
     </tr>
 </thead>
-<tbody>
+<tbody data-json="{{ activites_inscriptions_json }}">
     {% for activite in data_suivi_inscriptions %}
         <tr class="activite">
             <td class="col-nom">
@@ -43,24 +43,6 @@
     {% endfor %}
 
 </tbody>
-
-<script>
-    var activites_inscriptions_json = JSON.parse('{{ activites_inscriptions_json|escapejs }}');
-
-    $(document).on("click", "#table_suivi_inscriptions .row-action", function() {
-        var idactivite = $(this).data("id");
-        $.ajax({
-            type: "POST",
-            url: "{% url 'ajax_get_tarifs_activite' %}",
-            data: {"idactivite": idactivite},
-            dataType: "json",
-            success: function(data) {
-                $("#div_tarifs_activite").html(data.html);
-                $("#modal_tarifs_activite").modal("show");
-            },
-        });
-    });
-</script>
 
 <style>
     #table_suivi_inscriptions td, #table_suivi_inscriptions th {

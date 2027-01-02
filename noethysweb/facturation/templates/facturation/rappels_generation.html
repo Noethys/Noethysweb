@@ -73,9 +73,9 @@
 
 {% block scripts %}
     {{ block.super }}
-    <script type="text/javascript" src="{% static 'lib/freeze-table/js/freeze-table.min.js' %}"></script>
+    <script nonce="{% csp_nonce %}" type="text/javascript" src="{% static 'lib/freeze-table/js/freeze-table.min.js' %}"></script>
 
-    <script>
+    <script nonce="{% csp_nonce %}">
     var maj_lot_checkboxes = false;
 
         function init_page_parametres() {

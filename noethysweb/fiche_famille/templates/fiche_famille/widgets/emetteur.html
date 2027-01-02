@@ -8,7 +8,7 @@
     {% endfor %}
 </select>
 
-<script>
+<script nonce="{% csp_nonce %}">
 
     var dict_images = {};
     {% for choix in choices %}

@@ -221,7 +221,7 @@
         {% endblock %}
     {% endembed %}
 
-    <script>
+    <script nonce="{% csp_nonce %}">
         $(function () {
             // Bouton Terminer actif uniquement si les codes ont été conservés
             $("#coche_codes_conserves").on("change", function () {

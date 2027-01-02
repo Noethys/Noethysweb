@@ -8,7 +8,7 @@
     <input id="input_{{ id }}" name="{{ name }}" type="{{ type }}" title="{{ title }}" value="{{ value }}" class="{{ class }}" readonly>
 </div>
 
-<script>
+<script nonce="{% csp_nonce %}">
 $(document).ready(function() {
 
     $('#checkbox_{{ id }}').on('change', function(){

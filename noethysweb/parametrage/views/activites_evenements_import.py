@@ -10,6 +10,7 @@ from django.views.generic import TemplateView
 from core.models import Activite
 from parametrage.views.activites import Onglet
 from parametrage.utils import utils_import_evenements as moteur
+from django.utils.safestring import mark_safe
 
 PERMISSION = "core.activites_liste"
 
@@ -102,7 +103,7 @@ class View(Onglet, TemplateView):
         context["groupes"] = referentiel.groupes
         context["categories"] = referentiel.categories
         context["champs"] = moteur.CHAMPS
-        context["champs_json"] = json.dumps([{"code": champ["code"], "label": champ["label"], "obligatoire": champ.get("obligatoire", False)} for champ in moteur.CHAMPS])
+        context["champs_json"] = mark_safe(json.dumps([{"code": champ["code"], "label": champ["label"], "obligatoire": champ.get("obligatoire", False)} for champ in moteur.CHAMPS]).replace("</", "<\\/"))
         context["max_lignes"] = moteur.MAX_LIGNES
         return context
 

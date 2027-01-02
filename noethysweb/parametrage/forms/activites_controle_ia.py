@@ -69,7 +69,7 @@ EXTRA_HTML = """
 </p>
 <textarea id="prompt_ia" class="form-control mb-2" rows="8" readonly aria-label="Prompt à utiliser">{{ prompt_ia }}</textarea>
 <button type="button" class="btn btn-default" onclick="copier_prompt()" title="Copier le prompt"><i class="fa fa-copy margin-r-5"></i>Copier le prompt</button>
-<script>
+<script nonce='{% csp_nonce %}'>
     function copier_prompt() {
         var texte = $("#prompt_ia").val();
         if (navigator.clipboard && window.isSecureContext) {

@@ -39,7 +39,7 @@ class Formulaire(FormulaireBase, forms.Form):
         )
 
 EXTRA_HTML = """
-<script>
+<script nonce='{% csp_nonce %}'>
     function On_change_utilisateurs() {
         $('#div_id_profil_structure').hide();
         if ($("#id_profil_utilisateurs").val() == 'structure') {

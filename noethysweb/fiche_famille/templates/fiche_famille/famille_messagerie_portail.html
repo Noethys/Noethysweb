@@ -121,7 +121,7 @@
                         {% endblock %}
                     {% endembed %}
 
-                    <script>
+                    <script nonce="{% csp_nonce %}">
                         {# Scroll jusqu'en bas de la liste des messages #}
                         $("#div_messages").scrollTop($("#div_messages").get(0).scrollHeight);
                         

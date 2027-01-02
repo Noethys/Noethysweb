@@ -105,7 +105,7 @@ class Formulaire(FormulaireBase, ModelForm):
         return self.cleaned_data
 
 EXTRA_SCRIPT = """
-<script>
+<script nonce='{% csp_nonce %}'>
 
 // Règlement automatique
 function On_change_reglement_auto() {

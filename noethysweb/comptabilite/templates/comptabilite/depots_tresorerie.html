@@ -130,7 +130,7 @@
     </div>
 </form>
 
-<script>
+<script nonce="{% csp_nonce %}">
     $(document).ready(function() {
         const monnaie = "{{ monnaie|escapejs }}";
         const $cases = $(".cocher_depot");

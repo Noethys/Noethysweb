@@ -98,7 +98,7 @@
 
 </div>
 
-<script>
+<script nonce="{% csp_nonce %}">
     var modeles_impression = JSON.parse('{{ panneau.modeles_impression_json|escapejs }}');
     var colonnes_resume = JSON.parse('{{ panneau.colonnes_resume|escapejs }}');
 

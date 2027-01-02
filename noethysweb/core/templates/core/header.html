@@ -281,7 +281,7 @@
     </div>
 </nav>
 
-<script>
+<script nonce="{% csp_nonce %}">
     {# Champ de recherche de la barre supérieure #}
     document.addEventListener("DOMContentLoaded", function () {
         var bloc = document.querySelector(".navbar-search-block");

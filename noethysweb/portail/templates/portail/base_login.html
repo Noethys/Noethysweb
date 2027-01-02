@@ -18,7 +18,7 @@
     {# RGAA : titre de page explicite et unique #}
     <title>{% block page_title %}Connexion{% endblock page_title %} — Noethysweb</title>
 
-    <script>
+    <script nonce="{% csp_nonce %}">
         (function () {
             var stored = localStorage.getItem('noethysweb_theme') || 'auto';
             var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -37,10 +37,10 @@
     {% endblock %}
 
     {% block scripts %}
-        <script src="{% static 'lib/jquery/jquery.min.js' %}"></script>
-        <script src="{% static 'lib/bootstrap5/js/bootstrap5.min.js' %}"></script>
+        <script nonce="{% csp_nonce %}" src="{% static 'lib/jquery/jquery.min.js' %}"></script>
+        <script nonce="{% csp_nonce %}" src="{% static 'lib/bootstrap5/js/bootstrap5.min.js' %}"></script>
 
-        <script>
+        <script nonce="{% csp_nonce %}">
             document.addEventListener('DOMContentLoaded', function () {
 
                 /* ---- Afficher / masquer le mot de passe ---- */
@@ -83,7 +83,7 @@
 
 <body{% if page_connexion.fond_anime %} class="avec-fond-anime"{% endif %}>
 
-    <script>
+    <script nonce="{% csp_nonce %}">
         (function () {
             var CLE = "noethysweb_a11y";
             try {
@@ -196,7 +196,7 @@
 {% include "portail/modal_theme.html" %}
 {% include "portail/modal_langue.html" %}
 {% include "portail/modal_accessibilite.html" %}
-<script src="{% static 'js/accessibilite.js' %}"></script>
+<script nonce="{% csp_nonce %}" src="{% static 'js/accessibilite.js' %}"></script>
 
 </body>
 

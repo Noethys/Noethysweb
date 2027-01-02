@@ -16,7 +16,7 @@
         </label>
 </div>
 
-<script>
+<script nonce="{% csp_nonce %}">
     $(function() {
         // Affiche la liste des fichiers
         $("#{{ id }}").on('change', function() {

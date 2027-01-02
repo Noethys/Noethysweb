@@ -93,7 +93,7 @@ EXTRA_HTML = """
     </ul>
 </div>
 
-<script>
+<script nonce='{% csp_nonce %}'>
     $(document).ready(function() {
         // Charger un modèle d'emails
         $(".modele_email").on('click', function(event) {

@@ -151,7 +151,7 @@
     {# Dialogbox Purger les filtres de listes #}
     {% embed "core/dialogbox_confirm.html" with id="purger_filtres_listes" titre="Supprimer les filtres de listes" message="Confirmez-vous la suppression des filtres de listes de cet utilisateur ?" label_bouton="Purger les filtres de listes" url_exec="ajax_purger_filtres_listes" %}{% endembed %}
 
-    <script>
+    <script nonce="{% csp_nonce %}">
         // Pour la fonction dialogbox_confirm
         function get_coches() {return []}
     </script>

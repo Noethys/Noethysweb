@@ -34,7 +34,7 @@
 {% endif %}
 
 
-<script>
+<script nonce="{% csp_nonce %}">
     $(function() {
         // Submit tout de suite après sélection fichier
         $("#{{ id }}").on('change', function() {

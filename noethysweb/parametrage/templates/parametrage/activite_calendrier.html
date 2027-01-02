@@ -78,7 +78,7 @@
                 {# Nombre de dates par unité #}
                 <div class="mt-4 co-non-imprime">
                     <h3 style="font-size: 16px; font-weight: 700;">Nombre de dates ouvertes par mois</h3>
-                    <script>
+                    <script nonce="{% csp_nonce %}">
                         var contenu_table = JSON.parse('{{ liste_lignes|escapejs }}');
                         var tree_state = "collapsed";
                         var affiche_pagination = false;
@@ -96,7 +96,7 @@
                 </div>
 
                 {{ donnees|json_script:"co_donnees" }}
-                <script src="{% static 'js/calendrier_activite.js' %}"></script>
+                <script nonce="{% csp_nonce %}" src="{% static 'js/calendrier_activite.js' %}"></script>
 
             {% endblock %}
 

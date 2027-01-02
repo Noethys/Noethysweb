@@ -34,7 +34,7 @@ class Formulaire(FormulaireBase, forms.Form):
         )
 
 EXTRA_SCRIPT = """
-<script>
+<script nonce='{% csp_nonce %}'>
 
 {% include 'core/csrftoken.html' %}
 

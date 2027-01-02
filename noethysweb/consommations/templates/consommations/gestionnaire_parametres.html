@@ -97,7 +97,7 @@
     </div>
     {% endif %}
 
-<script>
+<script nonce="{% csp_nonce %}">
     var JOURS_PARAMETRES = ["Dim.", "Lun.", "Mar.", "Mer.", "Jeu.", "Ven.", "Sam."];
     var JOURS_PARAMETRES_LONGS = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
     var MOIS_PARAMETRES = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];

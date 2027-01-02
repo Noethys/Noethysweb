@@ -161,7 +161,7 @@ class Formulaire(FormulaireBase, ModelForm):
 EXTRA_SCRIPT = """
 {% load static %}
 
-<script>
+<script nonce='{% csp_nonce %}'>
 
 // Sélection période
 function On_change_selection_periode() {

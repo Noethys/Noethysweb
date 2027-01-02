@@ -1,5 +1,5 @@
 
-<script>
+<script nonce="{% csp_nonce %}">
     $(document).ready(function() {
         $('#{{ id }}').bootstrapSlider();
         $('#{{ id }}').on("slide", function(slideEvt) {

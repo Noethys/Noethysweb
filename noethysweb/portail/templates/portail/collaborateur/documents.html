@@ -56,7 +56,7 @@
 
 {% block scripts %}
     {{ block.super }}
-    <script>
+    <script nonce="{% csp_nonce %}">
         $(function () {
             $("#ec_piece_type").on("change", function () { $("#ec_piece_titre_bloc").toggleClass("d-none", $(this).val() !== ""); }).trigger("change");
         });

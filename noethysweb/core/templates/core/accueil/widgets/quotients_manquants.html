@@ -108,7 +108,7 @@
     </div>
 </div>
 
-<script>
+<script nonce="{% csp_nonce %}">
     $(document).ready(function() {
         function qm_erreur(message) {
             $("#qm_erreur").text(message || "").toggle(!!message);

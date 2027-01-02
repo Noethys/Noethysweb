@@ -87,6 +87,6 @@ def Textify(html):
 
 def Creation_tout_cocher(nom_champ=""):
     """ Utilisé pour générer un lien tout cocher et un lien tout décocher à insérer dans un help_text pour un CheckboxSelectMultiple """
-    texte = """<a href="javascript:void(0)" onclick="$('input[name=%s]').prop('checked', true);">Tout cocher</a>""" % nom_champ
-    texte += """ | <a href="javascript:void(0)" onclick="$('input[name=%s]').prop('checked', false);">Tout décocher</a>""" % nom_champ
+    texte = """<a href="#" onclick="$('input[name=%s]').prop('checked', true); return false;">Tout cocher</a>""" % nom_champ
+    texte += """ | <a href="#" onclick="$('input[name=%s]').prop('checked', false); return false;">Tout décocher</a>""" % nom_champ
     return texte

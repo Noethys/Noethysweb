@@ -1,6 +1,6 @@
 {% load static %}
 {{ conges_config|json_script:"cg_config" }}
-<script>
+<script nonce="{% csp_nonce %}">
     window.CONGES = JSON.parse(document.getElementById("cg_config").textContent);
     window.CONGES.csrf = "{{ csrf_token }}";
     window.CONGES.urls = {
@@ -18,6 +18,6 @@
         fiche: "{% url 'collaborateur_conges' idcollaborateur=0 %}"
     };
 </script>
-<script src="{% static 'lib/select2/js/select2.min.js' %}"></script>
-<script src="{% static 'lib/select2/js/i18n/fr.js' %}"></script>
-<script src="{% static 'js/conges.js' %}"></script>
+<script nonce="{% csp_nonce %}" src="{% static 'lib/select2/js/select2.min.js' %}"></script>
+<script nonce="{% csp_nonce %}" src="{% static 'lib/select2/js/i18n/fr.js' %}"></script>
+<script nonce="{% csp_nonce %}" src="{% static 'js/conges.js' %}"></script>

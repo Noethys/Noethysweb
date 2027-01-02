@@ -45,7 +45,7 @@ class Formulaire(FormulaireBase, forms.Form):
         )
 
 EXTRA_HTML = """
-<script>
+<script nonce='{% csp_nonce %}'>
     function On_change_type_selection() {
         $('#div_id_lot').hide();
         $('#div_id_date_edition').hide();

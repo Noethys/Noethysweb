@@ -17,18 +17,18 @@
 {% endblock styles %}
 
 {% block scripts %}
-    <script type="text/javascript" src="{% static 'lib/clusterize/clusterize.min.js' %}"></script>
-    <script type="text/javascript">var SYMBOLE_MONNAIE = "{{ SYMBOLE_MONNAIE }}";</script>
-    <script type="text/javascript" src="{% static "consommations/grille.js" %}"></script>
-    <script type="text/javascript" src="{% static "consommations/saisie_modales.js" %}"></script>
-    <script type="text/javascript" src="{% static 'lib/moment/moment.min.js' %}"></script>
-    <script type="text/javascript" src="{% static 'lib/daterangepicker/daterangepicker.js' %}"></script>
+    <script nonce="{% csp_nonce %}" type="text/javascript" src="{% static 'lib/clusterize/clusterize.min.js' %}"></script>
+    <script nonce="{% csp_nonce %}" type="text/javascript">var SYMBOLE_MONNAIE = "{{ SYMBOLE_MONNAIE }}";</script>
+    <script nonce="{% csp_nonce %}" type="text/javascript" src="{% static "consommations/grille.js" %}"></script>
+    <script nonce="{% csp_nonce %}" type="text/javascript" src="{% static "consommations/saisie_modales.js" %}"></script>
+    <script nonce="{% csp_nonce %}" type="text/javascript" src="{% static 'lib/moment/moment.min.js' %}"></script>
+    <script nonce="{% csp_nonce %}" type="text/javascript" src="{% static 'lib/daterangepicker/daterangepicker.js' %}"></script>
 {% endblock scripts %}
 
 
 {% block contenu_page %}
 
-    <script>
+    <script nonce="{% csp_nonce %}">
         {# Récupération des données json #}
         var mode = '{{ data.mode }}';
         var selection_activite = {% if data.selection_activite %}{{ data.selection_activite.pk }}{% else %}null{% endif %};
@@ -201,7 +201,7 @@
                                     {% endif %}
 
                                     {# Mémorisation des infos de la case #}
-                                    <script>
+                                    <script nonce="{% csp_nonce %}">
                                         var case_tableau = new Case_{{ unite.type|lower }}({
                                             key: "{{ key_case }}",
                                             individu: {{ inscription.individu_id }},
@@ -230,7 +230,7 @@
                             {% if data.mode != "portail" %}
                                 {% creation_string_key date inscription.pk as key_memo %}
                                 <td class="memo" id="{{ key_memo }}" tabindex="0" aria-label="Mémo du {{ date_longue }}"></td>
-                                <script>
+                                <script nonce="{% csp_nonce %}">
                                     var case_memo = new Case_memo({
                                         key: "{{ key_memo }}",
                                         inscription: {{ inscription.pk }},

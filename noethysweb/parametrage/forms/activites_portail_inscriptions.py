@@ -124,7 +124,7 @@ class Formulaire(FormulaireBase, ModelForm):
 
 
 EXTRA_SCRIPT = """
-<script>
+<script nonce='{% csp_nonce %}'>
 
 // Inscriptions
 function On_change_affichage_inscriptions() {

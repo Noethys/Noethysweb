@@ -8,8 +8,8 @@
 {% endblock styles %}
 
 {% block scripts %}
-    <script type="text/javascript" src="{% static 'lib/jexcel/jexcel.min.js' %}"></script>
-    <script type="text/javascript" src="{% static 'lib/jexcel/jsuites.js' %}"></script>
+    <script nonce="{% csp_nonce %}" type="text/javascript" src="{% static 'lib/jexcel/jexcel.min.js' %}"></script>
+    <script nonce="{% csp_nonce %}" type="text/javascript" src="{% static 'lib/jexcel/jsuites.js' %}"></script>
 {% endblock scripts %}
 
 <style>
@@ -55,7 +55,7 @@
                     </small>
                 </p>
 
-                <script>
+                <script nonce="{% csp_nonce %}">
                 var table_{{ dict_methode.code }}_{{ id }} = jexcel(document.getElementById('spreadsheet_{{ dict_methode.code }}_{{ id }}'), {
                     data: {% if methode == dict_methode.code %}{{ tarifs_lignes_data }}{% else %}[[]]{% endif %},
                     allowInsertColumn: false,
@@ -100,7 +100,7 @@
 </div>
 
 
-<script>
+<script nonce="{% csp_nonce %}">
 
     // Lecture du code de la méthode sélectionnée
     function GetCodeMethode_{{ id }}() {

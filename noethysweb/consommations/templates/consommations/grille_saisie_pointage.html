@@ -55,7 +55,7 @@
 {% endembed %}
 
 
-<script>
+<script nonce="{% csp_nonce %}">
 
     // Modal : Validation
     $("#form_saisie_pointage").on('click', '#saisie_pointage_valider', function(e) {

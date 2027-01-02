@@ -43,7 +43,7 @@
                         {% include 'core/messages.html' %}
                     {% endblock %}
 
-                    <script>
+                    <script nonce="{% csp_nonce %}">
                         // https://stackoverflow.com/questions/22777854/barcode-scanner-for-html5-and-jquery-application
                         // https://developer.mozilla.org/en-US/docs/Web/API/Barcode_Detection_API
 

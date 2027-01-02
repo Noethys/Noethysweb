@@ -151,7 +151,7 @@ class Formulaire(FormulaireBase, ModelForm):
             Fieldset("Divers",
                 Field('observations'),
             ),
-            HTML("<script>var dict_validite=%s</script>" % dict_validite),
+            HTML("<script nonce='{%% csp_nonce %%}'>var dict_validite=%s</script>" % dict_validite),
             HTML(EXTRA_SCRIPT),
         )
 
@@ -204,7 +204,7 @@ class Formulaire(FormulaireBase, ModelForm):
 
 
 EXTRA_SCRIPT = """
-<script>
+<script nonce='{% csp_nonce %}'>
 
 // validite_type
 function On_change_validite_type() {

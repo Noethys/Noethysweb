@@ -216,7 +216,7 @@
 
 {% block scripts %}
     {{ block.super }}
-    <script>
+    <script nonce="{% csp_nonce %}">
         $(function () {
             var URLS = {
                 lire: "{% url 'ajax_activites_evenements_importer_lire' %}",

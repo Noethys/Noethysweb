@@ -43,7 +43,7 @@
 
 {% block scripts %}
     {{ block.super }}
-    <script>
+    <script nonce="{% csp_nonce %}">
         $(function () {
             $(".ec-rd, .ec-rf").on("change", function () {
                 var ligne = $(this).closest("tr"), conforme = ligne.find(".ec-rd").val() === ligne.data("debut") && ligne.find(".ec-rf").val() === ligne.data("fin");

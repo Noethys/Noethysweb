@@ -114,7 +114,7 @@
 
 {% block scripts %}
     {{ block.super }}
-    <script>
+    <script nonce="{% csp_nonce %}">
         (function() {
             var URL_ACTION = "{% url 'ajax_collaborateur_agenda_action' %}";
             var IDCOLLABORATEUR = {{ collaborateur.pk }};

@@ -46,7 +46,7 @@
     {# Lien de téléchargement du fichier d'export #}
     <a id="download" download aria-hidden="true"></a>
 
-    <script>
+    <script nonce="{% csp_nonce %}">
 
         var PRESETS = JSON.parse('{{ presets|escapejs }}');
 

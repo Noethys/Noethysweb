@@ -221,7 +221,7 @@ class Formulaire(FormulaireBase, ModelForm):
                 if key in self.fields:
                     self.fields[key].initial = reponse.Get_reponse_for_ctrl()
         self.helper.layout.append(Fieldset("Informations complémentaires", *liste_fields))
-        self.helper.layout.append(HTML("<script>$(function () {Location_saisie.init()});</script>"))
+        self.helper.layout.append(HTML("<script nonce='{% csp_nonce %}'>$(function () {Location_saisie.init()});</script>"))
 
     def clean(self):
         # Questionnaires

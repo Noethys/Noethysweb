@@ -102,7 +102,7 @@ class Formulaire(FormulaireBase, forms.Form):
 
 
 EXTRA_HTML = """
-<script>
+<script nonce='{% csp_nonce %}'>
     function On_change_paiement_ligne_systeme() {
         $('#div_id_paiement_ligne_mode_reglement').hide();
         $('#div_id_paiement_ligne_compte_bancaire').hide();

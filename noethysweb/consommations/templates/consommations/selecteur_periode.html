@@ -4,8 +4,8 @@
 
 
 <link rel="stylesheet" type="text/css" href="{% static 'lib/daterangepicker/daterangepicker.css' %}">
-<script src="{% static 'lib/moment/moment.min.js' %}" type="text/javascript"></script>
-<script src="{% static 'lib/daterangepicker/daterangepicker.js' %}" type="text/javascript"></script>
+<script nonce="{% csp_nonce %}" src="{% static 'lib/moment/moment.min.js' %}" type="text/javascript"></script>
+<script nonce="{% csp_nonce %}" src="{% static 'lib/daterangepicker/daterangepicker.js' %}" type="text/javascript"></script>
 {% include 'core/widgets/daterangepicker_styles.html' %}
 
 <div>
@@ -41,7 +41,7 @@
 
 </div>
 
-<script>
+<script nonce="{% csp_nonce %}">
 
     {% include 'core/csrftoken.html' %}
 

@@ -46,7 +46,7 @@
                         <button type="submit" class="btn btn-primary"><i class="fa fa-search margin-r-5"></i>Analyser la fusion</button>
                         <a class="btn btn-danger" href="{% url 'famille_outils' idfamille=famille.pk %}"><i class="fa fa-ban margin-r-5"></i>Annuler</a>
                     </form>
-                    <script>
+                    <script nonce="{% csp_nonce %}">
                         $(function() {
                             $("#{{ form.famille.id_for_label }}").on("change", function() {$("#erreur_famille").hide();});
                             $("#form_selection").on("submit", function(e) {
@@ -131,7 +131,7 @@
                         <h4><i class="fa fa-spinner fa-spin margin-r-5"></i><strong>Fusion en cours, veuillez patienter...</strong></h4>
                     </div>
 
-                    <script>
+                    <script nonce="{% csp_nonce %}">
                         $(function() {
                             function verifier_individus() {
                                 var choix = [], doublon = false;

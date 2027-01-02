@@ -53,9 +53,9 @@
 
 {% block scripts %}
     {{ block.super }}
-    <script src="{% static 'lib/fabric/fabric.min.js' %}" type="text/javascript"></script>
-    <script src="{% static 'js/modeles_documents_rendu.js' %}"></script>
-    <script>
+    <script nonce="{% csp_nonce %}" src="{% static 'lib/fabric/fabric.min.js' %}" type="text/javascript"></script>
+    <script nonce="{% csp_nonce %}" src="{% static 'js/modeles_documents_rendu.js' %}"></script>
+    <script nonce="{% csp_nonce %}">
         var URL_DATAMATRIX = "{% static 'images/datamatrix.png' %}";
         var apercus_donnees = {modeles: {}, exemples: {}, url_logo: ""};
         var apercu_courant = null;

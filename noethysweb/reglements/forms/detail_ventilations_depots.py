@@ -72,7 +72,7 @@ class Formulaire(FormulaireBase, forms.Form):
 
 
 EXTRA_HTML = """
-<script>
+<script nonce='{% csp_nonce %}'>
     function On_change_type_selection() {
         var type_selection = $("#id_type_selection").val();
         $('#div_id_periode').toggle(type_selection != 'SELECTION');

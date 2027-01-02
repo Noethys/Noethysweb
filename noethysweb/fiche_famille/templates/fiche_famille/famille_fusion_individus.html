@@ -64,7 +64,7 @@
                         <button type="submit" class="btn btn-primary"><i class="fa fa-search margin-r-5"></i>Analyser la fusion</button>
                         <a class="btn btn-danger" href="{% url 'famille_outils' idfamille=famille.pk %}"><i class="fa fa-ban margin-r-5"></i>Annuler</a>
                     </form>
-                    <script>
+                    <script nonce="{% csp_nonce %}">
                         $(function() {
                             function erreur(id, texte) {
                                 $(id).text(texte || "").toggle(!!texte);
@@ -149,7 +149,7 @@
                     <div id="loader_fusion" class="text-primary fusion-masque" style="text-align: center; margin: 40px;">
                         <h4><i class="fa fa-spinner fa-spin margin-r-5"></i><strong>Fusion en cours, veuillez patienter...</strong></h4>
                     </div>
-                    <script>
+                    <script nonce="{% csp_nonce %}">
                         $(function() {
                             $("#form_fusion").on("submit", function() {
                                 $("#bouton_fusion").prop("disabled", true);

@@ -12,7 +12,7 @@
 
 {% block contenu_page %}
 
-    <script>
+    <script nonce="{% csp_nonce %}">
         var dict_options = JSON.parse('{{ data.options_json|escapejs }}');
     </script>
 
@@ -40,7 +40,7 @@
 
 {% block scripts %}
     {{ block.super }}
-    <script>
+    <script nonce="{% csp_nonce %}">
         function Get_individus() {return []}
         function Get_inscriptions() {return []}
     </script>

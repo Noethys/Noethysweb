@@ -10,5 +10,5 @@
 {% block detail_activite %}
     {{ block.super }}
     {{ donnees_periodes|json_script:"pr_donnees" }}
-    <script src="{% static 'js/periodes_reservation.js' %}"></script>
+    <script nonce="{% csp_nonce %}" src="{% static 'js/periodes_reservation.js' %}"></script>
 {% endblock %}

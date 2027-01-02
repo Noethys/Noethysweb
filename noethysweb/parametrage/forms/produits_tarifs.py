@@ -109,7 +109,7 @@ EXTRA_SCRIPT = """
     {% endfor %}
 {% endif %}
 
-<script>
+<script nonce='{% csp_nonce %}'>
 
 // label_type
 function On_change_label_type() {

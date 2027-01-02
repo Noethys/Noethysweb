@@ -36,7 +36,7 @@
                 <div class="card-body">
                     <p>{{ box_introduction }}</p>
 
-                    <script>
+                    <script nonce="{% csp_nonce %}">
                         var contenu_table = JSON.parse('{{ liste_lignes|default:"[]"|escapejs }}');
                     </script>
 
@@ -50,7 +50,7 @@
                         </thead>
                     </table>
 
-                    <script>
+                    <script nonce="{% csp_nonce %}">
                         function calcule_total(items) {
                             {# Calcule le total de chaque colonne #}
                             var colonne = this.field;

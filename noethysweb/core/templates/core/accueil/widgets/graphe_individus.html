@@ -36,11 +36,11 @@
 
 
 {% block scripts %}
-    <script type="text/javascript" src="{% static 'lib/chartjs/ancienne_version/Chart.bundle.min.js' %}"></script>
-    <script type="text/javascript" src="{% static 'lib/chartjs/ancienne_version/chartjs-plugin-annotation.min.js' %}"></script>
-    <script type="text/javascript" src="{% static 'lib/moment/moment.min.js' %}"></script>
+    <script nonce="{% csp_nonce %}" type="text/javascript" src="{% static 'lib/chartjs/ancienne_version/Chart.bundle.min.js' %}"></script>
+    <script nonce="{% csp_nonce %}" type="text/javascript" src="{% static 'lib/chartjs/ancienne_version/chartjs-plugin-annotation.min.js' %}"></script>
+    <script nonce="{% csp_nonce %}" type="text/javascript" src="{% static 'lib/moment/moment.min.js' %}"></script>
 
-    <script>
+    <script nonce="{% csp_nonce %}">
         $(document).ready(function() {
 
             $("#graphique_individus_options").on("click", function(event){

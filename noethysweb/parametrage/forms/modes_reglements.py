@@ -87,7 +87,7 @@ class Formulaire(FormulaireBase, ModelForm):
 
 
 EXTRA_SCRIPT = """
-<script>
+<script nonce='{% csp_nonce %}'>
 
 // Numéro de pièce
 function On_change_numero_piece() {

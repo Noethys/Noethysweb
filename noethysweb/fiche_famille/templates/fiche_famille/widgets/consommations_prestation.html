@@ -47,7 +47,7 @@
 {% endif %}
 
 
-<script>
+<script nonce="{% csp_nonce %}">
 
     function confirmation_supprimer_consommation(idconso) {
         var box = bootbox.dialog({

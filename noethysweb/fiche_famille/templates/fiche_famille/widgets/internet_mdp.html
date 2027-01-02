@@ -14,7 +14,7 @@
     {% endif %}
 </div>
 
-<script>
+<script nonce="{% csp_nonce %}">
 
     function verrouillage_ctrl() {
         var mdp = $("#{{ id }}").val();

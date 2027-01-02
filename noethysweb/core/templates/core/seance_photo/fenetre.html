@@ -75,8 +75,8 @@
     </div>
 </div>
 
-<script>
+<script nonce="{% csp_nonce %}">
     var seance_photo = {{ seance_photo_json }};
     seance_photo.csrf = "{{ csrf_token }}";
 </script>
-<script type="text/javascript" src="{% static 'js/seance_photo.js' %}"></script>
+<script nonce="{% csp_nonce %}" type="text/javascript" src="{% static 'js/seance_photo.js' %}"></script>

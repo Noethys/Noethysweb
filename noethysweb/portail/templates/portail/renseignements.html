@@ -214,7 +214,7 @@
     {% endembed %}
 
 
-    <script>
+    <script nonce="{% csp_nonce %}">
         $(document).ready(function() {
             {# Navigation clavier sur les lignes de tableau (RGAA 12.1 / WCAG 2.1.1)  #}
             document.querySelectorAll('#table-fiches tbody tr[data-url]').forEach(function (row) {

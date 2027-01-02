@@ -99,9 +99,9 @@
 
 {% block scripts %}
     {{ block.super }}
-    <script type="text/javascript" src="{% static 'lib/jquery-serialize-object/jquery.serialize-object.min.js' %}"></script>
+    <script nonce="{% csp_nonce %}" type="text/javascript" src="{% static 'lib/jquery-serialize-object/jquery.serialize-object.min.js' %}"></script>
 
-    <script>
+    <script nonce="{% csp_nonce %}">
     var maj_lot_checkboxes = false;
 
         // Paramètres de la recherche en cours et familles non encore consultées (si interruption)

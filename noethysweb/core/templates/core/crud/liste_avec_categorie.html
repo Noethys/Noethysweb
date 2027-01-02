@@ -22,7 +22,7 @@
                 </div>
             </p>
 
-            <script>
+            <script nonce="{% csp_nonce %}">
                 function On_change_categorie() {
                     window.location.href=$(this).val();
                 }

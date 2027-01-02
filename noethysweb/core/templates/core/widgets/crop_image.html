@@ -3,7 +3,7 @@
 
 
 {% block javascript %}
-    <script>
+    <script nonce="{% csp_nonce %}">
 
         $(function () {
             let valeur_initiale = $("#id_{{ name }}").val();
@@ -147,7 +147,7 @@
     </div>
 {% endif %}
 
-<script>
+<script nonce="{% csp_nonce %}">
     $(function() {
         // Affiche la liste des fichiers
         $("#{{ id }}").on('change', function() {

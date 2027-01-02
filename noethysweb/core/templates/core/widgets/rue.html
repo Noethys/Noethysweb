@@ -2,7 +2,7 @@
 
 <textarea type="text" autocomplete="off" class="{{ class }}" rows="2" data-date-format="{{ format }}" name="{{ name }}" id="{{ id }}" {% if disabled %}disabled{% endif %}>{{ value }}</textarea>
 
-<script>
+<script nonce="{% csp_nonce %}">
 
     $(function () {
         $("#{{ id }}").autocomplete({

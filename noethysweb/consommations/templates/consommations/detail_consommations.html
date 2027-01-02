@@ -24,7 +24,7 @@
                     | Evénement : {{ resultats.evenement.nom }}
                 {% endif %}
 
-                <script>
+                <script nonce="{% csp_nonce %}">
                     var contenu_table = JSON.parse('{{ resultats.liste_lignes|escapejs }}');
                     var affiche_pagination = false;
                 </script>
@@ -47,7 +47,7 @@
                     </thead>
                 </table>
 
-                <script>
+                <script nonce="{% csp_nonce %}">
                     function formate_case(value, row, index) {
                         if (row.type === "date") {
                             return {classes: 'case_date'};

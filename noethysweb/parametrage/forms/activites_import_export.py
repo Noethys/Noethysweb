@@ -81,7 +81,7 @@ class Formulaire(FormulaireBase, forms.Form):
 
 
 EXTRA_HTML = """
-<script>
+<script nonce='{% csp_nonce %}'>
     function On_change_action() {
         $("#div_id_selection_activites_exportables").hide();
         $("#div_id_fichier").hide();

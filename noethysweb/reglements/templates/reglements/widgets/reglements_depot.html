@@ -27,7 +27,7 @@
 
 {% endembed %}
 
-<script>
+<script nonce="{% csp_nonce %}">
 
     function afficher_stats() {
         $.ajax({

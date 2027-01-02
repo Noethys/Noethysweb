@@ -5,8 +5,8 @@
 
 {% block scripts %}
     {{ block.super }}
-    <script type="text/javascript" src="{% static 'lib/jquery-serialize-object/jquery.serialize-object.min.js' %}"></script>
-    <script type="text/javascript" src="{% static 'outils/commandes.js' %}"></script>
+    <script nonce="{% csp_nonce %}" type="text/javascript" src="{% static 'lib/jquery-serialize-object/jquery.serialize-object.min.js' %}"></script>
+    <script nonce="{% csp_nonce %}" type="text/javascript" src="{% static 'outils/commandes.js' %}"></script>
 {% endblock scripts %}
 
 {% block styles %}
@@ -82,7 +82,7 @@
 
 {% block contenu_page %}
 
-    <script>
+    <script nonce="{% csp_nonce %}">
         var dict_valeurs = JSON.parse('{{ valeurs_json|escapejs }}');
         var dict_colonnes_total = JSON.parse('{{ colonnes_total_json|escapejs }}');
         var url_impression_pdf = "{% url 'ajax_commandes_generer_pdf' %}";
@@ -168,7 +168,7 @@
                                         {% for colonne in colonnes %}
                                             {% creation_string_key date colonne.pk as key_case %}
                                             <td class="case {{ colonne.categorie|lower }}" id="{{ key_case }}"></td>
-                                            <script>
+                                            <script nonce="{% csp_nonce %}">
                                                 var case_tableau = new Case_{{ colonne.categorie|lower }}({
                                                     categorie: "{{ colonne.categorie|lower }}",
                                                     key: "{{ key_case }}",
@@ -185,7 +185,7 @@
                                     {% for colonne in colonnes %}
                                         {% creation_string_key 'total' colonne.pk as key_case %}
                                         <td class="case total" id="{{ key_case }}"></td>
-                                        <script>
+                                        <script nonce="{% csp_nonce %}">
                                             var case_tableau = new Case_total({
                                                 categorie: "total",
                                                 key: "{{ key_case }}",

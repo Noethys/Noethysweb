@@ -209,10 +209,10 @@
     {% endblock %}
 
     {% block scripts %}
-        <script src="{% static 'lib/jquery/jquery.min.js' %}"></script>
-        <script src="{% static 'lib/bootstrap5/js/bootstrap5.min.js' %}"></script>
+        <script nonce="{% csp_nonce %}" src="{% static 'lib/jquery/jquery.min.js' %}"></script>
+        <script nonce="{% csp_nonce %}" src="{% static 'lib/bootstrap5/js/bootstrap5.min.js' %}"></script>
         
-        <script>
+        <script nonce="{% csp_nonce %}">
             $(document).ready(function () {
                 $('#id_eye').click(function (event) {
                     event.preventDefault();

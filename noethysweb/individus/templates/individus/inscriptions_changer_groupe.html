@@ -235,7 +235,7 @@
 {% block scripts %}
     {{ block.super }}
     {{ form_activite.media.js }}
-    <script>
+    <script nonce="{% csp_nonce %}">
         $(document).ready(function () {
             var URLS = {
                 infos: "{% url 'ajax_inscriptions_changer_groupe_infos' %}",

@@ -35,7 +35,7 @@
     {% endif %}
 </div>
 
-<script>
+<script nonce="{% csp_nonce %}">
 
     $(document).ready(function() {
         $("#switch_activites_obsoletes").on("change", function(e) {

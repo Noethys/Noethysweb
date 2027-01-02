@@ -405,7 +405,7 @@ EXTRA_SCRIPT = """
     .delais_jours .table-light th.delais_col_vacances {background-color: #ffe9a3;}
     .dark-mode .delais_jours td.delais_col_vacances, .dark-mode .delais_jours .table-light th.delais_col_vacances {background-color: #4a4630;}
 </style>
-<script>
+<script nonce='{% csp_nonce %}'>
 
 // Type de validation
 function On_change_validation_type() {

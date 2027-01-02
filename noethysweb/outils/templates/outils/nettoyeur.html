@@ -330,7 +330,7 @@
         </div>
     </div>
 
-    <script>
+    <script nonce="{% csp_nonce %}">
         var OPERATIONS = {{ operations_json|safe }};
         var ORDRE_OPERATIONS = Object.keys(OPERATIONS);
         var MOT_CONFIRMATION = "{{ mot_confirmation }}";

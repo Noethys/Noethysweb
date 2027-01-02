@@ -22,8 +22,8 @@
             {% block box_contenu %}
                 {% include 'core/erreurs_form.html' %}
                 {% crispy form %}
-                <script src="{% static 'js/unites_formulaire.js' %}"></script>
-                <script src="{% static 'js/unites_remplissage_formulaire.js' %}"></script>
+                <script nonce="{% csp_nonce %}" src="{% static 'js/unites_formulaire.js' %}"></script>
+                <script nonce="{% csp_nonce %}" src="{% static 'js/unites_remplissage_formulaire.js' %}"></script>
             {% endblock %}
         {% endembed %}
     </div>

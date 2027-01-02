@@ -76,7 +76,7 @@ class Formulaire(FormulaireBase, ModelForm):
             groupes[groupe.activite_id].append(groupe)
         unites = []
         for unite in Unite.objects.select_related("activite").order_by("-activite__date_fin", "activite__nom", "ordre"):
-            for groupe in groupes.get(unite.activite_id):
+            for groupe in groupes.get(unite.activite_id, []):
                 unites.append(("%d_%d" % (unite.pk, groupe.pk), "%s : %s - %s" % (unite.activite.nom, unite.nom, groupe.nom)))
         self.fields["unites_conso"].choices = unites
         self.fields["unites_suggestions"].choices = unites
@@ -173,7 +173,7 @@ class Formulaire(FormulaireBase, ModelForm):
 
 
 EXTRA_SCRIPT = """
-<script>
+<script nonce='{% csp_nonce %}'>
 
 // Catégorie
 function On_change_categorie() {

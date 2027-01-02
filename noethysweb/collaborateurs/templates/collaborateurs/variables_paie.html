@@ -156,7 +156,7 @@
         </div>
     </div>
 
-    <script>
+    <script nonce="{% csp_nonce %}">
         $(function() {
             $(".vp_table [data-bs-toggle='tooltip']").tooltip();
             $("#vp_excel").on("click", function() {

@@ -50,7 +50,7 @@
     .dark-mode .param-raccourcis button {color: var(--si-texte, #ced4da); border-color: var(--si-trait-fort, #6c757d);}
 </style>
 
-<script>
+<script nonce="{% csp_nonce %}">
     // Valeurs affichées sous les onglets (renseignées par les gabarits) : {"panneau_1": function() {return ["valeur courte", "info-bulle"]}}
     var valeurs_parametres = valeurs_parametres || {};
     var parametres_suivi_actif = false;

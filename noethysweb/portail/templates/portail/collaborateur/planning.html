@@ -97,5 +97,5 @@
 
 {% block scripts %}
     {{ block.super }}
-    {% if vue == "annee" or vue == "mois" %}<script src="{% static 'js/espace_collaborateur_planning.js' %}"></script>{% endif %}
+    {% if vue == "annee" or vue == "mois" %}<script nonce="{% csp_nonce %}" src="{% static 'js/espace_collaborateur_planning.js' %}"></script>{% endif %}
 {% endblock scripts %}

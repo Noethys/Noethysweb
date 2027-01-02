@@ -5,6 +5,7 @@
 
 import logging, datetime
 logger = logging.getLogger(__name__)
+from django.forms import Media
 from portail.views.base import CustomView
 from django.views.generic import TemplateView
 from django.urls import reverse_lazy
@@ -48,6 +49,9 @@ class View_questions(CustomView, TemplateView):
         for page in SondagePage.objects.filter(sondage=sondage).order_by("ordre"):
             liste_pages.append((page, Formulaire(request=self.request, page=page, questions=questions, reponses=reponses)))
         context["pages"] = liste_pages
+
+        # Scripts et styles des champs de toutes les pages (datepicker, réglette...), chargés une seule fois
+        context["medias_formulaires"] = sum((form.media for page, form in liste_pages), Media())
 
         return context
 

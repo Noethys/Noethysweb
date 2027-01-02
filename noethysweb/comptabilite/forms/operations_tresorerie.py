@@ -19,7 +19,7 @@ from core.widgets import DatePickerWidget, Select_avec_commandes_advanced
 from comptabilite.widgets import Ventilation_operation
 from comptabilite.utils import utils_cloture, utils_ventilation
 
-SCRIPT_REPETITION = """<script>
+SCRIPT_REPETITION = """<script nonce='{% csp_nonce %}'>
     $(document).ready(function() {
         function maj() {$("#div_repetition_fin").toggle(!!$("#id_repetition").val())}
         $("#id_repetition").on("change", maj);

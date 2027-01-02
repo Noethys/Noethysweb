@@ -94,7 +94,7 @@
                 </form>
 
                 {{ saisie|json_script:"ta_saisie_initiale" }}
-                <script src="{% static 'js/tarifs_evolution.js' %}"></script>
+                <script nonce="{% csp_nonce %}" src="{% static 'js/tarifs_evolution.js' %}"></script>
             {% endblock %}
         {% endembed %}
     </div>

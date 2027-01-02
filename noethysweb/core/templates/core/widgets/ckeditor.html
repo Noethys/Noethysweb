@@ -1,6 +1,6 @@
 <textarea {{ flatatt }} name="{{ name }}" id="{{ id }}">{% if value %}{{ value }}{% endif %}</textarea>
 
-<script>
+<script nonce="{% csp_nonce %}">
 $(function () {
     CKEDITOR.replace('{{ id }}', {
         language: '{% if lang %}{{ lang }}{% else %}en{% endif %}',

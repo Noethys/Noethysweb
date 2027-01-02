@@ -19,23 +19,23 @@
 {% endblock styles %}
 
 {% block scripts %}
-    <script type="text/javascript" src="{% static 'lib/bootstrap-table/bootstrap-table.min.js' %}"></script>
-    <script type="text/javascript" src="{% static 'lib/jquery-treegrid/js/jquery.treegrid.min.js' %}"></script>
-    <script type="text/javascript" src="{% static 'lib/bootstrap-table/locale/bootstrap-table-fr-FR.min.js' %}"></script>
-    <script type="text/javascript" src="{% static 'lib/bootstrap-table/extensions/print/bootstrap-table-print.min.js' %}"></script>
-    <script type="text/javascript" src="{% static 'lib/bootstrap-table/extensions/fixed-columns/bootstrap-table-fixed-columns.min.js' %}"></script>
-    <script type="text/javascript" src="{% static 'lib/bootstrap-table/extensions/export/bootstrap-table-export.min.js' %}"></script>
-    <script type="text/javascript" src="{% static 'lib/bootstrap-table/extensions/treegrid/bootstrap-table-treegrid.min.js' %}"></script>
-    <script type="text/javascript" src="{% static 'lib/bootstrap-table/extensions/sticky-header/bootstrap-table-sticky-header.min.js' %}"></script>
-    <script type="text/javascript" src="{% static 'lib/table-export/tableExport.min.js' %}"></script>
-    <script type="text/javascript" src="{% static 'lib/table-export/libs/html2canvas/html2canvas.min.js' %}"></script>
-    <script type="text/javascript" src="{% static 'lib/datatables/js/pdfmake.min.js' %}"></script>
-    <script type="text/javascript" src="{% static 'lib/datatables/js/vfs_fonts.js' %}"></script>
-    <script type="text/javascript" src="{% static 'lib/table-export/libs/js-xlsx/xlsx.core.min.js' %}"></script>
-    <script type="text/javascript" src="{% static 'js/nw_menu.js' %}"></script>
-    <script type="text/javascript" src="{% static 'js/nw_bootstrap_table.js' %}"></script>
+    <script nonce="{% csp_nonce %}" type="text/javascript" src="{% static 'lib/bootstrap-table/bootstrap-table.min.js' %}"></script>
+    <script nonce="{% csp_nonce %}" type="text/javascript" src="{% static 'lib/jquery-treegrid/js/jquery.treegrid.min.js' %}"></script>
+    <script nonce="{% csp_nonce %}" type="text/javascript" src="{% static 'lib/bootstrap-table/locale/bootstrap-table-fr-FR.min.js' %}"></script>
+    <script nonce="{% csp_nonce %}" type="text/javascript" src="{% static 'lib/bootstrap-table/extensions/print/bootstrap-table-print.min.js' %}"></script>
+    <script nonce="{% csp_nonce %}" type="text/javascript" src="{% static 'lib/bootstrap-table/extensions/fixed-columns/bootstrap-table-fixed-columns.min.js' %}"></script>
+    <script nonce="{% csp_nonce %}" type="text/javascript" src="{% static 'lib/bootstrap-table/extensions/export/bootstrap-table-export.min.js' %}"></script>
+    <script nonce="{% csp_nonce %}" type="text/javascript" src="{% static 'lib/bootstrap-table/extensions/treegrid/bootstrap-table-treegrid.min.js' %}"></script>
+    <script nonce="{% csp_nonce %}" type="text/javascript" src="{% static 'lib/bootstrap-table/extensions/sticky-header/bootstrap-table-sticky-header.min.js' %}"></script>
+    <script nonce="{% csp_nonce %}" type="text/javascript" src="{% static 'lib/table-export/tableExport.min.js' %}"></script>
+    <script nonce="{% csp_nonce %}" type="text/javascript" src="{% static 'lib/table-export/libs/html2canvas/html2canvas.min.js' %}"></script>
+    <script nonce="{% csp_nonce %}" type="text/javascript" src="{% static 'lib/datatables/js/pdfmake.min.js' %}"></script>
+    <script nonce="{% csp_nonce %}" type="text/javascript" src="{% static 'lib/datatables/js/vfs_fonts.js' %}"></script>
+    <script nonce="{% csp_nonce %}" type="text/javascript" src="{% static 'lib/table-export/libs/js-xlsx/xlsx.core.min.js' %}"></script>
+    <script nonce="{% csp_nonce %}" type="text/javascript" src="{% static 'js/nw_menu.js' %}"></script>
+    <script nonce="{% csp_nonce %}" type="text/javascript" src="{% static 'js/nw_bootstrap_table.js' %}"></script>
 
-    <script>
+    <script nonce="{% csp_nonce %}">
     $(document).ready(function() {
         var $table = $('#table');
 

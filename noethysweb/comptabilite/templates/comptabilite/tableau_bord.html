@@ -11,9 +11,9 @@
 
 {% block scripts %}
     {{ block.super }}
-    <script type="text/javascript" src="{% static 'lib/chartjs/chart.umd.min.js' %}"></script>
-    <script type="text/javascript" src="{% static 'lib/chartjs/chartjs-plugin-annotation.min.js' %}"></script>
-    <script type="text/javascript" src="{% static 'js/comptabilite_graphiques.js' %}"></script>
+    <script nonce="{% csp_nonce %}" type="text/javascript" src="{% static 'lib/chartjs/chart.umd.min.js' %}"></script>
+    <script nonce="{% csp_nonce %}" type="text/javascript" src="{% static 'lib/chartjs/chartjs-plugin-annotation.min.js' %}"></script>
+    <script nonce="{% csp_nonce %}" type="text/javascript" src="{% static 'js/comptabilite_graphiques.js' %}"></script>
 {% endblock scripts %}
 
 {% block contenu_page %}
@@ -155,7 +155,7 @@
 </div>
 
 {% if tresorerie %}
-    <script>
+    <script nonce="{% csp_nonce %}">
         $(document).ready(function() {
             Graphique_soldes("graphique_soldes", JSON.parse("{{ tresorerie.graphiques|escapejs }}"));
         });
@@ -182,6 +182,6 @@
             </div>
         </div>
     </div>
-    {% if form_parametres.errors %}<script>$(document).ready(() => bootstrap.Modal.getOrCreateInstance(document.getElementById("modal_parametres")).show());</script>{% endif %}
+    {% if form_parametres.errors %}<script nonce="{% csp_nonce %}">$(document).ready(() => bootstrap.Modal.getOrCreateInstance(document.getElementById("modal_parametres")).show());</script>{% endif %}
 {% endif %}
 {% endblock contenu_page %}

@@ -179,7 +179,7 @@
         {% endblock %}
     {% endembed %}
 
-    <script>
+    <script nonce="{% csp_nonce %}">
         $(function () {
             var textes = {
                 reinitialiser: ["Réinitialiser la double authentification", "La configuration actuelle du compte <b>%s</b> (application, codes de secours, appareils de confiance) sera supprimée. Utilisez cette fonction en cas de perte ou de changement de téléphone."],

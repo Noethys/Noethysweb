@@ -77,7 +77,7 @@ EXTRA_SCRIPT = """
     }
 </style>
 
-<script>
+<script nonce='{% csp_nonce %}'>
 
     // Catégorie
     function On_change_categorie() {

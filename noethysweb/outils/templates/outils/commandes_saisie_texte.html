@@ -33,7 +33,7 @@
 {% endembed %}
 
 
-<script>
+<script nonce="{% csp_nonce %}">
     $(document).ready(function() {
         $('#modal_saisir_texte').on('shown.bs.modal', function () {
             $("#saisie_texte").focus();

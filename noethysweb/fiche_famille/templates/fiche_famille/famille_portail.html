@@ -23,7 +23,7 @@
     {% include 'outils/modal_editeur_sms.html' %}
     {% include 'core/modal_pdf.html' %}
 
-    <script>
+    <script nonce="{% csp_nonce %}">
 
         // Envoyer les codes
         function envoyer(mode="") {

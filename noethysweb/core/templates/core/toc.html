@@ -77,7 +77,7 @@
 
 {% block scripts %}
     {{ block.super }}
-    <script>
+    <script nonce="{% csp_nonce %}">
         (function() {
             function normaliser(texte) {
                 return (texte || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();

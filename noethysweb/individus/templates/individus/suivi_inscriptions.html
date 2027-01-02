@@ -7,8 +7,8 @@
 {% endblock styles %}
 
 {% block scripts %}
-    <script type="text/javascript" src="{% static 'lib/clusterize/clusterize.min.js' %}"></script>
-    <script type="text/javascript" src="{% static 'lib/freeze-table/js/freeze-table.min.js' %}"></script>
+    <script nonce="{% csp_nonce %}" type="text/javascript" src="{% static 'lib/clusterize/clusterize.min.js' %}"></script>
+    <script nonce="{% csp_nonce %}" type="text/javascript" src="{% static 'lib/freeze-table/js/freeze-table.min.js' %}"></script>
 {% endblock scripts %}
 
 {% block contenu_page %}
@@ -79,8 +79,28 @@
         {% endblock %}
     {% endembed %}
 
-<script>
+<script nonce="{% csp_nonce %}">
+
+    // Données des activités : remplies à chaque rafraîchissement depuis l'attribut
+    // data-json du tableau (plus de <script nonce="{% csp_nonce %}"> exécuté dans le fragment AJAX → CSP stricte OK).
+    var activites_inscriptions_json = {};
+
     $(document).ready(function() {
+
+        // Affichage des tarifs d'une activité (délégué, lié une seule fois ici)
+        $(document).on("click", "#table_suivi_inscriptions .row-action", function() {
+            var idactivite = $(this).data("id");
+            $.ajax({
+                type: "POST",
+                url: "{% url 'ajax_get_tarifs_activite' %}",
+                data: {"idactivite": idactivite},
+                dataType: "json",
+                success: function(data) {
+                    $("#div_tarifs_activite").html(data.html);
+                    $("#modal_tarifs_activite").modal("show");
+                },
+            });
+        });
 
         // Champ de recherche d'une activité
         $("#form_recherche_activite").on('submit', function(event) {
@@ -160,6 +180,8 @@
             },
             success: function (data) {
                 $("#table-suivi_inscriptions").html(data);
+                var json_data = $("#table-suivi_inscriptions tbody").attr("data-json");
+                if (json_data !== undefined) { activites_inscriptions_json = JSON.parse(json_data); }
                 $("#table_suivi_inscriptions").freezeTable({
                     'shadow': true,
                     'scrollBar': true,

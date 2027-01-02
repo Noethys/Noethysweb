@@ -93,7 +93,7 @@
     {% endblock %}
 {% endembed %}
 
-<script>
+<script nonce="{% csp_nonce %}">
     var config_defaut = {{ config_defaut }};
     var config_initiale = {{ config_actuelle }};
 

@@ -19,7 +19,7 @@
 
     {{ descriptions_etats|json_script:"descriptions_etats_json" }}
 
-    <script>
+    <script nonce="{% csp_nonce %}">
 
         // Descriptions des 40 états, transmises par la vue (individus/views/etat_transports.py)
         var DESCRIPTIONS_ETATS = JSON.parse(document.getElementById('descriptions_etats_json').textContent);

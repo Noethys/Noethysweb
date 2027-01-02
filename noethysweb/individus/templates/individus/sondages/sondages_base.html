@@ -43,7 +43,7 @@
             {% block contenu_reponses %}
             {% endblock %}
 
-            <script>
+            <script nonce="{% csp_nonce %}">
                 function On_change_sondage() {
                     window.location.href = $(this).val();
                 }

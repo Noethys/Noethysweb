@@ -218,7 +218,7 @@
 {% block scripts %}
     {{ block.super }}
 
-    <script>
+    <script nonce="{% csp_nonce %}">
         var symbole_monnaie = "{{ symbole_monnaie }}";
         var filtre_actif = "toutes";
 

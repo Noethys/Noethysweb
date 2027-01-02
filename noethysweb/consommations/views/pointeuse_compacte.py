@@ -47,6 +47,8 @@ class View(pointeuse.View):
         if getattr(self, "recherche_vocale_active", False):
             # Compléments de CSP lus par le middleware de django-csp (même mécanisme que le décorateur csp_update)
             reponse._csp_update = CSP_RECHERCHE_VOCALE
+            # Idem pour la politique report-only (django-csp 4.x), sinon de fausses violations sont journalisées
+            reponse._csp_update_ro = CSP_RECHERCHE_VOCALE
         return reponse
 
     def get_context_data(self, **kwargs):

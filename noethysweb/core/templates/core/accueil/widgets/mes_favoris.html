@@ -77,7 +77,7 @@
             {% endblock %}
         {% endembed %}
 
-        <script>
+        <script nonce="{% csp_nonce %}">
             $(function() {
                 var liste = $("#favoris_gestion_liste");
                 liste.on("click", ".favoris-monter", function() {

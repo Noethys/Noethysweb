@@ -3,7 +3,7 @@
 {% load embed %}
 
 
-<script>
+<script nonce="{% csp_nonce %}">
     var contenu_table = JSON.parse('{{ resultats|escapejs }}');
 </script>
 
@@ -29,7 +29,7 @@
     </thead>
 </table>
 
-<script>
+<script nonce="{% csp_nonce %}">
 
     function afficher_total() {
         var nbre = 0;

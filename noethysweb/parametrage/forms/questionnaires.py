@@ -144,7 +144,7 @@ class Formulaire(FormulaireBase, ModelForm):
 
 
 EXTRA_SCRIPT = """
-<script>
+<script nonce='{% csp_nonce %}'>
 
 // Lors de la sélection du type de contrôle
 function On_change_controle() {

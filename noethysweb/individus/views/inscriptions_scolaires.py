@@ -10,6 +10,7 @@ from django.urls import reverse_lazy, reverse
 from django.db.models import Q
 from django.http import JsonResponse
 from django.utils.safestring import mark_safe
+from django.utils.html import escape
 from django.views.decorators.http import require_POST
 from django.views.generic import TemplateView
 from core.views import crud
@@ -325,7 +326,7 @@ class Modifier(Page, crud.Modifier):
     def get_context_data(self, **kwargs):
         context = super(Page, self).get_context_data(**kwargs)
         scolarite = Scolarite.objects.get(pk=self.kwargs["pk"])
-        context['box_introduction'] = "Vous pouvez modifier ici l'étape de scolarité de %s :" % scolarite.individu.Get_nom()
+        context['box_introduction'] = "Vous pouvez modifier ici l'étape de scolarité de %s :" % escape(scolarite.individu.Get_nom())
         return context
 
 

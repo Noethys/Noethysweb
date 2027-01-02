@@ -35,7 +35,7 @@
 
 {% block scripts %}
     {{ block.super }}
-    <script>
+    <script nonce="{% csp_nonce %}">
         $(function () {
             var credit = {{ situation.credit|stringformat:".2f" }};
             var symbole = "{{ symbole_monnaie|default:'€' }}";

@@ -33,7 +33,7 @@
             </div>
         {% endfor %}
 
-        <script>
+        <script nonce="{% csp_nonce %}">
             $(document).ready(function() {
                 $("#selection_index").on('change', function() {
                     if (($(this).val() >= 1) && ($(this).val() <= {{ nbre_repondants }})) {

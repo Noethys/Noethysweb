@@ -127,7 +127,7 @@
 
 
 {% block scripts %}
-    <script>
+    <script nonce="{% csp_nonce %}">
         $(document).ready(function() {
 
             {# Sélection de la structure actuelle #}

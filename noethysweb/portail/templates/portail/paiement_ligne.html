@@ -176,7 +176,7 @@
 
 <a id="lien_externe"></a>
 
-<script>
+<script nonce="{% csp_nonce %}">
     // Reset des champs de saisie de la fenêtre modale
     $('#modal_selection_factures').on('show.bs.modal', function (event) {
         $('#message_erreur').text('')

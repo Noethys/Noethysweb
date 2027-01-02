@@ -22,8 +22,8 @@
                 {% include 'core/erreurs_form.html' %}
                 {% for erreur in form.non_field_errors %}<div class="alert alert-danger">{{ erreur }}</div>{% endfor %}
                 {% crispy form %}
-                <script>const URL_APERCU_EVENEMENTS = "{{ url_apercu|default:'' }}";</script>
-                <script src="{% static 'js/evenements_formulaire.js' %}"></script>
+                <script nonce="{% csp_nonce %}">const URL_APERCU_EVENEMENTS = "{{ url_apercu|default:'' }}";</script>
+                <script nonce="{% csp_nonce %}" src="{% static 'js/evenements_formulaire.js' %}"></script>
             {% endblock %}
         {% endembed %}
     </div>

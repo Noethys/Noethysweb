@@ -99,7 +99,7 @@
         {% endblock %}
     {% endembed %}
 
-    <script>
+    <script nonce="{% csp_nonce %}">
 
         $("#bouton_exporter").on('click', function(e) {
             $("#modal_texte").html("<i class='fa fa-spinner fa-spin margin-r-5'></i> Génération en cours...");

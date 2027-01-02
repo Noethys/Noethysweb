@@ -12,7 +12,7 @@
         {% endembed %}
     </div>
 
-    <script>
+    <script nonce="{% csp_nonce %}">
         function regenerer_identifiant() {
             $.ajax({type: "POST", url: "{% url 'ajax_collaborateur_espace_regenerer_identifiant' %}", data: {idcollaborateur: {{ idcollaborateur }}, csrfmiddlewaretoken: "{{ csrf_token }}"},
                 success: function (data) { $("#id_internet_identifiant").val(data.identifiant); },

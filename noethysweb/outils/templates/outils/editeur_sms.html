@@ -104,7 +104,7 @@
                 {% block box_contenu %}
                     {% crispy form %}
 
-                    <script>
+                    <script nonce="{% csp_nonce %}">
                         $(document).ready(function() {
 
                             $("#bouton_envoyer_sms").on('click', function(event) {

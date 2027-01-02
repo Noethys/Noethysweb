@@ -5,7 +5,7 @@
 
 {% block scripts %}
     {{ block.super }}
-    <script type="text/javascript" src="{% static 'lib/jquery-serialize-object/jquery.serialize-object.min.js' %}"></script>
+    <script nonce="{% csp_nonce %}" type="text/javascript" src="{% static 'lib/jquery-serialize-object/jquery.serialize-object.min.js' %}"></script>
 {% endblock scripts %}
 
 {% block detail_famille %}
@@ -29,7 +29,7 @@
         {% endblock %}
     {% endembed %}
 
-    <script>
+    <script nonce="{% csp_nonce %}">
         function ouvrir_api_particulier() {
             $.ajax({
                 url: "{% url 'ajax_famille_quotients_check_mdp_api_particulier' %}",

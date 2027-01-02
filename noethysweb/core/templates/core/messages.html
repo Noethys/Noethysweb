@@ -1,6 +1,6 @@
 {% if messages %}
 
-     <script>
+     <script nonce="{% csp_nonce %}">
         toastr.options = {"progressBar": false, "preventDuplicates": true};
         {% for message in messages %}
             {% if message.tags %}toastr.{{ message.tags }}("{{ message }}");{% endif %}

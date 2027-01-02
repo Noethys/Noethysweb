@@ -22,7 +22,7 @@
 
 {% block scripts %}
     {{ block.super }}
-    <script>
+    <script nonce="{% csp_nonce %}">
 
         function marquer_lu(idmessage, etat) {
             $.ajax({

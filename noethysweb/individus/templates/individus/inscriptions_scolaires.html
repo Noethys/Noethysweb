@@ -340,8 +340,8 @@
 
 {% block scripts %}
     {{ block.super }}
-    <script>
+    <script nonce="{% csp_nonce %}">
         var ins_config = {{ config_json }};
     </script>
-    <script src="{% static 'js/inscriptions_scolaires.js' %}"></script>
+    <script nonce="{% csp_nonce %}" src="{% static 'js/inscriptions_scolaires.js' %}"></script>
 {% endblock scripts %}

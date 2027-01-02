@@ -120,7 +120,7 @@
         {% endblock %}
     {% endembed %}
 
-    <script>
+    <script nonce="{% csp_nonce %}">
     
         $('#id_medecin_modal_ajout').on("show.bs.modal", function (event) {
             $("#modal_selection_medecin").modal("hide");

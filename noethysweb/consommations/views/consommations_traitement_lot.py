@@ -8,6 +8,7 @@ logger = logging.getLogger(__name__)
 from django.db.models import Q
 from django.urls import reverse_lazy
 from django.http import JsonResponse, HttpResponseRedirect
+from django.utils.html import escape
 from core.views.mydatatableview import MyDatatable, columns, helpers
 from core.views import crud
 from core.utils import utils_dates
@@ -91,7 +92,7 @@ class Liste(Page, crud.Liste):
         activite = Activite.objects.filter(pk=idactivite, structure__in=self.request.user.structures.all()).first()
         context["page_titre"] = "Traitement par lot"
         context["box_titre"] = "Sélection des individus"
-        context["box_introduction"] = "Cochez les individus inscrits à l'activité%s pour lesquels le traitement doit être appliqué. Utilisez le bouton Filtrer pour cibler un groupe, une catégorie de tarif ou une période d'inscription." % (" <b>%s</b>" % activite.nom if activite else "")
+        context["box_introduction"] = "Cochez les individus inscrits à l'activité%s pour lesquels le traitement doit être appliqué. Utilisez le bouton Filtrer pour cibler un groupe, une catégorie de tarif ou une période d'inscription." % (" <b>%s</b>" % escape(activite.nom) if activite else "")
         context["onglet_actif"] = "consommations_traitement_lot"
         context["impression_introduction"] = ""
         context["impression_conclusion"] = ""

@@ -2,7 +2,7 @@
 {% load embed %}
 
 {% block scripts %}
-    <script type="text/javascript" src="{% static 'lib/freeze-table/js/freeze-table.min.js' %}"></script>
+    <script nonce="{% csp_nonce %}" type="text/javascript" src="{% static 'lib/freeze-table/js/freeze-table.min.js' %}"></script>
 {% endblock scripts %}
 
 
@@ -71,7 +71,7 @@
 
 </style>
 
-<script>
+<script nonce="{% csp_nonce %}">
     var dict_lignes = {};
     var dict_regroupements = {};
     var montant_prestation = 0.0;

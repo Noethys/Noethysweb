@@ -2,7 +2,7 @@
 
 {% block scripts %}
     {{ block.super }}
-    <script>
+    <script nonce="{% csp_nonce %}">
         $(document).on("submit", "#form_purge_pieces", function(event) {
             var form = $(this);
 

@@ -4,9 +4,9 @@
 <div class="fond-anime" aria-hidden="true" role="presentation">
     <canvas id="fond_anime_canvas"></canvas>
 </div>
-<script src="{% static 'fonds_animes/moteur.js' %}"></script>
-<script src="{{ page_connexion.fond_anime.url_js }}"></script>
-<script>
+<script nonce="{% csp_nonce %}" src="{% static 'fonds_animes/moteur.js' %}"></script>
+<script nonce="{% csp_nonce %}" src="{{ page_connexion.fond_anime.url_js }}"></script>
+<script nonce="{% csp_nonce %}">
     (function () {
         if (!window.NoethysFondsAnimes) return;
         // La souris est ignorée au-dessus de la carte de connexion, de la barre d'outils et des fenêtres

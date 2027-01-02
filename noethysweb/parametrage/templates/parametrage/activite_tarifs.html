@@ -118,7 +118,7 @@
                     {% endblock %}
                 {% endembed %}
 
-                <script src="{% static 'js/tarifs_activite.js' %}"></script>
+                <script nonce="{% csp_nonce %}" src="{% static 'js/tarifs_activite.js' %}"></script>
             {% endblock box_contenu %}
         {% endembed %}
     </div>

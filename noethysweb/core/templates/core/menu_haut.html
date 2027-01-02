@@ -63,7 +63,7 @@
 
 </nav>
 
-<script src="{% static 'js/menu_haut.js' %}"></script>
+<script nonce="{% csp_nonce %}" src="{% static 'js/menu_haut.js' %}"></script>
 {% if style_interface.menu != "haut" %}
-    <script src="{% static 'js/menu_coulisses.js' %}"></script>
+    <script nonce="{% csp_nonce %}" src="{% static 'js/menu_coulisses.js' %}"></script>
 {% endif %}

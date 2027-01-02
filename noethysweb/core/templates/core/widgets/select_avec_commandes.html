@@ -47,7 +47,7 @@
     {% endblock %}
 {% endembed %}
 
-<script>
+<script nonce="{% csp_nonce %}">
 
     $(document).ready(function() {
         $('#{{ id }}_modal_modification').on('shown.bs.modal', function () {

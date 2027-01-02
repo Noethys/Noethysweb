@@ -55,7 +55,7 @@ class Formulaire(FormulaireBase, forms.Form):
         )
 
 EXTRA_HTML = """
-<script>
+<script nonce='{% csp_nonce %}'>
     function On_change_familles() {
         $('#div_id_activites').hide();
         $('#div_id_presents').hide();

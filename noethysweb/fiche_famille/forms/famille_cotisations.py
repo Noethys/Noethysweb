@@ -236,7 +236,7 @@ class Formulaire(FormulaireBase, ModelForm):
 EXTRA_SCRIPT = """
 {% load static %}
 
-<script>
+<script nonce='{% csp_nonce %}'>
 
 var individu_type = $("input:hidden[name='individu_type']").val();
 var famille = $("input:hidden[name='famille']").val();
@@ -443,7 +443,7 @@ class Formulaire_type_cotisation(FormulaireBase, forms.Form):
 
 
 EXTRA_SCRIPT_2 = """
-<script>
+<script nonce='{% csp_nonce %}'>
 
 // Actualise la liste des unités en fonction du type sélectionné
 function On_change_type() {
@@ -462,7 +462,6 @@ function On_change_type() {
         },
         success: function (data) { 
             $("#id_unite_cotisation").html(data); 
-            On_change_unite();
         }
     });
 };

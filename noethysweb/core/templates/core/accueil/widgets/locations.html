@@ -40,5 +40,5 @@
     {% endblock %}
 {% endembed %}
 
-<script src="{% static 'js/accueil_locations.js' %}" defer></script>
+<script nonce="{% csp_nonce %}" src="{% static 'js/accueil_locations.js' %}" defer></script>
 {% endif %}

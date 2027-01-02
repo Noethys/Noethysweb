@@ -79,7 +79,7 @@
 
 {% block scripts %}
     {{ block.super }}
-    <script>
+    <script nonce="{% csp_nonce %}">
         $(document).ready(function() {
             const lignes = [...document.querySelectorAll("#table_recettes tr[data-cle]")];
             let filtre = "tous", modifie = false;

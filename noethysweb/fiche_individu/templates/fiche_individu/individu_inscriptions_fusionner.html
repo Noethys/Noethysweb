@@ -97,7 +97,7 @@
 
 {% block scripts %}
     {{ block.super }}
-    <script>
+    <script nonce="{% csp_nonce %}">
         $(document).ready(function () {
             var URLS = {analyser: "{% url 'ajax_individu_inscriptions_fusionner_analyser' %}", appliquer: "{% url 'ajax_individu_inscriptions_fusionner_appliquer' %}"};
             var BASE = {idindividu: {{ inscription.individu_id }}, idfamille: {{ inscription.famille_id }}};

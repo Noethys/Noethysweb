@@ -48,7 +48,7 @@ class Formulaire(FormulaireBase, forms.Form):
 
 
 EXTRA_HTML = """
-<script>
+<script nonce='{% csp_nonce %}'>
     $(document).ready(function() {
         $("#id_afficher_forfaits_obsoletes").on("change", function (event) {
             $("[name=action]").val("afficher_forfaits_obsoletes");

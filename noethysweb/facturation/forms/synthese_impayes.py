@@ -59,7 +59,7 @@ class Formulaire(FormulaireBase, forms.Form):
 
 
 EXTRA_HTML = """
-<script>
+<script nonce='{% csp_nonce %}'>
     function On_change_type_activites() {
         $('#div_id_activites').hide();
         if ($("#id_type_activites").val() == 'SELECTION') {

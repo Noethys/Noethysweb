@@ -43,7 +43,7 @@
     {% endblock %}
 {% endembed %}
 
-<script>
+<script nonce="{% csp_nonce %}">
 
     var valeurs = JSON.parse("{{ value|escapejs }}");
     var dict_fournisseurs = JSON.parse("{{ fournisseurs|escapejs }}");

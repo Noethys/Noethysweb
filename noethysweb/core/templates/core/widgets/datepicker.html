@@ -1,5 +1,5 @@
 {% load i18n %}
-<script>
+<script nonce="{% csp_nonce %}">
 
 var multidate_{% firstof id_js id %} = {% if multidate %}true{% else %}false{% endif %};
 
@@ -336,7 +336,7 @@ function maj_datepicker_{% firstof id_js id %}(data){
 
     <div class="datepicker_{{ id }}"></div>
     <input type="text" name="{{ name }}" id="{{ id }}" value="" hidden/>
-    <script>
+    <script nonce="{% csp_nonce %}">
     $(function () {
         $('.datepicker_{{ id }}').on('changeDate', function (e) {
             var dates = $('.datepicker_{{ id }}').datepicker("getDates");

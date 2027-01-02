@@ -381,6 +381,14 @@ h1 {
         color: #34779e !important;
     }
 
+    /* Chevron de séparation (comme dans l'espace professionnels), non lu par les lecteurs d'écran */
+    .app-main .app-content-header .breadcrumb-item + .breadcrumb-item::before {
+        content: "\f105";
+        content: "\f105" / "";
+        font-family: FontAwesome;
+        opacity: .75;
+    }
+
     .card-title {
         font-size: 1.1rem;
         font-weight: 600;

@@ -5,7 +5,7 @@
 
 {% block scripts %}
     {{ block.super }}
-    <script type="text/javascript" src="{% static 'lib/jquery-serialize-object/jquery.serialize-object.min.js' %}"></script>
+    <script nonce="{% csp_nonce %}" type="text/javascript" src="{% static 'lib/jquery-serialize-object/jquery.serialize-object.min.js' %}"></script>
 {% endblock scripts %}
 
 
@@ -151,7 +151,7 @@
     {% include 'core/modal_pdf.html' %}
 
 
-    <script>
+    <script nonce="{% csp_nonce %}">
         var dimensions_modeles = {{ dimensions_modeles|safe }};
         var gabarits = {{ gabarits|safe }};
         var categorie = "{{ categorie }}";

@@ -102,7 +102,7 @@
     </div>
 </div>
 
-<script>
+<script nonce="{% csp_nonce %}">
     $(document).ready(function() {
         function fi_erreur(message) {
             $("#fi_erreur").text(message || "").toggle(!!message);

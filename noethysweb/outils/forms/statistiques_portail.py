@@ -59,7 +59,7 @@ class Formulaire(FormulaireBase, forms.Form):
 
 
 EXTRA_SCRIPT = """
-<script>
+<script nonce='{% csp_nonce %}'>
 
 // Données
 function On_change_type_periode() {

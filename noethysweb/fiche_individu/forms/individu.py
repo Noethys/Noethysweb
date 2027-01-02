@@ -194,7 +194,7 @@ EXTRA_SCRIPT = """
 
 </style>
 
-<script>
+<script nonce="{% csp_nonce %}">
 
 {% include 'core/csrftoken.html' %}
 

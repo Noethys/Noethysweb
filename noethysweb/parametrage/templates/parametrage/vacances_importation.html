@@ -36,7 +36,7 @@
             <div id="vi_attente" class="co-attente" role="status"><i class="fa fa-spinner fa-spin margin-r-5" aria-hidden="true"></i> Lecture du calendrier officiel en cours...</div>
             <div id="vi_periodes"></div>
         </form>
-        <script src="{% static 'js/vacances_importation.js' %}"></script>
+        <script nonce="{% csp_nonce %}" src="{% static 'js/vacances_importation.js' %}"></script>
     {% endblock %}
 {% endembed %}
 {% endblock contenu_page %}

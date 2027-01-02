@@ -65,7 +65,7 @@
     {# Lien de téléchargement du fichier d'export #}
     <a id="download" download aria-hidden="true"></a>
 
-    <script>
+    <script nonce="{% csp_nonce %}">
 
         // Affiche la date de création uniquement si nécessaire
         function On_change_comptes_clients() {

@@ -222,7 +222,7 @@ class Formulaire(FormulaireBase, ModelForm):
         return self.cleaned_data
 
 EXTRA_HTML = """
-<script>
+<script nonce='{% csp_nonce %}'>
 
 // Sur sélection de l'individu
 function On_selection_individu() {

@@ -8,6 +8,7 @@ logger = logging.getLogger(__name__)
 from django.conf import settings
 from django.http import JsonResponse, HttpResponseForbidden, HttpResponseNotAllowed
 from django.template.loader import render_to_string
+from django.utils.safestring import mark_safe
 from django.views.generic import TemplateView
 from core.views.base import CustomView
 from core.views.mydatatableview import MyDatatable, columns, helpers
@@ -167,7 +168,7 @@ class View(CustomView, TemplateView):
         context["date_jour"] = datetime.date.today()
         context["mot_confirmation"] = MOT_CONFIRMATION
         context["dernier_nettoyage"] = Nettoyage.objects.order_by("-horodatage").first()
-        context["operations_json"] = json.dumps({operation.code: operation.To_dict() for operation in nettoyeur.Get_operations()})
+        context["operations_json"] = mark_safe(json.dumps({operation.code: operation.To_dict() for operation in nettoyeur.Get_operations()}).replace("</", "<\\/"))
         return context
 
 

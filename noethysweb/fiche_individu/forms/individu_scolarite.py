@@ -118,7 +118,7 @@ class Formulaire(FormulaireBase, ModelForm):
 
 
 EXTRA_SCRIPT = """
-<script>
+<script nonce='{% csp_nonce %}'>
 
 // Actualise la liste des classes en fonction des dates et de l'école sélectionnée
 function On_change_ecole() {

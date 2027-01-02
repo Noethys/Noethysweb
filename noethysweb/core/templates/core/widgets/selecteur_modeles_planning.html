@@ -1,9 +1,10 @@
+{% load csp_tags %}
 {% load static %}
 <select name="{{ widget.name }}" id="{{ widget.attrs.id }}" multiple hidden aria-hidden="true" tabindex="-1">{% for group_name, group_choices, group_index in widget.optgroups %}{% for option in group_choices %}<option value="{{ option.value }}"{% if option.selected %} selected{% endif %}>{{ option.label }}</option>{% endfor %}{% endfor %}</select>
 <input type="hidden" name="forcer_modeles" id="{{ widget.attrs.id }}_forcer" value="">
 <div id="{{ widget.attrs.id }}_selecteur"></div>
-<script src="{% static 'js/selecteur_modeles_planning.js' %}"></script>
-<script>
+<script nonce="{% csp_nonce %}" src="{% static 'js/selecteur_modeles_planning.js' %}"></script>
+<script nonce="{% csp_nonce %}">
     $(document).ready(function() {
         var $select = $("#{{ widget.attrs.id }}");
         function Collaborateurs() {

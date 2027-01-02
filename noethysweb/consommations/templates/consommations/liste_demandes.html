@@ -17,7 +17,7 @@
             <div class="card-body">
                 <p>Cliquez sur le bouton <i class='fa fa-fw fa-search'></i> à droite de chaque ligne pour traiter la demande de réservations.</p>
                 
-                <script>
+                <script nonce="{% csp_nonce %}">
                     var contenu_table = JSON.parse('{{ resultats.liste_lignes|escapejs }}');
                     var affiche_pagination = false;
                 </script>
@@ -77,7 +77,7 @@
         {% endblock %}
     {% endembed %}
 
-    <script>
+    <script nonce="{% csp_nonce %}">
 
         // Récupération du tableau des consommations
         function ouvre_modal_demande(index) {

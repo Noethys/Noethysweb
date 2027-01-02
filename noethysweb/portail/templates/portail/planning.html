@@ -29,7 +29,7 @@
 
 {% block scripts %}
     {{ block.super }}
-    <script>
+    <script nonce="{% csp_nonce %}">
         var dict_options = JSON.parse('{{ data.options_json|escapejs }}');
         function Get_periode() {return null;};
         function Get_individus() {return null;};

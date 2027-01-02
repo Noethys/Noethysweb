@@ -42,7 +42,7 @@
 {% block scripts %}
     {{ block.super }}
     {% if transfert_autorise %}
-        <script>
+        <script nonce="{% csp_nonce %}">
             var mdp_longueur_min = {{ mdp_longueur_min }};
 
             function familles_cochees() {

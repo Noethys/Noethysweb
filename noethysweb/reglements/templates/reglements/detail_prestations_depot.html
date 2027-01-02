@@ -36,7 +36,7 @@
                 </div>
                 <div class="card-body">
 
-                    <script>
+                    <script nonce="{% csp_nonce %}">
                         var contenu_table = JSON.parse('{{ liste_lignes|default:"[]"|escapejs }}');
                     </script>
 
@@ -60,7 +60,7 @@
                         </thead>
                     </table>
 
-                    <script>
+                    <script nonce="{% csp_nonce %}">
                         function calcule_nbre(items) {
                             {# Calcule le nbre de chaque colonne #}
                             var colonne = this.field;

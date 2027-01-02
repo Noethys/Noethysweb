@@ -91,7 +91,7 @@
 
                     {% include 'consommations/selecteur_periode.html' %}
 
-                    <script>
+                    <script nonce="{% csp_nonce %}">
                         Set_periode();
                         $(document).ready(function() {
                             $('.choix_type_periode').on('change', function (event) {
@@ -109,7 +109,7 @@
         </div>
     </div>
 
-<script>
+<script nonce="{% csp_nonce %}">
     var MOIS_PARAMETRES = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
     var MOIS_PARAMETRES_COURTS = ["Janv.", "Févr.", "Mars", "Avr.", "Mai", "Juin", "Juil.", "Août", "Sept.", "Oct.", "Nov.", "Déc."];
 

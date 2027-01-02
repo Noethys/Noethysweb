@@ -16,7 +16,7 @@
 
     <!-- Sélection de la date -->
     {% crispy form_selection_date %}
-    <script>
+    <script nonce="{% csp_nonce %}">
         var periode_json = JSON.parse('{{ data.periode_json|escapejs }}');
         var date = new moment(periode_json.selections.jour);
         $('#id_date').val(date.format('DD/MM/YYYY'));
@@ -26,7 +26,7 @@
 
 
 {% block scripts %}
-    <script>
+    <script nonce="{% csp_nonce %}">
         function Get_periode() {
             var date = moment($('#id_date').datepicker("getDate"));
             if (!date.isValid()) {

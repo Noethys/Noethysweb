@@ -45,7 +45,7 @@
         {% endblock %}
     {% endembed %}
 
-    <script>
+    <script nonce="{% csp_nonce %}">
         $(document).ready(function() {
             {% if notes_rappel_famille %}
                 $('#modal_notes_rappel_famille').modal('show')

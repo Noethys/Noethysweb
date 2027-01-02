@@ -99,7 +99,7 @@
         {% endblock %}
     {% endembed %}
 
-    <script>
+    <script nonce="{% csp_nonce %}">
 
         $(document).ready(function(){
             $("#liste_lignes").sortable({

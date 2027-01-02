@@ -92,9 +92,9 @@ EXTRA_SCRIPT = """
 {% load static %}
 {% load embed %}
 
-<script type="text/javascript" src="{% static 'lib/jquery-serialize-object/jquery.serialize-object.min.js' %}"></script>
+<script nonce='{% csp_nonce %}' type="text/javascript" src="{% static 'lib/jquery-serialize-object/jquery.serialize-object.min.js' %}"></script>
 
-<script>
+<script nonce='{% csp_nonce %}'>
 
 // label_type
 function On_change_moteur() {

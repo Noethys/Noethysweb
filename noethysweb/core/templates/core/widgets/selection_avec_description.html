@@ -7,7 +7,7 @@
     {% endfor %}
 </select>
 
-<script>
+<script nonce="{% csp_nonce %}">
     function formate_ligne(state) {
         if (!state.id) { return state.text; }
 

@@ -197,7 +197,7 @@
         {% endfor %}
     {% endif %}
 
-    <script>
+    <script nonce="{% csp_nonce %}">
         function scrollTabs(btn, amount) {
             const nav = btn.closest('.tabs-scroll-wrapper').querySelector('.nav-tabs');
             nav.scrollBy({ left: amount, behavior: 'smooth' });

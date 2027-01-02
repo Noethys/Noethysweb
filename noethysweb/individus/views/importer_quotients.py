@@ -26,7 +26,7 @@ from fiche_famille.views.famille_quotients import Validation_form
 def Rechercher(request):
     form = Formulaire(request.POST, request=request)
     if not form.is_valid():
-        html = "{% load crispy_forms_tags %} {% crispy form %}<script>init_page();</script>"
+        html = "{% load crispy_forms_tags %} {% crispy form %}<script nonce='{% csp_nonce %}'>init_page();</script>"
         data = Template(html).render(RequestContext(request, {"form": form}))
         liste_messages_erreurs = [str(erreur[0].message) for field, erreur in form.errors.as_data().items()]
         return JsonResponse({"html": data, "erreur": "Veuillez corriger les erreurs suivantes : %s." % ", ".join(liste_messages_erreurs)}, status=401)

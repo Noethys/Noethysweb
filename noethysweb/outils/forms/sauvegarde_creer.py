@@ -52,7 +52,7 @@ class Formulaire(FormulaireBase, forms.Form):
 
 EXTRA_HTML = """
 <div id="id_progress"></div>
-<script>
+<script nonce='{% csp_nonce %}'>
 $(document).ready(function() {
     $("#form_sauvegarde_creer").on('submit', function(event) {
         toastr.info("La création de la sauvegarde est lancée");

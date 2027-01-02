@@ -35,7 +35,7 @@
         {% endblock %}
     {% endembed %}
 
-    <script>
+    <script nonce="{% csp_nonce %}">
         $(document).ready(function() {
             {# Propose un téléchargement immédiat d'un fichier #}
             {% if nom_fichier %}

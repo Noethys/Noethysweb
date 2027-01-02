@@ -10,7 +10,7 @@
 <textarea name="{{ name }}" cols="40" rows="10" maxlength="{{ maxlength }}" class="{{ class }}" id="{{ id }}">{{ value }}</textarea>
 <span id="compteur" class="text-gray"></span>
 
-<script>
+<script nonce="{% csp_nonce %}">
     $(document).ready(function() {
         maj_compteur();
         $("#{{ id }}").on("input", function () {

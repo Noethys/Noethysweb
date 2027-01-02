@@ -11,9 +11,12 @@ from django.views.static import serve
 from django.contrib.staticfiles import views
 from django.contrib.staticfiles.urls import staticfiles_urlpatterns
 from core.views import erreurs
+from noethysweb.csp_report import rapport_csp
 
 # Définir les patterns de base
 urlpatterns = [
+    # Endpoint de réception des rapports de violation CSP (phase de migration).
+    path('csp-report/', rapport_csp, name="csp_report"),
     path(settings.URL_GESTION, admin.site.urls),
     path(settings.URL_BUREAU, include('core.urls')),
     path(settings.URL_BUREAU, include('parametrage.urls')),

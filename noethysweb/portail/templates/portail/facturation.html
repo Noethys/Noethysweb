@@ -311,7 +311,7 @@
     {% endembed %}
 
 
-    <script>
+    <script nonce="{% csp_nonce %}">
         $(document).ready(function() {
 
             // Affiche le détail d'une facture

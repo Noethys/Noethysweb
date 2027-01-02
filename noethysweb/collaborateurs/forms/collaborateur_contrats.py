@@ -249,7 +249,7 @@ HTML_CREATION_MODELE_PLANNING = """
         </div>
     </div>
 </div>
-<script>
+<script nonce='{% csp_nonce %}'>
     $(function() {
         var url_creer = "URL_CREER_MODELE", idcollaborateur = ID_COLLABORATEUR;
         var $modale = $("#modal_creer_modele_planning").appendTo("body");

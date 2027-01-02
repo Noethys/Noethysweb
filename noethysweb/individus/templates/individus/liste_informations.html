@@ -22,7 +22,7 @@
 
 {% block scripts %}
     {{ block.super }}
-    <script>
+    <script nonce="{% csp_nonce %}">
 
         function modifier_diffusion(type_diffusion, idinformation) {
             // Modifie la donnée

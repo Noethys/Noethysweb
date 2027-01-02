@@ -11,9 +11,9 @@
 
 {% block scripts %}
     {{ block.super }}
-    <script type="text/javascript" src="{% static 'lib/chartjs/chart.umd.min.js' %}"></script>
-    <script type="text/javascript" src="{% static 'lib/chartjs/chartjs-plugin-annotation.min.js' %}"></script>
-    <script type="text/javascript" src="{% static 'js/comptabilite_graphiques.js' %}"></script>
+    <script nonce="{% csp_nonce %}" type="text/javascript" src="{% static 'lib/chartjs/chart.umd.min.js' %}"></script>
+    <script nonce="{% csp_nonce %}" type="text/javascript" src="{% static 'lib/chartjs/chartjs-plugin-annotation.min.js' %}"></script>
+    <script nonce="{% csp_nonce %}" type="text/javascript" src="{% static 'js/comptabilite_graphiques.js' %}"></script>
 {% endblock scripts %}
 
 {% block contenu_page %}
@@ -86,7 +86,7 @@
             </div>
         </div>
 
-        <script>
+        <script nonce="{% csp_nonce %}">
         $(document).ready(function() {
             const donnees = JSON.parse("{{ resultats.graphiques|escapejs }}");
             Graphique_soldes("graphique_soldes", donnees);

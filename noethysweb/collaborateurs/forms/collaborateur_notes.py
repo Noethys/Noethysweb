@@ -99,7 +99,7 @@ class Formulaire(FormulaireBase, ModelForm):
 
 
 EXTRA_HTML = """
-<script>
+<script nonce='{% csp_nonce %}'>
     function On_change_acces() {
         $('#div_id_structure').hide();
         if ($("#id_acces").val() == 'structure') {

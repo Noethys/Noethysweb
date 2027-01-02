@@ -92,9 +92,9 @@
 
 {% block scripts %}
     {{ block.super }}
-    <script src="{% static 'js/zone_envoi_photos.js' %}"></script>
+    <script nonce="{% csp_nonce %}" src="{% static 'js/zone_envoi_photos.js' %}"></script>
 
-    <script>
+    <script nonce="{% csp_nonce %}">
 
         $(document).ready(function() {
             $(".lien_selection").on("click",function(event) {

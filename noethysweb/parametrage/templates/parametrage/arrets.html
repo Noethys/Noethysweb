@@ -22,7 +22,7 @@
                 </div>
             </p>
 
-            <script>
+            <script nonce="{% csp_nonce %}">
                 function On_change_regroupement() {
                     window.location.href=$(this).val();
                 }

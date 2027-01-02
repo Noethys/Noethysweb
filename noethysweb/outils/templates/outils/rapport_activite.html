@@ -140,7 +140,7 @@
 
     {% include 'core/modal_pdf.html' %}
 
-    <script>
+    <script nonce="{% csp_nonce %}">
 
         // Affichage des champs selon le type de période
         function maj_periode() {

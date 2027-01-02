@@ -184,7 +184,7 @@ EXTRA_CSS = """
 """
 
 EXTRA_HTML = """
-<script>
+<script nonce='{% csp_nonce %}'>
 
     function get_parametres_profil() {
         return $("#form_parametres").serialize();
@@ -309,7 +309,7 @@ HTML_RESULTATS = """
                 </div>
             </div>
 
-            <script>
+            <script nonce='{% csp_nonce %}'>
                 var contenu_table = JSON.parse('{{ liste_lignes|escapejs }}');
                 var colonnes_table = JSON.parse('{{ liste_colonnes_json|escapejs }}');
                 var affiche_pagination = false;
@@ -336,7 +336,7 @@ HTML_RESULTATS = """
 
     {% endif %}
 
-    <script>
+    <script nonce='{% csp_nonce %}'>
         function get_colonne(field) {
             return colonnes_table.find(function (colonne) {return colonne.index === field});
         };

@@ -10,6 +10,6 @@
 
 {% block scripts %}
     {{ block.super }}
-    <script src="{% static 'lib/jquery-serialize-object/jquery.serialize-object.min.js' %}"></script>
-    <script src="{% static 'js/adresses_mail.js' %}"></script>
+    <script nonce="{% csp_nonce %}" src="{% static 'lib/jquery-serialize-object/jquery.serialize-object.min.js' %}"></script>
+    <script nonce="{% csp_nonce %}" src="{% static 'js/adresses_mail.js' %}"></script>
 {% endblock scripts %}

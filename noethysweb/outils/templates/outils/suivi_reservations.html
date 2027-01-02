@@ -41,7 +41,14 @@
     {# Ajout de la modal sélection de la période #}
     <div id="div_modal_selection_periode_reservations"></div>
 
-<script>
+<script nonce="{% csp_nonce %}">
+
+    // Données : remplies depuis les attributs data- du <tbody> à chaque rafraîchissement
+    // (plus de <script nonce="{% csp_nonce %}"> exécuté dans le fragment AJAX → CSP stricte OK).
+    var activites_reservations_json = {};
+    var periode_historique = null;
+    var periode_reservations = "";
+
     $(document).ready(function() {
 
         // Bouton MAJ affichage
@@ -106,6 +113,12 @@
             },
             success: function (data) {
                 $("#table-suivi_reservations").html(data);
+                var json_tbody = $("#table-suivi_reservations tbody");
+                if (json_tbody.attr("data-activites-json") !== undefined) {
+                    activites_reservations_json = JSON.parse(json_tbody.attr("data-activites-json"));
+                    periode_historique = JSON.parse(json_tbody.attr("data-periode-historique"));
+                    periode_reservations = json_tbody.attr("data-periode-reservations");
+                }
             }
         });
     };

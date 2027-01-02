@@ -34,7 +34,7 @@
         {% include 'core/messages.html' %}
     {% endblock %}
 
-    <script>
+    <script nonce="{% csp_nonce %}">
         var dict_options = JSON.parse('{{ data.options_json|escapejs }}');
         var pc_date = "{{ data.date_min|date:'Y-m-d' }}";
         var pc_activite = {% if data.selection_activite %}{{ data.selection_activite.pk }}{% else %}null{% endif %};
@@ -364,22 +364,22 @@
         {% endblock %}
     {% endembed %}
 
-    <script>
+    <script nonce="{% csp_nonce %}">
         function Get_individus() {return []}
         function Get_inscriptions() {return []}
     </script>
     {# Recherche vocale : vosk.js (5,8 Mo, installé avec le modèle) n'est chargé qu'à la première utilisation du micro #}
-    <script>
+    <script nonce="{% csp_nonce %}">
         var pc_recherche_vocale = {{ recherche_vocale_json }};
         pc_recherche_vocale.csrf = "{{ csrf_token }}";
     </script>
-    <script type="text/javascript" src="{% static 'consommations/pointeuse_vocale.js' %}"></script>
-    <script type="text/javascript" src="{% static 'consommations/pointeuse_compacte.js' %}"></script>
-    <script>
+    <script nonce="{% csp_nonce %}" type="text/javascript" src="{% static 'consommations/pointeuse_vocale.js' %}"></script>
+    <script nonce="{% csp_nonce %}" type="text/javascript" src="{% static 'consommations/pointeuse_compacte.js' %}"></script>
+    <script nonce="{% csp_nonce %}">
         var pc_photo = {{ photo_pointeuse_json }};
         pc_photo.csrf = "{{ csrf_token }}";
     </script>
-    <script type="text/javascript" src="{% static 'consommations/pointeuse_photo.js' %}"></script>
+    <script nonce="{% csp_nonce %}" type="text/javascript" src="{% static 'consommations/pointeuse_photo.js' %}"></script>
 
 </body>
 </html>

@@ -111,7 +111,7 @@
         {% endblock %}
     {% endembed %}
 
-    <script>
+    <script nonce="{% csp_nonce %}">
         $(document).ready(function() {
             $("#valider_token").on('click', function(event) {
                 $('#modal_saisie_token').modal('hide');

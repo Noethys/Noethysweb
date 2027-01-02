@@ -4,7 +4,7 @@
 <link rel="stylesheet" type="text/css" href="{% static 'css/calendrier_ouvertures.css' %}">
 <link rel="stylesheet" type="text/css" href="{% static 'css/unites_conso.css' %}">
 <link rel="stylesheet" type="text/css" href="{% static 'css/location_saisie.css' %}">
-<script>
+<script nonce="{% csp_nonce %}">
     var LOCATION_SAISIE_CONFIG = {csrf: "{{ csrf_token }}", url_apercu: "{% url 'ajax_location_apercu' %}"};
 </script>
-<script src="{% static 'js/location_saisie.js' %}"></script>
+<script nonce="{% csp_nonce %}" src="{% static 'js/location_saisie.js' %}"></script>

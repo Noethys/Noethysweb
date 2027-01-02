@@ -100,7 +100,7 @@
         {% endblock %}
     {% endembed %}
 
-<script>
+<script nonce="{% csp_nonce %}">
 
     function ajouter_filtre() {
         $.ajax({
@@ -219,7 +219,7 @@
     {{ block.super }}
     {% embed 'core/widgets/datatableview/scripts.html' %}
     {% endembed %}
-    <script type="text/javascript" src="{% static 'django_select2/django_select2.js' %}"></script>
-    <script type="text/javascript" src="{% static 'lib/select2/js/select2.min.js' %}"></script>
-    <script type="text/javascript" src="{% static 'lib/select2/js/i18n/fr.js' %}"></script>
+    <script nonce="{% csp_nonce %}" type="text/javascript" src="{% static 'django_select2/django_select2.js' %}"></script>
+    <script nonce="{% csp_nonce %}" type="text/javascript" src="{% static 'lib/select2/js/select2.min.js' %}"></script>
+    <script nonce="{% csp_nonce %}" type="text/javascript" src="{% static 'lib/select2/js/i18n/fr.js' %}"></script>
 {% endblock scripts %}

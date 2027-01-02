@@ -35,7 +35,7 @@
 {% endembed %}
 
 
-<script>
+<script nonce="{% csp_nonce %}">
     $(document).ready(function() {
         $('#modal_saisir_quantite').on('shown.bs.modal', function () {
             $("#saisie_quantite").focus();

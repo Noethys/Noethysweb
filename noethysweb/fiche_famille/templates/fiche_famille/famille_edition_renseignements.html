@@ -27,7 +27,7 @@
     {# Insertion des modals #}
     {% include 'core/modal_pdf.html' %}
 
-    <script>
+    <script nonce="{% csp_nonce %}">
 
         // Générer le PDF
         function generer_pdf() {

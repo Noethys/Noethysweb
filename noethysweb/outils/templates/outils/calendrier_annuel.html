@@ -11,8 +11,8 @@
 
 {% block scripts %}
     {{ block.super }}
-    <script type="text/javascript" src="{% static 'lib/js-year-calendar/js-year-calendar.min.js' %}"></script>
-    <script type="text/javascript" src="{% static 'lib/js-year-calendar/js-year-calendar.fr.js' %}"></script>
+    <script nonce="{% csp_nonce %}" type="text/javascript" src="{% static 'lib/js-year-calendar/js-year-calendar.min.js' %}"></script>
+    <script nonce="{% csp_nonce %}" type="text/javascript" src="{% static 'lib/js-year-calendar/js-year-calendar.fr.js' %}"></script>
 {% endblock scripts %}
 
 {% block contenu_page %}
@@ -28,7 +28,7 @@
             </div>
             <div class="mt-2">
                 <div id="calendar"></div>
-                <script>
+                <script nonce="{% csp_nonce %}">
                     let calendar = new Calendar('#calendar', {
                         language: 'fr',
                         style: 'background',
@@ -98,7 +98,7 @@
 
     {% include 'core/modal_pdf.html' %}
 
-    <script>
+    <script nonce="{% csp_nonce %}">
         var annees_impression = {{ annees_impression|safe }};
 
         function maj_annees_impression(annee_selection) {

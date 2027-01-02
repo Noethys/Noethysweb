@@ -55,7 +55,7 @@
         {% endblock %}
     {% endembed %}
 
-    <script>
+    <script nonce="{% csp_nonce %}">
         $(document).ready(function() {
             $("#valider_desk_creer").on('click', function(event) {
                 $('#modal_desk_creer').modal('hide');

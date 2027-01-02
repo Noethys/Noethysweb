@@ -109,7 +109,7 @@ class Formulaire(FormulaireBase, ModelForm):
 
 
 EXTRA_SCRIPT = """
-<script>
+<script nonce='{% csp_nonce %}'>
 
 // Sélection pièce
 function On_change_selection_piece(event) {

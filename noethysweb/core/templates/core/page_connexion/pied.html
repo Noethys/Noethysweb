@@ -17,7 +17,7 @@
     </div>
 </div>
 {% if page_connexion.fond_anime.interactif %}
-    <script>
+    <script nonce="{% csp_nonce %}">
         (function () {
             var indication = document.getElementById("pied_indication");
             var DELAI_MINIMUM = 2500, DELAI_MAXIMUM = 6000, debut = Date.now();

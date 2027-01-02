@@ -62,7 +62,7 @@
 
 {% block scripts %}
     {{ block.super }}
-    <script>
+    <script nonce="{% csp_nonce %}">
         $(function() {
             $("#so_tout").on("change", function() { $(".so_coche").prop("checked", this.checked); });
             $("#so_reporter").on("click", function() {

@@ -196,7 +196,7 @@ EXTRA_HTML = """
     </table>
 </div>
 
-<script>
+<script nonce='{% csp_nonce %}'>
     var idfamille = {{ idfamille|default:0 }};
     var idreglement = {{ reglement.pk|default:0 }};
 </script>

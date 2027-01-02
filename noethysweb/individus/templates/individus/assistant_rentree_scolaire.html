@@ -365,7 +365,7 @@
 {% block scripts %}
     {{ block.super }}
 
-    <script>
+    <script nonce="{% csp_nonce %}">
         $(document).ready(function () {
 
             var CONFIG = JSON.parse(document.getElementById("ars_config").textContent);

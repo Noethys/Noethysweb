@@ -148,7 +148,7 @@ HTML_AIDE_LIMITATIONS = """
 """
 
 JS_LIMITATIONS = """
-<script>
+<script nonce='{% csp_nonce %}'>
     function maj_periode_limitation(select) {
         var ligne = $(select).closest("tr");
         var actif = $(select).val() === "PERIODE";

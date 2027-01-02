@@ -46,7 +46,7 @@
 
 {% block scripts %}
     {{ block.super }}
-    <script>
+    <script nonce="{% csp_nonce %}">
         $(function () {
             $(".ec-annuler").on("click", function () {
                 if (!confirm("Annuler cette demande d'absence ?")) { return; }

@@ -130,7 +130,7 @@ class Formulaire(FormulaireBase, ModelForm):
             Fieldset("Evènements",
                 Field("lignes"),
             ),
-            HTML("<script>var donnees_collaborateurs = %s;</script>" % self.donnees_collaborateurs),
+            HTML("<script nonce='{%% csp_nonce %%}'>var donnees_collaborateurs = %s;</script>" % self.donnees_collaborateurs),
             HTML(EXTRA_SCRIPT),
         )
 
@@ -156,7 +156,7 @@ class Formulaire(FormulaireBase, ModelForm):
 
 
 EXTRA_SCRIPT = """
-<script>
+<script nonce='{% csp_nonce %}'>
     function Maj_options_cycle() {
         var nb = parseInt($("input[name='nb_semaines']:checked").val() || 1);
         var reperage = $("input[name='reperage']:checked").val();

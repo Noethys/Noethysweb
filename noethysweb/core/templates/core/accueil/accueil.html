@@ -61,7 +61,7 @@
                     {# Nettoyage recommandé (chargé en différé pour ne pas ralentir la page d'accueil) #}
                     {% if request.user.is_superuser and not mode_demo %}
                         <div id="conteneur_alerte_nettoyeur" aria-live="polite"></div>
-                        <script>
+                        <script nonce="{% csp_nonce %}">
                             $(document).ready(function() {
                                 $.ajax({
                                     type: "POST",
@@ -146,9 +146,9 @@
 
 {% block scripts %}
     {{ block.super }}
-    <script type="text/javascript" src="{% static 'lib/jquery-slimscroll/jquery.slimscroll.min.js' %}"></script>
+    <script nonce="{% csp_nonce %}" type="text/javascript" src="{% static 'lib/jquery-slimscroll/jquery.slimscroll.min.js' %}"></script>
 
-    <script>
+    <script nonce="{% csp_nonce %}">
         $(document).ready(function() {
             // Active la slimscroll sur les petits cadres
             $('.info-box-number').slimScroll({

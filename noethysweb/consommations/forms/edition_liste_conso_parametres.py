@@ -228,7 +228,7 @@ class Formulaire(FormulaireBase, forms.Form):
 
 
 EXTRA_HTML = """
-<script>
+<script nonce='{% csp_nonce %}'>
     
     // Regroupement scolarite
     function On_change_regroupement_scolarite() {

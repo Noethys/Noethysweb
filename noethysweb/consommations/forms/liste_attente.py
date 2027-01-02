@@ -33,7 +33,7 @@ class Formulaire(FormulaireBase, forms.Form):
         )
 
 EXTRA_HTML = """
-<script>
+<script nonce='{% csp_nonce %}'>
 
     function On_change_donnees() {
         var etat = ($('#id_donnees').val() == 'periode_reference');

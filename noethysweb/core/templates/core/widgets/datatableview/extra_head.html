@@ -1,6 +1,6 @@
 {% load static %}
 
-<script type="text/javascript">
+<script nonce="{% csp_nonce %}" type="text/javascript">
     // Envoi des infos au datatable
     var impression_titre = "{{ impression_titre }}";
     var impression_introduction = "{{ impression_introduction }}";

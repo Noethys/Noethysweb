@@ -81,8 +81,8 @@ class Formulaire(FormulaireBase, ModelForm):
                     HTML("""<button class='btn btn-primary' onclick="impression_pdf(false, false)"><i class="fa fa-check margin-r-5"></i>Enregistrer</button> """)
                 ],
                 autres_commandes=[
-                    HTML("""<a type='button' class='btn btn-default' title="Envoyer par Email" onclick="impression_pdf(true, false)" href='javascript:void(0)'><i class="fa fa-send-o margin-r-5"></i>Envoyer par email</a> """),
-                    HTML("""<a type='button' class='btn btn-default' title="Aperçu PDF" href='javascript:void(0)' onclick="impression_pdf(false, true)"><i class="fa fa-file-pdf-o margin-r-5"></i>Aperçu PDF</a> """),
+                    HTML("""<a type='button' class='btn btn-default' title="Envoyer par Email" onclick="impression_pdf(true, false); return false;" href='#'><i class="fa fa-send-o margin-r-5"></i>Envoyer par email</a> """),
+                    HTML("""<a type='button' class='btn btn-default' title="Aperçu PDF" href='#' onclick="impression_pdf(false, true); return false;"><i class="fa fa-file-pdf-o margin-r-5"></i>Aperçu PDF</a> """),
                 ]),
             Hidden('famille', value=idfamille),
             Hidden('infos', value=""),

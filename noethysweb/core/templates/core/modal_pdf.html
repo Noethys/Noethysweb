@@ -23,7 +23,7 @@
 {# Lien de téléchargement direct #}
 <a id="download" download aria-hidden="true" tabindex="-1"></a>
 
-<script>
+<script nonce="{% csp_nonce %}">
 
     // Affichage du PDF
     function charge_pdf(donnees={}, telechargement=false) {

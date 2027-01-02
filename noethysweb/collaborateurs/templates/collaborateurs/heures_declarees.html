@@ -44,7 +44,7 @@
 
 {% block scripts %}
     {{ block.super }}
-    <script>
+    <script nonce="{% csp_nonce %}">
         function decider(ids, decision) {
             if (!ids.length) { toastr.error("Cochez au moins une ligne"); return; }
             $.ajax({type: "POST", url: "{% url 'ajax_heures_declarees_decider' %}", data: {ids: ids.join(";"), decision: decision, csrfmiddlewaretoken: "{{ csrf_token }}"},

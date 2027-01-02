@@ -30,7 +30,7 @@
                 {% crispy form %}
                 {{ liste_methodes_tarifs|json_script:"ta_methodes" }}
                 {{ champs_erreurs|json_script:"ta_erreurs" }}
-                <script src="{% static 'js/tarifs_formulaire.js' %}"></script>
+                <script nonce="{% csp_nonce %}" src="{% static 'js/tarifs_formulaire.js' %}"></script>
             {% endblock %}
         {% endembed %}
     </div>

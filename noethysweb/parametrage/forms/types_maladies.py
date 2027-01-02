@@ -50,7 +50,7 @@ class Formulaire(FormulaireBase, ModelForm):
 
 
 EXTRA_HTML = """
-<script>
+<script nonce='{% csp_nonce %}'>
 
 // Vaccin obligatoire
 function On_change_vaccin_obligatoire() {

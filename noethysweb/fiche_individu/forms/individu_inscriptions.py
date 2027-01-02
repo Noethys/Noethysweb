@@ -167,7 +167,7 @@ class Formulaire(FormulaireBase, ModelForm):
 
 
 EXTRA_SCRIPT = """
-<script>
+<script nonce='{% csp_nonce %}'>
 
 
 // Actualise la liste des groupes et des catégories de tarifs en fonction de l'activité sélectionnée

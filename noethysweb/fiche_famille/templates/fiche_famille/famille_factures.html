@@ -38,7 +38,7 @@
         {# Modal Suppression #}
         {% include 'facturation/factures_modal_suppression.html' %}
 
-        <script>
+        <script nonce="{% csp_nonce %}">
             function ouvrir_modal_supprimer_facture(idfacture) {
                 $("#id_factures_supprimer").attr("href", "{% url 'famille_factures_supprimer' idfamille=idfamille pk=9999999 %}".replace("9999999", idfacture));
                 $("#id_factures_annuler").attr("href", "{% url 'famille_factures_annuler' idfamille=idfamille pk=9999999 %}".replace("9999999", idfacture));

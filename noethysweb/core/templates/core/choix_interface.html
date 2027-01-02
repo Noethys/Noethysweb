@@ -65,7 +65,7 @@
     </div>
 </div>
 
-<script>
+<script nonce="{% csp_nonce %}">
     $(document).ready(function() {
         var modale = document.getElementById("modal_choix_interface");
         var style_actuel = "{{ style_interface.code }}";

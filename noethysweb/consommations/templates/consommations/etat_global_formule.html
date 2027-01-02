@@ -58,7 +58,7 @@
 {% endembed %}
 
 
-<script>
+<script nonce="{% csp_nonce %}">
     $(document).ready(function() {
         $('#modal_saisir_formule').on('shown.bs.modal', function () {
             $("#saisie_formule").focus();

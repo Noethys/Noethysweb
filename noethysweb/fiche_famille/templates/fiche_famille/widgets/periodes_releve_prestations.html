@@ -33,7 +33,7 @@
     {% endblock %}
 {% endembed %}
 
-<script>
+<script nonce="{% csp_nonce %}">
 
     {% include 'core/csrftoken.html' %}
 

@@ -27,7 +27,7 @@
 
 {% endif %}
 
-<script>
+<script nonce="{% csp_nonce %}">
     $(document).ready(function() {
         $('#modal_saisir_horaires').on('show.bs.modal', function () {
             $('#saisie_horaires_supprimer').hide();

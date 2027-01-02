@@ -14,11 +14,11 @@
 
 {% block scripts %}
     {{ block.super }}
-    <script src="{% static 'lib/moment/moment.min.js' %}" type="text/javascript"></script>
-    <script src="{% static 'lib/datepicker/js/bootstrap-datepicker.min.js' %}"></script>
-    <script src="{% static 'lib/datepicker/locales/bootstrap-datepicker.fr.min.js' %}"></script>
-    <script src="{% static 'lib/select2/js/select2.min.js' %}" type="text/javascript"></script>
-    <script src="{% static 'lib/select2/js/i18n/fr.js' %}" type="text/javascript"></script>
+    <script nonce="{% csp_nonce %}" src="{% static 'lib/moment/moment.min.js' %}" type="text/javascript"></script>
+    <script nonce="{% csp_nonce %}" src="{% static 'lib/datepicker/js/bootstrap-datepicker.min.js' %}"></script>
+    <script nonce="{% csp_nonce %}" src="{% static 'lib/datepicker/locales/bootstrap-datepicker.fr.min.js' %}"></script>
+    <script nonce="{% csp_nonce %}" src="{% static 'lib/select2/js/select2.min.js' %}" type="text/javascript"></script>
+    <script nonce="{% csp_nonce %}" src="{% static 'lib/select2/js/i18n/fr.js' %}" type="text/javascript"></script>
 {% endblock scripts %}
 
 {% block contenu_page %}
@@ -199,7 +199,7 @@
 {% include 'core/modal_pdf.html' %}
 
 {{ donnees|json_script:"lo_donnees" }}
-<script>
+<script nonce="{% csp_nonce %}">
     var LOCATIONS_CONFIG = {
         csrf: "{{ csrf_token }}",
         urls: {
@@ -230,5 +230,5 @@
         }
     };
 </script>
-<script src="{% static 'js/planning_locations.js' %}" defer></script>
+<script nonce="{% csp_nonce %}" src="{% static 'js/planning_locations.js' %}" defer></script>
 {% endblock contenu_page %}

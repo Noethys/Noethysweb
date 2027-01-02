@@ -38,7 +38,7 @@
     " style="height: auto;"
 >
 
-<script>
+<script nonce="{% csp_nonce %}">
     (function () {
         var CLE = "noethysweb_a11y";
         try {
@@ -98,7 +98,7 @@
 {% include "portail/modal_theme.html" %}
 {% include "portail/modal_langue.html" %}
 {% include "portail/modal_accessibilite.html" %}
-<script src="{% static 'js/accessibilite.js' %}"></script>
+<script nonce="{% csp_nonce %}" src="{% static 'js/accessibilite.js' %}"></script>
 
 </body>
 </html>

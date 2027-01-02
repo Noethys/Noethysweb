@@ -57,7 +57,7 @@
         .dark-mode .ct-recap {background: var(--si-opaque-creux, #3a3f44);}
         .dark-mode .ct-apercu {background: #0c3a52; color: #bae6fd;}
     </style>
-    <script>
+    <script nonce="{% csp_nonce %}">
         $(function() {
             var $modal = $("#ct_modal_modele"), $apercu = $("#ct_mod_apercu"), $bouton = $("#ct_mod_appliquer");
             var sans_fin = $("#ct_mod_fin").length > 0, minuteur = null;

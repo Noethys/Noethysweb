@@ -11,7 +11,7 @@
 
 {% block contenu_page %}
 
-    <script>
+    <script nonce="{% csp_nonce %}">
         var dict_options = JSON.parse('{{ data.options_json|escapejs }}');
     </script>
 
@@ -36,7 +36,7 @@
 
 {% block scripts %}
     {{ block.super }}
-    <script>
+    <script nonce="{% csp_nonce %}">
         function Get_classes() {return []}
         function Get_groupes() {return []}
         function Get_options() {return {}}

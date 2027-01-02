@@ -67,7 +67,7 @@
     </ul>
 </div>
 
-<script>
+<script nonce="{% csp_nonce %}">
     function masquer_alerte_update() {
         $.ajax({
             type: "POST",

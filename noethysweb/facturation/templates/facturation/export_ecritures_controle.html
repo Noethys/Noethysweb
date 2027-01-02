@@ -1,6 +1,6 @@
 {# Contrôle des codes comptables et analytiques des prestations avant l'export des écritures comptables #}
 {# A inclure dans la page d'un export avec la variable nom_export. La page doit définir la fonction exporter_fichier() #}
-<script>
+<script nonce="{% csp_nonce %}">
 
     var nom_export_controle = "{{ nom_export }}";
 

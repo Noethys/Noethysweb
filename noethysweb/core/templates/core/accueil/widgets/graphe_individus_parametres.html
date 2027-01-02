@@ -29,7 +29,7 @@
     {% endblock %}
 {% endembed %}
 
-<script>
+<script nonce="{% csp_nonce %}">
     $(document).ready(function() {
 
         $("#graphique_individus_valider").on("click",function(event){

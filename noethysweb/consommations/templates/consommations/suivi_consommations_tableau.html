@@ -2,7 +2,7 @@
 {% load static %}
 {% load embed %}
 
-<thead>
+<thead data-periode-json="{{ periode_json }}" data-activites-json="{{ activites_json }}">
     <tr>
         <th style="width:200px" rowspan="3"></th>
         {% for colonne in data_suivi_consommations.dict_colonnes.activites %}
@@ -64,16 +64,4 @@
 
 </tbody>
 
-<script>
-    var periode_json = JSON.parse('{{ periode_json|escapejs }}');
-    Set_periode(periode_json);
-    var activites_json = JSON.parse('{{ activites_json|escapejs }}');
-
-    // Accès au détail des consommations du jour
-    $(".ouvert").not(".total").dblclick(function() {
-        var id = $(this).attr('id');
-        window.open("{% url 'detail_consommations' donnee='xxx' %}".replace("xxx", id), "_blank");
-        return false;
-    })
-
-</script>
+<!-- Données et comportements déplacés vers suivi_consommations.html (CSP stricte) -->

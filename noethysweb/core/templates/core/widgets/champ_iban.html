@@ -1,3 +1,4 @@
+{% load csp_tags %}
 {% if widget.masque %}<div class="d-flex">{% endif %}
 <div class="input-group">
     {% if widget.masque %}
@@ -11,7 +12,7 @@
     <button type="button" class="btn btn-default ms-2 text-nowrap" id="{{ widget.attrs.id }}_modifier" title="Saisir un nouvel IBAN"><i class="fa fa-pencil margin-r-5"></i>Modifier</button>
 </div>
 {% endif %}
-<script>
+<script nonce="{% csp_nonce %}">
 (function() {
     function ValiderIBAN(valeur) {
         var iban = valeur.replace(/\s+/g, "").toUpperCase();

@@ -1,5 +1,5 @@
 {% load static %}
-<script>
+<script nonce="{% csp_nonce %}">
     window.PLANNING_INDIVIDUEL = {
         csrf: "{{ csrf_token }}",
         mode: "{{ pi_mode }}",
@@ -26,12 +26,12 @@
         }
     };
 </script>
-<script src="{% static 'lib/select2/js/select2.min.js' %}"></script>
-<script src="{% static 'lib/datepicker/js/bootstrap-datepicker.min.js' %}"></script>
-<script src="{% static 'lib/datepicker/locales/bootstrap-datepicker.fr.min.js' %}"></script>
-<script src="{% static 'lib/moment/moment.min.js' %}"></script>
-<script src="{% static 'lib/select2/js/i18n/fr.js' %}"></script>
-<script src="{% static 'js/frise_modeles_planning.js' %}"></script>
-<script src="{% static 'js/selecteur_modeles_planning.js' %}"></script>
-<script src="{% static 'js/modale_evenement_collaborateur.js' %}"></script>
-<script src="{% static 'js/planning_individuel.js' %}"></script>
+<script nonce="{% csp_nonce %}" src="{% static 'lib/select2/js/select2.min.js' %}"></script>
+<script nonce="{% csp_nonce %}" src="{% static 'lib/datepicker/js/bootstrap-datepicker.min.js' %}"></script>
+<script nonce="{% csp_nonce %}" src="{% static 'lib/datepicker/locales/bootstrap-datepicker.fr.min.js' %}"></script>
+<script nonce="{% csp_nonce %}" src="{% static 'lib/moment/moment.min.js' %}"></script>
+<script nonce="{% csp_nonce %}" src="{% static 'lib/select2/js/i18n/fr.js' %}"></script>
+<script nonce="{% csp_nonce %}" src="{% static 'js/frise_modeles_planning.js' %}"></script>
+<script nonce="{% csp_nonce %}" src="{% static 'js/selecteur_modeles_planning.js' %}"></script>
+<script nonce="{% csp_nonce %}" src="{% static 'js/modale_evenement_collaborateur.js' %}"></script>
+<script nonce="{% csp_nonce %}" src="{% static 'js/planning_individuel.js' %}"></script>

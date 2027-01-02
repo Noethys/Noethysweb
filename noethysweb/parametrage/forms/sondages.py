@@ -68,7 +68,7 @@ class Formulaire_sondage(FormulaireBase, ModelForm):
         return self.cleaned_data
 
 EXTRA_SCRIPT_SONDAGE = """
-<script>
+<script nonce='{% csp_nonce %}'>
 
 function On_change_public() {
     $('#div_id_categories_rattachements').hide();
@@ -191,7 +191,7 @@ class Formulaire_question(FormulaireBase, ModelForm):
 
 
 EXTRA_SCRIPT_QUESTION = """
-<script>
+<script nonce='{% csp_nonce %}'>
 
 // Lors de la sélection du type de contrôle
 function On_change_controle() {

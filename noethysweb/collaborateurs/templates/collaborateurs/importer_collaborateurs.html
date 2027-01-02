@@ -20,8 +20,8 @@
 
 {% block scripts %}
     {{ block.super }}
-    <script type="text/javascript" src="{% static 'lib/jspreadsheet/jspreadsheet.js' %}"></script>
-    <script type="text/javascript" src="{% static 'lib/jspreadsheet/jsuites.js' %}"></script>
+    <script nonce="{% csp_nonce %}" type="text/javascript" src="{% static 'lib/jspreadsheet/jspreadsheet.js' %}"></script>
+    <script nonce="{% csp_nonce %}" type="text/javascript" src="{% static 'lib/jspreadsheet/jsuites.js' %}"></script>
 {% endblock scripts %}
 
 {% block contenu_page %}
@@ -139,7 +139,7 @@
         {% endblock %}
     {% endembed %}
 
-    <script>
+    <script nonce="{% csp_nonce %}">
 
     var dict_colonnes_affectees = {};
     var selection_colonne = null;

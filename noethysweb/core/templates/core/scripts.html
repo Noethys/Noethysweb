@@ -1,23 +1,23 @@
 {% load static %}
 
 {% block scripts %}
-<script src="{% static "lib/jquery/jquery.min.js" %}"></script>
-<script src="{% static "lib/jqueryui/jquery-ui.min.js" %}"></script>
+<script nonce="{% csp_nonce %}" src="{% static "lib/jquery/jquery.min.js" %}"></script>
+<script nonce="{% csp_nonce %}" src="{% static "lib/jqueryui/jquery-ui.min.js" %}"></script>
 
 <!-- Resolve conflict in jQuery UI tooltip with Bootstrap tooltip -->
-{% comment %}<script>
+{% comment %}<script nonce="{% csp_nonce %}">
     $.widget.bridge('uibutton', $.ui.button);
 </script>{% endcomment %}
 
-<script src="{% static "lib/popper/popper.min.js" %}"></script>
-<script src="{% static "lib/bootstrap5/js/bootstrap5.min.js" %}"></script>
-<script src="{% static 'js/adminlte4_focus.js' %}"></script>
-<script src="{% static "lib/adminlte4/js/adminlte4.min.js" %}"></script>
-<script src="{% static 'lib/toastr/toastr.min.js' %}"></script>
-<script src="{% static 'lib/bootbox/6.0.4/bootbox.min.js' %}"></script>
-<script src="{% static 'js/summernote_bootstrap5.js' %}"></script>
+<script nonce="{% csp_nonce %}" src="{% static "lib/popper/popper.min.js" %}"></script>
+<script nonce="{% csp_nonce %}" src="{% static "lib/bootstrap5/js/bootstrap5.min.js" %}"></script>
+<script nonce="{% csp_nonce %}" src="{% static 'js/adminlte4_focus.js' %}"></script>
+<script nonce="{% csp_nonce %}" src="{% static "lib/adminlte4/js/adminlte4.min.js" %}"></script>
+<script nonce="{% csp_nonce %}" src="{% static 'lib/toastr/toastr.min.js' %}"></script>
+<script nonce="{% csp_nonce %}" src="{% static 'lib/bootbox/6.0.4/bootbox.min.js' %}"></script>
+<script nonce="{% csp_nonce %}" src="{% static 'js/summernote_bootstrap5.js' %}"></script>
 
-<script>
+<script nonce="{% csp_nonce %}">
 // Ajuste les options de toastr
 toastr.options = {
     "preventDuplicates": true,
@@ -28,7 +28,7 @@ toastr.options = {
 
 {% endblock %}
 
-<script>
+<script nonce="{% csp_nonce %}">
     // Couleur principale de l'interface pour les scripts (graphiques...) : Couleur_principale() ou Couleur_principale(0.5) pour une transparence
     function Couleur_principale(opacite) {
         var rgb = (getComputedStyle(document.body || document.documentElement).getPropertyValue("--couleur-principale-rgb") || "").trim() || "60, 141, 188";

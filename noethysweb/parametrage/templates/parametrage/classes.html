@@ -25,7 +25,7 @@
         {% endblock %}
     {% endembed %}
 
-    <script>
+    <script nonce="{% csp_nonce %}">
         function action_classe(num_action) {
             if (num_action === 1) {
                 $("#modal_dupliquer").modal('show');

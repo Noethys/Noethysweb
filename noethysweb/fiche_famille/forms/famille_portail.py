@@ -89,7 +89,7 @@ class Formulaire(FormulaireBase, ModelForm):
 
 EXTRA_HTML = """
 
-<script>
+<script nonce='{% csp_nonce %}'>
 
     function regenerer_identifiant() {
         $.ajax({

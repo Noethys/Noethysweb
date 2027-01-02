@@ -109,7 +109,7 @@ def Get_html_mots_cles(liste_mots_cles=[]):
             </div>
         </div>
     </div>
-    <script>
+    <script nonce='{%% csp_nonce %%}'>
         $(".mot_cle").on('click', function(event) {
             event.preventDefault();
             $('#id_html').summernote('pasteHTML', this.name);

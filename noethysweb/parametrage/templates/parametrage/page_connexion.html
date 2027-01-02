@@ -291,13 +291,13 @@
     {% endembed %}
 
     {# Fonds animés #}
-    <script src="{% static 'fonds_animes/moteur.js' %}"></script>
+    <script nonce="{% csp_nonce %}" src="{% static 'fonds_animes/moteur.js' %}"></script>
     {% for fond in fonds_animes %}
-        <script src="{{ fond.url_js }}"></script>
+        <script nonce="{% csp_nonce %}" src="{{ fond.url_js }}"></script>
     {% endfor %}
     {{ donnees_apercu|json_script:"donnees_apercu" }}
 
-    <script>
+    <script nonce="{% csp_nonce %}">
         $(document).ready(function () {
             var donnees = JSON.parse(document.getElementById("donnees_apercu").textContent);
             var animation_apercu = null, fond_force = null;

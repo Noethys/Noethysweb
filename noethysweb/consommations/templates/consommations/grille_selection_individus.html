@@ -95,7 +95,7 @@
 {% endblock contenu_page %}
 
 {% block scripts %}
-    <script>
+    <script nonce="{% csp_nonce %}">
 
         function Get_individus() {
             // Recherche les individus cochés

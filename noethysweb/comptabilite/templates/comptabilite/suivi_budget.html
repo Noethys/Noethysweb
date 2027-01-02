@@ -98,7 +98,7 @@
                     </div>
                     <div class="card-body">
 
-                        <script>
+                        <script nonce="{% csp_nonce %}">
                             var contenu_table = JSON.parse('{{ resultats.liste_lignes|escapejs }}');
                             var affiche_pagination = false;
                         </script>
@@ -126,7 +126,7 @@
                             <span>Cliquez sur une catégorie pour afficher ses opérations</span>
                         </div>
 
-                        <script>
+                        <script nonce="{% csp_nonce %}">
                             function formate_case(value, row, index) {
                                 return {classes: row.regroupement === true ? 'case_regroupement' : (row.categorie ? 'cpt-categorie' : 'cpt-detail')};
                             }

@@ -22,7 +22,7 @@
     {% endblock %}
 {% endembed %}
 
-<script>
+<script nonce="{% csp_nonce %}">
 $(document).ready(function() {
 
     $("#valider_options_impression").on("click", function(e) {

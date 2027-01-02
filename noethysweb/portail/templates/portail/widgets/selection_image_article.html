@@ -9,7 +9,7 @@
 </select>
 
 
-<script>
+<script nonce="{% csp_nonce %}">
     function formate_image (state) {
         if (!state.id) {
             return state.text;

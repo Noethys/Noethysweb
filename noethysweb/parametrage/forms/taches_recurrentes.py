@@ -274,7 +274,7 @@ def Get_html_mots_cles(liste_mots_cles=[]):
             </div>
         </div>
     </div>
-    <script>
+    <script nonce='{%% csp_nonce %%}'>
         $(".mot_cle").on('click', function(event) {
             event.preventDefault();
             var tav = $('#id_titre').val(),
@@ -289,7 +289,7 @@ def Get_html_mots_cles(liste_mots_cles=[]):
 
 
 EXTRA_HTML = """
-<script>
+<script nonce='{% csp_nonce %}'>
     function On_change_frequence() {
         $('#div_id_interval_daily').hide();
         $('#div_id_interval_weekly').hide();

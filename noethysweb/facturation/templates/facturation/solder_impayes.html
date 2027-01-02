@@ -48,7 +48,7 @@
                             <button class="btn btn-primary" id="bouton_solder"><i class='fa fa-magic margin-r-5'></i>Solder les lignes cochées</button>
                         </div>
 
-                        <script>
+                        <script nonce="{% csp_nonce %}">
                             var contenu_table = JSON.parse('{{ data.liste_lignes|escapejs }}');
                             var affiche_pagination = false;
                         </script>
@@ -68,7 +68,7 @@
                             </thead>
                         </table>
 
-                        <script>
+                        <script nonce="{% csp_nonce %}">
                             function calcule_total(items) {
                                 {# Calcule le total de chaque colonne #}
                                 var colonne = this.field;
@@ -103,7 +103,7 @@
         </div>
     </div>
 
-    <script>
+    <script nonce="{% csp_nonce %}">
 
         $("#bouton_solder").on("click",function(event){
             // Vérifie qu'une ligne est cochée

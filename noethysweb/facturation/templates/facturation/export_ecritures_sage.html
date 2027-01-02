@@ -59,7 +59,7 @@
     {# Lien de téléchargement du fichier d'export #}
     <a id="download" download></a>
 
-    <script>
+    <script nonce="{% csp_nonce %}">
 
         // Conventions recommandées par version (miroir des presets serveur)
         var PRESETS_SAGE = {

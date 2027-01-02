@@ -115,7 +115,7 @@
         {% endembed %}
     </div>
 
-    <script>
+    <script nonce="{% csp_nonce %}">
     $(document).ready(function() {
         $("#bouton_fichier").on("click", () => $("#fichier").click());
         $("#fichier").on("change", function() {if (this.files.length) {$("#form_fichier").submit()}});

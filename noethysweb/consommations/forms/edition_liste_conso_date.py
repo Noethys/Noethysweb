@@ -38,7 +38,7 @@ class Formulaire(FormulaireBase, forms.Form):
 
 
 EXTRA_HTML = """
-<script>
+<script nonce='{% csp_nonce %}'>
 
     // Activation du multidates
     function On_change_multidate() {

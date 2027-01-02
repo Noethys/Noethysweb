@@ -132,7 +132,7 @@ class Formulaire(FormulaireBase, forms.Form):
 
 
 EXTRA_SCRIPT = """
-<script>
+<script nonce='{% csp_nonce %}'>
 
 // Rubriques
 function On_change_rubriques() {

@@ -5,5 +5,5 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="{{ nom_court }}">
-    <script src="{% static 'portail/pwa/pwa.js' %}" data-sw="{% url 'portail_pwa_sw' %}" data-scope="{% url 'portail_accueil' %}" defer></script>
+    <script nonce="{% csp_nonce %}" src="{% static 'portail/pwa/pwa.js' %}" data-sw="{% url 'portail_pwa_sw' %}" data-scope="{% url 'portail_accueil' %}" defer></script>
 {% endif %}

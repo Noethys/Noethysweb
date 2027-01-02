@@ -23,7 +23,7 @@
 {% endembed %}
 
 
-<script>
+<script nonce="{% csp_nonce %}">
 $(document).ready(function() {
 
     // Initialisation à l'ouverture : période affichée dans la grille.

@@ -144,7 +144,7 @@ class Formulaire(FormulaireBase, ModelForm):
 
 
 EXTRA_HTML = """
-<script>
+<script nonce='{% csp_nonce %}'>
     function On_change_multiprestations() {
         $('#div_id_nbre_mois').hide();
         $('#div_id_selection_dates').hide();

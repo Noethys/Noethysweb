@@ -33,7 +33,7 @@
 
 {% include 'core/modal_pdf.html' %}
 
-<script>
+<script nonce="{% csp_nonce %}">
     {% include 'core/csrftoken.html' %}
 
     const EDITIONS = JSON.parse("{{ editions|escapejs }}");

@@ -144,7 +144,7 @@
         </div>
     {% endif %}
 
-    <script>
+    <script nonce="{% csp_nonce %}">
         // Bascule Inscrits / Présents : pilote l'option « Afficher présents dans totaux » des paramètres
         function Maj_mode_totaux() {
             var presents = $("#id_afficher_presents_totaux").val() === "oui";

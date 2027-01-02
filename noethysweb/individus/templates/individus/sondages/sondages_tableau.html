@@ -12,8 +12,8 @@
 
 {% block scripts %}
     {{ block.super }}
-    <script type="text/javascript" src="{% static 'lib/jexcel/jexcel.min.js' %}"></script>
-    <script type="text/javascript" src="{% static 'lib/jexcel/jsuites.js' %}"></script>
+    <script nonce="{% csp_nonce %}" type="text/javascript" src="{% static 'lib/jexcel/jexcel.min.js' %}"></script>
+    <script nonce="{% csp_nonce %}" type="text/javascript" src="{% static 'lib/jexcel/jsuites.js' %}"></script>
 {% endblock scripts %}
 
 {% block contenu_reponses %}
@@ -22,7 +22,7 @@
             <div class="spread" id="tableau"></div>
         </div>
 
-        <script>
+        <script nonce="{% csp_nonce %}">
             var table = jexcel(document.getElementById("tableau"), {
                 data: {{ lignes }},
                 allowInsertColumn: false,

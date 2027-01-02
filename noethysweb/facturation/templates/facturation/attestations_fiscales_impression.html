@@ -1,7 +1,7 @@
 {% extends "facturation/base_panneau_impression.html" %}
 
 {% block scripts_page %}
-        <script>
+        <script nonce="{% csp_nonce %}">
 
             // Impression du PDF
             function impression_pdf() {

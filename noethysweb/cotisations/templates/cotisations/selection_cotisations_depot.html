@@ -3,7 +3,7 @@
 {% load embed %}
 
 
-<script>
+<script nonce="{% csp_nonce %}">
     var contenu_table = JSON.parse('{{ resultats|escapejs }}');
 </script>
 
@@ -32,7 +32,7 @@
     </thead>
 </table>
 
-<script>
+<script nonce="{% csp_nonce %}">
 
     function formate_date(value, row, index) {
         try {

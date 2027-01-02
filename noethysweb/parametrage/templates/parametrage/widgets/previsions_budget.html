@@ -155,7 +155,7 @@
 {{ categories|json_script:"previsions_categories" }}
 {{ monnaie|json_script:"previsions_monnaie" }}
 
-<script>
+<script nonce="{% csp_nonce %}">
 $(document).ready(function() {
     const CATEGORIES = JSON.parse(document.getElementById("previsions_categories").textContent);
     const MONNAIE = JSON.parse(document.getElementById("previsions_monnaie").textContent);

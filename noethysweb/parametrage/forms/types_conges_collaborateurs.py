@@ -58,7 +58,7 @@ class Formulaire(FormulaireBase, ModelForm):
 
 
 EXTRA_SCRIPT = """
-<script>
+<script nonce='{% csp_nonce %}'>
 // Le mode de décompte ne concerne que les compteurs en jours
 function On_change_unite() {
     $('#div_id_decompte').toggle($('#id_unite').val() === "JOURS");

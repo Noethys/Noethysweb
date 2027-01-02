@@ -18,7 +18,7 @@
     {# Lien de téléchargement du fichier d'export #}
     <a id="download" download aria-hidden="true"></a>
 
-    <script>
+    <script nonce="{% csp_nonce %}">
 
         // Générer l'export ou l'import
         function executer() {

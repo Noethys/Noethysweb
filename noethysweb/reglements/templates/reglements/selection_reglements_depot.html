@@ -3,7 +3,7 @@
 {% load embed %}
 
 
-<script>
+<script nonce="{% csp_nonce %}">
     var contenu_table = JSON.parse('{{ resultats|escapejs }}');
 </script>
 
@@ -36,7 +36,7 @@
     </thead>
 </table>
 
-<script>
+<script nonce="{% csp_nonce %}">
 
     function formate_montant(value, row, index) {
         return value.toFixed(2);

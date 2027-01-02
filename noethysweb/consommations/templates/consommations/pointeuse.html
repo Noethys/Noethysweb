@@ -52,7 +52,7 @@
                         {% include 'core/messages.html' %}
                     {% endblock %}
 
-                    <script>
+                    <script nonce="{% csp_nonce %}">
                         var dict_options = JSON.parse('{{ data.options_json|escapejs }}');
                     </script>
 
@@ -129,9 +129,9 @@
         </div>
     </div>
 
-    <script type="text/javascript" src="{% static 'consommations/pointeuse.js' %}"></script>
+    <script nonce="{% csp_nonce %}" type="text/javascript" src="{% static 'consommations/pointeuse.js' %}"></script>
 
-    <script>
+    <script nonce="{% csp_nonce %}">
         function Get_individus() {return []}
         function Get_inscriptions() {return []}
 

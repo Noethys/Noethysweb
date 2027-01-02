@@ -103,7 +103,7 @@
 
     {{ stats|json_script:"stats" }}
 
-    <script>
+    <script nonce="{% csp_nonce %}">
     {% include 'core/csrftoken.html' %}
 
     $(document).ready(function() {

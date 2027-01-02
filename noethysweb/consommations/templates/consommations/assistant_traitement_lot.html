@@ -375,7 +375,7 @@
     {{ block.super }}
     {{ form_activite.media.js }}
 
-    <script>
+    <script nonce="{% csp_nonce %}">
         $(document).ready(function () {
 
             var CONFIG = JSON.parse(document.getElementById("atl_config").textContent);

@@ -111,7 +111,7 @@
 {% block scripts %}
     {{ block.super }}
     {{ form_activite.media.js }}
-    <script>
+    <script nonce="{% csp_nonce %}">
         $(document).ready(function () {
             var URLS = {
                 liste: "{% url 'ajax_inscriptions_fusionner_liste' %}",

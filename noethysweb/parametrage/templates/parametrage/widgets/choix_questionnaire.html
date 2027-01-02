@@ -35,7 +35,7 @@
     {% endblock %}
 {% endembed %}
 
-<script>
+<script nonce="{% csp_nonce %}">
     {% include 'core/csrftoken.html' %}
 
     var valeurs = JSON.parse("{{ value|escapejs }}");

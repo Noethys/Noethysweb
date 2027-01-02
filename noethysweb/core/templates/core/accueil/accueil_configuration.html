@@ -77,7 +77,7 @@
                 {% endembed %}
             {% endif %}
 
-            <script>
+            <script nonce="{% csp_nonce %}">
                 var configurations_modeles = {{ configurations_modeles }};
 
                 function appliquer_modele() {

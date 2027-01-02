@@ -74,7 +74,7 @@
 {% block scripts %}
     {{ block.super }}
 
-    <script>
+    <script nonce="{% csp_nonce %}">
     var maj_lot_checkboxes = false;
 
         function init_page_parametres() {

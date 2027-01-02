@@ -7,7 +7,7 @@
     {% endif %}
 </div>
 
-<script>
+<script nonce="{% csp_nonce %}">
     $(document).ready(function() {
 
         $("#{{ id }}_generer_identifiant").on('click', function(event) {

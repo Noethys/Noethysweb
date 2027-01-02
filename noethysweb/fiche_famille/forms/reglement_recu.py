@@ -108,7 +108,7 @@ EXTRA_HTML = """
 {% include 'outils/modal_editeur_emails.html' %}
 {% include 'core/modal_pdf.html' %}
 
-<script>
+<script nonce='{% csp_nonce %}'>
 
 // Impression du PDF
 function impression_pdf(email=false) {

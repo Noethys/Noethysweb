@@ -176,7 +176,7 @@ class Formulaire(FormulaireBase, ModelForm):
 
 
 EXTRA_HTML = """
-<script>
+<script nonce='{% csp_nonce %}'>
     function On_change_individu() {
         $("#div_autre_individu").hide();
         if (!($("#id_individu").val())) {

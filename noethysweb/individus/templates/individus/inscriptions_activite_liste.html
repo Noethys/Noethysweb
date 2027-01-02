@@ -158,11 +158,11 @@
     {{ block.super }}
     {% if not activite %}
         {# Déjà chargé par la liste lorsqu'une activité est sélectionnée #}
-        <script type="text/javascript" src="{% static 'lib/select2/js/select2.min.js' %}"></script>
-        <script type="text/javascript" src="{% static 'lib/select2/js/i18n/fr.js' %}"></script>
+        <script nonce="{% csp_nonce %}" type="text/javascript" src="{% static 'lib/select2/js/select2.min.js' %}"></script>
+        <script nonce="{% csp_nonce %}" type="text/javascript" src="{% static 'lib/select2/js/i18n/fr.js' %}"></script>
     {% endif %}
-    <script type="text/javascript" src="{% static 'js/inscriptions_listes.js' %}"></script>
-    <script>
+    <script nonce="{% csp_nonce %}" type="text/javascript" src="{% static 'js/inscriptions_listes.js' %}"></script>
+    <script nonce="{% csp_nonce %}">
         $(document).ready(function () {
 
             // Choix de l'activité : nom seul dans le champ, nom et période dans la liste (la recherche porte sur les deux)

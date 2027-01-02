@@ -39,7 +39,7 @@
 
     {% include 'consommations/grille_appliquer_forfait.html' %}
 
-    <script>
+    <script nonce="{% csp_nonce %}">
 
     // Dessine la liste des forfaits
     function maj_box_forfaits() {

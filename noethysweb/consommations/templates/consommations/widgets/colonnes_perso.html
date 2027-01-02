@@ -33,7 +33,7 @@
 {% endembed %}
 
 
-<script>
+<script nonce="{% csp_nonce %}">
 
     function ajouter_colonne() {
         $("#id_colonne_id").val("");

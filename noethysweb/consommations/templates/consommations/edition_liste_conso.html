@@ -47,7 +47,7 @@
 
     {% include 'core/modal_pdf.html' %}
 
-    <script>
+    <script nonce="{% csp_nonce %}">
 
         // Changement de date : si un profil est chargé et non modifié, il est réappliqué pour la nouvelle date
         // (les groupes, unités et évènements proposés dépendent des activités ouvertes à cette date)

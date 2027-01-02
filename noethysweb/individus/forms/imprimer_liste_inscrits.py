@@ -103,7 +103,7 @@ class Formulaire(FormulaireBase, forms.Form):
         return self.cleaned_data
 
 EXTRA_HTML = """
-<script>
+<script nonce='{% csp_nonce %}'>
     
     // Actualise la liste des groupes en fonction de l'activité sélectionnée
     function On_change_activite() {

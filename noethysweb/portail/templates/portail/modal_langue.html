@@ -79,7 +79,7 @@
     </div>
 </div>
 
-<script>
+<script nonce="{% csp_nonce %}">
 document.getElementById('btn-reinitialiser-langue')?.addEventListener('click', function () {
     var radios = document.querySelectorAll('#form-langue input[name="language"]');
     if (radios.length > 0) radios[0].checked = true;

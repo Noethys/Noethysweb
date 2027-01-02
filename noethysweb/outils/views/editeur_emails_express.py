@@ -3,9 +3,9 @@
 #  Noethysweb, application de gestion multi-activités.
 #  Distribué sous licence GNU GPL.
 
-import json
+import json, os
 from email.utils import parseaddr
-from django.http import JsonResponse
+from django.http import JsonResponse, HttpResponseForbidden
 from django.shortcuts import render
 from django.db.models import Q
 from core.models import ModeleEmail, Mail, Destinataire, Famille, DocumentJoint, SignatureEmail
@@ -109,6 +109,11 @@ def Get_view_editeur_email(request):
     # Création du destinataire et du document joint
     destinataire = Destinataire.objects.create(categorie=categorie, famille=famille, adresse=adresse, valeurs=json.dumps(donnees["champs"]))
     if "nom_fichier" in donnees:
+        # Sécurité : le fichier joint doit être un fichier réel situé dans le répertoire media
+        # (protection contre une traversée de chemin du type "../" fournie par le navigateur)
+        chemin_fichier = utils_email.Get_chemin_media_securise(donnees["nom_fichier"])
+        if not chemin_fichier or not os.path.isfile(chemin_fichier):
+            return HttpResponseForbidden()
         document_joint = DocumentJoint.objects.create(nom=donnees["label_fichier"], fichier=donnees["nom_fichier"])
         destinataire.documents.add(document_joint)
     mail.destinataires.add(destinataire)

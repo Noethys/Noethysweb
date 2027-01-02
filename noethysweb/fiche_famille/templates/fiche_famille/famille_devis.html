@@ -22,7 +22,7 @@
     {% include 'core/modal_pdf.html' %}
     {% load static %}
     
-    <script>
+    <script nonce="{% csp_nonce %}">
     
         $(document).ready(function() {
             

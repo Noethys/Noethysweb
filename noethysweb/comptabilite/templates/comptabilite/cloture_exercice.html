@@ -49,7 +49,7 @@
     </div>
 </form>
 
-<script>
+<script nonce="{% csp_nonce %}">
     $(document).ready(function() {
         function confirmer(titre, message, action) {
             bootbox.dialog({

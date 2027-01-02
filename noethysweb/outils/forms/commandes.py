@@ -71,7 +71,7 @@ class Formulaire_options_impression(FormulaireBase, forms.Form):
         )
 
 EXTRA_HTML = """
-<script>
+<script nonce='{% csp_nonce %}'>
     function On_change_selection_dates() {
         $("#div_id_periode").hide();
         if ($("#id_selection_dates").val() == "SELECTION") {

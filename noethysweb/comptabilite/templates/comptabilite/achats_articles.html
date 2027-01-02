@@ -21,7 +21,7 @@
 
 {% block scripts %}
     {{ block.super }}
-    <script>
+    <script nonce="{% csp_nonce %}">
 
         function modifier_achete(idarticle) {
             $.ajax({

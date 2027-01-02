@@ -20,6 +20,16 @@ from outils.utils import utils_adresse_exp
 from outils.utils.utils_email_images import EmailAvecImages
 
 
+def Get_chemin_media_securise(nom_relatif=""):
+    """ Renvoie le chemin absolu d'un fichier situé dans MEDIA_ROOT, ou None si le chemin tente de
+        sortir de ce répertoire (protection contre les traversées de chemin du type '../'). """
+    racine = os.path.normpath(settings.MEDIA_ROOT)
+    chemin = os.path.normpath(os.path.join(racine, (nom_relatif or "").lstrip("/\\")))
+    if chemin != racine and not chemin.startswith(racine + os.sep):
+        return None
+    return chemin
+
+
 class Validation_adresse():
     """ Validation d'une adresse mail """
     def Check(self, adresse=""):
@@ -166,13 +176,21 @@ def Envoyer_model_mail(idmail=None, request=None):
 
         # Rattachement des pièces jointes
         for piece in mail.pieces_jointes.all():
-            with open(settings.MEDIA_ROOT + "/" + piece.fichier.name, "rb") as f:
+            chemin_piece = Get_chemin_media_securise(piece.fichier.name)
+            if not chemin_piece:
+                logger.error("Pièce jointe ignorée (chemin de fichier non autorisé) : %s", piece.fichier.name)
+                continue
+            with open(chemin_piece, "rb") as f:
                 contenu_fichier = f.read()
             message.attach("%s%s" % (piece.nom, os.path.splitext(piece.fichier.name)[1]), contenu_fichier, mimetypes.guess_type(piece.fichier.name)[0])
 
         # Rattachement des documents joints
         for document in destinataire.documents.all():
-            with open(settings.MEDIA_ROOT + "/" + document.fichier.name, "rb") as f:
+            chemin_document = Get_chemin_media_securise(document.fichier.name)
+            if not chemin_document:
+                logger.error("Document joint ignoré (chemin de fichier non autorisé) : %s", document.fichier.name)
+                continue
+            with open(chemin_document, "rb") as f:
                 contenu_fichier = f.read()
             message.attach("%s%s" % (document.nom, os.path.splitext(document.fichier.name)[1]), contenu_fichier, mimetypes.guess_type(document.fichier.name)[0])
 

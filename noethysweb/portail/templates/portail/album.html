@@ -47,8 +47,8 @@
 
 {% block scripts %}
     {{ block.super }}
-    <script src="{% static 'lib/glightbox/js/glightbox.min.js' %}"></script>
-    <script>
+    <script nonce="{% csp_nonce %}" src="{% static 'lib/glightbox/js/glightbox.min.js' %}"></script>
+    <script nonce="{% csp_nonce %}">
         document.addEventListener('DOMContentLoaded', function () {
             GLightbox({ selector: '.glightbox' });
         });

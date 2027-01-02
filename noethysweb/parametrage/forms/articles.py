@@ -177,7 +177,7 @@ class Formulaire(FormulaireBase, ModelForm):
 
 
 EXTRA_HTML = """
-<script>
+<script nonce='{% csp_nonce %}'>
 
 // Sur sélection du type de l'image
 function On_selection_type_image() {

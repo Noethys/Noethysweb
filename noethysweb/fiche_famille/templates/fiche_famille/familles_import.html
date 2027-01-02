@@ -206,7 +206,7 @@
 
 {% block scripts %}
     {{ block.super }}
-    <script>
+    <script nonce="{% csp_nonce %}">
         $(document).ready(function() {
             // Étape 1
             $("#form_envoi").on("submit", function() {

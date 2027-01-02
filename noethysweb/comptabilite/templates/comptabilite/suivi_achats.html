@@ -99,7 +99,7 @@
     {# Ajout de la modal des paramètres #}
     <div id="div_modal_suivi_achats_parametres"></div>
 
-    <script>
+    <script nonce="{% csp_nonce %}">
         $(document).ready(function() {
     
             $("#id_parametres_suivi_achats").on("click", function(event){

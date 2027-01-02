@@ -97,7 +97,7 @@
     {# Ajout de la modal des paramètres #}
     <div id="div_modal_suivi_pointage_parametres"></div>
 
-    <script>
+    <script nonce="{% csp_nonce %}">
         $(document).ready(function() {
     
             $("#id_parametres_suivi_pointage").on("click", function(event){

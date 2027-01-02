@@ -23,7 +23,7 @@
                         </div>
                     </form>
 
-                    <script>
+                    <script nonce="{% csp_nonce %}">
                         $("#bouton_valider").on("click",function(event) {
                             $("[name=selections]").val(JSON.stringify(get_coches()));
                             $('#form_selections').submit();

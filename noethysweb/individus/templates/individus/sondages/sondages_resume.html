@@ -10,8 +10,8 @@
 
 {% block scripts %}
     {{ block.super }}
-    <script type="text/javascript" src="{% static 'lib/chartjs/ancienne_version/Chart.bundle.min.js' %}"></script>
-    <script type="text/javascript" src="{% static 'lib/moment/moment.min.js' %}"></script>
+    <script nonce="{% csp_nonce %}" type="text/javascript" src="{% static 'lib/chartjs/ancienne_version/Chart.bundle.min.js' %}"></script>
+    <script nonce="{% csp_nonce %}" type="text/javascript" src="{% static 'lib/moment/moment.min.js' %}"></script>
 {% endblock scripts %}
 
 {% block contenu_reponses %}
@@ -24,7 +24,7 @@
             {# Camembert #}
             {% if element.categorie == "camembert" %}
                 <canvas id="chart_{{ element.id }}" style="margin-bottom: 30px;" height="60"></canvas>
-                <script>
+                <script nonce="{% csp_nonce %}">
                     var data_camembert = {labels: [], valeurs: [], couleurs: []};
                     {% for item in element.labels %}data_camembert.labels.push("{{ item }}");{% endfor %}
                     {% for item in element.valeurs %}data_camembert.valeurs.push({{ item }});{% endfor %}
@@ -53,7 +53,7 @@
             {# Histogramme #}
             {% if element.categorie == "histogramme" %}
                 <canvas id="chart_{{ element.id }}" style="margin-bottom: 30px;" height="80"></canvas>
-                <script>
+                <script nonce="{% csp_nonce %}">
                     var data_histogramme = {labels: [], valeurs: [], couleurs: []};
                     {% for item in element.labels %}data_histogramme.labels.push("{{ item }}");{% endfor %}
                     {% for item in element.valeurs %}data_histogramme.valeurs.push({{ item }});{% endfor %}

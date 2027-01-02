@@ -32,7 +32,7 @@
 <button type="button" class="btn btn-default btn-sm" id="ajouter_{{ id }}"><i class="fa fa-plus margin-r-5"></i>Ajouter une colonne</button>
 <small class="form-text text-muted">Faites glisser les lignes pour changer l'ordre des colonnes. Variables utilisables dans un gabarit : {{ variables }}.</small>
 
-<script>
+<script nonce="{% csp_nonce %}">
 $(function () {
     var ID = "{{ id }}";
     var SOURCES = JSON.parse('{{ sources|escapejs }}');

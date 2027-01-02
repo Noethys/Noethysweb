@@ -44,7 +44,7 @@ class Formulaire(FormulaireBase, forms.Form):
         return self.cleaned_data
 
 EXTRA_HTML = """
-<script>
+<script nonce='{% csp_nonce %}'>
 
     function On_change_filtrage() {
         $('#div_id_periode_reservations').hide();

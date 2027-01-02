@@ -10,8 +10,8 @@
 
 {% block scripts %}
     {{ block.super }}
-    <script type="text/javascript" src="{% static 'lib/chartjs/ancienne_version/Chart.bundle.min.js' %}"></script>
-    <script type="text/javascript" src="{% static 'lib/moment/moment.min.js' %}"></script>
+    <script nonce="{% csp_nonce %}" type="text/javascript" src="{% static 'lib/chartjs/ancienne_version/Chart.bundle.min.js' %}"></script>
+    <script nonce="{% csp_nonce %}" type="text/javascript" src="{% static 'lib/moment/moment.min.js' %}"></script>
 {% endblock scripts %}
 
 {% block contenu_page %}
@@ -50,7 +50,7 @@
                     Les barres vertes et rouges représentent respectivement les ajouts et les suppressions d'individus.</p>
 
                     <canvas id="chart_evolution" style="margin-bottom: 30px;" height="150"></canvas>
-                    <script>
+                    <script nonce="{% csp_nonce %}">
                         var data = JSON.parse("{{ data|escapejs }}");
                         var ctx = document.getElementById("chart_evolution").getContext("2d");
                         var chart = new Chart(ctx, {

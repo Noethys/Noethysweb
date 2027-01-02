@@ -161,7 +161,7 @@
     Aucun résultat pour cette recherche.
 {% endif %}
 
-<script>
+<script nonce="{% csp_nonce %}">
 $(document).ready(function() {
     $('.table-hover tbody tr').click(function() {
         var idfamille = $(this).data('idfamille');

@@ -84,7 +84,7 @@ EXTRA_HTML = """
     </ul>
 </div>
 
-<script>
+<script nonce='{% csp_nonce %}'>
     $(document).ready(function() {
         // Charger un modèle de SMS
         $(".modele_sms").on('click', function(event) {

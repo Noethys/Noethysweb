@@ -109,7 +109,7 @@ class Formulaire_periode(FormulaireBase, forms.Form):
 
 
 EXTRA_HTML = """
-<script>
+<script nonce='{% csp_nonce %}'>
     function On_change_type_donnee() {
         $('#div_id_detail_conso').hide();
         $('#div_id_regroupement').hide();

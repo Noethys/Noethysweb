@@ -114,7 +114,7 @@
     {% endblock %}
 {% endembed %}
 
-<script>
+<script nonce="{% csp_nonce %}">
 $(function () {
     var ID = "{{ id }}";
     var $valeur = $("#" + ID);

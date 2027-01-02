@@ -47,7 +47,7 @@ class Formulaire(FormulaireBase, forms.Form):
         )
 
 EXTRA_HTML = """
-    <script>
+    <script nonce='{% csp_nonce %}'>
         function On_change_donnees() {
             $('#div_id_periode').hide();
             if ($("#id_donnees").val() == 'PERIODE') {

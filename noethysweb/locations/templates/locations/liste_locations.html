@@ -26,7 +26,7 @@
 
 {% block scripts %}
     {{ block.super }}
-    <script>
+    <script nonce="{% csp_nonce %}">
 
         $(document).ready(function() {
             $("#id_locations_actuelles").on('change', function () {

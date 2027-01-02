@@ -63,7 +63,7 @@
     <input type="file" id="fichier_justificatif" accept="{{ extensions_justificatif }}" hidden>
 
     {% include 'comptabilite/widgets/liste_script.html' %}
-    <script>
+    <script nonce="{% csp_nonce %}">
         // Détail d'une opération sous sa ligne
         function basculer_detail(tr) {
             const ligne = $(".datatable").DataTable().row(tr);
