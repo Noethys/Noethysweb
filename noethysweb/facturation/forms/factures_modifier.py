@@ -5,142 +5,64 @@
 
 from django import forms
 from crispy_forms.helper import FormHelper
-from crispy_forms.layout import Layout, HTML, Fieldset
-from crispy_forms.bootstrap import Field
 from core.forms.base import FormulaireBase
 from core.models import LotFactures, FactureRegie, PrefixeFacture
 from core.widgets import DatePickerWidget, Select_avec_commandes
 
+CHAMPS = ("date_edition", "date_echeance", "date_limite_paiement", "lot", "regie", "prefixe", "observations")
+LABELS_CHAMPS = {
+    "date_edition": "Date d'émission", "date_echeance": "Date d'échéance", "date_limite_paiement": "Date limite de paiement en ligne",
+    "lot": "Lot de factures", "regie": "Régie", "prefixe": "Préfixe de numéro", "observations": "Observations",
+}
+
+# Modes de saisie proposés pour chaque champ : le premier est le mode par défaut
+MODES = {
+    "date_edition": [("VALEUR", "À une date précise")],
+    "date_echeance": [("VALEUR", "À une date précise"), ("JOURS", "Un nombre de jours après l'émission"), ("AUCUN", "Aucune échéance")],
+    "date_limite_paiement": [("VALEUR", "À une date précise"), ("AUCUN", "Aucune date limite")],
+    "lot": [("VALEUR", "Choisir un lot"), ("AUCUN", "Aucun lot")],
+    "regie": [("VALEUR", "Choisir une régie"), ("AUCUN", "Aucune régie")],
+    "prefixe": [("VALEUR", "Choisir un préfixe"), ("AUCUN", "Aucun préfixe")],
+    "observations": [("VALEUR", "Remplacer"), ("AJOUTER", "Ajouter à la suite"), ("AUCUN", "Effacer")],
+}
+
 
 class Formulaire(FormulaireBase, forms.Form):
-    modifier_date_edition = forms.BooleanField(label="Modifier la date d'émission", required=False)
-    date_edition = forms.DateField(label="Date d'émission", required=False, widget=DatePickerWidget())
-    modifier_date_echeance = forms.BooleanField(label="Modifier la date d'échéance", required=False)
-    date_echeance = forms.DateField(label="Date d'échéance", required=False, widget=DatePickerWidget())
-    modifier_lot = forms.BooleanField(label="Modifier le lot", required=False)
-    lot = forms.ModelChoiceField(label="Lot de factures", queryset=LotFactures.objects.all(), required=False, widget=Select_avec_commandes(
+    date_edition = forms.DateField(label="Nouvelle date d'émission", required=False, widget=DatePickerWidget(attrs={'afficher_fleches': True}))
+    date_echeance = forms.DateField(label="Nouvelle date d'échéance", required=False, widget=DatePickerWidget(attrs={'afficher_fleches': True}))
+    date_echeance_jours = forms.IntegerField(label="Nombre de jours après la date d'émission", required=False, min_value=0, max_value=3650, initial=30)
+    date_limite_paiement = forms.DateField(label="Nouvelle date limite de paiement en ligne", required=False, widget=DatePickerWidget(attrs={'afficher_fleches': True}))
+    lot = forms.ModelChoiceField(label="Nouveau lot de factures", queryset=LotFactures.objects.all().order_by("-pk"), required=False, widget=Select_avec_commandes(
                       {"donnees_extra": {}, "url_ajax": "ajax_modifier_lot_factures",
                        "textes": {"champ": "Nom du lot", "ajouter": "Saisir un lot de factures", "modifier": "Modifier un lot de factures"}}))
-    modifier_regie = forms.BooleanField(label="Modifier la régie", required=False)
-    regie = forms.ModelChoiceField(label="Régie", queryset=FactureRegie.objects.all(), required=False)
-    modifier_prefixe = forms.BooleanField(label="Modifier le préfixe", required=False)
-    prefixe = forms.ModelChoiceField(label="Préfixe", queryset=PrefixeFacture.objects.all(), required=False)
-    modifier_date_limite_paiement = forms.BooleanField(label="Modifier la date limite de paiement en ligne", required=False)
-    date_limite_paiement = forms.DateField(label="Date limite paiement en ligne", required=False, widget=DatePickerWidget())
+    regie = forms.ModelChoiceField(label="Nouvelle régie", queryset=FactureRegie.objects.all().order_by("nom"), required=False)
+    prefixe = forms.ModelChoiceField(label="Nouveau préfixe", queryset=PrefixeFacture.objects.all(), required=False)
+    observations = forms.CharField(label="Nouvelles observations", required=False, widget=forms.Textarea(attrs={"rows": 2}))
 
     def __init__(self, *args, **kwargs):
         super(Formulaire, self).__init__(*args, **kwargs)
+        # Les champs sont placés un par un dans le template
         self.helper = FormHelper()
-        self.helper.form_id = 'options_facture'
-        self.helper.form_method = 'post'
+        self.helper.form_tag = False
 
-        self.helper.form_class = 'form-horizontal'
-        self.helper.label_class = 'col-md-2'
-        self.helper.field_class = 'col-md-10'
+        # Pour chaque champ : case "à modifier" et mode de saisie
+        for champ in CHAMPS:
+            self.fields["modifier_%s" % champ] = forms.BooleanField(required=False)
+            self.fields["mode_%s" % champ] = forms.ChoiceField(choices=MODES[champ], required=False)
 
-        # Affichage
-        self.helper.layout = Layout(
-            Fieldset("Nouveaux paramètres des factures",
-                Field('modifier_date_edition'),
-                Field('date_edition'),
-                Field('modifier_date_echeance'),
-                Field('date_echeance'),
-                Field('modifier_date_limite_paiement'),
-                Field('date_limite_paiement'),
-                Field('modifier_prefixe'),
-                Field('prefixe'),
-                Field('modifier_lot'),
-                Field('lot'),
-                Field('modifier_regie'),
-                Field('regie'),
-            ),
-            Fieldset("Sélection des factures à modifier"),
-            HTML(EXTRA_SCRIPT),
-        )
+    def Get_lignes(self):
+        """ Lignes à afficher dans le template """
+        return [{"code": champ, "label": LABELS_CHAMPS[champ], "modes": MODES[champ], "champ": self[champ], "champ_jours": self["date_echeance_jours"] if champ == "date_echeance" else None} for champ in CHAMPS]
+
+    def Get_champs_modifies(self):
+        return [champ for champ in CHAMPS if self.cleaned_data.get("modifier_%s" % champ)]
 
     def clean(self):
-        # Date édition
-        if self.cleaned_data["modifier_date_edition"] and not self.cleaned_data["date_edition"]:
-            self.add_error('modifier_edition', "Vous devez renseigner la date d'édition souhaitée")
-            return
-
+        for champ in self.Get_champs_modifies():
+            mode = self.cleaned_data.get("mode_%s" % champ) or "VALEUR"
+            self.cleaned_data["mode_%s" % champ] = mode
+            if mode in ("VALEUR", "AJOUTER") and not self.cleaned_data.get(champ) and champ not in self.errors:
+                self.add_error(champ, "Vous devez renseigner cette information")
+            if mode == "JOURS" and self.cleaned_data.get("date_echeance_jours") is None and "date_echeance_jours" not in self.errors:
+                self.add_error("date_echeance_jours", "Vous devez saisir un nombre de jours")
         return self.cleaned_data
-
-
-EXTRA_SCRIPT = """
-<script nonce='{% csp_nonce %}'>
-
-// Date édition
-function On_change_date_edition() {
-    $('#div_id_date_edition').hide();
-    if ($(this).prop("checked")) {
-        $('#div_id_date_edition').show();
-    }
-}
-$(document).ready(function() {
-    $('#id_modifier_date_edition').change(On_change_date_edition);
-    On_change_date_edition.call($('#id_modifier_date_edition').get(0));
-});
-
-// Date échéance
-function On_change_date_echeance() {
-    $('#div_id_date_echeance').hide();
-    if ($(this).prop("checked")) {
-        $('#div_id_date_echeance').show();
-    }
-}
-$(document).ready(function() {
-    $('#id_modifier_date_echeance').change(On_change_date_echeance);
-    On_change_date_echeance.call($('#id_modifier_date_echeance').get(0));
-});
-
-// Date limite de paiement en ligne
-function On_change_date_limite_paiement() {
-    $('#div_id_date_limite_paiement').hide();
-    if ($(this).prop("checked")) {
-        $('#div_id_date_limite_paiement').show();
-    }
-}
-$(document).ready(function() {
-    $('#id_modifier_date_limite_paiement').change(On_change_date_limite_paiement);
-    On_change_date_limite_paiement.call($('#id_modifier_date_limite_paiement').get(0));
-});
-
-// préfixe
-function On_change_prefixe() {
-    $('#div_id_prefixe').hide();
-    if ($(this).prop("checked")) {
-        $('#div_id_prefixe').show();
-    }
-}
-$(document).ready(function() {
-    $('#id_modifier_prefixe').change(On_change_prefixe);
-    On_change_prefixe.call($('#id_modifier_prefixe').get(0));
-});
-
-// Lot
-function On_change_lot() {
-    $('#div_id_lot').hide();
-    if ($(this).prop("checked")) {
-        $('#div_id_lot').show();
-    }
-}
-$(document).ready(function() {
-    $('#id_modifier_lot').change(On_change_lot);
-    On_change_lot.call($('#id_modifier_lot').get(0));
-});
-
-// Régie
-function On_change_regie() {
-    $('#div_id_regie').hide();
-    if ($(this).prop("checked")) {
-        $('#div_id_regie').show();
-    }
-}
-$(document).ready(function() {
-    $('#id_modifier_regie').change(On_change_regie);
-    On_change_regie.call($('#id_modifier_regie').get(0));
-});
-
-</script>
-"""
