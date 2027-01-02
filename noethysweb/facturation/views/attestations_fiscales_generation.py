@@ -405,7 +405,7 @@ def Generation_attestations_fiscales(request):
 
     date_debut, date_fin = Get_periode(data)
     return JsonResponse({
-        "attestations": [{"numero": attestation.numero, "famille": attestation.famille.nom, "email": bool(attestation.famille.mail), "montant": float(attestation.total)} for attestation in attestations],
+        "attestations": [{"idattestation": attestation.pk, "numero": attestation.numero, "famille": attestation.famille.nom, "email": bool(attestation.famille.mail), "montant": float(attestation.total)} for attestation in attestations],
         "nbre_ecartees": len(familles) - len(attestations),
         "periode": utils_lots_factures.Get_nom_periode(date_debut, date_fin),
         "lot": data["lot_attestations_fiscales"].nom if data["lot_attestations_fiscales"] else None,

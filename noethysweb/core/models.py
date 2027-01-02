@@ -4200,6 +4200,8 @@ class AttestationFiscale(models.Model):
     lot = models.ForeignKey(LotAttestationsFiscales, verbose_name="Lot d'attestations fiscales", on_delete=models.PROTECT, blank=True, null=True)
     total = models.DecimalField(verbose_name="Total", max_digits=10, decimal_places=2, default=0.0)
     detail = models.TextField(verbose_name="Détail", blank=True, null=True)
+    date_publication = models.DateTimeField(verbose_name="Date de publication sur le portail", blank=True, null=True)
+    date_telechargement = models.DateTimeField(verbose_name="Date de téléchargement par la famille", blank=True, null=True)
 
     class Meta:
         db_table = 'attestations_fiscales'

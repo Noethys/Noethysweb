@@ -142,6 +142,7 @@
     </div>
 
     {% include 'core/modal_pdf.html' %}
+    {% include 'facturation/attestations_fiscales_publication.html' %}
 {% endblock contenu_page %}
 
 
@@ -690,7 +691,14 @@
 
         // ---------------------------------------- Étape 4 : attestations générées ----------------------------------------
 
+        $("#gf_publier").on("click", function () {
+            PUBLICATION.Publier(etat.generees, function (nbre) {
+                $("#gf_publication").text(Pluriel(nbre, "attestation est visible", "attestations sont visibles") + " sur le portail. Vous pouvez les retirer depuis la liste des attestations fiscales.");
+                $("#gf_publier").prop("disabled", true).html("<i class='fa fa-check margin-r-5' aria-hidden='true'></i>Publié");
+            });
+        });
         function Dessiner_resultats(data) {
+            etat.generees = data.attestations.map(function (f) {return f.idattestation});
             var attestations = data.attestations, nbre = attestations.length, nbre_email = attestations.filter(function (f) {return f.email}).length, nbre_sans = nbre - nbre_email;
             var infos = ["N° " + attestations[0].numero + (nbre > 1 ? " à " + attestations[nbre - 1].numero : ""), Montant(Somme(attestations, "montant")) + " attestés", data.periode.charAt(0).toLowerCase() + data.periode.slice(1)];
             if (data.lot) {infos.push("lot « " + data.lot + " »")}

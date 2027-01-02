@@ -7,6 +7,13 @@
 
 {% block contenu_page %}
 
+    <style>
+        /* Sur mobile, réduit les marges pour que les boutons restent visibles sans faire défiler les tableaux */
+        @media (max-width: 767.98px) {
+            .table_mobile > :not(caption) > tr > * {padding-left: 4px !important; padding-right: 4px !important}
+        }
+    </style>
+
     {# Texte d'introduction #}
     {% if parametres_portail.facturation_intro %}
         <div class="div-intro" role="note" aria-label="{% trans "Information" %}">
@@ -106,7 +113,7 @@
             {% block card_body_classe %}p-0{% endblock %}
             {% block box_contenu %}
                 <div class="table-responsive">
-                    <table class="table align-middle text-center" aria-label="{% trans "Récapitulatif des impayés par ligne de facturation" %}">
+                    <table class="table align-middle text-center table_mobile" aria-label="{% trans "Récapitulatif des impayés par ligne de facturation" %}">
                         <caption class="visually-hidden">
                             {% blocktrans %}Tableau récapitulatif des impayés : intitulé, montant total, montant déjà réglé et reste à régler pour chaque ligne.{% endblocktrans %}
                         </caption>
@@ -208,16 +215,16 @@
             <div>
                 {% if liste_factures %}
                     <div class="table-responsive">
-                        <table class="table align-middle text-center" aria-label="{% trans "Liste des dernières factures" %}">
+                        <table class="table align-middle text-center table_mobile" aria-label="{% trans "Liste des dernières factures" %}">
                             <caption class="visually-hidden">
                                 {% blocktrans %}Tableau listant les dernières factures avec leur période, montant, solde restant et les actions disponibles.{% endblocktrans %}
                             </caption>
                             <thead>
                                 <tr>
-                                    <th scope="col" class="bg-body-secondary text-body">{% trans "Du" %}</th>
-                                    <th scope="col" class="bg-body-secondary text-body">{% trans "Au" %}</th>
+                                    <th scope="col" class="bg-body-secondary text-body"><span class="d-none d-md-inline">{% trans "Du" %}</span><span class="d-md-none">{% trans "Facture" %}</span></th>
+                                    <th scope="col" class="bg-body-secondary text-body d-none d-md-table-cell">{% trans "Au" %}</th>
                                     {% if parametres_portail.facturation_afficher_numero_facture %}
-                                        <th scope="col" class="bg-body-secondary text-body">{% trans "N°" %}</th>
+                                        <th scope="col" class="bg-body-secondary text-body d-none d-md-table-cell">{% trans "N°" %}</th>
                                     {% endif %}
                                     <th scope="col" class="bg-body-secondary text-body">{% trans "Montant" %}</th>
                                     {% if parametres_portail.facturation_afficher_solde_facture %}
@@ -233,10 +240,18 @@
                             <tbody>
                                 {% for facture in liste_factures %}
                                     <tr>
-                                        <td>{{ facture.date_debut|date:'d/m/Y' }}</td>
-                                        <td>{{ facture.date_fin|date:'d/m/Y' }}</td>
+                                        <td>
+                                            <span class="d-none d-md-inline">{{ facture.date_debut|date:'d/m/Y' }}</span>
+                                            {# Sur mobile, le numéro et la période sont regroupés dans la première colonne #}
+                                            <div class="d-md-none">
+                                                {% if parametres_portail.facturation_afficher_numero_facture %}<div class="fw-semibold">{% trans "N°" %} {{ facture.numero }}</div>{% endif %}
+                                                <div class="small text-nowrap">{{ facture.date_debut|date:'d/m/Y' }}</div>
+                                                <div class="small text-nowrap">{{ facture.date_fin|date:'d/m/Y' }}</div>
+                                            </div>
+                                        </td>
+                                        <td class="d-none d-md-table-cell">{{ facture.date_fin|date:'d/m/Y' }}</td>
                                         {% if parametres_portail.facturation_afficher_numero_facture %}
-                                            <td>{{ facture.numero }}</td>
+                                            <td class="d-none d-md-table-cell">{{ facture.numero }}</td>
                                         {% endif %}
                                         <td>{{ facture.total|montant }}</td>
                                         {% if parametres_portail.facturation_afficher_solde_facture %}
@@ -294,6 +309,60 @@
     {% endembed %}
 
 
+    {# Attestations fiscales #}
+    {% if liste_attestations_fiscales %}
+        <div id="attestations_fiscales">
+            {% embed 'core/box.html' with box_titre=True %}
+                {% block box_theme %}card-outline card-lightblue{% endblock %}
+                {% block box_titre %}
+                    <i class="fa fa-certificate me-2" aria-hidden="true"></i>
+                    {% blocktrans %}Attestations fiscales{% endblocktrans %}
+                {% endblock %}
+                {% block card_body_classe %}p-0{% endblock %}
+                {% block box_contenu %}
+                    <div class="table-responsive">
+                        <table class="table align-middle text-center table_mobile" aria-label="{% trans "Attestations fiscales" %}">
+                            <caption class="visually-hidden">
+                                {% blocktrans %}Tableau listant les attestations fiscales avec leur période, leur date d'édition, leur montant et un bouton de téléchargement.{% endblocktrans %}
+                            </caption>
+                            <thead>
+                                <tr>
+                                    <th scope="col" class="bg-body-secondary text-body">{% trans "Période" %}</th>
+                                    <th scope="col" class="bg-body-secondary text-body d-none d-md-table-cell">{% trans "Date d'édition" %}</th>
+                                    <th scope="col" class="bg-body-secondary text-body d-none d-md-table-cell">{% trans "N°" %}</th>
+                                    <th scope="col" class="bg-body-secondary text-body">{% trans "Montant" %}</th>
+                                    <th scope="col" class="bg-body-secondary text-body" style="width: 150px;">{% trans "Actions" %}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for attestation in liste_attestations_fiscales %}
+                                    <tr>
+                                        <td>
+                                            {% if attestation.annee_complete %}{% trans "Année" %} {{ attestation.annee_complete|stringformat:"d" }}{% else %}{{ attestation.date_debut|date:'d/m/Y' }} - {{ attestation.date_fin|date:'d/m/Y' }}{% endif %}
+                                            {% if not attestation.date_telechargement %}<span class="badge rounded-pill text-bg-success ms-2 badge_nouveau">{% trans "Nouveau" %}</span>{% endif %}
+                                        </td>
+                                        <td class="d-none d-md-table-cell">{{ attestation.date_edition|date:'d/m/Y' }}</td>
+                                        <td class="d-none d-md-table-cell">{{ attestation.numero|default_if_none:"" }}</td>
+                                        <td>{{ attestation.total|montant }}</td>
+                                        <td>
+                                            <button type="button"
+                                                    data-idattestation="{{ attestation.pk }}"
+                                                    class="btn btn-sm btn-primary text-nowrap bouton_imprimer_attestation"
+                                                    aria-label="{% blocktrans with num=attestation.numero %}Télécharger l'attestation fiscale {{ num }}{% endblocktrans %}">
+                                                <i class="fa fa-download me-1" aria-hidden="true"></i>{% trans "Télécharger" %}
+                                            </button>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% endblock box_contenu %}
+            {% endembed %}
+        </div>
+    {% endif %}
+
+
     {# Modal Détail d'une facture #}
     {% embed 'portail/modal.html' %}
         {% block modal_id %}modal_detail_facture{% endblock %}
@@ -343,6 +412,31 @@
                     datatype: "json",
                     success: function(data){
                         window.location = "{{ MEDIA_URL }}" + data.nom_fichier;
+                    },
+                })
+            });
+
+            // Téléchargement d'une attestation fiscale
+            $(".bouton_imprimer_attestation").on('click', function(e) {
+                var bouton = $(this);
+                bouton.prop("disabled", true);
+                $.ajax({
+                    type: "POST",
+                    url: "{% url 'portail_ajax_imprimer_attestation_fiscale' %}",
+                    data: {
+                        idattestation: bouton.data("idattestation"),
+                        csrfmiddlewaretoken: '{{ csrf_token }}',
+                    },
+                    datatype: "json",
+                    success: function(data){
+                        bouton.closest("tr").find(".badge_nouveau").remove();
+                        window.location = "{{ MEDIA_URL }}" + data.nom_fichier;
+                    },
+                    error: function(data) {
+                        toastr.error(data.responseJSON ? data.responseJSON.erreur : "{% filter escapejs %}{% trans "Une erreur est survenue" %}{% endfilter %}");
+                    },
+                    complete: function() {
+                        bouton.prop("disabled", false);
                     },
                 })
             });

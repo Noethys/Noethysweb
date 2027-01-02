@@ -187,6 +187,7 @@ urlpatterns = [
     path('facturer', secure_ajax_portail(grille.Facturer), name='portail_ajax_facturer'),
     path('facturation/get_detail_facture', secure_ajax_portail(facturation.get_detail_facture), name='portail_ajax_get_detail_facture'),
     path('facturation/imprimer_facture', secure_ajax_portail(facturation.imprimer_facture), name='portail_ajax_imprimer_facture'),
+    path('facturation/imprimer_attestation_fiscale', secure_ajax_portail(facturation.imprimer_attestation_fiscale), name='portail_ajax_imprimer_attestation_fiscale'),
     path('facturation/effectuer_paiement_en_ligne', secure_ajax_portail(facturation.effectuer_paiement_en_ligne), name='portail_ajax_effectuer_paiement_en_ligne'),
     path('reglements/imprimer_recu', secure_ajax_portail(reglements.imprimer_recu), name='portail_ajax_imprimer_recu'),
     path('reservations/imprimer_pdf', secure_ajax_portail(planning.imprimer_reservations), name='portail_ajax_imprimer_reservations'),

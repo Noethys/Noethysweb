@@ -12,8 +12,9 @@ from django.shortcuts import render
 from django.db.models import Sum
 from django.contrib import messages
 from portail.views.base import CustomView
-from core.models import Facture, Prestation, Ventilation, PortailPeriode, Paiement, Reglement, ModeleImpression, Mandat
+from core.models import AttestationFiscale, Facture, Prestation, Ventilation, PortailPeriode, Paiement, Reglement, ModeleImpression, Mandat
 from core.utils import utils_portail, utils_texte
+from facturation.utils import utils_attestations_fiscales_portail
 from portail.utils import paiements
 from portail.utils.paiements import commun
 
@@ -90,6 +91,34 @@ def imprimer_facture(request):
     return JsonResponse({"nom_fichier": resultat["nom_fichier"]})
 
 
+def imprimer_attestation_fiscale(request):
+    """ Télécharger une attestation fiscale au format PDF """
+    try:
+        idattestation = int(request.POST.get("idattestation", 0))
+    except ValueError:
+        idattestation = 0
+
+    # Vérifie que le téléchargement est autorisé, que l'attestation est publiée et qu'elle appartient à la famille connectée
+    parametres_portail = utils_portail.Get_dict_parametres()
+    attestation = utils_attestations_fiscales_portail.Get_attestations_famille(request.user.famille, parametres_portail).filter(pk=idattestation).first()
+    if not attestation:
+        return JsonResponse({"erreur": _("Cette attestation n'est plus disponible.")}, status=401)
+
+    # Importation des options d'impression
+    modele_impression = utils_attestations_fiscales_portail.Get_modele_impression(parametres_portail)
+    dict_options = json.loads(modele_impression.options or "{}")
+    dict_options["modele"] = modele_impression.modele_document
+
+    # Création du PDF
+    from facturation.utils import utils_attestations_fiscales
+    resultat = utils_attestations_fiscales.Facturation().Impression(liste_attestations_fiscales=[attestation.pk], dict_options=dict_options)
+
+    # Mémorise la date du premier téléchargement
+    AttestationFiscale.objects.filter(pk=attestation.pk, date_telechargement__isnull=True).update(date_telechargement=datetime.datetime.now())
+
+    return JsonResponse({"nom_fichier": resultat["nom_fichier"]})
+
+
 class View(CustomView, TemplateView):
     menu_code = "portail_facturation"
     template_name = "portail/facturation.html"
@@ -140,6 +169,12 @@ class View(CustomView, TemplateView):
             liste_factures.append(facture)
         context['liste_factures_impayees'] = liste_factures_impayees
         context['liste_factures'] = liste_factures
+
+        # Importation des attestations fiscales publiées
+        context['liste_attestations_fiscales'] = list(utils_attestations_fiscales_portail.Get_attestations_famille(self.request.user.famille))
+        for attestation in context['liste_attestations_fiscales']:
+            debut, fin = attestation.date_debut, attestation.date_fin
+            attestation.annee_complete = debut.year if (debut.year, debut.month, debut.day, fin.month, fin.day) == (fin.year, 1, 1, 12, 31) else None
 
         # Importation de la préfacturation des périodes
         total_periodes_impayees = decimal.Decimal(0)

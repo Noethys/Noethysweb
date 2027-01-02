@@ -20,6 +20,11 @@
         <div class="tx"><b>Imprimer</b><span>Toutes les attestations, ou seulement celles que vous cochez</span></div>
         <a class="btn btn-default" href="{% url 'attestations_fiscales_impression' %}" target="_blank">Imprimer</a>
     </li>
+    <li>
+        <span class="ic"><i class="fa fa-globe" aria-hidden="true"></i></span>
+        <div class="tx"><b>Publier sur le portail</b><span id="gf_publication">Les familles pourront télécharger leur attestation depuis la page Facturation</span></div>
+        <button type="button" class="btn btn-default" id="gf_publier">Publier</button>
+    </li>
 </ol>
 
 <details class="gf_options">

@@ -26,7 +26,8 @@ LISTE_RUBRIQUES = [
     ("Page des réservations", ["reservations_afficher_page", "reservations_intro", "reservations_intro_planning", "reservations_adresse_exp", "reservations_blocage_impayes",
                                "reservations_ventilation_auto", "reservations_afficher_facturation", "reservations_afficher_forfaits"]),
     ("Page de la facturation", ["facturation_afficher_page", "facturation_intro", "facturation_afficher_solde_famille", "facturation_afficher_numero_facture", "facturation_afficher_solde_facture",
-                                "facturation_autoriser_detail_facture", "facturation_autoriser_telechargement_facture", "facturation_modele_impression_facture"]),
+                                "facturation_autoriser_detail_facture", "facturation_autoriser_telechargement_facture", "facturation_modele_impression_facture",
+                                "facturation_autoriser_telechargement_attestation_fiscale", "facturation_modele_impression_attestation_fiscale"]),
     ("Paiement en ligne", ["paiement_ligne_systeme", "paiement_ligne_mode_reglement", "paiement_ligne_compte_bancaire", "paiement_ligne_montant_minimal",
                            "paiement_ligne_multi_factures", "paiement_ligne_off_si_prelevement", "payfip_contrat", "payfip_protocole", "payfip_mode", "payzen_site_id", "payzen_certificat_test",
                            "payzen_certificat_production", "payzen_mode", "payzen_algo", "payzen_echelonnement",
@@ -75,6 +76,10 @@ class Formulaire(FormulaireBase, forms.Form):
         self.helper.layout.append(HTML(EXTRA_HTML))
 
     def clean(self):
+        # Attestations fiscales
+        if self.cleaned_data.get("facturation_autoriser_telechargement_attestation_fiscale") and not self.cleaned_data.get("facturation_modele_impression_attestation_fiscale"):
+            self.add_error("facturation_modele_impression_attestation_fiscale", "Vous devez sélectionner un modèle d'impression pour autoriser le téléchargement des attestations fiscales.")
+
         # Paiement en ligne
         if self.cleaned_data["paiement_ligne_systeme"]:
             if not self.cleaned_data["paiement_ligne_mode_reglement"]:

@@ -11,6 +11,7 @@ from core.models import PortailMessage, Article, Inscription, Consommation, Lect
 from individus.utils import utils_pieces_manquantes, utils_vaccinations, utils_assurances
 from cotisations.utils import utils_cotisations_manquantes
 from portail.views.base import CustomView
+from facturation.utils import utils_attestations_fiscales_portail
 from portail.utils import utils_approbations
 from portail.utils import utils_champs
 
@@ -31,6 +32,9 @@ class Accueil(CustomView, TemplateView):
 
         # Messages non lus
         context['nbre_messages_non_lus'] = len(PortailMessage.objects.filter(famille=self.request.user.famille, utilisateur__isnull=False, date_lecture__isnull=True))
+
+        # Attestations fiscales publiées et non téléchargées
+        context['nbre_attestations_fiscales'] = utils_attestations_fiscales_portail.Get_attestations_famille(self.request.user.famille).filter(date_telechargement__isnull=True).count()
 
         # Réservations à venir sur liste d'attente
         context['nbre_reservations_attente'] = Consommation.objects.filter(inscription__famille=self.request.user.famille, etat="attente", date__gte=datetime.date.today()) \

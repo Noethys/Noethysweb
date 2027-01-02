@@ -37,6 +37,8 @@ class Parametre():
             return forms.ChoiceField(label=self.label, choices=[(None, "Aucun")] + [(mode.pk, mode.label) for mode in ModeReglement.objects.all().order_by("label")], required=self.required, help_text=self.help_text)
         if self.type == "modeles_impressions_factures":
             return forms.ChoiceField(label=self.label, choices=[(None, "Aucun")] + [(modele.pk, modele.nom) for modele in ModeleImpression.objects.filter(categorie="facture").order_by("nom")], required=self.required, help_text=self.help_text)
+        if self.type == "modeles_impressions_attestations_fiscales":
+            return forms.ChoiceField(label=self.label, choices=[(None, "Aucun")] + [(modele.pk, modele.nom) for modele in ModeleImpression.objects.filter(categorie="attestation_fiscale", modele_document__isnull=False).order_by("nom")], required=self.required, help_text=self.help_text)
         if self.type == "modeles_impressions_recus":
             return forms.ChoiceField(label=self.label, choices=[(None, "Aucun")] + [(modele.pk, modele.nom) for modele in ModeleImpression.objects.filter(categorie="reglement").order_by("nom")], required=self.required, help_text=self.help_text)
         if self.type == "choix":
@@ -125,6 +127,8 @@ LISTE_PARAMETRES = [
     Parametre(code="facturation_autoriser_detail_facture", label="Afficher le détail des factures", type="boolean", valeur=True),
     Parametre(code="facturation_autoriser_telechargement_facture", label="Autoriser le téléchargement des factures", type="boolean", valeur=True),
     Parametre(code="facturation_modele_impression_facture", label="Modèle d'impression des factures", type="modeles_impressions_factures", valeur=None, help_text="Vous devez au préalable créer un modèle d'impression pour la catégorie facture depuis le menu Paramétrage > Modèles d'impressions."),
+    Parametre(code="facturation_autoriser_telechargement_attestation_fiscale", label="Autoriser le téléchargement des attestations fiscales", type="boolean", valeur=False, help_text="Seules les attestations fiscales publiées sont visibles par les familles. Vous pouvez les publier à la fin de leur génération ou depuis le menu Facturation > Liste des attestations fiscales."),
+    Parametre(code="facturation_modele_impression_attestation_fiscale", label="Modèle d'impression des attestations fiscales", type="modeles_impressions_attestations_fiscales", valeur=None, help_text="Vous devez au préalable créer un modèle d'impression pour la catégorie attestation fiscale depuis le menu Paramétrage > Modèles d'impressions."),
 
     # Paiement en ligne
     Parametre(code="paiement_ligne_systeme", label="Paiement en ligne", type="choix", valeur=None, choix=[(None, "Aucun"), ("payfip", "PayFIP"), ("payzen", "Payzen"), ("helloasso", "HelloAsso"), ("demo", "Mode démo")], help_text="Sélectionnez un système de paiement en ligne."),

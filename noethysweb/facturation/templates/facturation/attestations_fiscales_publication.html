@@ -1,0 +1,83 @@
+{# Publication des attestations fiscales sur le portail : fonctions communes à l'assistant de génération et à la liste des attestations #}
+
+<style>
+    .gp_points {border: 1px solid var(--si-trait, var(--bs-border-color, #dee2e6)); border-radius: 6px; font-size: 14px}
+    .gp_points > div {display: flex; gap: 10px; padding: 11px 14px; border-top: 1px solid var(--si-trait, var(--bs-border-color, #dee2e6))}
+    .gp_points > div:first-child {border-top: 0}
+    .gp_points .fa {width: 14px; margin-top: 3px; color: #b7791f}
+    .gp_points .fa-info-circle {color: var(--couleur-principale, #3c8dbc)}
+    .gp_points .form-check {margin: 6px 0 0}
+</style>
+
+<script nonce="{% csp_nonce %}">
+    var PUBLICATION = (function () {
+        var NBRE_MAX_NOMS = 8, occupe = false;
+
+        function Echapper(texte) {
+            return $("<div>").text(String(texte)).html();
+        }
+        function Pluriel(nbre, singulier, pluriel) {
+            return nbre.toLocaleString("fr-FR") + " " + (nbre > 1 ? pluriel : singulier);
+        }
+        function Erreur(data) {
+            toastr.error((data.responseJSON && data.responseJSON.erreur) || "Une erreur s'est produite. Veuillez réessayer.");
+        }
+        function Poster(url, attestations, donnees) {
+            occupe = true;
+            return $.ajax({type: "POST", url: url, data: $.extend({attestations: JSON.stringify(attestations), csrfmiddlewaretoken: "{{ csrf_token }}"}, donnees), dataType: "json"})
+                .fail(Erreur).always(function () {occupe = false});
+        }
+        function Point(icone, noms, singulier, pluriel, complement) {
+            if (!noms.length) {return ""}
+            var liste = noms.slice(0, NBRE_MAX_NOMS).join(", ") + (noms.length > NBRE_MAX_NOMS ? " et " + Pluriel(noms.length - NBRE_MAX_NOMS, "autre", "autres") : "");
+            return "<div><i class='fa " + icone + "' aria-hidden='true'></i><div>" + Pluriel(noms.length, singulier, pluriel) + " : <b>" + Echapper(liste) + "</b>" + (complement || "") + "</div></div>";
+        }
+        function Confirmer(titre, message, label, action) {
+            bootbox.dialog({title: titre, message: message, buttons: {
+                ok: {label: "<i class='fa fa-check'></i> " + label, className: "btn-primary", callback: action},
+                cancel: {label: "<i class='fa fa-ban'></i> Annuler", className: "btn-danger"}
+            }});
+        }
+
+        // Contrôle puis publication. La fonction apres reçoit le nombre d'attestations publiées.
+        function Publier(attestations, apres) {
+            if (occupe) {return}
+            if (!attestations.length) {toastr.error("Cochez au moins une attestation dans la liste"); return}
+            Poster("{% url 'ajax_attestations_fiscales_controler_publication' %}", attestations).done(function (data) {
+                if (data.blocage) {
+                    bootbox.alert({title: "Publication impossible", message: Echapper(data.blocage) + "<br><br>" + (data.url
+                        ? "Modifiez la rubrique « Page de la facturation » des <a href='" + data.url + "' target='_blank'>paramètres du portail</a>, puis réessayez."
+                        : "Demandez à un administrateur de modifier la rubrique « Page de la facturation » des paramètres du portail.")});
+                    return;
+                }
+                if (!data.nbre) {toastr.info(data.nbre_deja > 1 ? "Ces attestations sont déjà publiées sur le portail" : "Cette attestation est déjà publiée sur le portail"); return}
+                var points = Point("fa-exclamation-triangle", data.anciennes, "famille a déjà une attestation publiée sur cette période", "familles ont déjà une attestation publiée sur cette période",
+                        "<div class='form-check'><input class='form-check-input' type='checkbox' id='gp_retirer'><label class='form-check-label' for='gp_retirer'>" + (data.anciennes.length > 1 ? "Retirer les anciennes attestations du portail" : "Retirer l'ancienne attestation du portail") + "</label></div>") +
+                    Point("fa-files-o", data.doublons, "famille a plusieurs attestations sélectionnées sur la même période", "familles ont plusieurs attestations sélectionnées sur la même période") +
+                    Point("fa-eye-slash", data.masques, "famille verra le nom d'un individu masqué sur le portail", "familles verront le nom d'un individu masqué sur le portail") +
+                    Point("fa-info-circle", data.sans_compte, "famille n'a pas de compte actif sur le portail", "familles n'ont pas de compte actif sur le portail");
+                var message = "<p>" + (data.nbre > 1 ? "Les <b>" + data.nbre + " attestations</b> seront visibles" : "L'attestation sera visible") + " par " + (data.nbre > 1 ? "les familles" : "la famille") + " dès maintenant." +
+                    (data.nbre_deja ? " " + Pluriel(data.nbre_deja, "autre attestation est déjà publiée.", "autres attestations sont déjà publiées.") : "") + "</p>" + (points ? "<div class='gp_points'>" + points + "</div>" : "");
+                Confirmer("Publier sur le portail", message, "Publier", function () {
+                    Poster("{% url 'ajax_attestations_fiscales_publier' %}", attestations, {retirer_anciennes: $("#gp_retirer").prop("checked") === true}).done(function (resultat) {
+                        toastr.success(Pluriel(resultat.nbre, "attestation publiée", "attestations publiées") + " sur le portail" + (resultat.nbre_retirees ? ", " + Pluriel(resultat.nbre_retirees, "ancienne retirée", "anciennes retirées") : ""));
+                        apres(resultat.nbre, resultat.compteurs);
+                    });
+                });
+            });
+        }
+
+        function Retirer(attestations, apres) {
+            if (occupe) {return}
+            if (!attestations.length) {toastr.error("Cochez au moins une attestation dans la liste"); return}
+            Confirmer("Retirer du portail", "Les familles ne pourront plus télécharger " + (attestations.length > 1 ? "ces <b>" + attestations.length + " attestations</b>" : "cette attestation") + ". Celles qui l'ont déjà fait conservent leur document.", "Retirer", function () {
+                Poster("{% url 'ajax_attestations_fiscales_retirer' %}", attestations).done(function (resultat) {
+                    if (resultat.nbre) {toastr.success(Pluriel(resultat.nbre, "attestation retirée", "attestations retirées") + " du portail")} else {toastr.info("Aucune de ces attestations n'était publiée")}
+                    apres(resultat.nbre, resultat.compteurs);
+                });
+            });
+        }
+
+        return {Publier: Publier, Retirer: Retirer};
+    })();
+</script>

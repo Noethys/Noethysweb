@@ -1,0 +1,84 @@
+{% extends "core/box_in_page.html" %}
+{% load crispy_forms_tags %}
+{% load static %}
+{% load embed %}
+
+{% block styles %}
+    {{ block.super }}
+    <style>
+        .ap_portail {display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 12px 16px; margin-bottom: 16px; border: 1px solid var(--si-trait, var(--bs-border-color, #dee2e6)); border-radius: 6px}
+        .ap_portail > .fa {font-size: 20px; color: var(--couleur-principale, #3c8dbc)}
+        .ap_portail .texte {flex: 1; min-width: 260px}
+        .ap_portail .aide {font-size: 13.5px; color: var(--si-discret, var(--bs-secondary-color, #6c757d))}
+        .ap_portail .blocage {font-size: 13.5px; color: #946200}
+        .dark-mode .ap_portail .blocage {color: #ffd666}
+    </style>
+{% endblock styles %}
+
+{% block contenu_page %}
+    <div class="row">
+        <div class="col-md-12 col-sm-12 col-xs-12">
+            {% embed 'core/box.html' %}
+                {% block box_theme %}card-outline card-lightblue{% endblock %}
+                {% block box_titre %}{{ box_titre }}{% endblock %}
+                {% block box_introduction %}{{ box_introduction|safe }}{% endblock %}
+                {% block box_contenu %}
+                    {# Publication sur le portail famille : toujours visible, même si aucune ligne n'est cochée #}
+                    <div class="ap_portail">
+                        <i class="fa fa-globe" aria-hidden="true"></i>
+                        <div class="texte">
+                            <div><b>Portail famille</b> : <span id="ap_compteurs" role="status" data-compteurs='{"publiees": {{ portail_compteurs.publiees }}, "non_publiees": {{ portail_compteurs.non_publiees }}, "telechargees": {{ portail_compteurs.telechargees }}}'></span></div>
+                            {% if portail_blocage %}
+                                <div class="blocage"><i class="fa fa-exclamation-triangle margin-r-5" aria-hidden="true"></i>{{ portail_blocage }} Les familles ne peuvent pas télécharger leurs attestations.
+                                    {% if portail_parametres_autorises %}<a href="{% url 'portail_parametres_modifier' %}">Modifier les paramètres du portail</a>{% endif %}</div>
+                            {% else %}
+                                <div class="aide">Cochez des attestations dans la liste pour les rendre visibles par les familles ou les retirer.</div>
+                            {% endif %}
+                        </div>
+                        <button type="button" class="btn btn-primary" id="ap_publier" onclick="publier_attestations_cochees()"><i class="fa fa-globe margin-r-5" aria-hidden="true"></i><span>Publier</span></button>
+                        <button type="button" class="btn btn-default" id="ap_retirer" onclick="retirer_attestations_cochees()"><i class="fa fa-eye-slash margin-r-5" aria-hidden="true"></i><span>Retirer</span></button>
+                    </div>
+                    {% embed 'core/crud/liste.html' %}
+                    {% endembed %}
+                {% endblock box_contenu %}
+            {% endembed %}
+        </div>
+    </div>
+
+    {% include 'facturation/attestations_fiscales_publication.html' %}
+
+    <script nonce="{% csp_nonce %}">
+        function afficher_compteurs(compteurs) {
+            function Pluriel(nbre, texte) {return nbre.toLocaleString("fr-FR") + " " + texte + (nbre > 1 ? "s" : "")}
+            $("#ap_compteurs").text(Pluriel(compteurs.publiees, "attestation publiée").replace("attestation ", compteurs.publiees > 1 ? "attestations " : "attestation ") +
+                (compteurs.telechargees ? " dont " + Pluriel(compteurs.telechargees, "téléchargée") : "") + ", " + Pluriel(compteurs.non_publiees, "non publiée"));
+        }
+        $(document).ready(function () {
+            afficher_compteurs($("#ap_compteurs").data("compteurs"));
+            // Les boutons indiquent le nombre de lignes cochées
+            $(".datatable").on("select.dt deselect.dt draw.dt", function () {
+                var nbre = get_coches().length, texte = nbre ? " (" + nbre + ")" : "";
+                $("#ap_publier span").text("Publier" + texte);
+                $("#ap_retirer span").text("Retirer" + texte);
+            });
+        });
+        function actualiser_attestations(nbre, compteurs) {
+            afficher_compteurs(compteurs);
+            var table = $(".datatable").DataTable();
+            table.rows().deselect();
+            table.ajax.reload(null, false);
+        }
+        function publier_attestations_cochees() {
+            PUBLICATION.Publier(get_coches(), actualiser_attestations);
+        }
+        function retirer_attestations_cochees() {
+            PUBLICATION.Retirer(get_coches(), actualiser_attestations);
+        }
+        function publier_attestation(idattestation) {
+            PUBLICATION.Publier([idattestation], actualiser_attestations);
+        }
+        function retirer_attestation(idattestation) {
+            PUBLICATION.Retirer([idattestation], actualiser_attestations);
+        }
+    </script>
+{% endblock contenu_page %}

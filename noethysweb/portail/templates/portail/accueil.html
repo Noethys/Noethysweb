@@ -175,7 +175,7 @@
 
 
     {# En attente #}
-    {% if nbre_reservations_a_payer or nbre_reservations_attente or nbre_approbations_requises or nbre_messages_non_lus or nbre_pieces_manquantes or nbre_informations_manquantes or nbre_vaccinations_manquantes or nbre_assurances_manquantes or cotisations_manquantes %}
+    {% if nbre_attestations_fiscales or nbre_reservations_a_payer or nbre_reservations_attente or nbre_approbations_requises or nbre_messages_non_lus or nbre_pieces_manquantes or nbre_informations_manquantes or nbre_vaccinations_manquantes or nbre_assurances_manquantes or cotisations_manquantes %}
         <section aria-labelledby="titre-attente" class="section-accueil">
 
             <h2 id="titre-attente" class="section-title-portail">
@@ -193,6 +193,18 @@
                         {% block url %}{% url 'portail_contact' %}{% endblock %}
                         {% block label_action %}{% trans 'Consulter' %}{% endblock %}
                         {% block label_aria %}{% blocktranslate count counter=nbre_messages_non_lus %}Consulter le nouveau message{% plural %}Consulter les nouveaux messages{% endblocktranslate %}{% endblock %}
+                    {% endembed %}
+                {% endif %}
+
+                {% if nbre_attestations_fiscales %}
+                    {% embed 'portail/accueil_attente.html' %}
+                        {% block card_style %}background:var(--stat-color-success){% endblock %}
+                        {% block quantite %}{{ nbre_attestations_fiscales }}{% endblock %}
+                        {% block label %}{% blocktranslate count counter=nbre_attestations_fiscales %}Nouvelle attestation fiscale{% plural %}Nouvelles attestations fiscales{% endblocktranslate %}{% endblock %}
+                        {% block icone %}bi bi-file-earmark-arrow-down{% endblock %}
+                        {% block url %}{% url 'portail_facturation' %}#attestations_fiscales{% endblock %}
+                        {% block label_action %}{% trans 'Consulter' %}{% endblock %}
+                        {% block label_aria %}{% blocktranslate count counter=nbre_attestations_fiscales %}Consulter la nouvelle attestation fiscale{% plural %}Consulter les nouvelles attestations fiscales{% endblocktranslate %}{% endblock %}
                     {% endembed %}
                 {% endif %}
 
@@ -369,4 +381,4 @@
     {% endif %}
 
 </div>
-{% endblock contenu_page %}
+{% endblock contenu_page %}

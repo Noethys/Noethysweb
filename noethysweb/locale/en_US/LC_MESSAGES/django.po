@@ -2141,3 +2141,41 @@ msgstr "Confirm cancellation"
 #, python-format
 msgid "Annulation hors délai : les réservations suivantes ont été enregistrées en absence injustifiée : %(liste)s."
 msgstr "Late cancellation: the following bookings have been recorded as unjustified absences: %(liste)s."
+
+msgid "Attestations fiscales"
+msgstr "Tax certificates"
+
+msgid "Tableau listant les attestations fiscales avec leur période, leur date d'édition, leur montant et un bouton de téléchargement."
+msgstr "Table listing the tax certificates with their period, issue date, amount and a download button."
+
+msgid "Date d'édition"
+msgstr "Issue date"
+
+msgid "N°"
+msgstr "No."
+
+msgid "Année"
+msgstr "Year"
+
+msgid "Télécharger"
+msgstr "Download"
+
+#, python-format
+msgid "Télécharger l'attestation fiscale %(num)s"
+msgstr "Download tax certificate %(num)s"
+
+msgid "Cette attestation n'est plus disponible."
+msgstr "This certificate is no longer available."
+
+msgid "Une erreur est survenue"
+msgstr "An error occurred"
+
+msgid "Nouvelle attestation fiscale"
+msgid_plural "Nouvelles attestations fiscales"
+msgstr[0] "New tax certificate"
+msgstr[1] "New tax certificates"
+
+msgid "Consulter la nouvelle attestation fiscale"
+msgid_plural "Consulter les nouvelles attestations fiscales"
+msgstr[0] "View the new tax certificate"
+msgstr[1] "View the new tax certificates"

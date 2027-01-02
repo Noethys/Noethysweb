@@ -9,6 +9,7 @@ from core.views.mydatatableview import MyDatatable, columns, helpers
 from core.views import crud
 from core.models import AttestationFiscale
 from core.utils import utils_texte
+from facturation.utils import utils_attestations_fiscales_portail
 from fiche_famille.views.famille import Onglet
 
 
@@ -44,14 +45,15 @@ class Liste(Page, crud.Liste):
         return context
 
     class datatable_class(MyDatatable):
-        filtres = ["idattestation", "date_edition", "numero", "date_debut", "date_fin", "total", "lot__nom"]
+        filtres = ["idattestation", "date_edition", "numero", "date_debut", "date_fin", "total", "lot__nom", "date_publication", "date_telechargement"]
         actions = columns.TextColumn("Actions", sources=None, processor='Get_actions_speciales')
         total = columns.TextColumn("Total", sources=['total'], processor='Get_total')
         lot = columns.TextColumn("Lot", sources=['lot__nom'])
+        portail = columns.TextColumn("Portail", sources=['date_publication'], processor='Get_portail')
 
         class Meta:
             structure_template = MyDatatable.structure_template
-            columns = ["idattestation", "date_edition", "numero", "date_debut", "date_fin", "total", "lot"]
+            columns = ["idattestation", "date_edition", "numero", "date_debut", "date_fin", "total", "lot", "portail"]
             processors = {
                 "date_edition": helpers.format_date('%d/%m/%Y'),
                 "date_debut": helpers.format_date('%d/%m/%Y'),
@@ -61,6 +63,9 @@ class Liste(Page, crud.Liste):
 
         def Get_total(self, instance, **kwargs):
             return utils_texte.Formate_montant(instance.total)
+
+        def Get_portail(self, instance, **kwargs):
+            return utils_attestations_fiscales_portail.Get_statut(instance)
 
         def Get_actions_speciales(self, instance, *args, **kwargs):
             html = [
