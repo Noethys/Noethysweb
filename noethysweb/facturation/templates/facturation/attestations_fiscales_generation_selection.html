@@ -1,50 +1,47 @@
-{% load static %}
+{# Génération des attestations fiscales - Étape 3 : Sélection des attestations (les données sont insérées par attestations_fiscales_generation.html) #}
 
-
-<div class="buttonHolder commandes">
-    <button id="bouton_generer_attestations_fiscales" type="button" class="btn btn-primary" onclick="generer_attestations_fiscales()" title="Générer les attestations fiscales"><i class="fa fa-check margin-r-5"></i>Générer les attestations fiscales sélectionnées</button>
-    <a class="btn btn-danger" href="{% url 'facturation_toc' %}"><i class='fa fa-ban margin-r-5'></i>Annuler</a>
-    <button type="button" class="btn btn-default" onclick="revenir_page_parametres()" title="Revenir aux paramètres"><i class="fa fa-reply margin-r-5"></i>Revenir aux paramètres</button>
+<div class="gf_kpis">
+    <div><div class="l">Attestations cochées</div><div class="v"><span id="gf_total_nbre"></span> <span id="gf_total_sur" style="font-size: 14px; font-weight: 400;"></span></div></div>
+    <div><div class="l">Montant à attester</div><div class="v" id="gf_total_montant"></div></div>
+    <div><div class="l">Enfants</div><div class="v" id="gf_total_enfants"></div></div>
+    <div><div class="l">Déjà générées</div><div class="v" id="gf_total_existantes"></div></div>
+    <div><div class="l">Sans adresse email</div><div class="v" id="gf_total_sans_email"></div></div>
 </div>
 
-<div class="btn-toolbar mb-2">
-    <div class="btn-group me-2 btn-group-sm">
-        <button type="button" class="btn btn-default" onclick="tout_cocher()" ><i class="fa fa-check-square-o"></i> Tout cocher</button>
-        <button type="button" class="btn btn-default" onclick="cocher_si_solde_nul()"><i class="fa fa-check-square-o"></i> Cocher si solde nul</button>
-        <button type="button" class="btn btn-default" onclick="tout_decocher()"><i class="fa fa-square-o"></i> Tout décocher</button>
-    </div>
+<div class="alert alert-warning" id="gf_numeros_utilises" style="display: none;"><i class="fa fa-warning margin-r-5" aria-hidden="true"></i>Certains des numéros choisis sont déjà utilisés par d'autres attestations. Revenez aux paramètres pour modifier le prochain numéro.</div>
+
+<div class="gf_outils">
+    <input type="search" class="form-control form-control-sm" id="gf_recherche" placeholder="Rechercher une famille..." aria-label="Rechercher une famille" style="width: 220px;">
+    <div class="gf_puces" style="margin: 0;" id="gf_filtres" role="group" aria-label="Filtrer la liste"></div>
+    <span style="flex: 1;"></span>
+    <label class="gf_seuil mb-0" title="Les attestations cochées ou décochées à la main ne sont pas modifiées">Décocher si montant inférieur à
+        <input type="number" id="gf_montant_minimum" class="form-control form-control-sm" min="0" step="0.01" placeholder="0" style="width: 90px; text-align: right;"> {{ config.monnaie }}
+    </label>
 </div>
 
-<div id="div_table_attestations_fiscales" class="div_table_attestations_fiscales margin-bottom">
-    <table id="table_attestations_fiscales" class="table table-bordered table_attestations_fiscales">
-
+<div class="table-responsive">
+    <table class="gf_t">
         <thead>
             <tr>
-                <th>Famille</th>
-                <th>Total</th>
-                <th>Réglé</th>
-                <th>Solde</th>
+                <th scope="col" style="width: 34px;"><input type="checkbox" id="gf_tout_cocher" aria-label="Cocher ou décocher les attestations affichées" title="Cocher ou décocher les attestations affichées"></th>
+                <th scope="col">Famille</th>
+                <th scope="col">Enfants</th>
+                <th scope="col">À vérifier</th>
+                <th scope="col">Email</th>
+                <th scope="col" class="m gf_nom_montant"></th>
+                <th scope="col" class="m">Ajustements</th>
+                <th scope="col" class="m">Montant à attester</th>
+                <th scope="col"><span class="visually-hidden">Actions</span></th>
             </tr>
         </thead>
-
-        <tbody>
-            {% for idfamille, detail in attestations_fiscales %}
-                <tr>
-                    <td>
-                        <div class="form-inline">
-                            <input class="check_attestation_fiscale" type="checkbox" data-solde="{{ detail.solde }}" value="{{ idfamille }}" checked>
-                            <span style="margin-left:5px;margin-right:20px;">{{ detail.nom }}</span>
-                        </div>
-                    </td>
-                    <td style="text-align: center;">{{ detail.total|montant }}</td>
-                    <td style="text-align: center;">{{ detail.regle|montant }}</td>
-                    <td style="text-align: center;">{{ detail.solde|montant }}</td>
-                </tr>
-            {% endfor %}
-        </tbody>
-
+        <tbody id="gf_corps"></tbody>
     </table>
 </div>
 
-{# Affichage des messages en mémoire #}
-{% include 'core/messages.html' %}
+<div class="gf_pagination" id="gf_pagination">
+    <span id="gf_page_texte"></span>
+    <div class="btn-group btn-group-sm">
+        <button type="button" class="btn btn-default" id="gf_page_moins" title="Page précédente"><i class="fa fa-chevron-left" aria-hidden="true"></i></button>
+        <button type="button" class="btn btn-default" id="gf_page_plus" title="Page suivante"><i class="fa fa-chevron-right" aria-hidden="true"></i></button>
+    </div>
+</div>

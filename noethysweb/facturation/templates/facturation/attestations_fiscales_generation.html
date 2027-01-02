@@ -1,270 +1,714 @@
-{% extends "core/box_in_page.html" %}
+{% extends "core/page.html" %}
 {% load crispy_forms_tags %}
 {% load static %}
-{% load embed %}
 
 
 {% block styles %}
     {{ block.super }}
-
+    {% include 'facturation/assistant_generation_styles.html' %}
     <style>
-        .div_table_attestations_fiscales {
-            display: inline-block;
-            height: 400px;
-            overflow-y: scroll;
-            width: 100%;
-            border: solid 1px var(--si-trait, #e5e5e5);
-        }
-        .table_attestations_fiscales th, td{
-            /*font-size: 12px;*/
-            padding: 5px;
-        }
-        .table_attestations_fiscales th {
-            background-color: var(--si-opaque-creux, #f1f1f1);
-            font-weight: bold;
-            text-align: center;
-            vertical-align: middle;
-        }
-        #table_attestations_fiscales td {
-            vertical-align: middle;
-        }
-        .montant {
-            text-align: right;
-        }
-
+        .gf_choix {border: 1px solid var(--gf-trait); border-radius: 6px; overflow: hidden}
+        .gf_choix label {display: flex; align-items: baseline; gap: 11px; padding: 10px 14px; margin: 0; font-weight: 400; border-top: 1px solid var(--gf-trait); cursor: pointer}
+        .gf_choix label:first-child {border-top: 0}
+        .gf_choix label:has(input:checked) {background: var(--gf-teinte)}
+        .gf_choix input {flex: none; position: relative; top: 2px; margin: 0}
+        .gf_choix b {display: block; font-weight: 600}
+        .gf_choix .description {font-size: 13.5px; color: var(--gf-discret)}
+        .gf_kpis.quatre {grid-template-columns: repeat(4, minmax(0, 1fr))}
+        @media (max-width: 900px) {.gf_kpis.quatre {grid-template-columns: repeat(2, 1fr)}}
+        .gf_t tr.groupe td {background: var(--gf-creux); font-weight: 600}
+        .gf_ajustement {display: flex; gap: 6px; justify-content: flex-end}
+        .gf_ajustement input {width: 90px; text-align: right}
+        .gf_ajustement select {width: 64px}
+        .gf_note .fa-info-circle {color: var(--gf-p)}
+        .gf_individus {margin-top: 4px}
+        .gf_individus summary {color: var(--gf-p); font-weight: 600; cursor: pointer}
+        .gf_individus ul {max-height: 220px; overflow-y: auto; margin: 4px 0 0; padding-left: 16px}
     </style>
 {% endblock styles %}
 
 
-
 {% block contenu_page %}
-{% embed 'core/box.html' %}
-    {% block box_theme %}card-outline card-lightblue{% endblock %}
-    {% block box_titre %}{{ box_titre }}{% endblock %}
-    {% block box_introduction %}{{ box_introduction|safe }}{% endblock %}
+    {{ config|json_script:"gf_config" }}
 
-    {% block box_contenu %}
+    <div class="card card-outline card-lightblue gf" id="gf_assistant">
 
-        <div id="div_form">
-            {% crispy form %}
+        <div class="card-header">
+            <ol class="gf_etapes" aria-label="Étapes de l'assistant">
+                <li><button type="button" data-etape="1" class="active" aria-current="step"><span class="n">1</span>Paramètres</button></li>
+                <li><button type="button" data-etape="2" disabled><span class="n">2</span>Prestations</button></li>
+                <li><button type="button" data-etape="3" disabled><span class="n">3</span>Sélection des attestations</button></li>
+                <li><button type="button" data-etape="4" disabled><span class="n">4</span>Attestations générées</button></li>
+            </ol>
         </div>
 
-        <div id="div_loader_recherche" style="display: none;text-align: center;margin: 50px;" class="text-primary">
-            <h4><i class='fa fa-spinner fa-spin'></i> <strong>Recherche des données en cours</strong></h4>
-            <p>Veuillez patienter...</p>
+        <div class="card-body">
+
+            <div class="gf_attente" id="gf_attente" role="status">
+                <h4><i class="fa fa-spinner fa-spin margin-r-5" aria-hidden="true"></i><strong id="gf_attente_texte"></strong></h4>
+                <p class="mb-0">Veuillez patienter...</p>
+            </div>
+
+            {# ---------- Étape 1 : Paramètres ---------- #}
+            <section class="gf_etape active" data-etape="1" aria-label="Paramètres">
+                <div class="gf_cols">
+                    <form id="form_attestations_fiscales_generation" method="post" autocomplete="off">
+                        {% csrf_token %}
+                        {{ form.media }}
+
+                        <div class="gf_rub" style="margin-top: 0;">Montants à attester</div>
+                        <div class="gf_grille">
+                            <div>
+                                {{ form.periode|as_crispy_field }}
+                                <div class="gf_puces" id="gf_periodes" role="group" aria-label="Périodes proposées"></div>
+                            </div>
+                            <div>
+                                {{ form.date_naiss_min|as_crispy_field }}
+                                <div class="gf_puces" role="group" aria-label="Âges proposés">
+                                    <button type="button" class="gf_puce" id="gf_age_limite"></button>
+                                    <button type="button" class="gf_puce" id="gf_age_tous">Tous les âges</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="div_id_type_donnee" style="margin-top: 18px;">
+                            <span class="form-label" id="gf_label_type">{{ form.type_donnee.label }}</span>
+                            <div class="gf_choix" role="radiogroup" aria-labelledby="gf_label_type">
+                                {% for choix in choix_type_donnee %}
+                                    <label><input type="radio" name="type_donnee" value="{{ choix.code }}" {% if form.type_donnee.value == choix.code %}checked{% endif %}><span><b>{{ choix.label }}</b><span class="description">{{ choix.description }}</span></span></label>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <div style="margin-top: 18px;">{{ form.selection_prestations|as_crispy_field }}</div>
+                        <div style="margin-top: 18px;">{{ form.activites|as_crispy_field }}</div>
+
+                        <div class="gf_rub">Attestations</div>
+                        <div class="gf_grille">
+                            <div>{{ form.date_emission|as_crispy_field }}</div>
+                            <div>
+                                {{ form.selection_familles|as_crispy_field }}
+                                <div style="margin-top: 12px;">{{ form.famille|as_crispy_field }}</div>
+                            </div>
+                            <div class="gf_large">
+                                {{ form.lot_attestations_fiscales|as_crispy_field }}
+                                <div class="gf_puces" id="gf_lots" role="group" aria-label="Lots proposés"></div>
+                                <div class="gf_lot_info" id="gf_lot_info" role="status"></div>
+                            </div>
+                        </div>
+
+                        <details class="gf_options" id="gf_options">
+                            <summary><i class="fa fa-chevron-right" aria-hidden="true"></i><span class="t">Plus d'options</span><span class="r" id="gf_resume_options"></span></summary>
+                            <div class="corps gf_grille"><div>{{ form.prochain_numero|as_crispy_field }}</div></div>
+                        </details>
+                    </form>
+
+                    <aside class="gf_recap" id="gf_recap" aria-live="polite" aria-label="Résumé">
+                        <div class="haut"><div class="gros" id="gf_recap_nbre">–</div><div id="gf_recap_total"></div></div>
+                        <div class="corps" id="gf_recap_activites"></div>
+                        <div id="gf_recap_notes"></div>
+                    </aside>
+                </div>
+            </section>
+
+            {# ---------- Étape 2 : Prestations ---------- #}
+            <section class="gf_etape" data-etape="2" aria-label="Prestations">
+                {% include "facturation/attestations_fiscales_generation_ajustement.html" %}
+            </section>
+
+            {# ---------- Étape 3 : Sélection des attestations ---------- #}
+            <section class="gf_etape" data-etape="3" aria-label="Sélection des attestations">
+                {% include "facturation/attestations_fiscales_generation_selection.html" %}
+            </section>
+
+            {# ---------- Étape 4 : Attestations générées ---------- #}
+            <section class="gf_etape" data-etape="4" aria-label="Attestations générées">
+                {% include "facturation/attestations_fiscales_generation_actions.html" %}
+            </section>
+
         </div>
 
-        <div id="div_loader_generation" style="display: none;text-align: center;margin: 50px;" class="text-primary">
-            <h4><i class='fa fa-spinner fa-spin margin-r-5'></i> <strong>Génération des attestations fiscales en cours</strong></h4>
-            <p>Veuillez patienter...</p>
+        <div class="gf_bas" id="gf_bas">
+            <a class="btn btn-danger" id="gf_annuler" href="{% url 'facturation_toc' %}"><i class="fa fa-ban margin-r-5" aria-hidden="true"></i>Annuler</a>
+            <button type="button" class="btn btn-default" data-visible="2" data-aller="1"><i class="fa fa-arrow-left margin-r-5" aria-hidden="true"></i>Paramètres</button>
+            <button type="button" class="btn btn-default" data-visible="3" data-aller="2"><i class="fa fa-arrow-left margin-r-5" aria-hidden="true"></i>Prestations</button>
+            <span data-visible="3" id="gf_numeros" style="font-size: 14px;" aria-live="polite"></span>
+            <span style="flex: 1;"></span>
+            <button type="button" class="btn btn-primary" data-visible="1" data-aller="2">Suivant : prestations<i class="fa fa-arrow-right ms-2" aria-hidden="true"></i></button>
+            <button type="button" class="btn btn-primary" data-visible="2" data-aller="3" id="gf_suivant_selection">Suivant : sélection des attestations<i class="fa fa-arrow-right ms-2" aria-hidden="true"></i></button>
+            <button type="button" class="btn btn-default" data-visible="3" id="gf_apercu"><i class="fa fa-file-pdf-o margin-r-5" aria-hidden="true"></i>Aperçu PDF des attestations cochées</button>
+            <button type="button" class="btn btn-success" data-visible="3" id="gf_generer"><i class="fa fa-check margin-r-5" aria-hidden="true"></i><span></span></button>
+            <a class="btn btn-default" data-visible="4" href="{% url 'attestations_fiscales_generation' %}"><i class="fa fa-refresh margin-r-5" aria-hidden="true"></i>Nouvelle génération</a>
+            <a class="btn btn-primary" data-visible="4" href="{% url 'liste_attestations_fiscales' %}"><i class="fa fa-list margin-r-5" aria-hidden="true"></i>Liste des attestations fiscales</a>
         </div>
+    </div>
 
-        <div id="div_selection_attestations_fiscales" style="display: none;">
-        </div>
-
-        <div id="div_actions_attestations_fiscales" style="display: none;">
-        </div>
-
-    {% endblock %}
-
-{% endembed %}
+    {% include 'core/modal_pdf.html' %}
 {% endblock contenu_page %}
 
 
 {% block scripts %}
     {{ block.super }}
-
     <script nonce="{% csp_nonce %}">
-    var maj_lot_checkboxes = false;
+    $(document).ready(function () {
+        {% include 'core/csrftoken.html' %}
 
-        function init_page_parametres() {
+        var CONFIG = JSON.parse(document.getElementById("gf_config").textContent);
+        var URLS = {
+            resume: "{% url 'ajax_generation_attestations_fiscales_resume' %}",
+            prestations: "{% url 'ajax_ajuster_attestations_fiscales' %}",
+            recherche: "{% url 'ajax_recherche_attestations_fiscales' %}",
+            generation: "{% url 'ajax_generation_attestations_fiscales' %}",
+            apercu: "{% url 'ajax_generation_attestations_fiscales_previsualisation' %}",
+            lots: "{% url 'ajax_modifier_lot_attestations_fiscales' %}",
+            famille: "{% url 'famille_resume' idfamille=0 %}"
+        };
+        var PAR_PAGE = 100, NBRE_MAX_ACTIVITES = 8, NBRE_MAX_INDIVIDUS = 5, AGE_LIMITE = 6, FORMAT = "DD/MM/YYYY";
+        var $form = $("#form_attestations_fiscales_generation");
+        var etat = {etape: 1, occupe: false, prestations: [], attestations: [], numero: 1, numeros_utilises: 0, dernier_id: 0, filtre: "toutes", page: 1, ouvertes: {}, lots: []};
 
-            $("#form_attestations_fiscales_generation").on('submit', function (event) {
-                event.preventDefault();
-                $("#div_form").hide();
-                $("#div_loader_recherche").show();
-                $("#box_introduction").html("")
-                $.ajax({
-                    type: "POST",
-                    url: "{% url 'ajax_ajuster_attestations_fiscales' %}",
-                    data: $("#form_attestations_fiscales_generation").serialize(),
-                    datatype: "json",
-                    success: function(data){
-                        $("#div_selection_attestations_fiscales").html(data);
-                        $("#div_selection_attestations_fiscales").show();
-                        $("#div_loader_recherche").hide();
-                        $("#box_introduction").html("Cochez les prestations à inclure et cliquez sur le bouton Rechercher les attestations fiscales. Notez que vous pouvez saisir une valeur d'ajustement négative ou positive qui viendra modifier le montant de chaque prestation.");
-                        init_page_selection();
-                    },
-                    error: function(data) {
-                        $("#div_form").html(data.html);
-                        $("#div_form").show();
-                        $("#div_loader_recherche").hide();
-                        $("#box_introduction").html("<span class='text-red'>" + data.responseJSON.erreur + "</span>");
-                        toastr.error(data.responseJSON.erreur);
-                    }
-                });
+        // ---------------------------------------- Outils ----------------------------------------
+
+        function Echapper(texte) {
+            return $("<div>").text(texte === null || texte === undefined ? "" : String(texte)).html().replace(/"/g, "&quot;");
+        }
+        function Normaliser(texte) {
+            return String(texte || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[\s\-']+/g, " ").trim().toUpperCase();
+        }
+        function Montant(valeur) {
+            return valeur.toLocaleString("fr-FR", {minimumFractionDigits: 2, maximumFractionDigits: 2}) + " " + CONFIG.monnaie;
+        }
+        function Pluriel(nbre, singulier, pluriel) {
+            return nbre.toLocaleString("fr-FR") + " " + (nbre > 1 ? (pluriel || singulier + "s") : singulier);
+        }
+        function Somme(liste, champ) {
+            return liste.reduce(function (total, element) {return total + Math.round(element[champ] * 100)}, 0) / 100;
+        }
+        function Message_erreur(data) {
+            return (data && data.responseJSON && data.responseJSON.erreur) || "Une erreur s'est produite. Veuillez réessayer.";
+        }
+        function Donnees_form(extra) {
+            return $form.serialize() + (extra ? "&" + $.param(extra) : "");
+        }
+
+        function Difference(valeur) {
+            return Math.abs(valeur) < 0.005 ? "–" : (valeur < 0 ? "− " : "+ ") + Montant(Math.abs(valeur));
+        }
+        function Nom_montant() {
+            return $("input[name=type_donnee]:checked").val() === "FACTURE" ? "Montant facturé" : "Montant réglé";
+        }
+
+        // ---------------------------------------- Navigation ----------------------------------------
+
+        function Aller_etape(numero) {
+            etat.etape = numero;
+            $(".gf_etape").removeClass("active").filter("[data-etape='" + numero + "']").addClass("active");
+            $(".gf_etapes button").each(function () {
+                var n = parseInt($(this).data("etape"));
+                $(this).toggleClass("active", n === numero).toggleClass("valide", n < numero)
+                    .prop("disabled", numero === 4 || n > numero + 1 || n === 4).attr("aria-current", n === numero ? "step" : null)
+                    .find(".n").html(n < numero ? "<i class='fa fa-check' aria-hidden='true'></i>" : n);
             });
+            $("#gf_bas [data-visible]").each(function () {$(this).toggle($(this).data("visible") === numero)});
+            $("#gf_annuler").toggle(numero < 4);
+            window.scrollTo(0, 0);
+        }
 
-        };
+        // Affiche ou masque le message d'attente à la place de l'étape en cours
+        function Attendre(texte) {
+            etat.occupe = !!texte;
+            $("#gf_attente_texte").text(texte || "");
+            $("#gf_attente").toggle(etat.occupe);
+            $(".gf_etape.active").css("display", etat.occupe ? "none" : "");
+            $("#gf_bas").css("visibility", etat.occupe ? "hidden" : "");
+            $(".gf_etapes").css("pointer-events", etat.occupe ? "none" : "");
+        }
 
-        function init_page_selection() {
-
-            $('.check_attestation_fiscale').on('change', function () {
-                if (maj_lot_checkboxes == false) {
-                    maj_bouton_generer(get_attestations_fiscales_cochees().length);
-                };
+        function Effacer_erreurs() {
+            $form.find(".gf_erreur").remove();
+        }
+        function Afficher_erreurs(erreurs) {
+            Effacer_erreurs();
+            Aller_etape(1);
+            Object.keys(erreurs).forEach(function (champ) {
+                var $champ = $("#div_id_" + champ);
+                if (!$champ.length) {toastr.error(erreurs[champ].join(" ")); return}
+                $("<div class='gf_erreur' role='alert'></div>").text(erreurs[champ].join(" ")).appendTo($champ);
+                if ($champ.closest("#gf_options").length) {$("#gf_options").prop("open", true)}
             });
+            var $premiere = $form.find(".gf_erreur").first();
+            if ($premiere.length) {$premiere.closest("[id^=div_id_]")[0].scrollIntoView({block: "center"})}
+        }
+        function Traiter_erreur(data) {
+            Attendre(null);
+            if (data.responseJSON && data.responseJSON.erreurs) {Afficher_erreurs(data.responseJSON.erreurs)}
+            toastr.error(Message_erreur(data));
+        }
 
-        };
+        $(".gf_etapes button").on("click", function () {
+            var numero = parseInt($(this).data("etape"));
+            if (numero === etat.etape) {return}
+            Changer_etape(numero)
+        });
+        function Changer_etape(numero) {
+            if (etat.occupe) {return}
+            if (numero === 1) {Aller_etape(1); Actualiser_resume()}
+            if (numero === 2) {if (etat.etape === 3) {Aller_etape(2)} else {Rechercher_prestations()}}
+            if (numero === 3) {Rechercher_attestations()}
+        }
+        $("#gf_bas [data-aller]").on("click", function () {Changer_etape(parseInt($(this).data("aller")))});
+        $form.on("submit", function (event) {event.preventDefault(); Rechercher_prestations()});
 
-        function tout_cocher_prestation() {
-            $(".check_prestation").each(function (index) {
-                $(this).prop("checked", true);
-            });
-        };
-        function tout_decocher_prestation() {
-            $(".check_prestation").each(function (index) {
-                $(this).prop("checked", false);
-            });
-        };
+        // ---------------------------------------- Étape 1 : paramètres ----------------------------------------
 
-        function maj_bouton_generer(nbre_attestations_fiscales) {
-            $("#bouton_generer_attestations_fiscales").text("Générer les " + nbre_attestations_fiscales + " attestations fiscales sélectionnées")
-        };
-        function tout_cocher() {
-            maj_lot_checkboxes = true;
-            $(".check_attestation_fiscale").each(function (index) {
-                $(this).prop("checked", true);
-            });
-            maj_lot_checkboxes = false;
-            maj_bouton_generer(get_attestations_fiscales_cochees().length);
-        };
-        function tout_decocher() {
-            maj_lot_checkboxes = true;
-            $(".check_attestation_fiscale").each(function (index) {
-                $(this).prop("checked", false);
-            });
-            maj_lot_checkboxes = false;
-            maj_bouton_generer(get_attestations_fiscales_cochees().length);
-        };
-        function cocher_si_solde_nul() {
-            maj_lot_checkboxes = true;
-            $(".check_attestation_fiscale").each(function (index) {
-                $(this).prop("checked", false);
-                if (parseFloat(this.dataset.solde) === 0.0) {$(this).prop("checked", true)};
-            });
-            maj_lot_checkboxes = false;
-            maj_bouton_generer(get_attestations_fiscales_cochees().length);
-        };
+        function Get_periode() {
+            var dates = ($("#id_periode").val() || "").split(" - ");
+            return {debut: moment(dates[0], FORMAT, true), fin: moment(dates[1], FORMAT, true)};
+        }
 
-        function get_attestations_fiscales_cochees() {
-            var liste_attestations_fiscales = [];
-            $(".check_attestation_fiscale").each(function (index) {
-                var idfamille = parseInt($(this).val());
-                if (($(this).prop("checked")) && (!(liste_attestations_fiscales.includes(idfamille)))) {
-                    liste_attestations_fiscales.push(idfamille);
-                }
+        // Raccourcis de période : les deux années précédentes
+        [1, 2].forEach(function (nbre) {
+            var annee = moment().year() - nbre;
+            $("<button type='button' class='gf_puce'></button>").text("Année " + annee).data("annee", annee).appendTo("#gf_periodes").on("click", function () {
+                var picker = $("#id_periode").data("daterangepicker"), debut = moment([annee, 0, 1]), fin = moment([annee, 11, 31]);
+                picker.setStartDate(debut);
+                picker.setEndDate(fin);
+                $("#id_periode").val(debut.format(FORMAT) + " - " + fin.format(FORMAT)).trigger("change");
             });
-            return liste_attestations_fiscales;
-        };
-
-        function revenir_page_parametres() {
-            $("#div_selection_attestations_fiscales").hide();
-            $("#div_actions_attestations_fiscales").hide();
-            $("#div_form").show();
-            $("#box_introduction").html("{{ box_introduction|safe }}");
-        };
-
-        function get_prestations_cochees() {
-            var liste_prestations = [];
-            $(".check_prestation:checked").each(function (index) {
-                var index_prestation = parseInt(this.dataset.index);
-                if (!(liste_prestations.includes($(this).val()))) {
-                    var ajustement = $("#ajustement_" + index_prestation).val();
-                    var ajustement_type = $("#ajustement_type_" + index_prestation).val();
-                    liste_prestations.push([$(this).val(), ajustement, ajustement_type]);
-                }
-            });
-            return liste_prestations;
-        };
-
-        function rechercher_attestations_fiscales() {
-            $('input[name=liste_prestations_json]').val(JSON.stringify(get_prestations_cochees()));
-            $("#div_selection_attestations_fiscales").hide();
-            $("#div_loader_recherche").show();
-            $("#box_introduction").html("")
-            $.ajax({
-                type: "POST",
-                url: "{% url 'ajax_recherche_attestations_fiscales' %}",
-                data: $("#form_attestations_fiscales_generation").serialize(),
-                datatype: "json",
-                success: function(data){
-                    $("#div_actions_attestations_fiscales").html(data);
-                    $("#div_actions_attestations_fiscales").show();
-                    $("#div_loader_recherche").hide();
-                    maj_bouton_generer(get_attestations_fiscales_cochees().length);
-                    $("#box_introduction").html("Cochez les attestations fiscales à générer puis cliquez sur le bouton Générer.");
-                    init_page_selection();
-                },
-                error: function(data) {
-                    $("#box_introduction").html("Une erreur a été rencontrée durant la recherche des attestations fiscales : " + data.responseJSON.erreur);
-                    $("#div_loader_recherche").hide();
-                    toastr.error(data.responseJSON.erreur);
-                }
-            });
-        };
-
-        function generer_attestations_fiscales() {
-            bootbox.dialog({
-                title: "Confirmation",
-                message: "Confirmez-vous la génération des attestations fiscales sélectionnées ?",
-                buttons: {
-                    ok: {
-                        label: "<i class='fa fa-check'></i> Valider",
-                        className: 'btn-primary',
-                        callback: function(){
-                            generer()
-                        }
-                    },
-                    cancel: {
-                        label: "<i class='fa fa-ban'></i> Annuler",
-                        className: 'btn-danger',
-                    }
-                }
-            });
-        };
-
-        function generer() {
-            $('input[name=liste_attestations_fiscales_json]').val(JSON.stringify(get_attestations_fiscales_cochees()));
-            $("#div_actions_attestations_fiscales").hide();
-            $("#div_loader_generation").show();
-            $("#box_introduction").html("")
-            $.ajax({
-                type: "POST",
-                url: "{% url 'ajax_generation_attestations_fiscales' %}",
-                data: $("#form_attestations_fiscales_generation").serialize(),
-                datatype: "json",
-                success: function(data){
-                    $("#div_actions_attestations_fiscales").html(data);
-                    $("#div_actions_attestations_fiscales").show();
-                    $("#div_loader_generation").hide();
-                    $("#box_introduction").html("Les attestations fiscales ont été générées avec succès.");
-                    init_page_selection();
-                },
-                error: function(data) {
-                    $("#box_introduction").html("Une erreur a été rencontrée durant la génération : " + data.responseJSON.erreur);
-                    $("#div_loader_generation").hide();
-                    toastr.error(data.responseJSON.erreur);
-                }
-            });
-        };
-
-        $(document).ready(function() {
-            init_page_parametres();
         });
 
+        // La date de naissance proposée suit l'année de la période, sauf si elle a été modifiée à la main
+        function Get_limite_naissance() {
+            var debut = Get_periode().debut;
+            return debut.isValid() ? "01/01/" + (debut.year() - AGE_LIMITE) : null;
+        }
+        function Modifier_naissance(date) {
+            var $champ = $("#id_date_naiss_min");
+            $champ.val(date);
+            if ($champ.data("datepicker")) {$champ.datepicker("update", date)}
+            $champ.trigger("change");
+        }
+        var limite_naissance = Get_limite_naissance();
+        $("#id_periode").on("change apply.daterangepicker", function () {
+            var ancienne = limite_naissance, nouvelle = Get_limite_naissance();
+            if (!nouvelle || nouvelle === ancienne) {return}
+            limite_naissance = nouvelle;
+            if ($("#id_date_naiss_min").val() === ancienne) {Modifier_naissance(nouvelle)}
+        });
+        $("#gf_age_limite").on("click", function () {Modifier_naissance(Get_limite_naissance() || "")});
+        $("#gf_age_tous").on("click", function () {Modifier_naissance("")});
+
+        // Lots proposés (calculés avec le résumé) : sélectionnés s'ils existent, sinon créés
+        function Chercher_lot(proposition) {
+            return $("#id_lot_attestations_fiscales option").filter(function () {
+                return proposition.id ? $(this).val() === String(proposition.id) : $(this).val() && $(this).text().trim().toUpperCase() === proposition.nom.toUpperCase();
+            }).first();
+        }
+        function Dessiner_lots() {
+            var selection = $("#id_lot_attestations_fiscales").val(), $lots = $("#gf_lots").empty();
+            etat.lots.forEach(function (proposition) {
+                var $option = Chercher_lot(proposition), actif = $option.length > 0 && $option.val() === selection;
+                if (proposition.id && !$option.length) {return}
+                var icone = !$option.length ? "fa-plus" : proposition.type === "dernier" ? "fa-history" : null;
+                $("<button type='button' class='gf_puce'></button>").data("proposition", proposition).toggleClass("on", actif).attr("aria-pressed", actif)
+                    .text($option.length ? proposition.nom : "Créer « " + proposition.nom + " »")
+                    .attr("title", (proposition.type === "dernier" ? "Dernier lot utilisé : " : "") + proposition.nom)
+                    .prepend(icone ? "<i class='fa " + icone + " margin-r-5' aria-hidden='true'></i>" : "").appendTo($lots);
+            });
+            if (selection) {$("<button type='button' class='gf_puce' title='Ne pas associer de lot'>Aucun</button>").appendTo($lots)}
+        }
+        $("#gf_lots").on("click", "button", function () {
+            var proposition = $(this).data("proposition");
+            if (!proposition) {$("#id_lot_attestations_fiscales").val("").trigger("change"); return}
+            var $option = Chercher_lot(proposition);
+            if ($option.length) {$("#id_lot_attestations_fiscales").val($option.val()).trigger("change"); return}
+            $("#gf_lots button").prop("disabled", true);
+            $.ajax({type: "POST", url: URLS.lots, data: {action: "ajouter", valeur: proposition.nom, donnees_extra: "{}"}, dataType: "json"}).done(function (data) {
+                $("#id_lot_attestations_fiscales").append($("<option>").val(data.id).text(data.valeur)).val(data.id).trigger("change");
+            }).fail(function (data) {
+                toastr.error(Message_erreur(data));
+                Dessiner_lots();
+            });
+        });
+
+        function Actualiser_raccourcis() {
+            // Période
+            var periode = Get_periode(), limite = Get_limite_naissance(), naissance = $("#id_date_naiss_min").val();
+            $("#gf_periodes .gf_puce").each(function () {
+                var annee = $(this).data("annee"), actif = periode.debut.isSame(moment([annee, 0, 1]), "day") && periode.fin.isSame(moment([annee, 11, 31]), "day");
+                $(this).toggleClass("on", actif).attr("aria-pressed", actif);
+            });
+            // Date de naissance
+            $("#gf_age_limite").toggle(!!limite).text(limite ? "Moins de " + AGE_LIMITE + " ans au 01/01/" + periode.debut.year() : "").toggleClass("on", naissance === limite).attr("aria-pressed", naissance === limite);
+            $("#gf_age_tous").toggleClass("on", !naissance).attr("aria-pressed", !naissance);
+            // Lot
+            Dessiner_lots();
+            // Champs conditionnels
+            $("#div_id_activites").toggle($("#id_selection_prestations").val() === "ACTIVITES");
+            $("#div_id_famille").toggle($("#id_selection_familles").val() === "FAMILLE");
+            // Résumé des options
+            $("#gf_resume_options").text("Numérotation " + ($("#checkbox_id_prochain_numero").prop("checked") ? "automatique" : "manuelle") + " à partir du n° " + $("#input_id_prochain_numero").val());
+        }
+
+        // Résumé des montants à attester
+        function Note(icone, texte, complement) {
+            return "<div class='gf_note'><i class='fa " + icone + "' aria-hidden='true'></i><div>" + Echapper(texte) + (complement || "") + "</div></div>";
+        }
+        // Liste des individus sans date de naissance, avec un lien vers leur fiche. Dépliée d'office si elle est courte.
+        function Liste_individus(individus) {
+            var ouverte = etat.individus_ouverts === undefined ? individus.length <= NBRE_MAX_INDIVIDUS : etat.individus_ouverts;
+            return "<details class='gf_individus'" + (ouverte ? " open" : "") + "><summary>Voir la liste</summary><ul>" + individus.map(function (individu) {
+                return "<li><a href='" + Echapper(individu.url) + "' target='_blank' title='Modifier la fiche dans un nouvel onglet'>" + Echapper(individu.nom) + "</a></li>";
+            }).join("") + "</ul></details>";
+        }
+        $("#gf_recap_notes").on("click", ".gf_individus summary", function () {etat.individus_ouverts = !this.parentNode.open});
+        // Actualise le résumé au retour sur la page, pour tenir compte des fiches complétées dans un autre onglet
+        $(window).on("focus", function () {
+            if (etat.etape === 1 && !etat.occupe && $(".gf_individus").length) {Actualiser_resume()}
+        });
+        var requete_resume = null, minuterie_resume = null;
+        function Actualiser_resume() {
+            if (requete_resume) {requete_resume.abort()}
+            $("#gf_recap").addClass("charge");
+            requete_resume = $.ajax({type: "POST", url: URLS.resume, data: Donnees_form(), dataType: "json"}).done(function (data) {
+                $("#gf_recap").removeClass("charge");
+                etat.lots = data.lot.propositions;
+                Dessiner_lots();
+                $("#gf_lot_info").text(data.lot.nbre ? "Ce lot contient déjà " + Pluriel(data.lot.nbre, "attestation") + "." : "");
+                $("#gf_recap_activites").toggle(!data.incomplet && data.activites.length > 0);
+                $("#gf_recap_notes").empty();
+                if (data.incomplet) {$("#gf_recap_nbre").text("–"); $("#gf_recap_total").text(data.incomplet); return}
+                var type = $("input[name=type_donnee]:checked").val(), verbe = type === "FACTURE" ? "facturés" : "réglés";
+                $("#gf_recap_nbre").text(data.nbre ? Pluriel(data.nbre, "attestation") : "Aucune attestation");
+                $("#gf_recap_total").text(data.nbre ? Montant(data.total) + " " + verbe + " pour " + Pluriel(data.nbre_enfants, $("#id_date_naiss_min").val() ? "enfant" : "individu") : "Aucun montant à attester.");
+                var principales = data.activites.slice(0, NBRE_MAX_ACTIVITES), autres = data.activites.slice(NBRE_MAX_ACTIVITES);
+                if (autres.length) {principales.push({nom: Pluriel(autres.length, "autre activité", "autres activités"), montant: Somme(autres, "montant")})}
+                var maxi = Math.max.apply(null, principales.map(function (a) {return a.montant}).concat([0.01]));
+                $("#gf_recap_activites").html(principales.map(function (a) {
+                    return "<div class='gf_act'><div class='l'><span>" + Echapper(a.nom) + "</span><b class='text-nowrap'>" + Montant(a.montant) + "</b></div><div class='b'><i style='width: " + Math.max(0, Math.round(100 * a.montant / maxi)) + "%'></i></div></div>";
+                }).join(""));
+                var notes = [];
+                if (data.sans_date_naiss.length) {
+                    notes.push(Note("fa-exclamation-triangle", Pluriel(data.sans_date_naiss.length, "individu sans date de naissance est ignoré. Complétez sa fiche pour l'inclure.", "individus sans date de naissance sont ignorés. Complétez leur fiche pour les inclure."), Liste_individus(data.sans_date_naiss)));
+                }
+                if (data.nbre_existantes) {
+                    notes.push(Note("fa-history", Pluriel(data.nbre_existantes, "famille a déjà une attestation", "familles ont déjà une attestation") + " sur cette période. " + (data.nbre_existantes > 1 ? "Elles seront décochées" : "Elle sera décochée") + " à l'étape 3."));
+                }
+                if (data.total_familial) {
+                    notes.push(Note("fa-info-circle", Montant(data.total_familial) + " " + verbe + " ne sont pas pris en compte car les prestations ne sont rattachées à aucun individu."));
+                }
+                $("#gf_recap_notes").html(notes.join(""));
+            }).fail(function (data) {
+                if (data.statusText === "abort") {return}
+                $("#gf_recap").removeClass("charge");
+                $("#gf_recap_nbre").text("–"); $("#gf_recap_total").text("Le résumé n'a pas pu être calculé."); $("#gf_recap_activites").hide(); $("#gf_recap_notes").empty();
+            });
+        }
+        $form.on("change changeDate", function (event) {
+            $(event.target).closest("[id^=div_id_]").find(".gf_erreur").remove();
+            if (event.target.id === "id_lot_attestations_fiscales") {$("#gf_lot_info").empty()}
+            if (event.target.id === "checkbox_id_prochain_numero" && event.target.checked) {$("#input_id_prochain_numero").val(CONFIG.numero)}
+            Actualiser_raccourcis();
+            clearTimeout(minuterie_resume);
+            minuterie_resume = setTimeout(Actualiser_resume, 400);
+        });
+
+        // ---------------------------------------- Étape 2 : prestations ----------------------------------------
+
+        function Rechercher_prestations() {
+            if (etat.occupe) {return}
+            var choix = {};
+            etat.prestations.forEach(function (p) {if (p.manuel) {choix[p.cle] = p}});
+            Effacer_erreurs();
+            Attendre("Recherche des prestations en cours");
+            $.ajax({type: "POST", url: URLS.prestations, data: Donnees_form(), dataType: "json"}).done(function (data) {
+                Attendre(null);
+                if (!data.prestations.length) {toastr.warning("Aucune prestation trouvée avec ces paramètres"); Aller_etape(1); return}
+                // Les choix faits à la main sont conservés si l'utilisateur est revenu aux paramètres
+                etat.prestations = data.prestations.map(function (p) {
+                    var precedent = choix[p.cle];
+                    if (precedent) {p.manuel = true; p.coche = precedent.coche; p.ajustement = precedent.ajustement; p.type = precedent.type}
+                    return p;
+                });
+                $(".gf_nom_montant").text(Nom_montant());
+                Dessiner_prestations();
+                Aller_etape(2);
+            }).fail(Traiter_erreur);
+        }
+
+        // Même calcul que la fonction Calc_montant du serveur (tous les montants sont en centimes)
+        function Calc_montant(montant, base, ajustement, type) {
+            ajustement = Math.round(ajustement * 100);
+            if (!ajustement || base <= 0 || montant <= 0) {return base}
+            var resultat = type === "pourcentage" ? base * (10000 + ajustement) / 10000 : (base * montant + ajustement * Math.min(base, montant)) / montant;
+            return Math.max(Math.round(resultat), 0);
+        }
+        function Calc_prestation(p) {
+            return p.tarifs.reduce(function (total, tarif) {return total + Calc_montant(tarif[0], tarif[1], p.ajustement, p.type) * tarif[2]}, 0) / 100;
+        }
+        function Dessiner_totaux_prestations() {
+            var cochees = etat.prestations.filter(function (p) {return p.coche}), base = Somme(cochees, "base");
+            var montant = cochees.reduce(function (total, p) {return total + Math.round(Calc_prestation(p) * 100)}, 0) / 100;
+            $("#gf_prestations_nbre").text(cochees.length);
+            $("#gf_prestations_sur").text("sur " + etat.prestations.length);
+            $("#gf_prestations_base").text(Montant(base));
+            $("#gf_prestations_ajustement").text(Difference(montant - base));
+            $("#gf_prestations_montant").text(Montant(montant));
+            $("#gf_suivant_selection").prop("disabled", !cochees.length);
+            $("#gf_cocher_prestations").prop("checked", cochees.length > 0 && cochees.length === etat.prestations.length).prop("indeterminate", cochees.length > 0 && cochees.length < etat.prestations.length);
+            $("#gf_corps_prestations tr.groupe").each(function () {
+                var groupe = Get_groupe(this), nbre = groupe.filter(function (p) {return p.coche}).length;
+                $(this).find("input").prop("checked", nbre > 0 && nbre === groupe.length).prop("indeterminate", nbre > 0 && nbre < groupe.length);
+            });
+        }
+        function Get_groupe(element) {
+            var groupe = String($(element).closest("tr").data("groupe"));
+            return etat.prestations.filter(function (p) {return String(p.idactivite) === groupe});
+        }
+        function Dessiner_prestations() {
+            var activite = null, html = "";
+            etat.prestations.forEach(function (p, index) {
+                var label = Echapper(p.label);
+                if (String(p.idactivite) !== activite) {
+                    activite = String(p.idactivite);
+                    html += "<tr class='groupe' data-groupe='" + activite + "'><td><input type='checkbox' class='gf_coche_groupe' aria-label='Cocher ou décocher les prestations de " + Echapper(p.activite) + "'></td><td colspan='5'>" + Echapper(p.activite) + "</td></tr>";
+                }
+                html += "<tr data-index='" + index + "' class='" + (p.coche ? "" : "off") + "'><td><input type='checkbox' class='gf_coche' aria-label='Inclure " + label + "'" + (p.coche ? " checked" : "") + "></td>" +
+                    "<td>" + label + "</td><td class='m'>" + p.nbre.toLocaleString("fr-FR") + "</td><td class='m'>" + Montant(p.base) + "</td>" +
+                    "<td><div class='gf_ajustement'><input type='number' step='0.01' class='form-control form-control-sm gf_valeur' placeholder='0' aria-label='Ajustement de " + label + "' value='" + (p.ajustement || "") + "'" + (p.coche ? "" : " disabled") + ">" +
+                    "<select class='form-select form-select-sm gf_type' aria-label='Type d&#39;ajustement'" + (p.coche ? "" : " disabled") + "><option value='valeur'>" + Echapper(CONFIG.monnaie) + "</option><option value='pourcentage'" + (p.type === "pourcentage" ? " selected" : "") + ">%</option></select></div></td>" +
+                    "<td class='m'><b class='gf_resultat'>" + Montant(p.coche ? Calc_prestation(p) : 0) + "</b></td></tr>";
+            });
+            $("#gf_corps_prestations").html(html);
+            $("#gf_memoire").toggle(etat.prestations.some(function (p) {return p.memorise && !p.manuel}));
+            Dessiner_totaux_prestations();
+        }
+        $("#gf_corps_prestations").on("change", ".gf_coche", function () {
+            Cocher_prestations([etat.prestations[$(this).closest("tr").data("index")]], this.checked);
+        }).on("change", ".gf_coche_groupe", function () {
+            Cocher_prestations(Get_groupe(this), this.checked);
+        }).on("input change", ".gf_valeur, .gf_type", function () {
+            var $ligne = $(this).closest("tr"), p = etat.prestations[$ligne.data("index")];
+            p.ajustement = parseFloat($ligne.find(".gf_valeur").val()) || 0; p.type = $ligne.find(".gf_type").val(); p.manuel = true;
+            $ligne.find(".gf_resultat").text(Montant(Calc_prestation(p)));
+            Dessiner_totaux_prestations();
+        });
+        function Cocher_prestations(prestations, coche) {
+            prestations.forEach(function (p) {
+                p.coche = coche; p.manuel = true;
+                var $ligne = $("#gf_corps_prestations tr[data-index='" + etat.prestations.indexOf(p) + "']").toggleClass("off", !coche);
+                $ligne.find(".gf_coche").prop("checked", coche);
+                $ligne.find(".gf_valeur, .gf_type").prop("disabled", !coche);
+                $ligne.find(".gf_resultat").text(Montant(coche ? Calc_prestation(p) : 0));
+            });
+            Dessiner_totaux_prestations();
+        }
+        $("#gf_cocher_prestations").on("change", function () {Cocher_prestations(etat.prestations, this.checked)});
+        $("#gf_oublier").on("click", function () {
+            etat.prestations.forEach(function (p) {p.coche = true; p.ajustement = 0; p.type = "valeur"; p.manuel = true});
+            Dessiner_prestations();
+        });
+
+        // ---------------------------------------- Étape 3 : sélection des attestations ----------------------------------------
+
+        function Get_donnees_prestations() {
+            return {liste_prestations_json: JSON.stringify(etat.prestations.map(function (p) {return [p.cle, p.coche, p.ajustement, p.type]}))};
+        }
+        function Rechercher_attestations() {
+            if (etat.occupe) {return}
+            var choix = {};
+            etat.attestations.forEach(function (f) {if (f.manuel) {choix[f.idfamille] = f.coche}});
+            Attendre("Recherche des attestations en cours");
+            $.ajax({type: "POST", url: URLS.recherche, data: Donnees_form(Get_donnees_prestations()), dataType: "json"}).done(function (data) {
+                Attendre(null);
+                if (!data.attestations.length) {toastr.warning("Aucune attestation à générer avec ces prestations"); Aller_etape(2); return}
+                etat.numero = data.numero; etat.numeros_utilises = data.numeros_utilises; etat.dernier_id = data.dernier_id;
+                etat.attestations = data.attestations.map(function (f) {
+                    if (f.idfamille in choix && f.montant > 0) {f.manuel = true; f.coche = choix[f.idfamille]}
+                    f.cle = Normaliser(f.famille + " " + f.enfants.map(function (e) {return e.prenom}).join(" "));
+                    return f;
+                });
+                etat.filtre = "toutes"; etat.page = 1; etat.ouvertes = {};
+                $("#gf_recherche").val("");
+                $(".gf_nom_montant").text(Nom_montant());
+                Appliquer_seuil();
+                Aller_etape(3);
+            }).fail(Traiter_erreur);
+        }
+
+        function Get_seuil() {
+            return parseFloat($("#gf_montant_minimum").val()) || 0;
+        }
+        function Sous_minimum(f) {
+            return f.montant > 0 && f.montant < Get_seuil();
+        }
+        function Appliquer_seuil() {
+            etat.attestations.forEach(function (f) {if (!f.manuel) {f.coche = f.montant > 0 && !Sous_minimum(f) && !f.existante}});
+            Dessiner_selection();
+        }
+        function Get_cochees() {
+            return etat.attestations.filter(function (f) {return f.coche});
+        }
+
+        var FILTRES = [
+            {code: "toutes", label: "Toutes", test: function () {return true}},
+            {code: "existantes", label: "Déjà générées", facultatif: true, test: function (f) {return f.existante !== null}},
+            {code: "reste", label: "Avec un reste dû", facultatif: true, test: function (f) {return f.reste > 0}},
+            {code: "decochees", label: "Décochées", test: function (f) {return !f.coche}}
+        ];
+        function Get_affichees() {
+            var mots = Normaliser($("#gf_recherche").val()).split(" ").filter(Boolean);
+            var filtre = FILTRES.find(function (x) {return x.code === etat.filtre});
+            return etat.attestations.filter(function (f) {
+                return filtre.test(f) && mots.every(function (mot) {return f.cle.indexOf(mot) !== -1});
+            });
+        }
+
+        function Dessiner_totaux() {
+            var cochees = Get_cochees(), nbre_cochees = cochees.length;
+            $("#gf_total_nbre").text(nbre_cochees);
+            $("#gf_total_sur").text("sur " + etat.attestations.length);
+            $("#gf_total_montant").text(Montant(Somme(cochees, "montant")));
+            $("#gf_total_enfants").text(cochees.reduce(function (total, f) {return total + f.enfants.filter(function (e) {return e.montant}).length}, 0));
+            $("#gf_total_existantes").text(etat.attestations.filter(function (f) {return f.existante}).length);
+            $("#gf_total_sans_email").text(cochees.filter(function (f) {return !f.email}).length);
+            $("#gf_generer span").text(nbre_cochees > 1 ? "Générer les " + nbre_cochees + " attestations" : nbre_cochees ? "Générer l'attestation" : "Générer les attestations");
+            $("#gf_generer, #gf_apercu").prop("disabled", !nbre_cochees);
+            $("#gf_numeros").html(nbre_cochees ? (nbre_cochees > 1 ? "Numéros attribués : " : "Numéro attribué : ") + "<b>" + etat.numero + (nbre_cochees > 1 ? " à " + (etat.numero + nbre_cochees - 1) : "") + "</b>" : "");
+            $("#gf_numeros_utilises").toggle(etat.numeros_utilises > 0);
+            $("#gf_filtres").html(FILTRES.map(function (x) {
+                var actif = x.code === etat.filtre, nbre = etat.attestations.filter(x.test).length;
+                if (x.facultatif && !nbre && !actif) {return ""}
+                return "<button type='button' class='gf_puce" + (actif ? " on" : "") + "' aria-pressed='" + actif + "' data-filtre='" + x.code + "'>" + x.label + " " + nbre + "</button>";
+            }).join(""));
+            var affichees = Get_affichees().filter(function (f) {return f.montant > 0}), nbre = affichees.filter(function (f) {return f.coche}).length;
+            $("#gf_tout_cocher").prop("checked", nbre > 0 && nbre === affichees.length).prop("indeterminate", nbre > 0 && nbre < affichees.length);
+        }
+
+        function Ligne_detail(f) {
+            return "<tr class='det'><td colspan='9'><table class='gf_dt'>" + f.enfants.map(function (e) {
+                return "<tr><td><b>" + Echapper(e.prenom) + "</b>" + (e.date_naiss ? ", né(e) le " + e.date_naiss : ", sans date de naissance") + "</td><td></td><td class='m'><b>" + Montant(e.montant) + "</b></td></tr>" + e.lignes.map(function (l) {
+                    var homonyme = e.lignes.filter(function (x) {return x.label === l.label}).length > 1;
+                    return "<tr><td style='padding-left: 16px !important;'>" + Echapper(l.label + (homonyme && l.activite ? " (" + l.activite + ")" : "")) + "</td><td>" + Pluriel(l.nbre, "prestation") + "</td><td class='m'>" + Montant(l.montant) + "</td></tr>";
+                }).join("");
+            }).join("") + "</table></td></tr>";
+        }
+        function Ligne_attestation(f) {
+            var ouverte = !!etat.ouvertes[f.idfamille], nom = Echapper(f.famille), badges = [], ajustement = f.montant - f.base;
+            if (f.existante) {badges.push("<span class='gf_b al' title='Attestation n° " + f.existante.numero + " de " + Montant(f.existante.total) + "'><i class='fa fa-exclamation-triangle' aria-hidden='true'></i> Déjà générée le " + f.existante.date + "</span>")}
+            if (f.montant <= 0) {badges.push("<span class='gf_b nt'>Montant nul</span>")}
+            if (Sous_minimum(f)) {badges.push("<span class='gf_b nt'>Sous le montant minimal</span>")}
+            if (f.reste > 0) {badges.push("<span class='gf_b info'>Reste dû : " + Montant(f.reste) + "</span>")}
+            return "<tr data-id='" + f.idfamille + "' class='" + (f.coche ? "" : "off") + "'>" +
+                "<td><input type='checkbox' class='gf_coche' aria-label='Générer l&#39;attestation de " + nom + "'" + (f.coche ? " checked" : "") + (f.montant > 0 ? "" : " disabled") + "></td>" +
+                "<td><button type='button' class='ch gf_detail' aria-expanded='" + ouverte + "' title='Afficher le détail par enfant'><i class='fa fa-fw fa-chevron-" + (ouverte ? "down" : "right") + "' aria-hidden='true'></i></button>" + nom + "</td>" +
+                "<td>" + Echapper(f.enfants.map(function (e) {return e.prenom}).join(", ")) + "</td><td>" + badges.join(" ") + "</td>" +
+                "<td class='text-nowrap'>" + (f.email ? "<i class='fa fa-fw fa-envelope-o' aria-hidden='true'></i> Oui" : "<span class='zero'>Aucune adresse</span>") + "</td>" +
+                "<td class='m'>" + Montant(f.base) + "</td><td class='m" + (Math.abs(ajustement) < 0.005 ? " zero" : "") + "'>" + Difference(ajustement) + "</td><td class='m'><b>" + Montant(f.montant) + "</b></td>" +
+                "<td class='m'><button type='button' class='btn btn-default btn-xs gf_pdf' title='Aperçu PDF de l&#39;attestation'" + (f.montant > 0 ? "" : " disabled") + "><i class='fa fa-fw fa-file-pdf-o' aria-hidden='true'></i></button> " +
+                "<a class='btn btn-default btn-xs' href='" + URLS.famille.replace(/0(?=\D*$)/, f.idfamille) + "' target='_blank' title='Ouvrir la fiche famille dans un nouvel onglet'><i class='fa fa-fw fa-users' aria-hidden='true'></i></a></td></tr>" + (ouverte ? Ligne_detail(f) : "");
+        }
+        function Dessiner_selection() {
+            var attestations = Get_affichees(), nbre_pages = Math.max(1, Math.ceil(attestations.length / PAR_PAGE));
+            etat.page = Math.min(etat.page, nbre_pages);
+            var debut = (etat.page - 1) * PAR_PAGE, page = attestations.slice(debut, debut + PAR_PAGE);
+            $("#gf_corps").html(page.map(Ligne_attestation).join("") || "<tr><td colspan='9' class='text-center zero'>Aucune attestation ne correspond à la recherche</td></tr>");
+            $("#gf_pagination").toggle(nbre_pages > 1);
+            $("#gf_page_texte").text((debut + 1) + " à " + (debut + page.length) + " sur " + attestations.length);
+            $("#gf_page_moins").prop("disabled", etat.page === 1);
+            $("#gf_page_plus").prop("disabled", etat.page === nbre_pages);
+            Dessiner_totaux();
+        }
+
+        $("#gf_recherche").on("input", function () {etat.page = 1; Dessiner_selection()});
+        $("#gf_filtres").on("click", "button", function () {etat.filtre = $(this).data("filtre"); etat.page = 1; Dessiner_selection()});
+        $("#gf_montant_minimum").on("input", Appliquer_seuil);
+        $("#gf_page_moins").on("click", function () {etat.page -= 1; Dessiner_selection()});
+        $("#gf_page_plus").on("click", function () {etat.page += 1; Dessiner_selection()});
+        $("#gf_tout_cocher").on("change", function () {
+            var coche = this.checked;
+            Get_affichees().forEach(function (f) {if (f.montant > 0) {f.coche = coche; f.manuel = true}});
+            Dessiner_selection();
+        });
+        function Get_attestation(element) {
+            var id = parseInt($(element).closest("tr").data("id"));
+            return etat.attestations.find(function (f) {return f.idfamille === id});
+        }
+        $("#gf_corps").on("change", ".gf_coche", function () {
+            var attestation = Get_attestation(this);
+            attestation.coche = this.checked; attestation.manuel = true;
+            $(this).closest("tr").toggleClass("off", !attestation.coche);
+            Dessiner_totaux();
+        }).on("click", ".gf_detail", function () {
+            var id = Get_attestation(this).idfamille;
+            etat.ouvertes[id] = !etat.ouvertes[id];
+            Dessiner_selection();
+            $("#gf_corps tr[data-id='" + id + "'] .gf_detail").trigger("focus");
+        }).on("click", ".gf_pdf", function () {
+            Apercu_pdf($(this), [Get_attestation(this)]);
+        });
+
+        // Aperçu PDF
+        function Get_donnees_selection(attestations) {
+            return $.extend(Get_donnees_prestations(), {liste_attestations_fiscales_json: JSON.stringify(attestations.map(function (f) {return f.idfamille}))});
+        }
+        function Apercu_pdf($bouton, attestations) {
+            var $icone = $bouton.find(".fa");
+            $bouton.prop("disabled", true);
+            $icone.removeClass("fa-file-pdf-o").addClass("fa-spinner fa-spin");
+            $.ajax({type: "POST", url: URLS.apercu, data: Donnees_form(Get_donnees_selection(attestations)), dataType: "json"}).done(function (data) {
+                charge_pdf(data);
+            }).fail(Traiter_erreur).always(function () {
+                $bouton.prop("disabled", false);
+                $icone.removeClass("fa-spinner fa-spin").addClass("fa-file-pdf-o");
+            });
+        }
+        $("#gf_apercu").on("click", function () {Apercu_pdf($(this), Get_cochees())});
+
+        // ---------------------------------------- Génération ----------------------------------------
+
+        $("#gf_generer").on("click", function () {
+            var cochees = Get_cochees(), nbre_existantes = cochees.filter(function (f) {return f.existante}).length;
+            bootbox.dialog({
+                title: "Confirmation",
+                message: "Confirmez-vous la génération de <b>" + Pluriel(cochees.length, "attestation fiscale", "attestations fiscales") + "</b> pour un total de <b>" + Montant(Somme(cochees, "montant")) + "</b> ?" +
+                    (nbre_existantes ? "<br><br>Attention, " + Pluriel(nbre_existantes, "famille cochée a", "familles cochées ont") + " déjà une attestation sur cette période. L'ancienne attestation ne sera pas supprimée." : ""),
+                buttons: {
+                    ok: {label: "<i class='fa fa-check'></i> Valider", className: "btn-primary", callback: function () {Generer()}},
+                    cancel: {label: "<i class='fa fa-ban'></i> Annuler", className: "btn-danger"}
+                }
+            });
+        });
+        function Generer() {
+            if (etat.occupe) {return}
+            var donnees = $.extend(Get_donnees_selection(Get_cochees()), {montant_minimum: Get_seuil(), dernier_id: etat.dernier_id});
+            Attendre("Génération des attestations fiscales en cours");
+            $.ajax({type: "POST", url: URLS.generation, data: Donnees_form(donnees), dataType: "json"}).done(function (data) {
+                Attendre(null);
+                Dessiner_resultats(data);
+                Aller_etape(4);
+            }).fail(Traiter_erreur);
+        }
+
+        // ---------------------------------------- Étape 4 : attestations générées ----------------------------------------
+
+        function Dessiner_resultats(data) {
+            var attestations = data.attestations, nbre = attestations.length, nbre_email = attestations.filter(function (f) {return f.email}).length, nbre_sans = nbre - nbre_email;
+            var infos = ["N° " + attestations[0].numero + (nbre > 1 ? " à " + attestations[nbre - 1].numero : ""), Montant(Somme(attestations, "montant")) + " attestés", data.periode.charAt(0).toLowerCase() + data.periode.slice(1)];
+            if (data.lot) {infos.push("lot « " + data.lot + " »")}
+            $("#gf_bilan_titre").text(nbre > 1 ? Pluriel(nbre, "attestation fiscale générée", "attestations fiscales générées") : "1 attestation fiscale générée");
+            $("#gf_bilan_infos").text(infos.join(" · "));
+            $("#gf_bilan_ecartees").toggle(data.nbre_ecartees > 0).text(Pluriel(data.nbre_ecartees, "attestation cochée n'a pas été générée car son montant est", "attestations cochées n'ont pas été générées car leur montant est") + " devenu nul entre-temps.");
+            $("#gf_nbre_email").text(!nbre_email ? "Aucune famille n'a d'adresse email" : Pluriel(nbre_email, "famille a", "familles ont") + " une adresse email" + (nbre_sans ? ", " + nbre_sans + (nbre_sans > 1 ? " n'en ont pas" : " n'en a pas") : ""));
+            $("#gf_corps_resultats").html(attestations.map(function (f) {
+                return "<tr><td>" + f.numero + "</td><td>" + Echapper(f.famille) + "</td><td>" + (f.email ? "Oui" : "<span class='zero'>Aucune adresse</span>") + "</td><td class='m'><b>" + Montant(f.montant) + "</b></td></tr>";
+            }).join(""));
+        }
+
+        // ---------------------------------------- Initialisation ----------------------------------------
+
+        if (CONFIG.montant_minimum) {$("#gf_montant_minimum").val(CONFIG.montant_minimum)}
+        Aller_etape(1);
+        Actualiser_raccourcis();
+        Actualiser_resume();
+    });
     </script>
-
-
 {% endblock scripts %}

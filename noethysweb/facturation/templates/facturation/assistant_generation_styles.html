@@ -1,4 +1,4 @@
-{# Styles communs aux assistants de génération des factures et des lettres de rappel #}
+{# Styles communs aux assistants de génération des factures, des lettres de rappel et des attestations fiscales #}
 
 <style>
     .gf {--gf-p: var(--couleur-principale, #3c8dbc); --gf-trait: var(--si-trait, #dee2e6); --gf-fond: var(--si-opaque, #fff); --gf-creux: var(--si-opaque-creux, #f4f6f8); --gf-discret: var(--si-discret, #6c757d); --gf-teinte: color-mix(in srgb, var(--gf-p) 10%, var(--gf-fond)); --gf-encre: color-mix(in srgb, var(--gf-p) 62%, #000)}
@@ -49,6 +49,7 @@
     @media (max-width: 900px) {.gf_kpis {grid-template-columns: repeat(2, 1fr)}}
     .gf_outils {display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin-bottom: 12px}
     .gf_seuil {display: flex; align-items: center; gap: 7px; font-size: 14px}
+    .gf .table-responsive {position: relative}
     .gf_t {width: 100%; font-size: 14px}
     .gf_t th {font-weight: 600; font-size: 13px; padding: 8px 10px; background: var(--gf-creux); white-space: nowrap}
     .gf_t td {padding: 8px 10px !important; border-bottom: 1px solid var(--gf-trait); vertical-align: middle}

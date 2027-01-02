@@ -3,11 +3,11 @@
 #  Noethysweb, application de gestion multi-activités.
 #  Distribué sous licence GNU GPL.
 
-""" Propositions de noms de lots de factures et de lots de rappels (menu Facturation) """
+""" Propositions de noms de lots de factures, de rappels et d'attestations fiscales (menu Facturation) """
 
 import re, datetime, calendar
 from django.db.models import Max
-from core.models import LotFactures, LotRappels, Facture, Vacance
+from core.models import LotFactures, LotRappels, LotAttestationsFiscales, Facture, Vacance
 from core.utils.utils_dates import LISTE_MOIS
 
 NBRE_MAX_PROPOSITIONS = 3
@@ -138,6 +138,21 @@ def Get_propositions_rappels(date_emission):
     dernier_lot = LotRappels.objects.annotate(dernier_rappel=Max("rappel__pk")).filter(dernier_rappel__isnull=False).order_by("-dernier_rappel").first()
     nom_habituel = Transposer_nom(dernier_lot.nom, date_emission) if dernier_lot else None
     propositions = [{"nom": nom_habituel or "Rappels %s %d" % (LISTE_MOIS[date_emission.month - 1], date_emission.year), "type": "periode"}]
+    if dernier_lot:
+        propositions.append({"nom": dernier_lot.nom, "type": "dernier", "id": dernier_lot.pk})
+    return Supprimer_doublons(propositions)
+
+
+def Get_propositions_attestations(date_debut, date_fin):
+    """ Renvoie les noms de lots d'attestations fiscales à proposer pour la période """
+    dernier_lot = LotAttestationsFiscales.objects.annotate(derniere_attestation=Max("attestationfiscale__pk")).filter(derniere_attestation__isnull=False).order_by("-derniere_attestation").first()
+    if date_debut.year == date_fin.year and Est_debut_mois(date_debut) and date_debut.month == 1 and Est_fin_mois(date_fin) and date_fin.month == 12:
+        # Nom du dernier lot utilisé, transposé à la nouvelle année. Ex : Crédit d'impôt 2025 -> Crédit d'impôt 2026
+        habituel = dernier_lot and len(REGEX_ANNEE.findall(dernier_lot.nom)) == 1 and not REGEX_MOIS.search(dernier_lot.nom)
+        nom = REGEX_ANNEE.sub(str(date_debut.year), dernier_lot.nom) if habituel else "Attestations fiscales %d" % date_debut.year
+    else:
+        nom = "Attestations fiscales - %s" % Get_nom_periode(date_debut, date_fin)
+    propositions = [{"nom": nom, "type": "periode"}]
     if dernier_lot:
         propositions.append({"nom": dernier_lot.nom, "type": "dernier", "id": dernier_lot.pk})
     return Supprimer_doublons(propositions)

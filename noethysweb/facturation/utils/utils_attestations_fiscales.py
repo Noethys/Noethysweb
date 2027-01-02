@@ -5,7 +5,7 @@
 
 import logging, json, copy
 logger = logging.getLogger(__name__)
-from core.models import AttestationFiscale, Rattachement
+from core.models import AttestationFiscale, Individu
 from core.utils import utils_dates, utils_conversion, utils_impression, utils_infos_individus, utils_questionnaires, utils_texte
 from facturation.utils import utils_impression_attestation_fiscale
 
@@ -31,9 +31,10 @@ class Facturation():
         liste_attestations_fiscales = [dict_attestations_fiscales[idattestation] for nom, idattestation in liste_keys]
         return liste_attestations_fiscales
 
-    def GetDonneesImpression(self, liste_attestations_fiscales=[], dict_options=None):
-        """ Impression des attestations fiscales """
-        attestations_fiscales = AttestationFiscale.objects.select_related('famille', 'lot').filter(pk__in=liste_attestations_fiscales)
+    def GetDonneesImpression(self, liste_attestations_fiscales=[], dict_options=None, attestations_fiscales=None):
+        """ Impression des attestations fiscales. Le paramètre attestations_fiscales permet de fournir des attestations non enregistrées (aperçu avant génération). """
+        if attestations_fiscales is None:
+            attestations_fiscales = AttestationFiscale.objects.select_related('famille', 'lot').filter(pk__in=liste_attestations_fiscales)
         if not attestations_fiscales:
             return False
 
@@ -44,8 +45,9 @@ class Facturation():
         logger.debug("Recherche toutes les infos utils_infos_individus...")
         infosIndividus = utils_infos_individus.Informations(liste_familles=liste_idfamille)
 
-        # Importation des individus
-        dict_individus = {rattachement.individu.pk: rattachement.individu for rattachement in Rattachement.objects.select_related("individu").filter(famille_id__in=liste_idfamille)}
+        # Importation des individus (y compris ceux qui ont été détachés de la famille depuis)
+        details = {attestation.pk: json.loads(attestation.detail or "[]") for attestation in attestations_fiscales}
+        dict_individus = Individu.objects.in_bulk({dict_individu["idindividu"] for detail in details.values() for dict_individu in detail})
 
         # Récupération des mots-clés par défaut
         dict_motscles_defaut = utils_impression.Get_motscles_defaut()
@@ -86,8 +88,9 @@ class Facturation():
             dictAttestation["texte_introduction"] = self.RemplaceMotsCles(texte=copy.copy(dict_options["texte_introduction"]), dictValeurs=dictAttestation)
 
             # Ajoute le détail des individus
-            for dict_individu in json.loads(attestation.detail):
-                dictAttestation["individus"].append({"individu": dict_individus[dict_individu["idindividu"]], "montant": dict_individu["montant"]})
+            for dict_individu in details[attestation.pk]:
+                individu = dict_individus.get(dict_individu["idindividu"]) or Individu(nom="Individu supprimé")
+                dictAttestation["individus"].append({"individu": individu, "montant": dict_individu["montant"]})
 
             # Ajoute les informations de base famille
             dictAttestation.update(infosIndividus.GetDictValeurs(mode="famille", ID=attestation.famille_id, formatChamp=True))
@@ -107,10 +110,10 @@ class Facturation():
         return dictAttestations, dictChampsFusion
 
 
-    def Impression(self, liste_attestations_fiscales=[], dict_options=None, mode_email=False):
+    def Impression(self, liste_attestations_fiscales=[], dict_options=None, mode_email=False, attestations_fiscales=None):
         """ Impression des attestations fiscales """
         logger.debug("Recherche des données d'impression...")
-        resultat = self.GetDonneesImpression(liste_attestations_fiscales, dict_options)
+        resultat = self.GetDonneesImpression(liste_attestations_fiscales, dict_options, attestations_fiscales=attestations_fiscales)
         if resultat == False :
             return False
         dictAttestations, dictChampsFusion = resultat

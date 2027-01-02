@@ -1,61 +1,31 @@
-{% load static %}
+{# Génération des attestations fiscales - Étape 2 : Prestations (les données sont insérées par attestations_fiscales_generation.html) #}
 
+<p class="gf_intro" style="margin-top: 0; font-size: 14px;">Décochez les prestations qui n'ouvrent pas droit au crédit d'impôt, comme les repas. Si une prestation comprend un repas, déduisez sa valeur avec l'ajustement : -3,40 retire par exemple 3,40 {{ config.monnaie }} de chaque prestation.</p>
 
-<div class="buttonHolder commandes">
-    <button id="bouton_rechercher_attestations_fiscales" type="button" class="btn btn-primary" onclick="rechercher_attestations_fiscales()" title="Rechercher les attestations fiscales"><i class="fa fa-check margin-r-5"></i>Rechercher les attestations fiscales</button>
-    <a class="btn btn-danger" href="{% url 'facturation_toc' %}"><i class='fa fa-ban margin-r-5'></i>Annuler</a>
-    <button type="button" class="btn btn-default" onclick="revenir_page_parametres()" title="Revenir aux paramètres"><i class="fa fa-reply margin-r-5"></i>Revenir aux paramètres</button>
+<div class="gf_kpis quatre">
+    <div><div class="l">Prestations cochées</div><div class="v"><span id="gf_prestations_nbre"></span> <span id="gf_prestations_sur" style="font-size: 14px; font-weight: 400;"></span></div></div>
+    <div><div class="l gf_nom_montant"></div><div class="v" id="gf_prestations_base"></div></div>
+    <div><div class="l">Ajustements</div><div class="v" id="gf_prestations_ajustement"></div></div>
+    <div><div class="l">Montant à attester</div><div class="v" id="gf_prestations_montant"></div></div>
 </div>
 
-<div class="btn-toolbar mb-2">
-    <div class="btn-group me-2 btn-group-sm">
-        <button type="button" class="btn btn-default" onclick="tout_cocher_prestation()" ><i class="fa fa-check-square-o"></i> Tout cocher</button>
-        <button type="button" class="btn btn-default" onclick="tout_decocher_prestation()"><i class="fa fa-square-o"></i> Tout décocher</button>
-    </div>
+<div class="gf_outils" id="gf_memoire" style="font-size: 14px;">
+    <span><i class="fa fa-history margin-r-5" aria-hidden="true"></i>Les choix de votre dernière génération ont été repris.</span>
+    <button type="button" class="gf_lien" id="gf_oublier">Tout cocher sans ajustement</button>
 </div>
 
-<div id="div_table_attestations_fiscales" class="div_table_attestations_fiscales margin-bottom">
-    <table id="table_attestations_fiscales" class="table table-bordered table_attestations_fiscales">
-
+<div class="table-responsive">
+    <table class="gf_t">
         <thead>
             <tr>
-                <th>Prestation</th>
-                <th>Activité</th>
-                <th>Total</th>
-                <th>Réglé</th>
-                <th>Quantité</th>
-                <th>Ajustement</th>
+                <th scope="col" style="width: 34px;"><input type="checkbox" id="gf_cocher_prestations" aria-label="Cocher ou décocher toutes les prestations" title="Cocher ou décocher toutes les prestations"></th>
+                <th scope="col">Prestation</th>
+                <th scope="col" class="m">Quantité</th>
+                <th scope="col" class="m gf_nom_montant"></th>
+                <th scope="col" class="m">Ajustement par prestation <i class="fa fa-question-circle-o gf_aide" title="Si une prestation n'est réglée qu'en partie, l'ajustement est réduit dans la même proportion. Il ne s'applique pas aux impayés." aria-hidden="true"></i></th>
+                <th scope="col" class="m">Montant à attester</th>
             </tr>
         </thead>
-
-        <tbody>
-            {% for prestation in liste_prestations %}
-                <tr>
-                    <td>
-                        <div class="form-inline">
-                            <input class="check_prestation" type="checkbox" value="{{ prestation.label }}" data-index="{{ forloop.counter0 }}" checked>
-                            <span style="margin-left:5px;margin-right:20px;">{{ prestation.label }}</span>
-                        </div>
-                    </td>
-                    <td style="text-align: center;">{{ prestation.activite__nom }}</td>
-                    <td style="text-align: center;">{{ prestation.total|montant }}</td>
-                    <td style="text-align: center;">{{ prestation.regle|montant }}</td>
-                    <td style="text-align: center;">{{ prestation.nbre }}</td>
-                    <td style="text-align: center;width: 160px;">
-                        <div class="form-inline">
-                            <input type="number" value="0.00" step="0.01" class="numberinput form-control form-control-sm" style="width: 60%;" id="ajustement_{{ forloop.counter0 }}">
-                            <select id="ajustement_type_{{ forloop.counter0 }}" class="form-select form-select-sm" style="width: 40%;">
-                                <option value="valeur">{{ SYMBOLE_MONNAIE }}</option>
-                                <option value="pourcentage">%</option>
-                            </select>
-                        </div>
-                    </td>
-                </tr>
-            {% endfor %}
-        </tbody>
-
+        <tbody id="gf_corps_prestations"></tbody>
     </table>
 </div>
-
-{# Affichage des messages en mémoire #}
-{% include 'core/messages.html' %}

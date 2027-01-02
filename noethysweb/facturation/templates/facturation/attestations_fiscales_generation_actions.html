@@ -1,63 +1,40 @@
-{% load static %}
+{# Génération des attestations fiscales - Étape 4 : Attestations générées (les données sont insérées par attestations_fiscales_generation.html) #}
 
+<div class="gf_fin">
+    <i class="fa fa-check-circle" aria-hidden="true"></i>
+    <div><h4 id="gf_bilan_titre"></h4><div id="gf_bilan_infos"></div></div>
+</div>
 
-<style>
-    .div_table_attestations_fiscales {
-        display: inline-block;
-        height: 300px;
-        overflow-y: scroll;
-        width: 100%;
-        border: solid 1px var(--si-trait, #e5e5e5);
-    }
-    .actions {
-        margin: 5px;
-    }
-</style>
+<div class="alert alert-warning" id="gf_bilan_ecartees" style="display: none;"></div>
 
-<div id="div_table_attestations_fiscales" class="div_table_attestations_fiscales margin-bottom">
-    <table id="table_attestations_fiscales" class="table table-bordered table_attestations_fiscales">
+<div class="gf_rub" style="margin-top: 0;">Étapes suivantes</div>
+<p class="gf_intro">Les attestations qui viennent d'être générées y sont déjà sélectionnées.</p>
+<ol class="gf_suite">
+    <li>
+        <span class="ic"><i class="fa fa-envelope-o" aria-hidden="true"></i></span>
+        <div class="tx"><b>Envoyer par email</b><span id="gf_nbre_email"></span></div>
+        <a class="btn btn-default" href="{% url 'attestations_fiscales_email' %}" target="_blank">Envoyer</a>
+    </li>
+    <li>
+        <span class="ic"><i class="fa fa-print" aria-hidden="true"></i></span>
+        <div class="tx"><b>Imprimer</b><span>Toutes les attestations, ou seulement celles que vous cochez</span></div>
+        <a class="btn btn-default" href="{% url 'attestations_fiscales_impression' %}" target="_blank">Imprimer</a>
+    </li>
+</ol>
 
-        <thead>
-            <tr>
-                <th>Famille</th>
-                <th>Numéro</th>
-                <th>Total</th>
-            </tr>
-        </thead>
-
-        <tbody>
-            {% for attestation in attestations_fiscales %}
+<details class="gf_options">
+    <summary><i class="fa fa-chevron-right" aria-hidden="true"></i><span class="t">Voir les attestations générées</span><span class="r">Numéro, famille et montant de chaque attestation</span></summary>
+    <div class="table-responsive">
+        <table class="gf_t">
+            <thead>
                 <tr>
-                    <td>{{ attestation.famille.nom }}</td>
-                    <td><center>{{ attestation.numero }}</center></td>
-                    <td class="montant">{{ attestation.total|montant }}</td>
+                    <th scope="col">Numéro</th>
+                    <th scope="col">Famille</th>
+                    <th scope="col">Email</th>
+                    <th scope="col" class="m">Montant attesté</th>
                 </tr>
-            {% endfor %}
-        </tbody>
-
-    </table>
-</div>
-
-
-<div>
-    Que souhaitez-vous faire maintenant ?
-</div>
-<div style="margin: 10px;">
-    <a class="btn btn-app actions" href="{% url 'attestations_fiscales_email' %}" target="_blank"><i class="fa fa-envelope-o"></i> Envoyer par Email</a>
-    <i class="fa fa-caret-right actions"></i>
-    <a class="btn btn-app actions" href="{% url 'attestations_fiscales_impression' %}" target="_blank"><i class="fa fa-print"></i> Imprimer</a>
-</div>
-<div style="font-size: 11px;color: #7a869d;">
-    <ul>
-        <li>Il est conseillé d'effectuer ces actions dans l'ordre indiqué par les flèches noires.</li>
-        <li>Ces actions sont également accessibles depuis le menu Facturation.</li>
-        <li>Les attestations qui viennent d'être générées sont automatiquement sélectionnés.</li>
-    </ul>
-</div>
-
-<div class="buttonHolder pull-right">
-    <a class="btn btn-default" href="{% url 'facturation_toc' %}">Revenir au menu Facturation</a>
-</div>
-
-{# Affichage des messages en mémoire #}
-{% include 'core/messages.html' %}
+            </thead>
+            <tbody id="gf_corps_resultats"></tbody>
+        </table>
+    </div>
+</details>
