@@ -1,166 +1,497 @@
 {% extends "core/page.html" %}
 {% load crispy_forms_tags %}
 {% load static %}
-{% load embed %}
+
+
+{% block styles %}
+    {{ block.super }}
+    {% include 'facturation/assistant_generation_styles.html' %}
+    <style>
+        .gf_kpis.rp_kpis {grid-template-columns: repeat(4, minmax(0, 1fr))}
+        @media (max-width: 900px) {.gf_kpis.rp_kpis {grid-template-columns: repeat(2, 1fr)}}
+        .rp_ancien {color: var(--gf-discret); text-decoration: line-through}
+        .rp_fleche {color: var(--gf-discret); margin: 0 7px}
+        .rp_plus {color: var(--gf-encre); font-weight: 600}
+        .rp_moins {color: #946200; font-weight: 600}
+        .dark-mode .rp_moins {color: #ffd666}
+        .gf_b.ko {background: #f8d7da; color: #842029}
+        .rp_progression {max-width: 460px; height: 10px; margin: 18px auto 10px; border-radius: 5px; background: var(--gf-creux); overflow: hidden}
+        .rp_progression i {display: block; width: 0; height: 100%; background: var(--gf-p); transition: width .3s}
+        .rp_recap_ligne {display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; font-size: 14px}
+        #rp_attente_detail {color: var(--gf-discret); font-size: 14px}
+        .rp_erreurs {margin-bottom: 20px}
+        .gf_t .gf_dt tr td:first-child {font-variant-numeric: tabular-nums}
+    </style>
+{% endblock styles %}
 
 
 {% block contenu_page %}
+    {{ config|json_script:"gf_config" }}
 
-    <div class="row">
-        <div class="col-md-3" >
+    <div class="card card-outline card-lightblue gf" id="gf_assistant">
 
-            <!-- Paramètres -->
-            <div class="card card-default">
-                <div class="card-header with-border">
-                    <h3 class="card-title"><i class="fa fa-gear margin-r-5"></i> Paramètres</h3>
-                    <div class="card-tools">
-                        <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse" title="Réduire"><i data-lte-icon="expand" class="fa fa-plus"></i><i data-lte-icon="collapse" class="fa fa-minus"></i></button>
+        <div class="card-header">
+            <ol class="gf_etapes" aria-label="Étapes de l'assistant">
+                <li><button type="button" data-etape="1" class="active" aria-current="step"><span class="n">1</span>Paramètres</button></li>
+                <li><button type="button" data-etape="2" disabled><span class="n">2</span>Vérification</button></li>
+                <li><button type="button" data-etape="3" disabled><span class="n">3</span>Bilan</button></li>
+            </ol>
+        </div>
+
+        <div class="card-body">
+
+            <div class="gf_attente" id="gf_attente" role="status">
+                <h4><i class="fa fa-spinner fa-spin margin-r-5" aria-hidden="true"></i><strong id="gf_attente_texte"></strong></h4>
+                <div class="rp_progression"><i id="rp_barre"></i></div>
+                <p id="rp_attente_detail" style="margin-bottom: 20px;"></p>
+                <button type="button" class="btn btn-danger" id="rp_interrompre"><i class="fa fa-ban margin-r-5" aria-hidden="true"></i>Interrompre</button>
+            </div>
+
+            {# ---------- Étape 1 : Paramètres ---------- #}
+            <section class="gf_etape active" data-etape="1" aria-label="Paramètres">
+                <div class="gf_cols">
+                    <form id="form_recalculer" method="post" autocomplete="off">
+                        {% csrf_token %}
+                        {{ form.media }}
+                        <div class="gf_rub" style="margin-top: 0;">Prestations à recalculer</div>
+                        {{ form.periode|as_crispy_field }}
+                        <div class="gf_puces" id="gf_periodes" role="group" aria-label="Périodes proposées"></div>
+                        <div style="margin-top: 18px;">{{ form.activite|as_crispy_field }}</div>
+                    </form>
+
+                    <aside class="gf_recap" id="gf_recap" aria-live="polite" aria-label="Résumé">
+                        <div class="haut"><div class="gros" id="gf_recap_nbre">–</div><div id="gf_recap_total"></div></div>
+                        <div class="corps" id="rp_recap_lignes" style="display: none;"></div>
+                        <div class="gf_note" id="rp_recap_sans" style="display: none;"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i><div></div></div>
+                        <div class="gf_note" id="rp_recap_reglees" style="display: none;"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i><div></div></div>
+                    </aside>
+                </div>
+            </section>
+
+            {# ---------- Étape 2 : Vérification ---------- #}
+            <section class="gf_etape" data-etape="2" aria-label="Vérification">
+                <div class="gf_kpis rp_kpis">
+                    <div><div class="l">Individus à recalculer</div><div class="v"><span id="rp_total_nbre"></span> <span id="rp_total_sur" style="font-size: 14px; font-weight: 400;"></span></div></div>
+                    <div><div class="l">Montant actuel</div><div class="v" id="rp_total_actuel"></div></div>
+                    <div><div class="l">Après recalcul</div><div class="v" id="rp_total_apres"></div></div>
+                    <div><div class="l">Écart</div><div class="v" id="rp_total_ecart"></div></div>
+                </div>
+                <div class="alert alert-warning" id="rp_alerte_reglees" style="display: none;"><i class="fa fa-warning margin-r-5" aria-hidden="true"></i><span></span></div>
+                <div class="gf_outils">
+                    <input type="search" class="form-control form-control-sm" id="gf_recherche" placeholder="Rechercher un individu..." aria-label="Rechercher un individu ou une famille" style="width: 220px;">
+                    <div class="gf_puces" style="margin: 0;" id="gf_filtres" role="group" aria-label="Filtrer la liste"></div>
+                    <span style="flex: 1;"></span>
+                    <button type="button" class="gf_lien" id="rp_tout_deplier" style="font-size: 14px;"></button>
+                </div>
+                <div class="table-responsive">
+                    <table class="gf_t">
+                        <thead>
+                            <tr>
+                                <th scope="col" style="width: 34px;"><input type="checkbox" id="gf_tout_cocher" aria-label="Cocher ou décocher les individus affichés" title="Cocher ou décocher les individus affichés"></th>
+                                <th scope="col">Individu</th>
+                                <th scope="col">Famille</th>
+                                <th scope="col">Changements</th>
+                                <th scope="col">À vérifier</th>
+                                <th scope="col" class="m">Montant actuel</th>
+                                <th scope="col" class="m">Après recalcul</th>
+                                <th scope="col" class="m">Écart</th>
+                            </tr>
+                        </thead>
+                        <tbody id="gf_corps"></tbody>
+                    </table>
+                </div>
+                <div class="gf_pagination" id="gf_pagination">
+                    <span id="gf_page_texte"></span>
+                    <div class="btn-group btn-group-sm">
+                        <button type="button" class="btn btn-default" id="gf_page_moins" title="Page précédente"><i class="fa fa-chevron-left" aria-hidden="true"></i></button>
+                        <button type="button" class="btn btn-default" id="gf_page_plus" title="Page suivante"><i class="fa fa-chevron-right" aria-hidden="true"></i></button>
                     </div>
                 </div>
-                <div class="card-body">
-                    <button type="submit" form="form_parametres" class="btn btn-primary d-block w-100 mb-3" name="type_submit" title="Actualiser les résultats"><i class="fa fa-refresh margin-r-5"></i> Actualiser les résultats</button>
-                    {% crispy form_parametres %}
+            </section>
+
+            {# ---------- Étape 3 : Bilan ---------- #}
+            <section class="gf_etape" data-etape="3" aria-label="Bilan">
+                <div class="gf_fin">
+                    <i class="fa fa-check-circle" aria-hidden="true"></i>
+                    <div><h4 id="rp_bilan_titre"></h4><div id="rp_bilan_infos"></div></div>
                 </div>
-            </div>
+                <div class="alert alert-danger rp_erreurs" id="rp_bilan_erreurs" style="display: none;"></div>
+                <ol class="gf_suite">
+                    <li id="rp_bilan_ventilation">
+                        <span class="ic"><i class="fa fa-money" aria-hidden="true"></i></span>
+                        <div class="tx"><b>Ventiler à nouveau les règlements</b><span id="rp_bilan_ventilation_texte"></span></div>
+                        <a class="btn btn-default" href="{% url 'corriger_ventilation' %}">Corriger la ventilation</a>
+                    </li>
+                    <li>
+                        <span class="ic"><i class="fa fa-file-excel-o" aria-hidden="true"></i></span>
+                        <div class="tx"><b>Exporter le bilan</b><span>Anciens et nouveaux montants par individu et par prestation</span></div>
+                        <button type="button" class="btn btn-default" id="rp_exporter">Exporter vers Excel</button>
+                    </li>
+                    <li>
+                        <span class="ic"><i class="fa fa-file-text-o" aria-hidden="true"></i></span>
+                        <div class="tx"><b>Générer les factures</b><span>Facturer les prestations recalculées</span></div>
+                        <a class="btn btn-default" href="{% url 'factures_generation' %}">Générer des factures</a>
+                    </li>
+                </ol>
+            </section>
 
         </div>
 
-        <div class="col-md-9">
-
-            <div class="card card-default">
-                <div class="card-header with-border">
-                    <h3 class="card-title"><i class="fa fa-caret-square-o-right margin-r-5"></i> Résultats</h3>
-                    <div class="card-tools">
-                        <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse" title="Réduire"><i data-lte-icon="expand" class="fa fa-plus"></i><i data-lte-icon="collapse" class="fa fa-minus"></i></button>
-                    </div>
-                </div>
-                <div class="card-body">
-
-                    {% if not data.activite %}
-                        <p>Commencez par sélectionner les paramètres dans le cadre gauche et cliquez sur le bouton Actualiser.</p>
-                    {% endif %}
-
-                    {% if data.activite %}
-
-                        <p>Cochez les lignes souhaitées et cliquez sur le bouton Recalculer.</p>
-
-                        <div class="buttonHolder">
-                            <button class="btn btn-primary" id="bouton_recalculer"><i class='fa fa-magic margin-r-5'></i>Recalculer les lignes cochées</button>
-                        </div>
-
-                        <script nonce="{% csp_nonce %}">
-                            var contenu_table = JSON.parse('{{ data.liste_lignes|escapejs }}');
-                            var affiche_pagination = false;
-                        </script>
-
-                        <table id="table" class="table-sm table-xxs" data-height="500" data-show-footer='true'>
-                            <thead>
-                                {% if data.liste_colonnes %}
-                                    <tr>
-                                        <th data-field="state" data-halign="center" data-align="center"data-checkbox="true"></th>
-                                        {% for colonne in data.liste_colonnes %}
-                                            <th data-field="{{ forloop.counter0 }}"{% if forloop.counter0 <= 2 %} data-escape="true"{% endif %} data-halign="center" data-align="center" data-footer-formatter="calcule_total"
-                                            {% if forloop.counter0 > 2 %}data-formatter="formate_montant"{% endif %}
-                                            >{{ colonne }}</th>
-                                        {% endfor %}
-                                    </tr>
-                                {% endif %}
-                            </thead>
-                        </table>
-
-                        <script nonce="{% csp_nonce %}">
-                            function calcule_total(items) {
-                                {# Calcule le total de chaque colonne #}
-                                var colonne = this.field;
-                                if (colonne === "0") {return "Total"}
-                                var total = 0;
-                                items.forEach(function(item) {
-                                    if ($.isNumeric(item[colonne])) {
-                                        total = total + item[colonne];
-                                    } else {
-                                        total = "";
-                                    };
-                                });
-                                if (colonne === "3") {total = total.toFixed(2);};
-                                return total;
-                            };
-                            function formate_montant(value, row, index) {
-                                try {
-                                    return value.toFixed(2);
-                                } catch (error) {
-                                    return ""
-                                };
-                            };
-                        </script>
-
-                        {% include 'core/widgets/bootstrap-table.html' %}
-
-                    {% endif %}
-
-                </div>
-            </div>
-
+        <div class="gf_bas" id="gf_bas">
+            <a class="btn btn-danger" data-visible="1 2" href="{% url 'facturation_toc' %}"><i class="fa fa-ban margin-r-5" aria-hidden="true"></i>Annuler</a>
+            <button type="button" class="btn btn-default" data-visible="2" id="gf_precedent"><i class="fa fa-arrow-left margin-r-5" aria-hidden="true"></i>Paramètres</button>
+            <span data-visible="2" style="font-size: 14px;">Rien n'est encore enregistré.</span>
+            <span style="flex: 1;"></span>
+            <button type="button" class="btn btn-primary" data-visible="1" id="gf_suivant">Suivant : vérification<i class="fa fa-arrow-right ms-2" aria-hidden="true"></i></button>
+            <button type="button" class="btn btn-success" data-visible="2" id="gf_appliquer"><i class="fa fa-check margin-r-5" aria-hidden="true"></i><span></span></button>
+            <a class="btn btn-default" data-visible="3" href="{% url 'recalculer_prestations' %}"><i class="fa fa-refresh margin-r-5" aria-hidden="true"></i>Nouveau recalcul</a>
+            <a class="btn btn-primary" data-visible="3" href="{% url 'liste_prestations' %}"><i class="fa fa-list margin-r-5" aria-hidden="true"></i>Liste des prestations</a>
         </div>
     </div>
 
     <script nonce="{% csp_nonce %}">
+    $(document).ready(function () {
+        {% include 'core/csrftoken.html' %}
 
-        $("#bouton_recalculer").on("click",function(event){
-            // Vérifie qu'une ligne est cochée
-            if ($("#table").bootstrapTable('getSelections').length === 0) {
-                toastr.error("Vous devez cocher au moins une ligne dans la liste");
-                return;
+        var CONFIG = JSON.parse(document.getElementById("gf_config").textContent);
+        var URLS = {
+            resume: "{% url 'ajax_recalculer_prestations_resume' %}",
+            simuler: "{% url 'ajax_recalculer_prestations_simuler' %}",
+            recalculer: "{% url 'ajax_recalculer_prestations' %}",
+            excel: "{% url 'ajax_recalculer_prestations_exporter_excel' %}"
+        };
+        var PAR_PAGE = 100;
+        var $form = $("#form_recalculer");
+        var etat = {etape: 1, occupe: false, interrompre: false, resume: null, lignes: [], filtre: "modifies", page: 1, ouvertes: {}, bilan: null};
+
+        // ---------------------------------------- Outils ----------------------------------------
+
+        function Echapper(texte) {
+            return $("<div>").text(texte === null || texte === undefined ? "" : String(texte)).html().replace(/"/g, "&quot;");
+        }
+        function Normaliser(texte) {
+            return String(texte || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[\s\-']+/g, " ").trim().toUpperCase();
+        }
+        function Montant(valeur) {
+            return valeur.toLocaleString("fr-FR", {minimumFractionDigits: 2, maximumFractionDigits: 2}) + " " + CONFIG.monnaie;
+        }
+        function Ecart(valeur) {
+            if (Math.abs(valeur) < 0.005) {return "<span class='zero'>" + Montant(0) + "</span>"}
+            return "<span class='" + (valeur > 0 ? "rp_plus" : "rp_moins") + "'>" + (valeur > 0 ? "+" : "−") + Montant(Math.abs(valeur)) + "</span>";
+        }
+        function Pluriel(nbre, singulier, pluriel) {
+            return nbre.toLocaleString("fr-FR") + " " + (nbre > 1 ? (pluriel || singulier + "s") : singulier);
+        }
+        function Somme(liste, champ) {
+            return liste.reduce(function (total, ligne) {return total + ligne[champ]}, 0);
+        }
+        function Message_erreur(data) {
+            return (data && data.responseJSON && data.responseJSON.erreur) || "Une erreur s'est produite. Veuillez réessayer.";
+        }
+
+        // ---------------------------------------- Navigation ----------------------------------------
+
+        function Aller_etape(numero) {
+            etat.etape = numero;
+            $(".gf_etape").removeClass("active").filter("[data-etape='" + numero + "']").addClass("active");
+            $(".gf_etapes button").each(function () {
+                var n = parseInt($(this).data("etape")), fait = n < numero || numero === 3;
+                $(this).toggleClass("active", n === numero && !fait).toggleClass("valide", fait)
+                    .prop("disabled", numero === 3 || n > 2).attr("aria-current", n === numero ? "step" : null)
+                    .find(".n").html(fait ? "<i class='fa fa-check' aria-hidden='true'></i>" : n);
+            });
+            $("#gf_bas [data-visible]").each(function () {$(this).toggle(String($(this).data("visible")).split(" ").indexOf(String(numero)) > -1)});
+            window.scrollTo(0, 0);
+        }
+        function Attendre(texte) {
+            etat.occupe = !!texte;
+            $("#gf_attente_texte").text(texte || "");
+            $("#gf_attente").toggle(etat.occupe);
+            $(".gf_etape.active").css("display", etat.occupe ? "none" : "");
+            $("#gf_bas").css("visibility", etat.occupe ? "hidden" : "");
+            $(".gf_etapes").css("pointer-events", etat.occupe ? "none" : "");
+        }
+        $(window).on("beforeunload", function () {if (etat.occupe) {return "Traitement en cours"}});
+        $(".gf_etapes button").on("click", function () {
+            var numero = parseInt($(this).data("etape"));
+            if (numero === etat.etape) {return}
+            if (numero === 1) {Retour_parametres()} else {Lancer_simulation()}
+        });
+        function Retour_parametres() {Aller_etape(1); Actualiser_resume()}
+        $("#gf_precedent").on("click", Retour_parametres);
+        $("#gf_suivant").on("click", Lancer_simulation);
+        $form.on("submit", function (event) {event.preventDefault(); Lancer_simulation()});
+        $("#rp_interrompre").on("click", function () {
+            etat.interrompre = true;
+            $(this).prop("disabled", true);
+            $("#rp_attente_detail").text("Interruption en cours...");
+        });
+
+        // Traite les familles par paquets. Chaque requête indique combien de familles ont été traitées.
+        function Traiter(url, familles, texte, fin) {
+            var donnees = $form.serialize(), total = familles.length, lignes = [], index = 0;
+            etat.interrompre = false;
+            $("#rp_interrompre").prop("disabled", false);
+            Attendre(texte);
+            function Afficher_progression() {
+                $("#rp_barre").css("width", Math.round(100 * index / total) + "%");
+                if (!etat.interrompre) {$("#rp_attente_detail").text(index.toLocaleString("fr-FR") + " sur " + Pluriel(total, "famille"))}
             }
-            // Demande la confirmation du lancement de la procédure
-            var dialog_confirm = bootbox.dialog({
-                title: "Confirmation",
-                message: "Confirmez-vous le recalcul des " + $("#table").bootstrapTable('getSelections').length + " lignes cochées ?",
-                buttons: {
-                    ok: {
-                        label: "<i class='fa fa-check'></i> Recalculer",
-                        className: 'btn-primary',
-                        callback: function(){
-                            executer(dialog_confirm);
-                        }
-                    },
-                    cancel: {
-                        label: "<i class='fa fa-ban'></i> Annuler",
-                        className: 'btn-danger',
-                    }
-                }
+            function Terminer(erreur) {Attendre(null); fin(lignes, {erreur: erreur, interrompu: index < total, restantes: total - index})}
+            function Suivant() {
+                Afficher_progression();
+                if (index >= total || etat.interrompre) {Terminer(null); return}
+                // Premier paquet réduit pour afficher rapidement la progression
+                var paquet = familles.slice(index, index + (index ? CONFIG.nbre_max_familles : 5));
+                $.ajax({type: "POST", url: url, data: donnees + "&" + $.param({familles: JSON.stringify(paquet)}), dataType: "json"}).done(function (data) {
+                    lignes = lignes.concat(data.lignes);
+                    index += data.nbre_familles;
+                    Suivant();
+                }).fail(function (data) {Terminer(Message_erreur(data))});
+            }
+            Suivant();
+        }
+
+        // ---------------------------------------- Étape 1 : paramètres ----------------------------------------
+
+        function Nom_mois(mois) {
+            var texte = mois.toDate().toLocaleDateString("fr-FR", {month: "long", year: "numeric"});
+            return texte.charAt(0).toUpperCase() + texte.slice(1);
+        }
+        function Get_periode() {
+            var dates = ($("#id_periode").val() || "").split(" - ");
+            return {debut: moment(dates[0], "DD/MM/YYYY", true), fin: moment(dates[1], "DD/MM/YYYY", true)};
+        }
+        [2, 1, 0, -1].forEach(function (nbre) {
+            var debut = moment().startOf("month").subtract(nbre, "months"), fin = debut.clone().endOf("month");
+            $("<button type='button' class='gf_puce'></button>").text(Nom_mois(debut)).data({debut: debut, fin: fin}).appendTo("#gf_periodes").on("click", function () {
+                var picker = $("#id_periode").data("daterangepicker");
+                picker.setStartDate(debut);
+                picker.setEndDate(fin);
+                $("#id_periode").val(debut.format("DD/MM/YYYY") + " - " + fin.format("DD/MM/YYYY")).trigger("change");
             });
         });
 
-        function executer(dialogbox) {
-            dialogbox.modal('hide');
-
-            // Affiche une modal d'attente
-            var box_progress = bootbox.dialog({
-                message: "<p class='text-center mb-0'><h4><i class='fa fa-spin fa-cog'></i> Recalcul en cours...</h4><br>Ceci peut prendre plusieurs minutes, merci de patienter.</p>",
-                closeButton: false
+        var requete_resume = null, minuterie_resume = null;
+        function Actualiser_resume() {
+            var periode = Get_periode();
+            $("#gf_periodes .gf_puce").each(function () {
+                var actif = periode.debut.isSame($(this).data("debut"), "day") && periode.fin.isSame($(this).data("fin"), "day");
+                $(this).toggleClass("on", actif).attr("aria-pressed", actif);
             });
+            if (requete_resume) {requete_resume.abort()}
+            $("#gf_recap").addClass("charge");
+            requete_resume = $.ajax({type: "POST", url: URLS.resume, data: $form.serialize(), dataType: "json"});
+            requete_resume.done(function (data) {
+                etat.resume = data;
+                $("#gf_recap").removeClass("charge");
+                $("#rp_recap_lignes, #rp_recap_sans, #rp_recap_reglees").hide();
+                if (data.incomplet) {$("#gf_recap_nbre").text("–"); $("#gf_recap_total").text(data.incomplet); return}
+                $("#gf_recap_nbre").text(data.nbre_individus ? Pluriel(data.nbre_individus, "individu") : "Aucun individu");
+                $("#gf_recap_total").text(data.nbre_individus ? Pluriel(data.familles.length, "famille") + " avec des consommations" : "Aucune consommation sur cette période.");
+                if (!data.nbre_individus) {return}
+                $("#rp_recap_lignes").show().html([["À recalculer", data.nbre - data.facturees, data.total - data.total_facturees], ["Déjà facturées, conservées", data.facturees, data.total_facturees]].map(function (ligne) {
+                    return "<div class='rp_recap_ligne'><span>" + ligne[0] + "<br><span class='zero' style='font-size: 13px;'>" + Pluriel(ligne[1], "prestation") + "</span></span><b>" + Montant(ligne[2]) + "</b></div>";
+                }).join(""));
+                $("#rp_recap_sans").toggle(data.sans_prestation > 0).find("div").text(Pluriel(data.sans_prestation, "consommation") + " sans prestation : le tarif sera recherché à nouveau.");
+                $("#rp_recap_reglees").toggle(data.reglees > 0).find("div").text(Pluriel(data.reglees, "prestation") + " non facturée" + (data.reglees > 1 ? "s ont" : " a") + " déjà un règlement. Si le montant change, le règlement devra être ventilé à nouveau.");
+            }).fail(function (data) {
+                if (data.statusText === "abort") {return}
+                etat.resume = null;
+                $("#gf_recap").removeClass("charge");
+                $("#rp_recap_lignes, #rp_recap_sans, #rp_recap_reglees").hide();
+                $("#gf_recap_nbre").text("–"); $("#gf_recap_total").text("Le résumé n'a pas pu être calculé.");
+            });
+            return requete_resume;
+        }
+        $form.on("change", function () {
+            clearTimeout(minuterie_resume);
+            minuterie_resume = setTimeout(Actualiser_resume, 300);
+        });
 
-            // Procédure Ajax
-            $.ajax({
-                type: "POST",
-                url: "{% url 'ajax_recalculer_prestations' %}",
-                data: {
-                    selections: JSON.stringify($("#table").bootstrapTable('getSelections')),
-                    date_debut: "{{ data.date_debut|date:'Y-m-d' }}",
-                    date_fin: "{{ data.date_fin|date:'Y-m-d' }}",
-                    idactivite: {% if data.activite %}{{ data.activite.pk }}{% else %}0{% endif %},
-                    csrfmiddlewaretoken: "{{ csrf_token }}",
-                },
-                success: function (data) {
-                    box_progress.modal("hide");
-                    toastr.success("Recalcul terminé");
-                    location.reload(true);
-                },
-                error: function(data) {
-                    toastr.error(data.responseJSON.erreur);
-                }
+        // ---------------------------------------- Étape 2 : vérification ----------------------------------------
+
+        function Lancer_simulation() {
+            if (etat.occupe) {return}
+            clearTimeout(minuterie_resume);
+            Actualiser_resume().done(function (resume) {
+                if (resume.incomplet) {toastr.error(resume.incomplet); return}
+                if (!resume.nbre_individus) {toastr.error("Aucune consommation à recalculer sur cette période"); return}
+                Traiter(URLS.simuler, resume.familles, "Simulation du recalcul en cours", function (lignes, infos) {
+                    if (infos.erreur) {toastr.error(infos.erreur); return}
+                    if (infos.interrompu) {toastr.info("Simulation interrompue"); return}
+                    etat.lignes = lignes.map(function (l) {
+                        l.id = l.idfamille + "_" + l.idindividu;
+                        l.modifie = l.detail.length > 0;
+                        l.coche = l.modifie && !l.erreur;
+                        l.cle = Normaliser(l.nom + " " + l.famille);
+                        return l;
+                    });
+                    etat.page = 1; etat.ouvertes = {};
+                    etat.filtre = lignes.some(FILTRES[0].test) ? "modifies" : "tous";
+                    $("#gf_recherche").val("");
+                    Dessiner_liste();
+                    Aller_etape(2);
+                });
+            }).fail(function (data) {if (data.statusText !== "abort") {toastr.error(Message_erreur(data))}});
+        }
+
+        var FILTRES = [
+            {code: "modifies", label: "Modifiés", test: function (l) {return l.detail.length > 0 || !!l.erreur}},
+            {code: "hausse", label: "En hausse", facultatif: true, test: function (l) {return l.ecart > 0}},
+            {code: "baisse", label: "En baisse", facultatif: true, test: function (l) {return l.ecart < 0}},
+            {code: "verifier", label: "À vérifier", facultatif: true, test: function (l) {return l.regle > 0 || !!l.erreur}},
+            {code: "inchanges", label: "Inchangés", test: function (l) {return !l.detail.length && !l.erreur}},
+            {code: "tous", label: "Tous", test: function () {return true}}
+        ];
+        function Cochable(l) {return l.modifie && !l.erreur}
+        function Get_cochees() {return etat.lignes.filter(function (l) {return l.coche})}
+        function Get_affichees() {
+            var mots = Normaliser($("#gf_recherche").val()).split(" ").filter(Boolean);
+            var filtre = FILTRES.find(function (x) {return x.code === etat.filtre});
+            return etat.lignes.filter(function (l) {
+                return filtre.test(l) && mots.every(function (mot) {return l.cle.indexOf(mot) !== -1});
             });
         }
-    </script>
+        function Dessiner_totaux() {
+            var cochees = Get_cochees(), actuel = Somme(etat.lignes, "actuel"), ecart = Somme(cochees, "ecart");
+            $("#rp_total_nbre").text(cochees.length);
+            $("#rp_total_sur").text("sur " + etat.lignes.length);
+            $("#rp_total_actuel").text(Montant(actuel));
+            $("#rp_total_apres").text(Montant(actuel + ecart));
+            $("#rp_total_ecart").html(Ecart(ecart));
+            var reglees = cochees.filter(function (l) {return l.regle > 0});
+            $("#rp_alerte_reglees").toggle(reglees.length > 0).find("span").text(Montant(Somme(reglees, "regle")) + " de règlements ne seront plus ventilés (" + Pluriel(reglees.length, "individu") + "). Il faudra les ventiler à nouveau après le recalcul.");
+            $("#gf_appliquer").prop("disabled", !cochees.length).find("span").text(cochees.length > 1 ? "Recalculer les " + cochees.length + " individus" : cochees.length ? "Recalculer l'individu" : "Recalculer");
+            $("#gf_filtres").html(FILTRES.map(function (x) {
+                var actif = x.code === etat.filtre, nbre = etat.lignes.filter(x.test).length;
+                if (x.facultatif && !nbre) {return ""}
+                return "<button type='button' class='gf_puce" + (actif ? " on" : "") + "' aria-pressed='" + actif + "' data-filtre='" + x.code + "'>" + x.label + " " + nbre + "</button>";
+            }).join(""));
+            var possibles = Get_affichees().filter(Cochable), nbre = possibles.filter(function (l) {return l.coche}).length;
+            $("#gf_tout_cocher").prop("disabled", !possibles.length).prop("checked", nbre > 0 && nbre === possibles.length).prop("indeterminate", nbre > 0 && nbre < possibles.length);
+        }
+        function Texte_changements(l) {
+            if (!l.modifie) {return l.erreur ? "" : "<span class='zero'>Aucun</span>"}
+            var nbres = {modifiee: 0, ajoutee: 0, supprimee: 0};
+            l.detail.forEach(function (d) {nbres[d.ancien_label === null ? "ajoutee" : d.label === null ? "supprimee" : "modifiee"] += 1});
+            return [["modifiee", "modifiée"], ["ajoutee", "ajoutée"], ["supprimee", "supprimée"]].filter(function (x) {return nbres[x[0]]}).map(function (x) {return Pluriel(nbres[x[0]], x[1])}).join(", ") +
+                " <span class='zero'>sur " + l.nbre + "</span>";
+        }
+        function Ligne(l) {
+            var ouverte = !!etat.ouvertes[l.id], remarques = [];
+            if (l.erreur) {remarques.push("<span class='gf_b ko'><i class='fa fa-ban' aria-hidden='true'></i> " + Echapper(l.erreur) + "</span>")}
+            if (l.regle) {remarques.push("<span class='gf_b al'><i class='fa fa-exclamation-triangle' aria-hidden='true'></i> Réglé : " + Montant(l.regle) + " à ventiler</span>")}
+            if (l.nbre_facturees) {remarques.push("<span class='gf_b nt' title='Les prestations facturées ne sont pas modifiées'>" + Pluriel(l.nbre_facturees, "facturée conservée", "facturées conservées") + "</span>")}
+            var html = "<tr data-id='" + l.id + "' class='" + (l.coche || !Cochable(l) ? "" : "off") + "'>" +
+                "<td><input type='checkbox' class='gf_coche' aria-label='Recalculer " + Echapper(l.nom).replace(/'/g, "&#39;") + "'" + (l.coche ? " checked" : "") + (Cochable(l) ? "" : " disabled") + "></td>" +
+                "<td>" + (l.modifie ? "<button type='button' class='ch gf_detail' aria-expanded='" + ouverte + "' title='Afficher le détail'><i class='fa fa-fw fa-chevron-" + (ouverte ? "down" : "right") + "' aria-hidden='true'></i></button>" : "<span style='display: inline-block; width: 24px;'></span>") + Echapper(l.nom) + "</td>" +
+                "<td>" + Echapper(l.famille) + "</td><td class='text-nowrap'>" + Texte_changements(l) + "</td><td>" + remarques.join(" ") + "</td>" +
+                "<td class='m'>" + Montant(l.actuel) + "</td><td class='m'><b>" + Montant(l.actuel + l.ecart) + "</b></td><td class='m'>" + Ecart(l.ecart) + "</td></tr>";
+            if (ouverte) {
+                html += "<tr class='det'><td colspan='8'><table class='gf_dt'>" + l.detail.map(function (d) {
+                    var label = d.label === null ? "<span class='rp_ancien'>" + Echapper(d.ancien_label) + "</span>" : d.ancien_label === null || d.ancien_label === d.label ? Echapper(d.label) :
+                        "<span class='rp_ancien'>" + Echapper(d.ancien_label) + "</span><i class='fa fa-long-arrow-right rp_fleche' aria-label='remplacé par'></i>" + Echapper(d.label);
+                    var montant = d.montant === null ? "<span class='rp_ancien'>" + Montant(d.ancien_montant) + "</span>" : d.ancien_montant === null ? "<b>" + Montant(d.montant) + "</b>" :
+                        "<span class='rp_ancien'>" + Montant(d.ancien_montant) + "</span><i class='fa fa-long-arrow-right rp_fleche' aria-label='remplacé par'></i><b>" + Montant(d.montant) + "</b>";
+                    var type = d.ancien_label === null ? "<span class='gf_b info'>Ajoutée</span>" : d.label === null ? "<span class='gf_b nt'>Supprimée</span>" : "";
+                    return "<tr><td>" + d.date + "</td><td>" + label + "</td><td class='m'>" + montant + "</td><td>" + type + "</td></tr>";
+                }).join("") + "</table></td></tr>";
+            }
+            return html;
+        }
+        function Dessiner_liste() {
+            var lignes = Get_affichees(), nbre_pages = Math.max(1, Math.ceil(lignes.length / PAR_PAGE));
+            etat.page = Math.min(etat.page, nbre_pages);
+            var debut = (etat.page - 1) * PAR_PAGE, page = lignes.slice(debut, debut + PAR_PAGE);
+            $("#gf_corps").html(page.map(Ligne).join("") || "<tr><td colspan='8' class='text-center zero'>Aucun individu ne correspond</td></tr>");
+            $("#gf_pagination").toggle(nbre_pages > 1);
+            $("#gf_page_texte").text((debut + 1) + " à " + (debut + page.length) + " sur " + lignes.length);
+            $("#gf_page_moins").prop("disabled", etat.page === 1);
+            $("#gf_page_plus").prop("disabled", etat.page === nbre_pages);
+            $("#rp_tout_deplier").toggle(page.some(function (l) {return l.modifie})).text(Tout_deplie(page) ? "Replier tous les détails" : "Afficher tous les détails");
+            Dessiner_totaux();
+        }
+        function Tout_deplie(page) {
+            return page.filter(function (l) {return l.modifie}).every(function (l) {return etat.ouvertes[l.id]});
+        }
+        $("#rp_tout_deplier").on("click", function () {
+            var debut = (etat.page - 1) * PAR_PAGE, page = Get_affichees().slice(debut, debut + PAR_PAGE), ouvrir = !Tout_deplie(page);
+            page.forEach(function (l) {etat.ouvertes[l.id] = ouvrir});
+            Dessiner_liste();
+        });
+        $("#gf_recherche").on("input", function () {etat.page = 1; Dessiner_liste()});
+        $("#gf_filtres").on("click", "button", function () {etat.filtre = $(this).data("filtre"); etat.page = 1; Dessiner_liste()});
+        $("#gf_page_moins").on("click", function () {etat.page -= 1; Dessiner_liste()});
+        $("#gf_page_plus").on("click", function () {etat.page += 1; Dessiner_liste()});
 
+        // Tarifs selon la fratrie : les individus modifiés d'une famille sont cochés ou décochés ensemble
+        function Cocher(lignes, coche) {
+            var familles = {};
+            lignes.forEach(function (l) {if (Cochable(l)) {l.coche = coche; familles[l.idfamille] = true}});
+            if (etat.resume.fratries) {etat.lignes.forEach(function (l) {if (familles[l.idfamille] && Cochable(l)) {l.coche = coche}})}
+            Dessiner_liste();
+        }
+        $("#gf_tout_cocher").on("change", function () {Cocher(Get_affichees(), this.checked)});
+        function Get_ligne(element) {
+            var id = $(element).closest("tr").data("id");
+            return etat.lignes.find(function (l) {return l.id === id});
+        }
+        $("#gf_corps").on("change", ".gf_coche", function () {
+            var l = Get_ligne(this);
+            Cocher([l], this.checked);
+            $("#gf_corps tr[data-id='" + l.id + "'] .gf_coche").trigger("focus");
+        }).on("click", ".gf_detail", function () {
+            var id = Get_ligne(this).id;
+            etat.ouvertes[id] = !etat.ouvertes[id];
+            Dessiner_liste();
+            $("#gf_corps tr[data-id='" + id + "'] .gf_detail").trigger("focus");
+        });
+
+        // ---------------------------------------- Étape 3 : recalcul et bilan ----------------------------------------
+
+        $("#gf_appliquer").on("click", function () {
+            var cochees = Get_cochees();
+            bootbox.dialog({
+                title: "Confirmation",
+                message: "Confirmez-vous le recalcul des prestations de <b>" + Pluriel(cochees.length, "individu") + "</b> ? Les anciens montants ne pourront pas être rétablis.",
+                buttons: {
+                    ok: {label: "<i class='fa fa-check'></i> Recalculer", className: "btn-primary", callback: function () {Lancer_recalcul(cochees)}},
+                    cancel: {label: "<i class='fa fa-ban'></i> Annuler", className: "btn-danger"}
+                }
+            });
+        });
+        function Lancer_recalcul(cochees) {
+            if (etat.occupe) {return}
+            var familles = new Map();
+            cochees.forEach(function (l) {familles.set(l.idfamille, (familles.get(l.idfamille) || []).concat(l.idindividu))});
+            Traiter(URLS.recalculer, Array.from(familles), "Recalcul des prestations en cours", function (lignes, infos) {
+                var faites = lignes.filter(function (l) {return !l.erreur && l.detail.length}), erreurs = lignes.filter(function (l) {return l.erreur});
+                if (!lignes.length) {if (infos.erreur) {toastr.error(infos.erreur)} else {toastr.info("Recalcul interrompu : rien n'a été modifié")} return}
+                etat.bilan = {activite: $("#id_activite option:selected").text().trim(), periode: $("#id_periode").val(), lignes: lignes};
+                var nbre = faites.reduce(function (total, l) {return total + l.detail.length}, 0), ecart = Somme(faites, "ecart"), regle = Somme(faites, "regle");
+                $("#rp_bilan_titre").text("Prestations recalculées pour " + Pluriel(faites.length, "individu"));
+                $("#rp_bilan_infos").html(Pluriel(nbre, "prestation mise à jour", "prestations mises à jour") + " · Écart : " + Ecart(ecart));
+                var messages = erreurs.map(function (l) {return Echapper(l.nom) + " : " + Echapper(l.erreur)});
+                if (infos.interrompu) {messages.unshift((infos.erreur ? Echapper(infos.erreur) + " " : "Recalcul interrompu. ") + Pluriel(infos.restantes, "famille n'a pas été traitée", "familles n'ont pas été traitées") + ".")}
+                $("#rp_bilan_erreurs").toggle(messages.length > 0).html(messages.join("<br>"));
+                $("#rp_bilan_ventilation").toggle(regle > 0);
+                $("#rp_bilan_ventilation_texte").text(Montant(regle) + " de règlements ne sont plus ventilés à cause du changement de montant");
+                Aller_etape(3);
+            });
+        }
+
+        $("#rp_exporter").on("click", function () {
+            var $bouton = $(this).prop("disabled", true);
+            var donnees = new FormData();
+            donnees.append("bilan", new Blob([JSON.stringify(etat.bilan)], {type: "application/json"}), "bilan.json");
+            $.ajax({type: "POST", url: URLS.excel, data: donnees, processData: false, contentType: false, dataType: "json"}).done(function (data) {
+                window.location.href = data.nom_fichier;
+            }).fail(function (data) {toastr.error(Message_erreur(data))}).always(function () {$bouton.prop("disabled", false)});
+        });
+
+        Aller_etape(1);
+        Actualiser_resume();
+    });
+    </script>
 {% endblock contenu_page %}
